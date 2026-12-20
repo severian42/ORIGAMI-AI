@@ -1,0 +1,61 @@
+name: Release to PyPI
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish this version tag to PyPI after package checks
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install build twine pytest
+      - name: Require matching tag for publishing
+        if: inputs.publish
+        run: python tools/version.py --tag "$GITHUB_REF"
+      - run: python -m build
+      - run: python tools/normalize_sdist.py dist/*.tar.gz
+      - run: python tools/check_release.py dist
+      - run: python -m twine check --strict dist/*
+      - run: python -m pip install dist/*.whl
+      - run: origami evidence --help && origami intrinsic demo
+      - run: python -m pytest -q tests/test_agent.py tests/test_acceptance.py tests/test_workbench.py tests/test_portable.py
+      - name: Run optional dependency regressions
+        run: |
+          python -m pip install '.[full-test]'
+          HF_HUB_OFFLINE=1 python -m pytest -q tests
+      - run: python tools/check_release.py dist
+      - uses: actions/upload-artifact@v5
+        with:
+          name: distributions
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+          if-no-files-found: error
+  publish:
+    if: inputs.publish && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: distributions
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1

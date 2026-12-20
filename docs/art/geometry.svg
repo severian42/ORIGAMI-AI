@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="460" viewBox="0 0 1080 460" role="img" aria-labelledby="title desc">
+<title id="title">Where does a color change survive?</title>
+<desc id="desc">Schematic. Door, car and cup pairs define a direction per layer. Add it to the final prompt position and rescale. At 0.5 the top token for a boat stays red in layers 9 and 18 and flips to blue in layer 27.</desc>
+<defs>
+
+<style>
+text {font-family:Arial,Helvetica,sans-serif;fill:#f8f6ea}
+.mono {font-family:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+.bold {font-weight:700}
+
+@media (prefers-reduced-motion: reduce) { * {animation:none !important} }
+</style>
+</defs>
+<rect x="0" y="0" width="1080" height="460" rx="24" fill="#faf8ef" />
+<rect x="1" y="1" width="1078" height="458" rx="23" fill="none" stroke="#d9dece" stroke-width="2"/>
+<path d="M997 1H1056Q1079 1 1079 24V83Z" fill="#dbeddb" />
+<path d="M997 1 1079 83 997 83Z" fill="#b6eacf" />
+<path d="M360 32v396M720 32v396" fill="none" stroke="#d5d8d0" stroke-width="2" stroke-dasharray="6 7"/>
+<text x="36" y="56" font-size="22" class="mono bold" text-anchor="start" style="fill:#00766e;letter-spacing:0px">01</text>
+<text x="84" y="57" font-size="32" class="bold" text-anchor="start" style="fill:#10162e;letter-spacing:0px">Measure</text>
+<text x="396" y="56" font-size="22" class="mono bold" text-anchor="start" style="fill:#00766e;letter-spacing:0px">02</text>
+<text x="444" y="57" font-size="32" class="bold" text-anchor="start" style="fill:#10162e;letter-spacing:0px">Turn</text>
+<text x="756" y="56" font-size="22" class="mono bold" text-anchor="start" style="fill:#00766e;letter-spacing:0px">03</text>
+<text x="804" y="57" font-size="32" class="bold" text-anchor="start" style="fill:#10162e;letter-spacing:0px">Read</text>
+<text x="36" y="97" font-size="22" class="" text-anchor="start" style="fill:#253152;letter-spacing:0px">Three matched pairs</text>
+<text x="396" y="97" font-size="22" class="" text-anchor="start" style="fill:#253152;letter-spacing:0px">One hidden state</text>
+<text x="756" y="97" font-size="22" class="" text-anchor="start" style="fill:#253152;letter-spacing:0px">Top token at 0.5</text>
+<g transform="translate(38 138)" >
+<path d="M2 1H25V32H2ZM17 16h4" fill="none" stroke="#253152" stroke-width="2.5" stroke-linejoin="round"/>
+</g>
+<text x="82" y="162" font-size="23" class="" text-anchor="start" style="fill:#253152;letter-spacing:0px">door</text>
+<text x="158" y="162" font-size="23" class="bold" text-anchor="start" style="fill:#bf392d;letter-spacing:0px">red</text>
+<path d="M204 155L251 155" fill="none" stroke="#00766e" stroke-width="3" />
+<g transform="translate(251 155) rotate(0.00)" >
+<path d="M1 0 -13 -7 -10 0 -13 7Z" fill="#00766e" />
+</g>
+<text x="265" y="162" font-size="23" class="bold" text-anchor="start" style="fill:#2d59c8;letter-spacing:0px">blue</text>
+<g transform="translate(38 203)" >
+<path d="M1 22V14L6 11L10 4H24L30 12L34 15V22H1 M5 22v5h4v-5M24 22v5h5v-5 M7 12H29" fill="none" stroke="#253152" stroke-width="2.5" stroke-linejoin="round"/>
+</g>
+<text x="82" y="227" font-size="23" class="" text-anchor="start" style="fill:#253152;letter-spacing:0px">car</text>
+<text x="158" y="227" font-size="23" class="bold" text-anchor="start" style="fill:#bf392d;letter-spacing:0px">red</text>
+<path d="M204 220L251 220" fill="none" stroke="#00766e" stroke-width="3" />
+<g transform="translate(251 220) rotate(0.00)" >
+<path d="M1 0 -13 -7 -10 0 -13 7Z" fill="#00766e" />
+</g>
+<text x="265" y="227" font-size="23" class="bold" text-anchor="start" style="fill:#2d59c8;letter-spacing:0px">blue</text>
+<g transform="translate(38 268)" >
+<path d="M1 4H24V19Q24 28 13 28Q1 28 1 19ZM24 8H29Q38 13 28 19H24" fill="none" stroke="#253152" stroke-width="2.5" stroke-linejoin="round"/>
+</g>
+<text x="82" y="292" font-size="23" class="" text-anchor="start" style="fill:#253152;letter-spacing:0px">cup</text>
+<text x="158" y="292" font-size="23" class="bold" text-anchor="start" style="fill:#bf392d;letter-spacing:0px">red</text>
+<path d="M204 285L251 285" fill="none" stroke="#00766e" stroke-width="3" />
+<g transform="translate(251 285) rotate(0.00)" >
+<path d="M1 0 -13 -7 -10 0 -13 7Z" fill="#00766e" />
+</g>
+<text x="265" y="292" font-size="23" class="bold" text-anchor="start" style="fill:#2d59c8;letter-spacing:0px">blue</text>
+<text x="36" y="369" font-size="23" class="bold" text-anchor="start" style="fill:#10162e;letter-spacing:0px">Keep the object.</text>
+<text x="36" y="403" font-size="23" class="" text-anchor="start" style="fill:#253152;letter-spacing:0px">Change the color.</text>
+<circle cx="536" cy="228" r="100" fill="#eff0e8" stroke="#90a49f" stroke-width="2" stroke-dasharray="5 5"/>
+<path d="M415 228H666M536 114V342" fill="none" stroke="#c1cec8" stroke-width="2" />
+<path d="M536 228 633 252A100 100 0 0 0 633 204Z" fill="#cbecdf" />
+<path d="M569 236A34 34 0 0 0 569 220" fill="none" stroke="#00766e" stroke-width="2.4" />
+<path d="M536 228L633 252" fill="none" stroke="#bf392d" stroke-width="4" />
+<g transform="translate(633 252) rotate(13.90)" >
+<path d="M1 0 -13 -7 -10 0 -13 7Z" fill="#bf392d" />
+</g>
+<path d="M633 252L646 204" fill="none" stroke="#00766e" stroke-width="3" stroke-dasharray="6 5"/>
+<g transform="translate(646 204) rotate(-74.85)" >
+<path d="M1 0 -13 -7 -10 0 -13 7Z" fill="#00766e" />
+</g>
+<path d="M536 228L633 204" fill="none" stroke="#2d59c8" stroke-width="4" />
+<g transform="translate(633 204) rotate(-13.90)" >
+<path d="M1 0 -13 -7 -10 0 -13 7Z" fill="#2d59c8" />
+</g>
+<path d="M633 204L646 204" fill="none" stroke="#557685" stroke-width="2.5" stroke-dasharray="3 5"/>
+<circle cx="536" cy="228" r="5" fill="#253152" />
+<text x="540" y="188" font-size="21" class="bold" text-anchor="start" style="fill:#2d59c8;letter-spacing:0px">edited</text>
+<text x="530" y="283" font-size="21" class="bold" text-anchor="start" style="fill:#bf392d;letter-spacing:0px">original</text>
+<text x="662" y="238" font-size="23" class="mono bold" text-anchor="start" style="fill:#00766e;letter-spacing:0px">d</text>
+<text x="396" y="369" font-size="23" class="bold" text-anchor="start" style="fill:#10162e;letter-spacing:0px">Add direction d.</text>
+<text x="396" y="403" font-size="23" class="" text-anchor="start" style="fill:#253152;letter-spacing:0px">Restore the length.</text>
+<text x="756" y="162" font-size="22" class="" text-anchor="start" style="fill:#253152;letter-spacing:0px">Layer 9</text>
+<path d="M857 155L955 155" fill="none" stroke="#253152" stroke-width="2.4" />
+<g transform="translate(955 155) rotate(0.00)" >
+<path d="M1 0 -13 -7 -10 0 -13 7Z" fill="#253152" />
+</g>
+<g transform="translate(875 141)" >
+<path d="M0 0 12 -6V28L0 34Z" fill="#86a2ca" />
+</g>
+<g transform="translate(893 141)" >
+<path d="M0 0 12 -6V28L0 34Z" fill="#86a2ca" />
+</g>
+<g transform="translate(911 141)" >
+<path d="M0 0 12 -6V28L0 34Z" fill="#86a2ca" />
+</g>
+<text x="964" y="162" font-size="24" class="bold" text-anchor="start" style="fill:#bf392d;letter-spacing:0px">red</text>
+<text x="756" y="227" font-size="22" class="" text-anchor="start" style="fill:#253152;letter-spacing:0px">Layer 18</text>
+<path d="M857 220L955 220" fill="none" stroke="#253152" stroke-width="2.4" />
+<g transform="translate(955 220) rotate(0.00)" >
+<path d="M1 0 -13 -7 -10 0 -13 7Z" fill="#253152" />
+</g>
+<g transform="translate(875 206)" >
+<path d="M0 0 12 -6V28L0 34Z" fill="#86a2ca" />
+</g>
+<g transform="translate(893 206)" >
+<path d="M0 0 12 -6V28L0 34Z" fill="#86a2ca" />
+</g>
+<g transform="translate(911 206)" >
+<path d="M0 0 12 -6V28L0 34Z" fill="#86a2ca" />
+</g>
+<text x="964" y="227" font-size="24" class="bold" text-anchor="start" style="fill:#bf392d;letter-spacing:0px">red</text>
+<text x="756" y="292" font-size="22" class="" text-anchor="start" style="fill:#253152;letter-spacing:0px">Layer 27</text>
+<path d="M857 285L955 285" fill="none" stroke="#253152" stroke-width="2.4" />
+<g transform="translate(955 285) rotate(0.00)" >
+<path d="M1 0 -13 -7 -10 0 -13 7Z" fill="#253152" />
+</g>
+<g transform="translate(875 271)" >
+<path d="M0 0 12 -6V28L0 34Z" fill="#359e91" />
+</g>
+<g transform="translate(893 271)" >
+<path d="M0 0 12 -6V28L0 34Z" fill="#359e91" />
+</g>
+<g transform="translate(911 271)" >
+<path d="M0 0 12 -6V28L0 34Z" fill="#359e91" />
+</g>
+<text x="964" y="292" font-size="24" class="bold" text-anchor="start" style="fill:#2d59c8;letter-spacing:0px">blue</text>
+<text x="756" y="369" font-size="23" class="bold" text-anchor="start" style="fill:#10162e;letter-spacing:0px">Same boat prompt.</text>
+<text x="756" y="403" font-size="23" class="" text-anchor="start" style="fill:#253152;letter-spacing:0px">Different receivers.</text>
+
+</svg>

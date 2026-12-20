@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORIGAMI · Workbench</title>
+<link rel="icon" href="data:,">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<!--BRAND-->
+<header><div class="wrap bar">
+  <div class="brand"><svg aria-hidden="true" class="badge"><use href="#badge"/></svg><svg class="wordmark" role="img" aria-label="ORIGAMI"><use href="#wordmark"/></svg><span>Workbench</span></div>
+  <nav aria-label="Workbench">
+    <button id="lab"><svg class="icon" aria-hidden="true"><use href="#i-pulse"/></svg> Direction lab</button>
+    <button id="reader"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg> Passage reader</button>
+    <button id="proof"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg> Evidence</button>
+  </nav>
+  <div class="utilities"><button id="theme" aria-label="Use light theme" title="Use light theme"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg></button><button id="guide"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg> Quick guide</button></div>
+</div></header>
+<main>
+  <div class="sky">
+    <div class="wrap heading">
+      <svg class="scene" aria-hidden="true" viewBox="0 0 820 212"><use href="#horizon"/></svg>
+      <div class="intro"><h1 id="title">Direction lab</h1><p id="subtitle"></p></div>
+      <div id="controls">
+        <div class="switch" role="group" aria-label="Run mode"><button id="recorded">Recorded</button><button id="live">Live</button></div>
+        <div class="pick"><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg><select aria-label="Checkpoint" id="model"></select></div>
+      </div>
+    </div>
+  </div>
+<div class="wrap desk">
+<div id="workspace">
+<section class="input">
+<div class="row panelHead"><h2><svg class="icon" aria-hidden="true"><use href="#i-stack"/></svg><span id="inputTitle"></span></h2><select aria-label="Example" id="preset"></select></div>
+<form id="form" autocomplete="off">
+<div id="fields"></div>
+<div id="buttons" class="row"><button class="primary" id="submit"></button><button type="button" id="python"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg> View Python</button></div>
+</form>
+<div id="hint"></div>
+<div role="status" id="status"></div>
+<div id="bridge" hidden><svg class="friend" aria-hidden="true"><use href="#alien"/></svg><span id="lesson"></span><button type="button" class="link" id="cross"></button></div>
+</section>
+<section id="result" aria-label="Measurements"></section>
+</div>
+<div id="evidence" hidden>
+<section><h2><svg class="icon" aria-hidden="true"><use href="#i-pulse"/></svg> Did the edit hold?</h2>
+<p>On SmolLM3, we taught a color direction with three pairs. We tried it on a fourth object, the boat. Only one of the tested layers changed the top token at strength 0.5.</p>
+<div id="checks"></div>
+<p>Restored means every unedited score matched after the intervention. The boat is still red, even when the model says blue.</p>
+<button id="revisit" class="link">Explore the recorded sweep <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></section>
+<section><h2><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg> Does the reader beat simpler methods?</h2>
+<p>On this sample, cosine gets the most exact matches. The native draft gets the best word overlap.</p>
+<table><caption>Multiword answers · 70 questions × 5 models</caption>
+<thead><tr><th>Method</th><th>Exact</th><th>Token F1</th></tr></thead>
+<tbody><tr><td>Native draft</td><td>140 / 350</td><td>57.2%</td></tr><tr><td>Cosine</td><td>146 / 350</td><td>56.4%</td></tr><tr><td>Relational</td><td>142 / 350</td><td>53.9%</td></tr></tbody></table>
+<p>Earlier paired study on 35 SQuAD 2.0 development articles. The two span readers used a separately fitted profile. See docs/EVIDENCE.md for uncertainty and follow-up results.</p></section></div>
+<footer>
+<div class="usage"><svg class="icon" aria-hidden="true"><use href="#i-signal"/></svg><span id="cost"></span></div>
+<div class="row"><button id="unload" hidden>Unload model</button><button id="save"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg> Export JSON</button></div>
+</footer>
+<div class="signature"><span id="version"></span><span id="machine"></span></div>
+</div>
+</main>
+<dialog id="modal" aria-labelledby="dialogTitle"><div class="row"><h2 id="dialogTitle"></h2><button id="close" aria-label="Close">×</button></div>
+<div id="help"><div id="offline" hidden><p>This file replays recordings. To measure your own prompts, start the local server from a terminal with your model backend installed.</p><pre>origami ui</pre><p>Choose Live in the new browser tab, pick a cached checkpoint and press Run locally.</p></div><h3>Two experiments, one frozen model</h3>
+<p>Which part of an answer can we trust? Direction lab tests whether changing one internal signal moves the next token. Passage reader checks how the unedited model’s draft compares with the words in a source. A change shows influence. A quote shows provenance. Either can still be wrong.</p>
+<h3>Start with a little mischief</h3><p>Use Color shift. Keep strength at 0.5 and compare the three layers. The remaining layers decide whether a nudge survives to the output. The direction comes from the average change across the paired examples. No weights change.</p>
+<h3>Reading the chart</h3>
+<p>Select a layer, click the plot, move the slider or play a sweep. Playback steps through the nine measurements and returns to your starting value. It costs zero extra model calls. Use the arrow keys on the slider for one step at a time.</p><p>Each dot or square is a measured next-token probability over the full vocabulary. We track the original top token and the other token with the highest peak. A third token can win. Whitespace is shown as ␣ or escaped text. Strength is the size of the nudge relative to the activation norm.</p>
+<h3>Passage reader</h3><p>Select a policy in the table to see its exact quote. All four policies use the same unedited generation. Try Boat color, then Missing evidence. The reader starts a fresh generation with no steering. Preserve means a reader kept the draft. Even unanimous readers can pick the wrong subject. An exact quote can still answer the wrong question.</p>
+<h3>Bring your own checkpoint</h3>
+<p>For a local dense Llama, Qwen2, Qwen3 or Mistral checkpoint, use a standalone Transformers safetensors folder. GGUF and adapter-only folders are unsupported. In the extracted repository, activate your environment and run</p>
+<pre>python -m pip install '.[hf]'
+origami model list
+origami model info "/path/to/checkpoint"
+origami ui --model "/path/to/checkpoint"</pre>
+<p>Use the apple extra for supported MLX SmolLM3 and LFM3 weights. The last command opens Live with Custom checkpoint selected. Run locally discovers your model’s layers. No automatic downloads. With an alias already cached, use <code>origami ui</code> and select it in Live.</p>
+<p>A flat winner can hide a probability shift. If a change pushes the wrong way, preserve the baseline and try swapping the order of the prompt examples. Neither view updates weights.</p>
+<p>Recorded mode replays shipped observations. Live mode measures your inputs. Exported JSON includes your inputs and outputs. Close the server with Ctrl+C in your terminal.</p></div>
+<div id="snippet"><pre id="code"></pre><button id="copy">Copy Python</button><p id="codeTip"></p></div>
+</dialog>
+<script>/*SCRIPT*/</script>
+</body>
+</html>

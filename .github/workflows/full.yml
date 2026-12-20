@@ -1,0 +1,31 @@
+name: full regression
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  full:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install build
+      - run: python -m build --sdist
+      - run: |
+          tar -xzf dist/*.tar.gz
+          cd origami_local-*
+          python -m pip install '.[full-test]'
+          HF_HUB_OFFLINE=1 python -m pytest -q tests
+  portable:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        transformers: ["4.57.3", "5.27.1"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install '.[hf,test]' 'transformers==${{ matrix.transformers }}'
+      - run: HF_HUB_OFFLINE=1 python -m pytest -q tests/test_portable*.py tests/test_agent.py tests/test_acceptance.py

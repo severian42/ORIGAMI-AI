@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="570" height="680" viewBox="0 0 570 680" role="img" aria-labelledby="title desc">
+<title id="title">Three places to make a change</title>
+<desc id="desc">Conceptual comparison. Retrieval adds input context, LoRA learns low-rank parameter updates and the ORIGAMI intervention shown here changes a single activation between frozen blocks.</desc>
+<defs>
+
+<style>
+text {font-family:Arial,Helvetica,sans-serif;fill:#f8f6ea}
+.mono {font-family:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+.bold {font-weight:700}
+
+@media (prefers-reduced-motion: reduce) { * {animation:none !important} }
+</style>
+</defs>
+<rect x="0" y="0" width="570" height="680" rx="24" fill="#111831" />
+<text x="29" y="49" font-size="29" class="bold" text-anchor="start" style="fill:#78f3d2;letter-spacing:0px">Retrieval</text>
+<text x="29" y="83" font-size="21" class="" text-anchor="start" style="fill:#fcf9ed;letter-spacing:0px">Supply evidence in the prompt.</text>
+<g transform="translate(34 171) scale(0.82)" >
+<path d="M60 0H520" fill="none" stroke="#6986a9" stroke-width="2.5" />
+<path d="M439 0L501 0" fill="none" stroke="#8ea3ca" stroke-width="2" />
+<g transform="translate(501 0) rotate(0.00)" >
+<path d="M1 0 -13 -7 -10 0 -13 7Z" fill="#8ea3ca" />
+</g>
+<rect x="-1" y="-41" width="54" height="60" rx="5" fill="#78f3d2" stroke="#111831" stroke-width="3"/>
+<path d="M34 -39h17v17Z" fill="#9aacc6" />
+<path d="M9 -20h18M9 -11h32M9 -2h28" fill="none" stroke="#10162e" stroke-width="3" />
+<rect x="11" y="-34" width="54" height="60" rx="5" fill="#78f3d2" stroke="#111831" stroke-width="3"/>
+<path d="M46 -32h17v17Z" fill="#9aacc6" />
+<path d="M21 -13h18M21 -4h32M21 5h28" fill="none" stroke="#10162e" stroke-width="3" />
+<rect x="23" y="-27" width="54" height="60" rx="5" fill="#f9f7ed" stroke="#111831" stroke-width="3"/>
+<path d="M58 -25h17v17Z" fill="#9aacc6" />
+<path d="M33 -6h18M33 3h32M33 12h28" fill="none" stroke="#10162e" stroke-width="3" />
+<path d="M87 0L148 0" fill="none" stroke="#78f3d2" stroke-width="3" />
+<g transform="translate(148 0) rotate(0.00)" >
+<path d="M1 0 -13 -7 -10 0 -13 7Z" fill="#78f3d2" />
+</g>
+<g transform="translate(155 0)" >
+<path d="M0 -29 31 -16 31 36 0 23Z" fill="#6a87b7" />
+<path d="M0 -29 10 -35 41 -22 31 -16Z" fill="#d0e2ff" />
+<path d="M31 -16 41 -22 41 30 31 36Z" fill="#3a507d" />
+</g>
+<g transform="translate(200 0)" >
+<path d="M0 -29 31 -16 31 36 0 23Z" fill="#6a87b7" />
+<path d="M0 -29 10 -35 41 -22 31 -16Z" fill="#d0e2ff" />
+<path d="M31 -16 41 -22 41 30 31 36Z" fill="#3a507d" />
+</g>
+<g transform="translate(245 0)" >
+<path d="M0 -29 31 -16 31 36 0 23Z" fill="#6a87b7" />
+<path d="M0 -29 10 -35 41 -22 31 -16Z" fill="#d0e2ff" />
+<path d="M31 -16 41 -22 41 30 31 36Z" fill="#3a507d" />
+</g>
+<g transform="translate(352 0)" >
+<path d="M0 -29 31 -16 31 36 0 23Z" fill="#6a87b7" />
+<path d="M0 -29 10 -35 41 -22 31 -16Z" fill="#d0e2ff" />
+<path d="M31 -16 41 -22 41 30 31 36Z" fill="#3a507d" />
+</g>
+<g transform="translate(397 0)" >
+<path d="M0 -29 31 -16 31 36 0 23Z" fill="#6a87b7" />
+<path d="M0 -29 10 -35 41 -22 31 -16Z" fill="#d0e2ff" />
+<path d="M31 -16 41 -22 41 30 31 36Z" fill="#3a507d" />
+</g>
+<rect x="508" y="-25" width="78" height="50" rx="10" fill="#202b48" stroke="#93aaca" stroke-width="2"/>
+<path d="M522 -8H571M522 2H555M522 12H561" fill="none" stroke="#ccdaef" stroke-width="3" />
+</g>
+<path d="M26 230H544" fill="none" stroke="#32405d" stroke-width="2" />
+<text x="29" y="269" font-size="29" class="bold" text-anchor="start" style="fill:#d1afff;letter-spacing:0px">LoRA</text>
+<text x="29" y="303" font-size="21" class="" text-anchor="start" style="fill:#fcf9ed;letter-spacing:0px">Learn a low-rank weight update.</text>
+<g transform="translate(34 391) scale(0.82)" >
+<path d="M60 0H520" fill="none" stroke="#6986a9" stroke-width="2.5" />
+<path d="M439 0L501 0" fill="none" stroke="#8ea3ca" stroke-width="2" />
+<g transform="translate(501 0) rotate(0.00)" >
+<path d="M1 0 -13 -7 -10 0 -13 7Z" fill="#8ea3ca" />
+</g>
+<rect x="23" y="-28" width="54" height="60" rx="5" fill="#f9f7ed" stroke="#111831" stroke-width="3"/>
+<path d="M58 -26h17v17Z" fill="#9aacc6" />
+<path d="M33 -7h18M33 2h32M33 11h28" fill="none" stroke="#10162e" stroke-width="3" />
+<g transform="translate(155 0)" >
+<path d="M0 -29 31 -16 31 36 0 23Z" fill="#6a87b7" />
+<path d="M0 -29 10 -35 41 -22 31 -16Z" fill="#d0e2ff" />
+<path d="M31 -16 41 -22 41 30 31 36Z" fill="#3a507d" />
+</g>
+<g transform="translate(200 0)" >
+<path d="M0 -29 31 -16 31 36 0 23Z" fill="#6a87b7" />
+<path d="M0 -29 10 -35 41 -22 31 -16Z" fill="#d0e2ff" />
+<path d="M31 -16 41 -22 41 30 31 36Z" fill="#3a507d" />
+</g>
+<g transform="translate(245 0)" >
+<path d="M0 -29 31 -16 31 36 0 23Z" fill="#6a87b7" />
+<path d="M0 -29 10 -35 41 -22 31 -16Z" fill="#d0e2ff" />
+<path d="M31 -16 41 -22 41 30 31 36Z" fill="#3a507d" />
+</g>
+<g transform="translate(352 0)" >
+<path d="M0 -29 31 -16 31 36 0 23Z" fill="#6a87b7" />
+<path d="M0 -29 10 -35 41 -22 31 -16Z" fill="#d0e2ff" />
+<path d="M31 -16 41 -22 41 30 31 36Z" fill="#3a507d" />
+</g>
+<g transform="translate(397 0)" >
+<path d="M0 -29 31 -16 31 36 0 23Z" fill="#6a87b7" />
+<path d="M0 -29 10 -35 41 -22 31 -16Z" fill="#d0e2ff" />
+<path d="M31 -16 41 -22 41 30 31 36Z" fill="#3a507d" />
+</g>
+<path d="M135 0V-44H239V-24M322 0V-44H435V-25" fill="none" stroke="#d1afff" stroke-width="2.5" />
+<rect x="168" y="-57" width="44" height="25" rx="4" fill="#d1afff" />
+<path d="M181 -44h18m-9 -8v16" fill="none" stroke="#10162e" stroke-width="2.8" />
+<rect x="358" y="-57" width="44" height="25" rx="4" fill="#d1afff" />
+<path d="M371 -44h18m-9 -8v16" fill="none" stroke="#10162e" stroke-width="2.8" />
+<circle cx="239" cy="-24" r="5" fill="#d1afff" />
+<circle cx="435" cy="-25" r="5" fill="#d1afff" />
+<rect x="508" y="-25" width="78" height="50" rx="10" fill="#202b48" stroke="#93aaca" stroke-width="2"/>
+<path d="M522 -8H571M522 2H555M522 12H561" fill="none" stroke="#ccdaef" stroke-width="3" />
+</g>
+<path d="M26 450H544" fill="none" stroke="#32405d" stroke-width="2" />
+<text x="29" y="489" font-size="29" class="bold" text-anchor="start" style="fill:#ffab83;letter-spacing:0px">ORIGAMI</text>
+<text x="29" y="523" font-size="21" class="" text-anchor="start" style="fill:#fcf9ed;letter-spacing:0px">Edit a state for one forward pass.</text>
+<g transform="translate(34 611) scale(0.82)" >
+<path d="M60 0H520" fill="none" stroke="#6986a9" stroke-width="2.5" />
+<path d="M439 0L501 0" fill="none" stroke="#8ea3ca" stroke-width="2" />
+<g transform="translate(501 0) rotate(0.00)" >
+<path d="M1 0 -13 -7 -10 0 -13 7Z" fill="#8ea3ca" />
+</g>
+<rect x="23" y="-28" width="54" height="60" rx="5" fill="#f9f7ed" stroke="#111831" stroke-width="3"/>
+<path d="M58 -26h17v17Z" fill="#9aacc6" />
+<path d="M33 -7h18M33 2h32M33 11h28" fill="none" stroke="#10162e" stroke-width="3" />
+<g transform="translate(155 0)" >
+<path d="M0 -29 31 -16 31 36 0 23Z" fill="#6a87b7" />
+<path d="M0 -29 10 -35 41 -22 31 -16Z" fill="#d0e2ff" />
+<path d="M31 -16 41 -22 41 30 31 36Z" fill="#3a507d" />
+</g>
+<g transform="translate(200 0)" >
+<path d="M0 -29 31 -16 31 36 0 23Z" fill="#6a87b7" />
+<path d="M0 -29 10 -35 41 -22 31 -16Z" fill="#d0e2ff" />
+<path d="M31 -16 41 -22 41 30 31 36Z" fill="#3a507d" />
+</g>
+<g transform="translate(245 0)" >
+<path d="M0 -29 31 -16 31 36 0 23Z" fill="#6a87b7" />
+<path d="M0 -29 10 -35 41 -22 31 -16Z" fill="#d0e2ff" />
+<path d="M31 -16 41 -22 41 30 31 36Z" fill="#3a507d" />
+</g>
+<g transform="translate(352 0)" >
+<path d="M0 -29 31 -16 31 36 0 23Z" fill="#6a87b7" />
+<path d="M0 -29 10 -35 41 -22 31 -16Z" fill="#d0e2ff" />
+<path d="M31 -16 41 -22 41 30 31 36Z" fill="#3a507d" />
+</g>
+<g transform="translate(397 0)" >
+<path d="M0 -29 31 -16 31 36 0 23Z" fill="#6a87b7" />
+<path d="M0 -29 10 -35 41 -22 31 -16Z" fill="#d0e2ff" />
+<path d="M31 -16 41 -22 41 30 31 36Z" fill="#3a507d" />
+</g>
+<circle cx="318" cy="0" r="28" fill="#452f4a" stroke="#fa8263" stroke-width="1.5"/>
+<circle cx="318" cy="0" r="36" fill="none" stroke="#f6a284" stroke-width="2" stroke-dasharray="2 6"/>
+<path d="M305 9L334 -11" fill="none" stroke="#ffba83" stroke-width="4" />
+<g transform="translate(334 -11) rotate(-34.59)" >
+<path d="M1 0 -13 -7 -10 0 -13 7Z" fill="#ffba83" />
+</g>
+<path d="M288 48H348" fill="none" stroke="#ffab83" stroke-width="2" />
+<circle cx="317" cy="48" r="5" fill="#ffab83" />
+<rect x="508" y="-25" width="78" height="50" rx="10" fill="#202b48" stroke="#93aaca" stroke-width="2"/>
+<path d="M522 -8H571M522 2H555M522 12H561" fill="none" stroke="#ccdaef" stroke-width="3" />
+</g>
+
+</svg>

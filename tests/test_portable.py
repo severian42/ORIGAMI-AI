@@ -1,0 +1,166 @@
+"""Offline acceptance for the public portable session and its CLI."""
+
+import json
+import numpy as np
+import pytest
+from origami import from_pretrained, Transform
+from origami.portable import Session
+from origami.cli import main
+
+
+class Receiver:
+    depth, width, context = 8, 4, 32
+    fingerprint, device, dtype, kind = "fixed", "cpu", "float", "synthetic"
+    tokens = ["A", "B", "C", "D", "P", "Q", "correct", "wrong", "same", "harm"]
+
+    def encode(self, s):
+        return [self.tokens.index(k) for k in s.split()]
+
+    def decode(self, ids):
+        return " ".join(self.tokens[k] for k in ids)
+
+    def run(self, ids, depths, edit, steps):
+        h = np.eye(4)[ids[0] % 4]
+        states = {d: np.stack([h, h]) for d in depths}
+        z = np.zeros(len(self.tokens))
+        z[7] = 1.0
+        if edit is not None:
+            assert np.linalg.norm(edit[1]) <= 0.80001
+            if ids[0] != 4 or (edit[1][1] > 0.18 and getattr(self, "sensitive", False)):
+                z[6] = 6.0 * edit[1][1]
+            self.touched = True
+        elif getattr(self, "leaks", False) and getattr(self, "touched", False):
+            z[7] = 0.9
+        return states, z, [int(z.argmax())] * steps
+
+
+def test_inverse_and_path():
+    m = Session(Receiver())
+    ab = m.learn([("A", "B")], protect=[("C", "D")])
+    bc = m.learn([("B", "C")])
+    assert m.rank("A", ["C", "B"], relation=ab).answer == "B"
+    assert m.rank("A", ["C", "B"]).answer is None
+    endpoint = m.reconstruct("A", [ab, bc], also=[("B", bc)])
+    assert endpoint.support == (2, 2, 2)
+    assert m.match(endpoint, ["B", "C", "D"]).answer == "C"
+    assert m.match(m.reconstruct("B", ab.reverse()), ["A", "C"]).answer == "A"
+    with pytest.raises(ValueError, match="inward"):
+        m.reconstruct("B", ab)
+    with pytest.raises(ValueError, match="Inconsistent"):
+        m.reconstruct("A", ab, also=[("B", bc)])
+    with pytest.raises(ValueError, match="conflicts"):
+        m.learn([("A", "B")], protect=[("A", "B")])
+    assert m.generate("A", target=m.reconstruct("A", ab), max_new_tokens=1) == "correct"
+    assert m.generate("A", max_new_tokens=1) == "wrong"
+    assert m.measure("A", "B")["last"] == [0.0, 0.0, 0.0]
+
+
+def test_control_restores_both_outcomes():
+    m = Session(Receiver())
+    ab = m.learn([("A", "B")])
+    check = [("Q", " correct", " wrong")]
+    ok = m.select(ab, check, protected=["P"])
+    assert ok.action == "intervene" and ok.strength == 0.3 and ok.reads == 8
+    assert m.generate("A", plan=ok, max_new_tokens=1) == "correct"
+    count = m.work["edits"]
+    assert m.generate("P", plan=ok, max_new_tokens=1) == "wrong"
+    assert m.work["edits"] == count
+    auto = m.select(ab, check, protected=["P"], layer="auto")
+    assert auto.action == "intervene" and auto.layer == 4 and auto.reads == 12
+    assert m.audit("A", ab)["restored"]
+    assert m.select(ab, check, protected=["P"], strengths=[0.15]).action == "preserve"
+    assert (
+        m.select(ab, check, protected=["P"], goal="margin", strengths=[0.15]).action
+        == "intervene"
+    )
+    m._backend.sensitive = True
+    rejected = m.select(ab, check, protected=["P"])
+    assert rejected.action == "preserve" and rejected.trials[-1]["protected_flips"] == 1
+    assert m.generate("A", plan=rejected, max_new_tokens=1) == "wrong"
+    m._backend.touched = False
+    m._backend.leaks = True
+    with pytest.raises(RuntimeError, match="Restore"):
+        m.select(ab, check, protected=["P"])
+    with pytest.raises(RuntimeError, match="closed"):
+        m.generate("A")
+
+
+def test_scope_and_transport(tmp_path):
+    m = Session(Receiver())
+    ab = m.learn([("A", "B")])
+    f = tmp_path / "test.origami"
+    ab.save(f)
+    assert ab == Transform.load(f)
+    assert not ab.vectors.flags.writeable
+    with pytest.raises(FileExistsError):
+        ab.save(f)
+    f.write_bytes(f.read_bytes() + b"!")
+    with pytest.raises(ValueError):
+        Transform.load(f)
+    other = Receiver()
+    other.fingerprint = "different"
+    n = Session(other)
+    with pytest.raises(ValueError):
+        n.audit("A", ab)
+    with pytest.raises(ValueError):
+        n.generate("A", target=m.reconstruct("A", ab))
+    plan = m.select(ab, [("Q", " correct", " wrong")], protected=["P"])
+    with pytest.raises(ValueError):
+        n.generate("A", plan=plan)
+    assert n.work["prefills"] == 0
+
+
+@pytest.mark.parametrize("value", [1.0, -0.82, True, "foo", float("nan"), float("inf")])
+def test_fail_before_model_call(value):
+    m = Session(Receiver())
+    with pytest.raises(ValueError):
+        m.generate("A", strength=value)
+    assert m.work["prefills"] == 0
+
+
+def test_invalid_probes_and_budget():
+    m = Session(Receiver())
+    r = m.learn([("A", "B")])
+    for checks in [
+        [],
+        [("Q", " correct correct", " wrong")],
+        [("Q", " correct", " correct")],
+        [("P", " correct", " wrong")],
+    ]:
+        with pytest.raises(ValueError):
+            m.select(r, checks, protected=["P"])
+    with pytest.raises(ValueError):
+        m.generate("Q", max_new_tokens=32)
+    with pytest.raises(ValueError):
+        m.rank("Q", ["A", "A"])
+    with pytest.raises(ValueError):
+        m.generate("A", relation=r, layer=0)
+    with pytest.raises(ValueError):
+        m.learn([])
+    assert m.work["prefills"] == 2
+
+
+def test_cli(capsys, tmp_path, monkeypatch):
+    main(["model", "list"])
+    assert "qwen3" in json.loads(capsys.readouterr().out)["hf"]
+    monkeypatch.setattr(
+        "origami.portable.cli.from_pretrained", lambda *args, **kw: Session(Receiver())
+    )
+    path = tmp_path / "edit.origami"
+    src = tmp_path / "pairs.json"
+    src.write_text(json.dumps(dict(pairs=[["A", "B"]])))
+    main(["model", "learn", "fake", str(src), str(path)])
+    assert json.loads(capsys.readouterr().out)["work"]["prefills"] == 2
+    main(["model", "audit", "fake", "A", "--relation", str(path)])
+    assert json.loads(capsys.readouterr().out)["result"]["restored"]
+    assert main(["model", "rank", "fake", "A", "B", "C"]) == 3
+
+
+def test_pack_free(monkeypatch):
+    monkeypatch.delenv("ORIGAMI_PROFILE_DIR", raising=False)
+    from origami.intrinsic.native import Native
+
+    with pytest.raises(FileNotFoundError, match="ORIGAMI_PROFILE_DIR"):
+        Native("smol")
+    with pytest.raises(ValueError):
+        from_pretrained("fake", download="false")

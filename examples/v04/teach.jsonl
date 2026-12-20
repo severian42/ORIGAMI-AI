@@ -1,0 +1,8 @@
+{"id": "teach-0-0", "group": "teach-0", "skill": "handoffs", "prompt": "June has the key. Miles has the coin. June and Miles kept their parcels. What does June hold now?", "choices": ["coin", "key"], "answer": "key"}
+{"id": "teach-0-1", "group": "teach-0", "skill": "handoffs", "prompt": "June has the key. Miles has the coin. June and Miles traded belongings. What does June hold now?", "choices": ["coin", "key"], "answer": "coin"}
+{"id": "teach-1-0", "group": "teach-1", "skill": "handoffs", "prompt": "Liam has the lamp. Cora has the hat. Liam and Cora kept their parcels. What does Liam hold now?", "choices": ["lamp", "hat"], "answer": "lamp"}
+{"id": "teach-1-1", "group": "teach-1", "skill": "handoffs", "prompt": "Liam has the lamp. Cora has the hat. Liam and Cora traded belongings. What does Liam hold now?", "choices": ["lamp", "hat"], "answer": "hat"}
+{"id": "teach-2-0", "group": "teach-2", "skill": "handoffs", "prompt": "Emma has the ball. Alex has the card. Emma and Alex kept their parcels. What does Emma hold now?", "choices": ["card", "ball"], "answer": "ball"}
+{"id": "teach-2-1", "group": "teach-2", "skill": "handoffs", "prompt": "Emma has the ball. Alex has the card. Emma and Alex traded belongings. What does Emma hold now?", "choices": ["card", "ball"], "answer": "card"}
+{"id": "teach-3-0", "group": "teach-3", "skill": "handoffs", "prompt": "Hugh has the map. Bex has the pen. Hugh and Bex kept their parcels. What does Hugh hold now?", "choices": ["map", "pen"], "answer": "map"}
+{"id": "teach-3-1", "group": "teach-3", "skill": "handoffs", "prompt": "Hugh has the map. Bex has the pen. Hugh and Bex traded belongings. What does Hugh hold now?", "choices": ["map", "pen"], "answer": "pen"}

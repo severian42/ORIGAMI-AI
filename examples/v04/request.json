@@ -1,0 +1,8 @@
+{
+  "skill": "handoffs",
+  "prompt": "Zoe has the cup. Tim has the ring. Zoe and Tim kept their parcels. What does Zoe hold now?",
+  "choices": [
+    "ring",
+    "cup"
+  ]
+}

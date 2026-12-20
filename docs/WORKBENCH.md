@@ -1,0 +1,51 @@
+# A tour of the workbench
+
+From the [base install](../README.md), run **origami ui**. A browser opens on a randomly chosen loopback port. Use **origami ui --no-browser --port 8765** to open the printed address yourself. Stop the server with Ctrl+C. Export a shareable replay with **origami ui --export demo.html**. Choose a new filename. It embeds only the bundled demos, never the live session. Open it directly in a modern browser.
+
+**Recorded** lets you try all five checkpoints offline. **Live** runs a checkpoint on your machine. Switch between the night and paper themes with the sun or moon button. Decorative motion respects reduced motion preferences. The sweep only plays when you start it.
+
+## Follow one change
+
+1. In Direction lab choose Recorded, SmolLM3 and Color shift. The pairs vary the color while keeping each object fixed. The probe has a different object.
+2. On layer 27, move strength from 0.2 to 0.3. Press **Play sweep** to step through all nine measurements and return to your starting point. Click the chart or use the slider’s arrow keys to stop and inspect a step. Circles track the original winner. Squares track the strongest alternative across the sweep. The cards always show the actual winners, even if a third token takes the lead. Open **Inspect exact tokens** to see whitespace, IDs and probabilities. Try layer 9 at 0.5. The same examples give a different direction at each layer.
+3. Click **Check the source** to open Boat color. This starts a separate unedited check. In Live, press Run locally again. The first edit never enters this prompt. On the recorded SmolLM3 run, the draft and all four readers answer red. Click **Try the direction** to return.
+4. Compare with SmolLM2. Even a space can win. JSON contains token IDs, exact decoded strings, full-precision probabilities, input text and model work. View Python reproduces the procedure on your local checkpoint. Exact values can depend on the snapshot, numerical precision and backend.
+5. Switch to Passage reader. Train schedule has a real answer in the passage. Missing evidence has none. Select a reader in the table to highlight its quote and inspect its offsets. The protected reader is selected first. An abstention leaves the passage unmarked. Preserve means the reader retained the answer. Agreement across all four readers can reflect a shared mistake. Check that the quote belongs to the subject of your question. The model draft is included even when a reader changes it. Each ranker sees the same draft. View Python shows the shared compare_readers call. [How source spans are chosen](READOUT.md)
+
+## Bring a checkpoint
+
+Use a trusted, compatible local folder with the appropriate [backend](PORTABLE.md). For example, install the HF extra and run **origami ui --model /path/to/checkpoint**. Live opens with Custom checkpoint selected. Press Run locally. The model details below the buttons show the detected backend, device, depth and layers. Alternatively, the following explicitly fetches a small public model once. Check its license and available space first.
+
+~~~sh
+python -m pip install '.[hf]'
+origami model info smollm2 --download
+origami ui
+~~~
+
+Select SmolLM2 in Live. Paste one to six distinct pairs and a separate probe. Try the smallest change you can express. Keep a second set of probes where the answer must stay put. Change one thing at a time. Use [select and a plan](PORTABLE.md) to evaluate an intervention on independent calibration examples before generating with it.
+
+Only Run locally invokes the checkpoint. The browser controls explore already measured results. Switching tabs keeps the current example and results in page memory. Editing a preset labels the working copy Custom inputs. A preset change resets the chosen example. Export before changing models or presets. Reload to clear the page. A live JSON export includes the checkpoint profile, never its folder path. One model is held at a time until unload, replacement or shutdown. No download fallback, checkpoint upload, hosted inference or session database. Keep the server on your own machine. See [data handling](../SECURITY.md).
+
+## Under the hood
+
+For each measured block, take the final prompt position from each pair. Let U normalize a vector to length one. The standard direction and intervention are
+
+~~~text
+d = U(mean over pairs of U(U(after) - U(before)))
+edited = norm(h) * U(h + strength * norm(h) * d)
+~~~
+
+Here h is the original activation at the last prompt position of the new example. The library also supports projecting the average away from protected changes before its final normalization. Near-zero directions are rejected. Learn builds one vector for each sampled depth. In a single sweep only one depth is edited. Normalization preserves length up to floating-point error. The same strength across layers doesn't imply an identical angle or output effect.
+
+[Direction](../src/origami/portable/direction.py) · [Backend write](../src/origami/portable/backend.py) · [Sweep](../src/origami/portable/session.py) · [Workbench recipe](../src/origami/workbench/recipes.py)
+
+The sweep returns the top token at every strength from 0 to 0.8 in increments of 0.1. The chart tracks the initial winner and the other token with the highest peak across the sweep. Probabilities use the whole vocabulary. The lines can sum to less than one, and another token can win. A clean final read tests exact equality of the returned logit values against strength zero using NumPy array equality. A mismatch warrants investigation, including backend nondeterminism. A match cannot prove that unrelated capabilities are safe.
+
+For the recorded three-pair examples, learning takes six prompt reads. Each sweep adds eight edited and two unedited reads. The UI measures three layers for 36 total reads. The reader uses one instrumented generation with extra span calculations and a previously fitted ranking profile. The counters exclude model loading, file hashing, CPU scoring, memory footprint and elapsed time. They are work counts, not latency estimates.
+
+## If something looks odd
+
+- **Live opens setup instructions** · A standalone export is replay-only. Run the installed server.
+- **Missing weights** · Install the matching extra in the same environment as the CLI. Confirm local resolution with **origami model info smollm2** or use a local path. Do not use gated or untrusted files.
+- **No movement** · Check the exact token IDs and the two probability curves in the export. Try a held-out phrasing and compare with a direct prompt change. A flat response is a result.
+- **Input too long** · The UI caps each side at 256 characters, the probe at 512, the passage at 5,000 and the question at 400. Backend token limits also apply.

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="552" height="560" viewBox="0 0 552 560" role="img" aria-labelledby="title desc">
+<title id="title">Measure, turn, read</title>
+<desc id="desc">Schematic. At strength 0.5 the top token changes only at layer 27.</desc>
+<defs>
+
+<style>
+text {font-family:Arial,Helvetica,sans-serif;fill:#f8f6ea}
+.mono {font-family:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+.bold {font-weight:700}
+
+@media (prefers-reduced-motion: reduce) { * {animation:none !important} }
+</style>
+</defs>
+<rect x="0" y="0" width="552" height="560" rx="21" fill="#faf8ef" />
+<path d="M491 0H531Q552 0 552 21V61Z" fill="#dbeddb" />
+<path d="M491 0 552 61 491 61Z" fill="#a5dac0" />
+<path d="M20 186H532M20 374H532" fill="none" stroke="#c5d4d1" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="23" y="54" font-size="21" class="mono bold" text-anchor="start" style="fill:#00766e;letter-spacing:0px">01</text>
+<text x="63" y="54" font-size="28" class="bold" text-anchor="start" style="fill:#10162e;letter-spacing:0px">Measure</text>
+<text x="23" y="241" font-size="21" class="mono bold" text-anchor="start" style="fill:#00766e;letter-spacing:0px">02</text>
+<text x="63" y="241" font-size="28" class="bold" text-anchor="start" style="fill:#10162e;letter-spacing:0px">Turn</text>
+<text x="23" y="428" font-size="21" class="mono bold" text-anchor="start" style="fill:#00766e;letter-spacing:0px">03</text>
+<text x="63" y="428" font-size="28" class="bold" text-anchor="start" style="fill:#10162e;letter-spacing:0px">Read</text>
+<text x="23" y="100" font-size="22" class="" text-anchor="start" style="fill:#10162e;letter-spacing:0px">Keep each object.</text>
+<text x="23" y="132" font-size="22" class="" text-anchor="start" style="fill:#10162e;letter-spacing:0px">Change its color.</text>
+<text x="23" y="287" font-size="22" class="" text-anchor="start" style="fill:#10162e;letter-spacing:0px">Add the direction.</text>
+<text x="23" y="319" font-size="22" class="" text-anchor="start" style="fill:#10162e;letter-spacing:0px">Restore the length.</text>
+<text x="23" y="474" font-size="22" class="" text-anchor="start" style="fill:#10162e;letter-spacing:0px">Same prompt.</text>
+<text x="23" y="506" font-size="22" class="" text-anchor="start" style="fill:#10162e;letter-spacing:0px">Different receivers.</text>
+<text x="259" y="68" font-size="22" class="" text-anchor="start" style="fill:#10162e;letter-spacing:0px">door</text>
+<text x="329" y="68" font-size="22" class="bold" text-anchor="start" style="fill:#bf392d;letter-spacing:0px">red</text>
+<path d="M375 61L422 61" fill="none" stroke="#00766e" stroke-width="3" />
+<g transform="translate(422 61) rotate(0.00)" >
+<path d="M1 0 -13 -7 -10 0 -13 7Z" fill="#00766e" />
+</g>
+<text x="435" y="68" font-size="22" class="bold" text-anchor="start" style="fill:#2d59c8;letter-spacing:0px">blue</text>
+<text x="259" y="106" font-size="22" class="" text-anchor="start" style="fill:#10162e;letter-spacing:0px">car</text>
+<text x="329" y="106" font-size="22" class="bold" text-anchor="start" style="fill:#bf392d;letter-spacing:0px">red</text>
+<path d="M375 99L422 99" fill="none" stroke="#00766e" stroke-width="3" />
+<g transform="translate(422 99) rotate(0.00)" >
+<path d="M1 0 -13 -7 -10 0 -13 7Z" fill="#00766e" />
+</g>
+<text x="435" y="106" font-size="22" class="bold" text-anchor="start" style="fill:#2d59c8;letter-spacing:0px">blue</text>
+<text x="259" y="144" font-size="22" class="" text-anchor="start" style="fill:#10162e;letter-spacing:0px">cup</text>
+<text x="329" y="144" font-size="22" class="bold" text-anchor="start" style="fill:#bf392d;letter-spacing:0px">red</text>
+<path d="M375 137L422 137" fill="none" stroke="#00766e" stroke-width="3" />
+<g transform="translate(422 137) rotate(0.00)" >
+<path d="M1 0 -13 -7 -10 0 -13 7Z" fill="#00766e" />
+</g>
+<text x="435" y="144" font-size="22" class="bold" text-anchor="start" style="fill:#2d59c8;letter-spacing:0px">blue</text>
+<circle cx="344" cy="282" r="72" fill="#eff0e8" stroke="#90a49f" stroke-width="2" stroke-dasharray="5 5"/>
+<path d="M344 282L413 300" fill="none" stroke="#bf392d" stroke-width="4" />
+<g transform="translate(413 300) rotate(14.62)" >
+<path d="M1 0 -13 -7 -10 0 -13 7Z" fill="#bf392d" />
+</g>
+<path d="M421 299L421 264" fill="none" stroke="#00766e" stroke-width="3" stroke-dasharray="5 4"/>
+<g transform="translate(421 264) rotate(-90.00)" >
+<path d="M1 0 -13 -7 -10 0 -13 7Z" fill="#00766e" />
+</g>
+<path d="M344 282L413 264" fill="none" stroke="#2d59c8" stroke-width="4" />
+<g transform="translate(413 264) rotate(-14.62)" >
+<path d="M1 0 -13 -7 -10 0 -13 7Z" fill="#2d59c8" />
+</g>
+<circle cx="344" cy="282" r="5" fill="#10162e" />
+<text x="429" y="263" font-size="21" class="bold" text-anchor="start" style="fill:#2d59c8;letter-spacing:0px">edited</text>
+<text x="429" y="317" font-size="21" class="bold" text-anchor="start" style="fill:#bf392d;letter-spacing:0px">original</text>
+<text x="263" y="428" font-size="22" class="" text-anchor="start" style="fill:#10162e;letter-spacing:0px">Layer 9</text>
+<path d="M363 421L409 421" fill="none" stroke="#10162e" stroke-width="2" />
+<g transform="translate(409 421) rotate(0.00)" >
+<path d="M1 0 -13 -7 -10 0 -13 7Z" fill="#10162e" />
+</g>
+<text x="421" y="428" font-size="23" class="bold" text-anchor="start" style="fill:#bf392d;letter-spacing:0px">red</text>
+<text x="263" y="471" font-size="22" class="" text-anchor="start" style="fill:#10162e;letter-spacing:0px">Layer 18</text>
+<path d="M363 464L409 464" fill="none" stroke="#10162e" stroke-width="2" />
+<g transform="translate(409 464) rotate(0.00)" >
+<path d="M1 0 -13 -7 -10 0 -13 7Z" fill="#10162e" />
+</g>
+<text x="421" y="471" font-size="23" class="bold" text-anchor="start" style="fill:#bf392d;letter-spacing:0px">red</text>
+<text x="263" y="514" font-size="22" class="" text-anchor="start" style="fill:#10162e;letter-spacing:0px">Layer 27</text>
+<path d="M363 507L409 507" fill="none" stroke="#10162e" stroke-width="2" />
+<g transform="translate(409 507) rotate(0.00)" >
+<path d="M1 0 -13 -7 -10 0 -13 7Z" fill="#10162e" />
+</g>
+<text x="421" y="514" font-size="23" class="bold" text-anchor="start" style="fill:#2d59c8;letter-spacing:0px">blue</text>
+
+</svg>

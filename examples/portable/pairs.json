@@ -1,0 +1,8 @@
+{
+  "pairs": [
+    ["The door is painted red. The color of the door is", "The door is painted blue. The color of the door is"],
+    ["The box is painted red. The color of the box is", "The box is painted blue. The color of the box is"],
+    ["The bench is painted red. The color of the bench is", "The bench is painted blue. The color of the bench is"]
+  ],
+  "protect": [["The truck is painted green. The color of the truck is", "The truck is painted yellow. The color of the truck is"]]
+}

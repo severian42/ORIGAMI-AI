@@ -1,0 +1,18 @@
+name: Reproducible problem
+description: Report a package, backend, or verification issue with invented inputs
+body:
+  - type: markdown
+    attributes:
+      value: "Please omit credentials, real prompts, activation data, local paths and evidence bundles."
+  - type: textarea
+    id: versions
+    attributes:
+      label: Package, Python, platform and optional backend versions
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal artificial example and expected versus observed behavior
+    validations:
+      required: true

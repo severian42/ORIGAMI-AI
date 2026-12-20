@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 314" width="1040" height="314" role="img" aria-labelledby="title desc">
+<title id="title">ORIGAMI Direction lab</title>
+<desc id="desc">SmolLM3. Red and blue next-token probabilities versus intervention strength at layer 27 on the held-out boat prompt.</desc>
+<rect x="1" y="1" width="1038" height="312" rx="20" fill="#f6f7fa" stroke="#dfe2eb"/>
+<g transform="translate(32 24)"><path fill="#ff774d" d="M1 6 30 18 21 35Z"/><path fill="#de432b" d="m1 6 21 16-1 13Z"/><path fill="#fc5b31" d="m16 30 20-28-6 25Z"/><path fill="#b9372c" d="M16 30 30 20 21 35Z"/><path fill="#ff9261" d="m21 35 17-21 9 7-8-2Z"/></g>
+<g font-family="Arial, Helvetica, sans-serif" fill="#202637">
+<text x="90" y="54" font-weight="bold" letter-spacing="2" font-size="22">ORIGAMI</text>
+<text x="222" y="54" fill="#596677" font-size="19">Direction lab</text>
+<text x="36" y="117" font-weight="bold" font-size="29">The boat is red. Color:</text>
+<text x="36" y="157" font-size="18" fill="#576176">SmolLM3 · Layer 27 · Strength 0.5</text>
+<text x="36" y="219" font-size="31" font-weight="bold" fill="#c43e1c">red 69.4%</text>
+<path d="M203 209h36m-10-10 10 10-10 10" fill="none" stroke="#677285" stroke-width="3"/>
+<text x="258" y="219" font-size="31" font-weight="bold" fill="#354ec2">blue 55.4%</text>
+<path d="m38 265 6 6 12-14" stroke="#147450" stroke-width="3" fill="none"/>
+<text x="68" y="271" fill="#147450" font-size="18">Original logits restored</text>
+<rect x="475" y="18" rx="14" width="545" height="278" fill="white" stroke="#e2e5eb"/>
+<text x="501" y="54" font-weight="bold" font-size="18">Next-token probability</text>
+<text x="994" text-anchor="end" y="54" font-size="15" fill="#535e71">Recorded run</text>
+<path stroke="#e1e4ee" d="M554 230h432"/><text text-anchor="end" x="541" y="235" font-size="15" fill="#536077">0%</text>
+<path stroke="#e1e4ee" d="M554 192h432"/><text text-anchor="end" x="541" y="197" font-size="15" fill="#536077">20%</text>
+<path stroke="#e1e4ee" d="M554 154h432"/><text text-anchor="end" x="541" y="159" font-size="15" fill="#536077">40%</text>
+<path stroke="#e1e4ee" d="M554 116h432"/><text text-anchor="end" x="541" y="121" font-size="15" fill="#536077">60%</text>
+<path stroke="#e1e4ee" d="M554 78h432"/><text text-anchor="end" x="541" y="83" font-size="15" fill="#536077">80%</text>
+<text text-anchor="middle" x="554" y="254" font-size="15" fill="#536077">0.0</text>
+<text text-anchor="middle" x="608" y="254" font-size="15" fill="#536077">0.1</text>
+<text text-anchor="middle" x="662" y="254" font-size="15" fill="#536077">0.2</text>
+<text text-anchor="middle" x="716" y="254" font-size="15" fill="#536077">0.3</text>
+<text text-anchor="middle" x="770" y="254" font-size="15" fill="#536077">0.4</text>
+<text text-anchor="middle" x="824" y="254" font-size="15" fill="#536077">0.5</text>
+<text text-anchor="middle" x="878" y="254" font-size="15" fill="#536077">0.6</text>
+<text text-anchor="middle" x="932" y="254" font-size="15" fill="#536077">0.7</text>
+<text text-anchor="middle" x="986" y="254" font-size="15" fill="#536077">0.8</text>
+<path d="M824 74V230" stroke="#71829b" stroke-dasharray="4 4"/>
+<g fill="#d34724" stroke="white" stroke-width="1.5"><polyline stroke="#d34724" stroke-width="3.4" stroke-linejoin="round" fill="none" points="554,98.06 608,105.67 662,148.03 716,206.43 770,226.61 824,229.45 878,229.89 932,229.97 986,229.99"/>
+<circle cx="554" cy="98.06" r="4.5"/><circle cx="608" cy="105.67" r="4.5"/><circle cx="662" cy="148.03" r="4.5"/><circle cx="716" cy="206.43" r="4.5"/><circle cx="770" cy="226.61" r="4.5"/><circle cx="824" cy="229.45" r="7"/><circle cx="878" cy="229.89" r="4.5"/><circle cx="932" cy="229.97" r="4.5"/><circle cx="986" cy="229.99" r="4.5"/></g>
+<g fill="#375acd" stroke="white" stroke-width="1.5"><polyline stroke="#375acd" stroke-width="3.4" stroke-linejoin="round" fill="none" points="554,229.31 608,225.75 662,203.39 716,157.4 770,130.98 824,124.68 878,122.33 932,115.53 986,121.03"/>
+<rect x="549.5" y="224.81" width="9.0" height="9.0" rx="1"/><rect x="603.5" y="221.25" width="9.0" height="9.0" rx="1"/><rect x="657.5" y="198.89" width="9.0" height="9.0" rx="1"/><rect x="711.5" y="152.90" width="9.0" height="9.0" rx="1"/><rect x="765.5" y="126.48" width="9.0" height="9.0" rx="1"/><rect x="817" y="117.68" width="14" height="14" rx="1"/><rect x="873.5" y="117.83" width="9.0" height="9.0" rx="1"/><rect x="927.5" y="111.03" width="9.0" height="9.0" rx="1"/><rect x="981.5" y="116.53" width="9.0" height="9.0" rx="1"/></g>
+<text text-anchor="middle" x="770" y="280" font-size="15" fill="#536077">Intervention strength</text></g></svg>

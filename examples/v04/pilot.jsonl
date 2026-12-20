@@ -1,0 +1,9 @@
+{"id": "pilot-0-0", "group": "pilot-0", "skill": "handoffs", "prompt": "Ada has the book. Nora has the bell. Ada and Nora kept their parcels. What does Ada hold now?", "choices": ["bell", "book"], "answer": "book"}
+{"id": "pilot-0-1", "group": "pilot-0", "skill": "handoffs", "prompt": "Ada has the book. Nora has the bell. Ada and Nora traded belongings. What does Ada hold now?", "choices": ["bell", "book"], "answer": "bell"}
+{"id": "pilot-0-2", "group": "pilot-0", "skill": "handoffs", "prompt": "Ada has the book. Nora has the bell. Ada and Nora stayed put. What does Ada hold now?", "choices": ["bell", "book"], "answer": "book"}
+{"id": "pilot-1-0", "group": "pilot-1", "skill": "handoffs", "prompt": "Eric has the drum. Jade has the violin. Eric and Jade kept their parcels. What does Eric hold now?", "choices": ["drum", "violin"], "answer": "drum"}
+{"id": "pilot-1-1", "group": "pilot-1", "skill": "handoffs", "prompt": "Eric has the drum. Jade has the violin. Eric and Jade traded belongings. What does Eric hold now?", "choices": ["drum", "violin"], "answer": "violin"}
+{"id": "pilot-1-2", "group": "pilot-1", "skill": "handoffs", "prompt": "Eric has the drum. Jade has the violin. Eric and Jade stayed put. What does Eric hold now?", "choices": ["drum", "violin"], "answer": "drum"}
+{"id": "pilot-2-0", "group": "pilot-2", "skill": "handoffs", "prompt": "Owen has the star. Alice has the disk. Owen and Alice kept their parcels. What does Owen hold now?", "choices": ["disk", "star"], "answer": "star"}
+{"id": "pilot-2-1", "group": "pilot-2", "skill": "handoffs", "prompt": "Owen has the star. Alice has the disk. Owen and Alice traded belongings. What does Owen hold now?", "choices": ["disk", "star"], "answer": "disk"}
+{"id": "pilot-2-2", "group": "pilot-2", "skill": "handoffs", "prompt": "Owen has the star. Alice has the disk. Owen and Alice stayed put. What does Owen hold now?", "choices": ["disk", "star"], "answer": "star"}

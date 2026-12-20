@@ -1,0 +1,6 @@
+{
+ "place":{"body":"Nora played jazz at Lantern and blues at Cedar. Cedar moved from Dallas to Berlin. Lantern moved to Berlin from Dallas.","q":"Which city now hosts the venue for the jazz concert?","options":["Dallas","Berlin"]},
+ "math":{"body":"Maya had 47 beads. She gave 15 beads to Leo.","q":"How many beads does Maya have left?"},
+ "code":{"code":"def f(word):\n    return word[::-1]","arg":"'bat'"},
+ "track":{"problem":"Three players. At the start: Ana has a blue kite, Bo has a red kite, and Jay has a gold kite.\nFirst, Ana and Bo swap kites. Finally, Jay and Bo swap kites. At the end, Jay has the\nOptions:\n(A) blue kite\n(B) red kite\n(C) gold kite"}
+}

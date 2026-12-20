@@ -1,0 +1,156 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ORIGAMI · Local evidence</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f5ee;color:#182e39;margin:0;font:15px/1.55 system-ui,sans-serif}main{margin:auto;max-width:1050px;padding:36px 20px}header,section{padding:20px;border-radius:16px;margin-bottom:14px;background:white;border:1px solid #d9e2dc}header{background:#112e39;color:white}header small{color:#a2e7ce}h1{font-size:clamp(26px,4vw,42px);letter-spacing:-.04em;margin:6px 0}h2{font-size:19px;margin:0 0 8px;letter-spacing:-.02em}p{margin:8px 0;overflow-wrap:anywhere;white-space:pre-wrap}small{color:#39625c;text-transform:uppercase;letter-spacing:.1em;font-weight:650;font-size:12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.card{background:#eef4f1;border-left:3px solid #00886d;padding:12px;overflow-wrap:anywhere}.card b{display:block;font-size:19px}.scroll,pre{overflow:auto}pre{max-height:360px}table{border-collapse:collapse;width:100%;text-align:right;font-size:14px;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid #e4e8e5;white-space:nowrap;padding:8px}td:first-child,th:first-child{text-align:left}input,canvas{width:100%;display:block;accent-color:#007664}canvas{height:155px}output{font:13px monospace}summary{cursor:pointer;color:#006854}footer{color:#48606d}@media(max-width:600px){main{padding:10px}header,section{padding:14px}.grid{gap:6px}}@media print{section{break-inside:avoid}}
+button,select{border:1px solid #b0c9c2;background:white;padding:9px 12px;border-radius:8px;color:#153a40;font:inherit;max-width:100%;cursor:pointer}button[aria-pressed=true]{background:#135645;color:white}button{margin:4px}.flag{background:#fff0da;border-left:4px solid #b66821;padding:10px;color:#7b3708}.good{color:#006749;font-weight:bold}.bad{color:#9e381a;font-weight:bold}td{max-width:300px;white-space:normal;overflow-wrap:anywhere}header,section,summary{overflow-wrap:anywhere}.card{min-width:0}
+.hint{font-size:13px;color:#48606d}td.numeric{white-space:nowrap;overflow-wrap:normal}.scroll:focus-visible{outline:2px solid #00886d}
+body{background:#f4f6fc;color:#17203b}
+section{border-color:#dce2ee}
+header{position:relative;isolation:isolate;overflow:hidden;padding:24px 28px;background:linear-gradient(110deg,#10162c,#202b53);border:none}
+.reportBrand{display:flex;align-items:center;gap:8px;margin-bottom:18px;color:white}
+.reportHorizon{position:absolute;top:0;right:-11%;width:65%;z-index:-1;mask-image:linear-gradient(90deg,transparent 20%,black 53%)}
+header small{color:#86f3d4}header p{color:#dce6ff;font-size:14px}
+header h1,header p,header small{max-width:65%;display:block}
+h1{line-height:1.13}h2{font-size:20px}small{color:#415378}
+.card{background:#eff4fc;border-color:#20b696;border-radius:5px 10px 10px 5px}
+.card b,output{font-variant-numeric:tabular-nums}
+button,select{border-color:#c2cde0;color:#18264b}
+button[aria-pressed=true]{background:#1e305a}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #396cd6;outline-offset:2px}
+td,th{border-color:#e1e7f2}th{color:#455678}tr:hover{background:#f4f7ff}
+.good,summary{color:#006852}.bad{color:#a83526}
+@media(max-width:720px){
+ header{padding:16px}
+ .reportHorizon{right:-15%;width:min(85%,390px)}
+ .reportBrand{margin-bottom:clamp(15px,7vw,40px)}
+ header h1,header p,header small{max-width:100%}
+ header small{margin-top:6px}
+}
+@media print{
+ body,header{background:white;color:black}header small,header p{color:#1a2442}
+ header h1,header p,header small{max-width:none}
+ .reportBrand,.reportHorizon{display:none}
+ header:before{content:"ORIGAMI";font-weight:bold;letter-spacing:.12em}
+}
+</style>
+<body>
+<!--BRAND-->
+<main id="root"><header>
+<div class="reportBrand"><svg aria-hidden="true" width="36" height="36"><use href="#badge"/></svg>
+<svg role="img" aria-label="ORIGAMI" width="114" height="20"><use href="#wordmark"/></svg></div>
+<svg class="reportHorizon" viewBox="0 0 820 212" aria-hidden="true"><use href="#horizon"/></svg>
+</header></main>
+<script>
+"use strict";
+const d=__DATA__,s=d.summary,t=d.trace,v=s.verification,root=document.getElementById('root'),plots=[];
+const fmt=x=>typeof x==='number'&&!Number.isInteger(x)?Number(x.toPrecision(6)):x;
+function node(p,type,text,cls){const n=document.createElement(type);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;p.append(n);return n}
+function block(title){const a=node(root,'section');node(a,'h2',title);return a}
+function cards(p,entries){const g=node(p,'div',undefined,'grid');for(const [k,x] of entries){const c=node(g,'div',undefined,'card');node(c,'small',k);node(c,'b',x||'Abstain')}}
+function table(p,heads,rows){const wrap=node(p,'div',undefined,'scroll'),a=node(wrap,'table');wrap.tabIndex=0;wrap.setAttribute('aria-label',heads.join(', '));const hint=node(p,'p','Scroll sideways to see every column.','hint');
+function updateHint(){hint.hidden=wrap.scrollWidth<=wrap.clientWidth+1}
+if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(updateHint);observer.observe(wrap);observer.observe(a)}
+else window.addEventListener('resize',updateHint);
+for(const [i,row] of [heads,...rows].entries()){const tr=node(a,'tr');for(const x of row)node(tr,i?'td':'th',fmt(x),typeof x==='number'?'numeric':'')}updateHint()}
+function graph(p,title,a,b,coords=false){
+const canvas=node(p,'canvas'),c=canvas.getContext('2d'),slider=node(p,'input'),out=node(p,'output');
+canvas.setAttribute('aria-label',title);slider.type='range';slider.min=0;slider.max=a.length-1;slider.setAttribute('aria-label',title);
+const values=a.map((x,i)=>coords?b[i]-x:x),lim=Math.max(1e-12,...values.map(Math.abs),...(coords?[]:b));
+slider.value=coords?values.map(Math.abs).indexOf(lim):a.length-1;
+function draw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,z=devicePixelRatio||1;canvas.width=w*z;canvas.height=h*z;c.scale(z,z);
+ const X=i=>42+(w-49)*i/(a.length-1),Y=x=>coords?h/2-x*(h/2-14)/lim:h-18-x*(h-32)/lim;
+ function line(x,y,X,Y,color){c.strokeStyle=color;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
+ c.fillStyle='#465464';c.font='11px system-ui';for(const n of coords?[lim,0,-lim]:[lim,lim/2,0]){line(41,Y(n),w,Y(n),'#d8e0dc');c.fillText(n.toFixed(3),0,Y(n)+4)}
+ if(coords)values.forEach((x,i)=>line(X(i),Y(0),X(i),Y(x),x>0?'#007664':'#bc542b'));
+ else{for(const [vs,col] of [[b,'#9054a8'],[a,'#007664']]){c.lineWidth=2;c.setLineDash(vs===b?[5,4]:[]);vs.forEach((x,i)=>{if(i)line(X(i-1),Y(vs[i-1]),X(i),Y(x),col)})}
+ line(X(v.site-1),10,X(v.site-1),h-14,'#ad5d24');c.fillText('Edit '+v.site,X(v.site-1)-37,10)}
+ const i=+slider.value;c.lineWidth=1;line(X(i),10,X(i),h-10,'#122e39');
+ out.textContent=coords?'Coordinate '+i+'   '+fmt(a[i])+' → '+fmt(b[i])+'   Δ '+fmt(values[i]):'Block '+(i+1)+'   Applied '+fmt(a[i])+'   Opposite '+fmt(b[i])
+}
+slider.oninput=draw;plots.push(draw);draw()}
+const header=root.querySelector('header');node(header,'small','Local evidence · '+(d.kind==='acceptance'?'Relational acceptance':v?v.level:'receiver control'));
+node(header,'h1',d.kind==='acceptance'?(s.passed?'All requirements met':'Requirements missed'):v?'What changed inside the model?':'Can this receiver use the change?');
+const model=d.info||d.metadata?.model;
+if(model)node(header,'p',model.backend+' · '+model.device+' · '+model.depth+' blocks · '+model.width+' dimensions'+(Number.isFinite(model.setup_seconds)?' · '+model.setup_seconds.toFixed(2)+' s model setup':''));
+if(d.question)node(header,'p',d.question);
+if(d.kind==='acceptance'){
+ const z=s.stages.answer, k=d.contract.choices.length;
+ node(header,'p',s.cases+' cases × '+k+' cyclic starts · '+s.work.prefills+' prefills · '+s.work.prompt_tokens+' prompt tokens · '+s.work.seconds.toFixed(2)+' s decision time');
+ const top=block('Did the right things change?');
+ cards(top,[['Correct',z.correct+' / '+s.presentations],['All starts',z.cases+' / '+s.cases],['Pairs',z.pairs+' / '+s.pairs.length],['Stable errors',String(s.stable_wrong.length)],['Order sensitive',String(s.sensitive.answer.length)],['Protected errors',String(s.protected_failures)]]);
+ node(top,'p',s.abstentions+' abstentions · '+s.missed_abstentions+' missed of '+s.expected_abstentions+' required · '+s.protected_harms+' correct protected drafts lost.');
+ node(top,'p','Every pair needs two correct answers at every start. Rotations repeat the same cases. These are behavioral checks on the supplied labels.');
+ const nav=block('Inspect a decision'),tabs=node(nav,'div'),sel=node(nav,'select'),detail=node(nav,'div');
+ sel.setAttribute('aria-label','Case');
+ const options=[['All cases',()=>true],['Failures',x=>!x.passed],['Lost correct draft',x=>x.harm],['Stable errors',x=>s.stable_wrong.includes(x.id)],['Protected',x=>x.protected]];
+ function choose(){
+   detail.replaceChildren(); const c=d.contract.cases.find(x=>x.id===sel.value);
+   if(!c){node(detail,'p','No matching cases.');return}
+   node(detail,'p',c.question);node(detail,'p','Expected  '+(c.expected??'Abstain')+(c.protected?'  ·  protected':''));
+   const rows=s.rows.filter(x=>x.id===sel.value);
+   table(detail,['First option','Draft','Mean','Calibrated','Edited alone','Controller','Returned','Result'],rows.map(x=>[d.contract.choices[x.start],x.first_read,x.balanced,x.calibrated,x.edited_native??'Skipped',x.proposal||'Abstain',x.answer||'Abstain',x.passed?'Pass':x.harm?'Lost draft':'Miss']));
+   for(const [i,tr] of [...detail.querySelectorAll('tr')].slice(1).entries())tr.lastChild.className=rows[i].passed?'good':'bad';
+   if(s.stable_wrong.includes(sel.value))node(detail,'p','The returned answer was consistent and wrong in every order.','flag')
+ }
+ sel.onchange=choose;
+ const buttons=options.map(([title,test])=>{
+   const b=node(tabs,'button',title);b.onclick=()=>{buttons.forEach(u=>u.setAttribute('aria-pressed',String(u===b)));sel.replaceChildren();
+   for(const c of d.contract.cases)if(s.rows.some(x=>x.id===c.id&&test(x)))node(sel,'option',c.id).value=c.id;
+   sel.hidden=!sel.options.length;choose()};return b});
+ buttons[s.passed?0:1].click();
+ const p=block('Relationship checks');
+ table(p,['Test','Left','Right','Relation alone','Both correct'],s.pairs.map(x=>[x.kind,x.left,x.right,x.relation_holds?'Yes':'No',x.passed?'Pass':'Miss']));
+ const label={first_read:'First read',balanced:'Mean',calibrated:'Calibrated',edited_native:'Edited alone',proposal:'Controller',answer:'Returned'};
+ const q=block('Where did the decision change?');
+ table(q,['Stage','Correct / available','All starts','Pairs'],Object.keys(label).map(x=>[label[x],s.stages[x].correct+' / '+s.stages[x].available,s.stages[x].cases,s.stages[x].pairs]));
+ node(q,'p','The mean averages aligned order scores. Calibration discounts blank prompts. The controller adds a bounded edit vote to calibration. The edited read alone is a separate comparison.');
+ table(q,['Comparison','Compared','Changed','Fixed','Lost'],s.changes.map(x=>[label[x.before]+' → '+label[x.after],x.compared,x.changed,x.fixes,x.harms]));
+ node(q,'p','ORIGAMI '+d.metadata.version+' · Contract SHA-256  '+d.metadata.contract_sha256);
+}else if(v){
+ const a=block('Decision');cards(a,[['Draft',s.draft],['First read',s.first_read??'Skipped'],['Order mean',s.balanced??'Skipped'],['Calibrated',s.calibrated??'Skipped'],['Edited alone',s.edited_native??'Skipped'],['Controller',s.proposal??'Skipped'],['Returned',s.answer]]);
+ if(s.draft!==s.answer)node(a,'p','Returned answer differs from draft.','flag');
+ if(s.sites){
+ node(a,'p','Order winners  ·  '+s.order_winners.join('  /  ')+'  ·  '+s.order_disagreements+' of '+(s.order_winners.length-1)+' other starts disagree with the first.',s.order_sensitive?'flag':'');
+ if(s.order_ties.some(x=>x.length>1))node(a,'p','Some labels tied. Order winners use the first displayed maximum.');
+ if(s.proposal===s.calibrated)node(a,'p','The edit vote left the calibrated choice unchanged.');
+ if(s.answer!==s.draft&&s.answer===s.balanced)node(a,'p','Averaging alone also returned this answer.');
+ }
+ if(s.initial_tie)node(a,'p','The first read was tied. The earliest label won.');
+ node(a,'p',t.review?'The model '+(t.review.accepted?'accepted':'vetoed')+' the proposed change.':'No reviewer vote.');
+ if(v.level==='causal'){
+ const p=block('Propagation through the remaining blocks');node(p,'p','Distance from clean unit state at each block output, measured before the edit at that block. Green shows the intervention. Dashed purple shows its opposite.');
+ graph(p,'Decoder block',s.trajectory.edit,s.trajectory.reverse);
+ const q=block('Input to block '+(v.site+1));node(q,'p',v.coordinate_count+' of '+d.x.length+' coordinates changed. Relative norm error '+fmt(100*v.norm_error)+'%. Use the slider for exact coordinates.');
+ graph(q,'Activation coordinate',d.x,d.y,true);
+ const c=block('Causal checks');table(c,['Operation','Reference','Largest absolute logit difference'],[['Transplant','Edited',v.controls.transplant],['Cancel','Clean',v.controls.cancel],['Fresh replay','Clean',v.controls.fresh],...(v.reverse_verified?[['Opposite direct','Opposite',v.controls.reverse_direct],['Opposite transplant','Opposite',v.controls.reverse_transplant],['Opposite cancel','Clean',v.controls.reverse_cancel]]:[]),['Direct call','Clean',v.native_max]]);
+ node(c,'p',v.logit_count+' output logits changed. Parameter hashes matched. '+(v.native_max?'Direct projection differs. Check projection shape and dtype.':''));
+ node(c,'p',v.reverse_verified?'Both directions replayed. Pass counts checked. Time is reported.':'Legacy evidence. No independent opposite replay or per-pass ledger.',v.reverse_verified?'':'flag');
+ node(c,'p','Parameter digest   '+d.digest);
+ const panel=block('Did the target gain ground?');
+ node(panel,'p','Choose a target after the run. Each margin compares its raw score with the strongest other option. A positive margin means it wins that read.');
+ const selector=node(panel,'select');selector.setAttribute('aria-label','Receiver target');
+ for(const [i,x] of d.margins.entries())node(selector,'option',x.target).value=String(i);
+ const readout=node(panel,'div');selector.onchange=()=>{
+   const x=d.margins[selector.selectedIndex];readout.replaceChildren();
+   table(readout,['Clean','Edited','Gain','Opposite','Odd','Even'],[[x.before,x.after,x.gain,...(v.reverse_verified?[x.opposite,x.odd_response,x.even_response]:['Unchecked','—','—'])]]);
+   node(readout,'p',x.reached?'The edited read picked this target and gained at least 0.05 logits.':'The edited read missed the target or gained less than 0.05 logits.',x.reached?'good':'flag');
+   node(readout,'p','This test uses the default receiver threshold. The controller returned '+(s.answer||'an abstention')+'. Check correctness separately.');
+ };selector.onchange();
+ }else node(a,'p',v.level==='skipped'?'No usable edit. No causal claim.':'Trace arithmetic only. No raw activation or cancellation evidence was collected.');
+ if(s.sites){
+ const p=block('What was observable?');table(p,['Block','Residual length','Retained fraction','Selected'],s.sites.map(x=>[x.block,x.contrast,x.retained,x.selected?'Yes':'—']));
+ const q=block('What did the receiver use?');
+ table(q,['Choice','Clean','Edited','Opposite','Calibrated','Controller score'],t.candidates.map((x,i)=>[x,...['clean','edit','reverse'].map(tag=>d.logits?d.logits[tag][i]:'—'),t.calibrated[i],t.final_scores[i]]));
+ node(q,'p','The controller score combines calibration and a bounded edit vote. Raw logits occupy a different scale. Check correctness separately.')}
+ node(a,'p',s.work.prefills+' decision prefills · '+(s.audit_work.prefills||0)+' additional audit prefills · '+s.work.generated_tokens+' generated tokens')
+}else{
+ const p=block(s.action==='verified'?'Passed declared checks':'Preserve original behavior');
+ node(p,'p','Target   '+s.receiver.target+'   ·   '+s.work.prefills+' prefills');
+ node(p,'p',s.reason==='no_measured_solution'?'No candidate met the development threshold. Transfer and protection were never tested.':s.reason==='transfer_or_protection_failed'?'A candidate failed transfer or protection checks. Keep the original behavior.':'The candidate passed the declared checks.');
+ const q=block('Directional response by block');table(q,['Block','Signed strength','Initial margin','New margin','Gain','Paired slope'],s.trials.map(x=>[x.block,x.strength,x.before,x.after,x.gain,x.slope]));
+ const a=block('Transfer and protection');if(s.checks.length)table(a,['Check','Rotation','Before','After','Reverse','Interference','Passed'],s.checks.map(x=>[x.kind,x.rotation,x.before,x.after,x.opposite,x.interference,x.passed?'Yes':'No']));else node(a,'p','No candidate met the development threshold.');
+}
+const details=node(block('Measurements'),'details');node(details,'summary','Inspect recorded values');node(details,'pre',JSON.stringify({summary:s,trace:t},null,2));node(root,'footer','Private · Includes model outputs and may include the original prompt and activations.');window.addEventListener('resize',()=>plots.forEach(f=>f()));
+</script></html>

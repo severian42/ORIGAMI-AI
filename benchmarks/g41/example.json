@@ -1,0 +1,15 @@
+{
+  "question": "Which city hosted the premiere of the first feature directed by Mira Vale?",
+  "docs": [
+    {"title":"Red Harbor","sentences":["The album was first played on a radio station in Boston."]},
+    {"title":"Glass River","sentences":["The short drama Glass River premiered in Turin."]},
+    {"title":"Mira Vale","sentences":["After several short dramas, Mira Vale made her feature debut as a director with Lantern Season."]},
+    {"title":"Lantern District","sentences":["Lantern District is a television show about the markets of Osaka."]},
+    {"title":"Carlo Venn","sentences":["Venn's first feature as director was Three Roads."]},
+    {"title":"Three Roads","sentences":["The film had its premiere at a small theater in Chicago."]},
+    {"title":"Vale House","sentences":["The house is a listed building in Edinburgh."]},
+    {"title":"Lantern Season","sentences":["The crew worked in Prague for three months.","The film had its world premiere in Lisbon before its nationwide release."]},
+    {"title":"Mira Bay","sentences":["The town hosts a cinema festival."]},
+    {"title":"Short Film Week","sentences":["The festival moved from Oslo to Lyon."]}
+  ]
+}

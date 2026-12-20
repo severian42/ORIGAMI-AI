@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "origami-local"
+version = "1.0.1"
+description = "Measure, reconstruct and test changes inside frozen language models with a local Python API and interactive workbench"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE.md"]
+readme = "PYPI.md"
+keywords = ["interpretability", "activation-steering", "inference", "pytorch", "mlx"]
+classifiers = [
+ "Programming Language :: Python :: 3",
+ "Intended Audience :: Developers",
+ "Intended Audience :: Science/Research",
+ "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = ["numpy>=1.24,<3"]
+[project.optional-dependencies]
+hf = ["torch>=2.8,<3", "transformers>=4.57.3,<6", "safetensors>=0.4.5", "huggingface-hub>=0.34,<3"]
+apple = ["mlx==0.32.5", "mlx-lm==0.32.2", "tokenizers>=0.22.2,<0.24"]
+grok = ["torch>=2.5,<3","scipy>=1.9,<2"]
+demo = ["scikit-learn>=1.3,<2"]
+llm = ["torch>=2.5,<3","transformers>=4.57.3,<5","peft>=0.18,<0.19","accelerate>=1.10,<2"]
+test = ["pytest>=8"]
+full-test = ["pytest>=8", "torch>=2.5,<3", "scipy>=1.9,<2", "scikit-learn>=1.3,<2", "transformers>=4.57.3,<5", "peft>=0.18,<0.19", "accelerate>=1.10,<2"]
+compiler = ["torch>=2.5,<3"]
+
+[project.scripts]
+origami-adapt = "origami.adaptive.__main__:main"
+origami-bind = "origami.binding.__main__:main"
+origami-complete = "origami.completion.__main__:main"
+origami-receive = "origami.receiver.__main__:main"
+origami-free = "origami.free.__main__:main"
+origami-local = "origami.studio.cli:main"
+origami-compile = "origami.compiler.__main__:main"
+origami = "origami.cli:main"
+origami-agent = "origami.portable.agent_cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"origami.auditing" = ["*.html"]
+"origami._v03" = ["LICENSE"]
+"origami.integrated" = ["LICENSE"]
+"origami.compiler" = ["default.json"]
+"origami.workbench" = ["*.html", "*.css", "*.js", "*.json"]

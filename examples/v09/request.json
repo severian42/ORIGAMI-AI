@@ -1,0 +1,5 @@
+{
+ "question":"Which badge did the delegate from Clay receive?",
+ "documents":["Alden represents Clay.","Cory represents Fern.","Alden reports to Dawn, while Cory reports to Beck.","The badge issued through Beck is red.","The badge issued through Dawn is green."],
+ "choices":["red","green"]
+}

@@ -1,0 +1,23 @@
+# Release status by engine
+
+All portable operations work without the original calibration files. The table separates callable behavior from evidence of utility.
+
+| Engine | Public operation | Boundary |
+|---|---|---|
+| Relational acceptance | AcceptanceSuite.run, verify | [Score labeled task changes and protected answers](ACCEPTANCE.md) in every cyclic order. |
+| Causal audit | Runtime.audit, replay_audit, load_evidence | SVD reconstruction and next-block controls on a real probe. See [the audit guide](AUDITING.md). |
+| Receiver verification | Runtime.control, result.verify(receiver) | Specified label margin, signed intervention trials, held-out transfer and explicit protection checks. Experimental. |
+| Geometry measurement | measure, rank | Last-token and pooled measurements at three depths. Sensitive to phrasing. |
+| Receiver analysis | sweep, audit, select | Paired native logits, repeated reads and no-edit restoration. One next-token interface. |
+| Inverse reconstruction | reconstruct, fit_direction | Directed unit-sphere endpoints or supervised joint recovery. Infeasible and conflicting inputs may be rejected. |
+| Representation synthesis | Target.vectors, match | Three independently formed vectors in the receiver's width. 896, 960 and 2048 tested on pretrained models. |
+| Causal transformation | generate with relation or target | Bounded single-site write. No persistent update. Changes can harm answers. |
+| Protected memory | Transform.save and load, plan bypass | Immutable directions, checksum, runtime binding, protected token sequences. No blanket protection for related capabilities. |
+| Recursive feedback | select with layer="auto" | Experimental. Re-read calibration probes after bounded trials at different layers. No open-ended self-correction. |
+| Adaptive control | select, generate with plan | Experimental. Preserve or apply. Requires explicit validation examples and protected prompts. |
+
+## Worked checks
+
+The portable examples are engineering checks on invented prompts. On one local run all five listed checkpoints ranked the requested color change first. The endpoint solver returned the matching candidate on two and rejected three. Three models qualified under the margin-only criterion. None qualified under the default token criterion. The route example likewise selected preservation on all five. Explicitly rewording the route question produced the requested first token twice each for SmolLM2 and LFM3. Single-token scoring misses multi-token continuations. These tiny cases provide no estimate of broader performance.
+
+The [older comparison API](API.md) also offers two independent slots, complementary questions and abstention with specific local calibration files. In prior controlled work a direct scalar comparison was competitive or better. A change at one slot could affect unrelated responses. Explicitly excluding unused inputs mitigates that specific path. Ordinary generation, direct text comparisons and unedited controls remain essential.

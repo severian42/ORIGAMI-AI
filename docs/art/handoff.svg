@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="492" viewBox="0 0 1080 492" role="img" aria-labelledby="title desc">
+<title id="title">Causal replay at the next block</title>
+<desc id="desc">Expected equalities for the positive probe. Put the edited vector into a clean run to reproduce the edited logits. Restore the clean vector in an edited run to reproduce baseline logits.</desc>
+<defs>
+<linearGradient id="band" x2="100%" y2="0%"><stop stop-color="#212e56"/><stop offset="1" stop-color="#15213f"/></linearGradient>
+
+<style>
+text {font-family:Arial,Helvetica,sans-serif;fill:#f8f6ea}
+.mono {font-family:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+.bold {font-weight:700}
+@media (prefers-reduced-motion: no-preference){
+.pulse {animation:trace 7s linear infinite}
+}
+@keyframes trace{to{stroke-dashoffset:-112}}
+@media (prefers-reduced-motion: reduce) { * {animation:none !important} }
+</style>
+</defs>
+<rect x="0" y="0" width="1080" height="492" rx="24" fill="url(#band)" />
+<text x="26" y="50" font-size="32" class="bold" text-anchor="start" style="fill:#fcf9ed;letter-spacing:0px">The handoff test</text>
+<circle cx="711" cy="40" r="18" fill="#78f3d2" />
+<path d="M693 40a18 18 0 0 0 36 0l-18 7Z" fill="#2dad9b" />
+<text x="743" y="48" font-size="23" class="bold" text-anchor="start" style="fill:#78f3d2;letter-spacing:0px">Original</text>
+<g transform="translate(904 40)" >
+<path d="M0 -21 21 0 0 21 -21 0Z" fill="#ff9c73" />
+<path d="M0 -21 0 21 -21 0Z" fill="#ff725c" />
+<path d="M0 21 21 0 0 4Z" fill="#a74254" />
+</g>
+<text x="937" y="48" font-size="23" class="bold" text-anchor="start" style="fill:#ff9c73;letter-spacing:0px">Edited</text>
+<path d="M26 78H1054" fill="none" stroke="#546089" stroke-width="1.5" />
+<text x="282" y="116" font-size="22" class="bold" text-anchor="middle" style="fill:#afbcd8;letter-spacing:0px">Start</text>
+<text x="508" y="116" font-size="22" class="bold" text-anchor="middle" style="fill:#afbcd8;letter-spacing:0px">Next input</text>
+<text x="716" y="116" font-size="22" class="bold" text-anchor="middle" style="fill:#afbcd8;letter-spacing:0px">Later layers</text>
+<text x="928" y="116" font-size="22" class="bold" text-anchor="middle" style="fill:#afbcd8;letter-spacing:0px">Scores</text>
+<text x="29" y="116" font-size="22" class="bold" text-anchor="start" style="fill:#afbcd8;letter-spacing:0px">Replay</text>
+<text x="28" y="173" font-size="24" class="bold" text-anchor="start" style="fill:#fcf9ed;letter-spacing:0px">Baseline</text>
+<circle cx="282" cy="165" r="18" fill="#78f3d2" />
+<path d="M264 165a18 18 0 0 0 36 0l-18 7Z" fill="#2dad9b" />
+<path d="M302 165L486 165" fill="none" stroke="#78f3d2" stroke-width="2.5" />
+<g transform="translate(486 165) rotate(0.00)" >
+<path d="M1 0 -13 -7 -10 0 -13 7Z" fill="#78f3d2" />
+</g>
+<rect x="340.0" y="145" width="110" height="40" rx="9" fill="#212d51" />
+<text x="395.0" y="171" font-size="20" class="" text-anchor="middle" style="fill:#afbcd8;letter-spacing:0px">Keep</text>
+<circle cx="508" cy="165" r="18" fill="#78f3d2" />
+<path d="M490 165a18 18 0 0 0 36 0l-18 7Z" fill="#2dad9b" />
+<path d="M533 165H883" fill="none" stroke="#78f3d2" stroke-width="2" opacity=".33"/>
+<path d="M533 165H883" fill="none" stroke="#78f3d2" stroke-width="4" class="pulse" stroke-dasharray="8 20"/>
+<g transform="translate(675 165)" >
+<path d="M0 -19 14 -27 14 18 0 27Z" fill="#a6bcea" />
+<path d="M0 -19 0 27 -4 23 -4 -16Z" fill="#5266ae" />
+<path d="M0 -19 -4 -16 9 -29 14 -27Z" fill="#7b93d0" />
+</g>
+<g transform="translate(692 165)" >
+<path d="M0 -19 14 -27 14 18 0 27Z" fill="#a6bcea" />
+<path d="M0 -19 0 27 -4 23 -4 -16Z" fill="#5266ae" />
+<path d="M0 -19 -4 -16 9 -29 14 -27Z" fill="#7b93d0" />
+</g>
+<g transform="translate(709 165)" >
+<path d="M0 -19 14 -27 14 18 0 27Z" fill="#a6bcea" />
+<path d="M0 -19 0 27 -4 23 -4 -16Z" fill="#5266ae" />
+<path d="M0 -19 -4 -16 9 -29 14 -27Z" fill="#7b93d0" />
+</g>
+<g transform="translate(726 165)" >
+<path d="M0 -19 14 -27 14 18 0 27Z" fill="#a6bcea" />
+<path d="M0 -19 0 27 -4 23 -4 -16Z" fill="#5266ae" />
+<path d="M0 -19 -4 -16 9 -29 14 -27Z" fill="#7b93d0" />
+</g>
+<g transform="translate(743 165)" >
+<path d="M0 -19 14 -27 14 18 0 27Z" fill="#a6bcea" />
+<path d="M0 -19 0 27 -4 23 -4 -16Z" fill="#5266ae" />
+<path d="M0 -19 -4 -16 9 -29 14 -27Z" fill="#7b93d0" />
+</g>
+<circle cx="900" cy="165" r="18" fill="#78f3d2" />
+<path d="M882 165a18 18 0 0 0 36 0l-18 7Z" fill="#2dad9b" />
+<text x="930" y="172" font-size="22" class="bold" text-anchor="start" style="fill:#78f3d2;letter-spacing:0px">Base</text>
+<text x="28" y="252" font-size="24" class="bold" text-anchor="start" style="fill:#fcf9ed;letter-spacing:0px">Intervention</text>
+<g transform="translate(282 244)" >
+<path d="M0 -21 21 0 0 21 -21 0Z" fill="#ff9c73" />
+<path d="M0 -21 0 21 -21 0Z" fill="#ff725c" />
+<path d="M0 21 21 0 0 4Z" fill="#a74254" />
+</g>
+<path d="M302 244L486 244" fill="none" stroke="#ff9c73" stroke-width="2.5" />
+<g transform="translate(486 244) rotate(0.00)" >
+<path d="M1 0 -13 -7 -10 0 -13 7Z" fill="#ff9c73" />
+</g>
+<rect x="340.0" y="224" width="110" height="40" rx="9" fill="#212d51" />
+<text x="395.0" y="250" font-size="20" class="" text-anchor="middle" style="fill:#afbcd8;letter-spacing:0px">Keep</text>
+<g transform="translate(508 244)" >
+<path d="M0 -21 21 0 0 21 -21 0Z" fill="#ff9c73" />
+<path d="M0 -21 0 21 -21 0Z" fill="#ff725c" />
+<path d="M0 21 21 0 0 4Z" fill="#a74254" />
+</g>
+<path d="M533 244H883" fill="none" stroke="#ff9c73" stroke-width="2" opacity=".33"/>
+<path d="M533 244H883" fill="none" stroke="#ff9c73" stroke-width="4" class="pulse" stroke-dasharray="8 20"/>
+<g transform="translate(675 244)" >
+<path d="M0 -19 14 -27 14 18 0 27Z" fill="#a6bcea" />
+<path d="M0 -19 0 27 -4 23 -4 -16Z" fill="#5266ae" />
+<path d="M0 -19 -4 -16 9 -29 14 -27Z" fill="#7b93d0" />
+</g>
+<g transform="translate(692 244)" >
+<path d="M0 -19 14 -27 14 18 0 27Z" fill="#a6bcea" />
+<path d="M0 -19 0 27 -4 23 -4 -16Z" fill="#5266ae" />
+<path d="M0 -19 -4 -16 9 -29 14 -27Z" fill="#7b93d0" />
+</g>
+<g transform="translate(709 244)" >
+<path d="M0 -19 14 -27 14 18 0 27Z" fill="#a6bcea" />
+<path d="M0 -19 0 27 -4 23 -4 -16Z" fill="#5266ae" />
+<path d="M0 -19 -4 -16 9 -29 14 -27Z" fill="#7b93d0" />
+</g>
+<g transform="translate(726 244)" >
+<path d="M0 -19 14 -27 14 18 0 27Z" fill="#a6bcea" />
+<path d="M0 -19 0 27 -4 23 -4 -16Z" fill="#5266ae" />
+<path d="M0 -19 -4 -16 9 -29 14 -27Z" fill="#7b93d0" />
+</g>
+<g transform="translate(743 244)" >
+<path d="M0 -19 14 -27 14 18 0 27Z" fill="#a6bcea" />
+<path d="M0 -19 0 27 -4 23 -4 -16Z" fill="#5266ae" />
+<path d="M0 -19 -4 -16 9 -29 14 -27Z" fill="#7b93d0" />
+</g>
+<g transform="translate(900 244)" >
+<path d="M0 -21 21 0 0 21 -21 0Z" fill="#ff9c73" />
+<path d="M0 -21 0 21 -21 0Z" fill="#ff725c" />
+<path d="M0 21 21 0 0 4Z" fill="#a74254" />
+</g>
+<text x="930" y="251" font-size="22" class="bold" text-anchor="start" style="fill:#ff9c73;letter-spacing:0px">Edit</text>
+<rect x="13" y="289" width="1054" height="68" rx="12" fill="#0c1329" opacity=".67"/>
+<text x="28" y="331" font-size="24" class="bold" text-anchor="start" style="fill:#fcf9ed;letter-spacing:0px">Transplant</text>
+<circle cx="282" cy="323" r="18" fill="#78f3d2" />
+<path d="M264 323a18 18 0 0 0 36 0l-18 7Z" fill="#2dad9b" />
+<path d="M302 323L486 323" fill="none" stroke="#78f3d2" stroke-width="2.5" />
+<g transform="translate(486 323) rotate(0.00)" >
+<path d="M1 0 -13 -7 -10 0 -13 7Z" fill="#78f3d2" />
+</g>
+<rect x="340.0" y="303" width="110" height="40" rx="9" fill="#111a33" />
+<text x="395.0" y="329" font-size="20" class="bold" text-anchor="middle" style="fill:#ff9c73;letter-spacing:0px">Insert edit</text>
+<g transform="translate(508 323)" >
+<path d="M0 -21 21 0 0 21 -21 0Z" fill="#ff9c73" />
+<path d="M0 -21 0 21 -21 0Z" fill="#ff725c" />
+<path d="M0 21 21 0 0 4Z" fill="#a74254" />
+</g>
+<path d="M533 323H883" fill="none" stroke="#ff9c73" stroke-width="2" opacity=".33"/>
+<path d="M533 323H883" fill="none" stroke="#ff9c73" stroke-width="4" class="pulse" stroke-dasharray="8 20"/>
+<g transform="translate(675 323)" >
+<path d="M0 -19 14 -27 14 18 0 27Z" fill="#a6bcea" />
+<path d="M0 -19 0 27 -4 23 -4 -16Z" fill="#5266ae" />
+<path d="M0 -19 -4 -16 9 -29 14 -27Z" fill="#7b93d0" />
+</g>
+<g transform="translate(692 323)" >
+<path d="M0 -19 14 -27 14 18 0 27Z" fill="#a6bcea" />
+<path d="M0 -19 0 27 -4 23 -4 -16Z" fill="#5266ae" />
+<path d="M0 -19 -4 -16 9 -29 14 -27Z" fill="#7b93d0" />
+</g>
+<g transform="translate(709 323)" >
+<path d="M0 -19 14 -27 14 18 0 27Z" fill="#a6bcea" />
+<path d="M0 -19 0 27 -4 23 -4 -16Z" fill="#5266ae" />
+<path d="M0 -19 -4 -16 9 -29 14 -27Z" fill="#7b93d0" />
+</g>
+<g transform="translate(726 323)" >
+<path d="M0 -19 14 -27 14 18 0 27Z" fill="#a6bcea" />
+<path d="M0 -19 0 27 -4 23 -4 -16Z" fill="#5266ae" />
+<path d="M0 -19 -4 -16 9 -29 14 -27Z" fill="#7b93d0" />
+</g>
+<g transform="translate(743 323)" >
+<path d="M0 -19 14 -27 14 18 0 27Z" fill="#a6bcea" />
+<path d="M0 -19 0 27 -4 23 -4 -16Z" fill="#5266ae" />
+<path d="M0 -19 -4 -16 9 -29 14 -27Z" fill="#7b93d0" />
+</g>
+<g transform="translate(900 323)" >
+<path d="M0 -21 21 0 0 21 -21 0Z" fill="#ff9c73" />
+<path d="M0 -21 0 21 -21 0Z" fill="#ff725c" />
+<path d="M0 21 21 0 0 4Z" fill="#a74254" />
+</g>
+<text x="930" y="330" font-size="22" class="bold" text-anchor="start" style="fill:#ff9c73;letter-spacing:0px">Edit</text>
+<rect x="13" y="368" width="1054" height="68" rx="12" fill="#0c1329" opacity=".67"/>
+<text x="28" y="410" font-size="24" class="bold" text-anchor="start" style="fill:#fcf9ed;letter-spacing:0px">Cancellation</text>
+<g transform="translate(282 402)" >
+<path d="M0 -21 21 0 0 21 -21 0Z" fill="#ff9c73" />
+<path d="M0 -21 0 21 -21 0Z" fill="#ff725c" />
+<path d="M0 21 21 0 0 4Z" fill="#a74254" />
+</g>
+<path d="M302 402L486 402" fill="none" stroke="#ff9c73" stroke-width="2.5" />
+<g transform="translate(486 402) rotate(0.00)" >
+<path d="M1 0 -13 -7 -10 0 -13 7Z" fill="#ff9c73" />
+</g>
+<rect x="340.0" y="382" width="110" height="40" rx="9" fill="#111a33" />
+<text x="395.0" y="408" font-size="20" class="bold" text-anchor="middle" style="fill:#78f3d2;letter-spacing:0px">Undo edit</text>
+<circle cx="508" cy="402" r="18" fill="#78f3d2" />
+<path d="M490 402a18 18 0 0 0 36 0l-18 7Z" fill="#2dad9b" />
+<path d="M533 402H883" fill="none" stroke="#78f3d2" stroke-width="2" opacity=".33"/>
+<path d="M533 402H883" fill="none" stroke="#78f3d2" stroke-width="4" class="pulse" stroke-dasharray="8 20"/>
+<g transform="translate(675 402)" >
+<path d="M0 -19 14 -27 14 18 0 27Z" fill="#a6bcea" />
+<path d="M0 -19 0 27 -4 23 -4 -16Z" fill="#5266ae" />
+<path d="M0 -19 -4 -16 9 -29 14 -27Z" fill="#7b93d0" />
+</g>
+<g transform="translate(692 402)" >
+<path d="M0 -19 14 -27 14 18 0 27Z" fill="#a6bcea" />
+<path d="M0 -19 0 27 -4 23 -4 -16Z" fill="#5266ae" />
+<path d="M0 -19 -4 -16 9 -29 14 -27Z" fill="#7b93d0" />
+</g>
+<g transform="translate(709 402)" >
+<path d="M0 -19 14 -27 14 18 0 27Z" fill="#a6bcea" />
+<path d="M0 -19 0 27 -4 23 -4 -16Z" fill="#5266ae" />
+<path d="M0 -19 -4 -16 9 -29 14 -27Z" fill="#7b93d0" />
+</g>
+<g transform="translate(726 402)" >
+<path d="M0 -19 14 -27 14 18 0 27Z" fill="#a6bcea" />
+<path d="M0 -19 0 27 -4 23 -4 -16Z" fill="#5266ae" />
+<path d="M0 -19 -4 -16 9 -29 14 -27Z" fill="#7b93d0" />
+</g>
+<g transform="translate(743 402)" >
+<path d="M0 -19 14 -27 14 18 0 27Z" fill="#a6bcea" />
+<path d="M0 -19 0 27 -4 23 -4 -16Z" fill="#5266ae" />
+<path d="M0 -19 -4 -16 9 -29 14 -27Z" fill="#7b93d0" />
+</g>
+<circle cx="900" cy="402" r="18" fill="#78f3d2" />
+<path d="M882 402a18 18 0 0 0 36 0l-18 7Z" fill="#2dad9b" />
+<text x="930" y="409" font-size="22" class="bold" text-anchor="start" style="fill:#78f3d2;letter-spacing:0px">Base</text>
+<text x="28" y="467" font-size="22" class="" text-anchor="start" style="fill:#afbcd8;letter-spacing:0px">Compare every vocabulary score, including tokens that never won.</text>
+
+</svg>
