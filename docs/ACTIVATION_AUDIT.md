@@ -4,7 +4,7 @@ Can a change to one last-token activation explain the change in the checkpoint's
 
 ## Reproduce on your checkpoint
 
-Use a disposable, exclusive runtime and the [portable setup](PORTABLE.md) for a locally cached model. The scripts use private internals of 1.0.1. From the repository root, run the following with a fresh output directory. The fixture has three supplied answers.
+Use a disposable, exclusive runtime and the [portable setup](PORTABLE.md) for a locally cached model. The original audit used v1.0.1. The scripts use private interfaces, so run them with the library from the same checkout. From the repository root, run the following with a fresh output directory. The fixture has three supplied answers.
 
 ~~~sh
 python examples/portable/activation_capture.py qwen2.5 evidence

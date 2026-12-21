@@ -46,12 +46,12 @@ In PowerShell use `$env:MODEL = "C:\models\checkpoint"` and replace each `"$MODE
 The replay needs no model weights. Installing from source can still require internet access for setuptools and NumPy. To prepare an offline install, download dependencies on a connected machine with the same Python, platform and architecture. Use a copy of the released wheel and an empty wheelhouse. For a live Transformers install, see the extra below.
 
 ~~~sh
-python -m pip download --only-binary=:all: -d wheelhouse ./origami_local-1.0.1-py3-none-any.whl
+python -m pip download --only-binary=:all: -d wheelhouse ./origami_local-1.1.0-py3-none-any.whl
 # Move the directory to the target machine, then run
-python -m pip install --no-index --find-links=wheelhouse origami-local==1.0.1
+python -m pip install --no-index --find-links=wheelhouse origami-local==1.1.0
 ~~~
 
-For the base wheel, the example above installs only the replay dependencies. For the HF option use `'./origami_local-1.0.1-py3-none-any.whl[hf]'` when downloading and `'origami-local[hf]==1.0.1'` when installing. The wheel does not include repository example scripts. Confirm backend packages with `origami model list`, then check the actual weights with `origami model info` followed by a folder or cached alias.
+For the base wheel, the example above installs only the replay dependencies. For the HF option use `'./origami_local-1.1.0-py3-none-any.whl[hf]'` when downloading and `'origami-local[hf]==1.1.0'` when installing. The wheel does not include repository example scripts. Confirm backend packages with `origami model list`, then check the actual weights with `origami model info` followed by a folder or cached alias.
 
 ## PyTorch and MLX
 

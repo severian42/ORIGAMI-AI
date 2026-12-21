@@ -82,7 +82,7 @@ Add `--backend hf --device cpu` to a live HF command to force CPU execution. The
 
 [Equations and implementation](ACTIVATION_AUDIT.md) · [Review policy](SELF_AUDIT.md) · [Compatibility](PORTABLE.md)
 
-## Coverage in v1.0.1
+## Coverage since v1.0.1
 
 For a causal bundle, `reverse_verified` requires agreement across the entire output vocabulary for the captured opposite read, a fresh negative edit and the next-block transplant. Cancelling the negative edit must reproduce the clean logits. A separate live `replay_audit` uses six additional passes on PyTorch or seven on MLX and two parameter hashes.
 

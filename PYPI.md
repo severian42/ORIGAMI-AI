@@ -4,7 +4,7 @@
 
 **What does that buy you?** Show a coding assistant three examples of an API change. Ask it to apply the same change to a new call. ORIGAMI can build a target representation *before it sees any proposed patches*, then check which patch fits without changing the arguments.
 
-Receiver-aware controls check when a proposed transformation helps, when it interferes with other behavior and when to preserve the original. Try roleplay, coding, model interoperability and document reading in the source examples. The optional benchmark notebook fine-tunes separate copies of SmolLM2, fits a receiver and evaluates SuperGLUE validation tasks on PyTorch or MLX.
+Receiver-aware controls check when a proposed transformation helps, when it interferes with other behavior and when to preserve the original. Try roleplay, coding, model interoperability and document reading in the source examples. The source distribution includes a seven-task benchmark notebook for PyTorch and MLX. Fit small readers on a frozen SmolLM2 checkpoint or fine-tune separate copies and compare them on GLUE, SuperGLUE and ARC validation tasks.
 
 Try **Refund test** in the Workbench. Two models each got four of eight first answers right on four example tickets in two orders. One always picked the second position. The other always picked Pending. Click **Swap order** to see the difference. Then use **Direction lab** to change a signal inside a model while keeping the prompt fixed.
 
