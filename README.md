@@ -1,43 +1,47 @@
 <h1 align="center">
 <picture>
   <source media="(max-width: 620px)" srcset="docs/art/origami-mobile.svg">
-  <img src="docs/art/origami.svg" width="100%" alt="ORIGAMI · Operational Relational Intelligence. A folded crane flies over a sea of signals.">
+  <img src="docs/art/origami.svg" width="100%" alt="ORIGAMI · Relational intelligence for LLMs. Ori, a folded paper robot, inspects three model layers.">
 </picture>
 </h1>
 
-<p align="center">
-  <strong>Change one hidden state. Watch the answer move. Put it back.</strong><br>
-  PyTorch · Transformers · MLX · MIT · v1.0.1
-</p>
+**ORIGAMI is a lightweight relational intelligence framework for pretrained language models.** Measure, learn, reconstruct and manipulate relationships inside a model’s representations while its weights stay frozen.
 
-<p align="center">
-  <a href="#try-it-without-a-model">Quickstart</a> ·
-  <a href="#bring-your-own-checkpoint">Models</a> ·
-  <a href="#your-first-real-audit">Audit</a> ·
-  <a href="#would-you-ship-this-decision">Task tests</a> ·
-  <a href="docs/ACTIVATION_AUDIT.md">Math</a>
-</p>
+**What does that buy you?** Show a coding assistant three examples of an API change. Ask it to apply the same change to a new call. ORIGAMI can build a target representation *before it sees any proposed patches*, then check which patch fits without changing the arguments.
 
-**ORIGAMI** is a local Python toolkit for testing which relationships a language model can use. Measure a pattern inside a frozen model, apply a temporary change during inference, then check what happened to the answer. The weights stay untouched.
+~~~diff
+-client.fetch("invoices", timeout=10)
++client.retrieve("invoices", timeout=10)
+~~~
 
-The aliens called it *inverse relational information geometry*. We asked them for a demo.
+[Run the coding assistant](examples/field/coding.py) · [Try it locally](#try-it-without-a-model) · [PyTorch and MLX](#use-your-own-model) · [Recipes](docs/USE_CASES.md) · [Benchmark notebook](examples/benchmark/Multitask.ipynb) · [Results](docs/PANEL.md)
 
-## They sent us a boat
+## One change, three questions
 
-We ran one prompt through SmolLM3 nine times, turning up the strength of a hidden-state edit. At strength 0.2, **red** was still the most likely next token. At 0.3, **blue** took the lead.
+| What should change? | What should carry over? | Who checks? |
+|---|---|---|
+| `client.fetch` → `client.retrieve` | The endpoint and timeout | ORIGAMI ranks patches. A syntax check rejects extra changes. |
+| One narrator → a party | The setting and character names | Separate prompts test the voice. Protected prompts bypass the edit. |
+| A deployment status → another model’s representation | The state of each service | A fixed classifier on the second model tests what survived the transfer. |
+
+The **receiver** is whatever uses the representation next. It might be the remaining layers of your LLM, a second model or a classifier. ORIGAMI’s receiver-aware controls help you check whether a change helps, interferes with other behavior or should be skipped. You supply the examples and the behavior you care about.
+
+## See a relationship move through a model
+
+We changed *online* to *offline* in paired descriptions of a router, a server and a worker. ORIGAMI learned what changed in the signals between layers. We then applied that pattern to a **database** while keeping the prompt fixed.
 
 <picture>
-  <source media="(max-width: 620px)" srcset="docs/art/boat-mobile.svg">
-  <img src="docs/art/boat.svg" width="100%" alt="Recorded SmolLM3 layer 27 sweep. At strength 0.5, blue rises from 0.36% to 55.43% and red falls from 69.44% to 0.29%.">
+  <source media="(max-width: 620px)" srcset="docs/art/status-mobile.svg">
+  <img src="docs/art/status.svg" width="100%" alt="SmolLM2, same online database prompt. Top next token Active at 15.4%, closed at 19.3% after a temporary layer 24 edit, then Active at 15.4% when removed.">
 </picture>
 
-**The boat is still red.** We made the model get an easy question wrong on purpose. That lets us test three things independently. Can we move the answer? Does it matter where we intervene? Can we put everything back?
+We deliberately pushed the model to contradict its prompt. Removing the edit restored every original next-token score. That proves the signal reached the answer. Whether it *should* is a separate question.
 
-At strength 0.5, the probability of the next token being “blue” rose from **0.36% to 55.43%**. Removing the edit restored every original score. Each marker is a [recorded sample](src/origami/workbench/examples.json). Only two tokens are plotted. [See the numbers](docs/EVIDENCE.md)
+[Run this example](examples/field/status_probe.py) · [Inspect the measurements](docs/USE_CASES.md#3-stress-test-a-monitoring-assistant) · [See the math](docs/WORKBENCH.md#under-the-hood)
 
 ## Try it without a model
 
-Use Python 3.11 or 3.12 from the repository root. The distribution is **origami-local**. Import it as **origami**.
+Use Python 3.11 or 3.12 from the repository root. The bundled Workbench replays local measurements without a GPU, model download or API key.
 
 ~~~sh
 python -m venv .venv
@@ -46,154 +50,119 @@ python -m pip install .
 origami ui
 ~~~
 
-1. In **Direction lab**, select **Recorded → SmolLM3 → Color shift**. Set layer 27 to strength 0.5. Then try layer 9. Same prompt. Different winner.
-2. Click **Check the source**. A separate, unedited reader sees a red boat and a blue kayak. Check which object the quote describes.
-3. Try **Missing evidence**. What should the reader do when the answer is absent?
+In **Direction lab**, choose **Recorded → SmolLM3 → Color shift**. Try layer 27 at strength 0.5. The top word changes from *red* to *blue*. Try the same strength at layer 9. Same lesson, different receiver.
 
-Recorded mode includes 30 runs from five checkpoints. Export a standalone replay with `origami ui --export demo.html`. [Windows and offline setup](docs/START.md) · [Workbench tour](docs/WORKBENCH.md) · [Notebook](examples/portable/First_steps.ipynb)
+Share the bundled replay with `origami ui --export demo.html`. [Windows and offline setup](docs/START.md) · [Workbench tour](docs/WORKBENCH.md)
 
-## What actually moved?
+## Use your own model
 
-<picture>
-  <source media="(max-width: 620px)" srcset="docs/art/geometry-mobile.svg">
-  <img src="docs/art/geometry.svg" width="100%" alt="Direction lab schematic. Three red-to-blue pairs yield a direction per layer. Add it to the last prompt state and restore its length. At strength 0.5, layers 9 and 18 keep red on top. Layer 27 picks blue.">
-</picture>
+Choose one backend. Both run the same examples on dense SmolLM2 checkpoints. For other architectures, check the [model matrix](docs/PORTABLE.md).
 
-A **hidden state** is a list of numbers a model passes from one layer to the next. The layers that still have to use those numbers are the **receiver**.
+**PyTorch with Hugging Face Transformers**
 
-Direction lab measures the difference between “red door” and “blue door,” then does the same for a car and a cup. Averaging the normalized differences gives a direction at each sampled layer. The boat never appeared in those examples.
+~~~sh
+python -m pip install '.[hf]'
+export BACKEND=hf
+~~~
 
-At **one layer per run**, we add a scaled direction to the boat prompt’s last token, restore the vector’s length and let the receiver finish. The arrows are schematic. The [calculation](docs/WORKBENCH.md#under-the-hood) runs in the model’s own dimensions.
+**MLX on Apple Silicon**
+
+~~~sh
+python -m pip install '.[apple]'
+export BACKEND=mlx
+~~~
+
+**Run the coding example with either backend**
+
+~~~sh
+export MODEL=smollm2
+origami model info "$MODEL" --backend "$BACKEND" --download
+python examples/field/coding.py "$MODEL" --backend "$BACKEND"
+~~~
+
+The download is explicit. For a local directory, set `MODEL` to its path and omit `--download`. Open the same directory in the live Workbench with `origami ui --model "$MODEL" --backend "$BACKEND"`.
+
+~~~python
+import os
+import origami
+
+with origami.from_pretrained(os.environ["MODEL"], backend=os.environ["BACKEND"]) as m:
+    change = m.learn([
+        (f"The {s} is online. Status:", f"The {s} is offline. Status:")
+        for s in ("router", "server", "worker")
+    ])
+    result = m.audit("The database is online. Status:", change, layer=m.layers[-1])
+    print(result["baseline"], result["intervention"], result["restored"])
+~~~
+
+This learns a direction from examples, changes a hidden state for a forward pass and reruns the clean model. It uses extra reads. [Learn a reusable transformation](docs/PORTABLE.md) · [Attach an existing PyTorch model](docs/AUTONOMOUS.md) · [Inspect costs](docs/INSIDE.md#which-test-do-you-need)
+
+## What can I build?
+
+| Application | Run it on PyTorch or MLX |
+|---|---|
+| Roleplaying game | [Test a narrator change](examples/field/roleplay.py) and compare with a plain prompt rewrite. Keep the original when calibration fails. |
+| Coding assistant | [Propose an API migration](examples/field/coding.py) and check the syntax tree before showing the diff. |
+| Model interoperability research | [Learn a map between two hidden spaces](examples/field/interoperability.py) and test it with unseen services and shuffled pairs. |
+| Developer support | [Find a dependency version](examples/field/runtime_version.py) with source offsets. Escalate conflicting records. |
+| Operations | [Stress-test a monitoring assistant](examples/field/status_probe.py) and check that the clean scores come back. |
+| Customer service | [Investigate a disputed refund](examples/field/inspect_refund.py) and export a verifiable report. |
+| Release engineering | [Test a region switch](docs/ACCEPTANCE.md) while protecting unrelated behavior. |
+
+[Walk through the recipes](docs/USE_CASES.md) · [First steps notebook](examples/portable/First_steps.ipynb)
+
+## Can it make a small model better?
+
+**Try moving the options.** If a model picks the last option every time, can its hidden states still tell a great movie from a terrible one? ORIGAMI can learn from how the hidden state changes when the choices trade places.
+
+We tested SmolLM2-360M on **2,582 questions across seven public tasks**. On SST-2 sentiment, the same trained model answered the same 872 questions three ways.
+
+| What the receiver used | Correct | Accuracy |
+|---|---:|---:|
+| First presentation | 494 | 56.7% |
+| Both orders, average the scores | 649 | 74.4% |
+| Both orders, read the change in the hidden state | **729** | **83.6%** |
+
+The last two used identical model calls. A small readout learned from labeled examples fixed 129 mistakes and introduced 49. Even with the original 360M weights frozen, the selected readout got **702/872**.
+
+**How far did that travel?** Across the three primary tasks, the joint pipeline scored 68.99% against 68.66% for the development-selected comparison. The interval includes a tie. Ordinary cross-entropy training paired with ORIGAMI’s readouts reached 69.95%. The most useful part of this run was learning how to read a model and checking the tradeoffs task by task.
+
+**What about a new subject?** With no science examples in fine-tuning, the joint model got 292/570 on ARC-Easy versus 265 for ordinary fine-tuning using the same averaging rule. The difference on ARC-Challenge was two answers. [See how reversing the choices changes the result](docs/PANEL.md#does-the-order-of-the-other-options-matter).
+
+**Explore the evidence offline** after the base install. Open `panel.html` and try **Geometry** or **Transfer**. One model appeared to match its teacher nearly 80% of the time by always answering Yes.
+
+~~~sh
+python examples/benchmark/scale.py demo --out panel.html
+~~~
+
+[Run the seven-task notebook](examples/benchmark/Multitask.ipynb) · [Use only the frozen compiler](docs/PANEL.md#skip-the-fine-tunes) · [Inspect a new answer](docs/PANEL.md#inspect-your-own-example) · [Scores, costs and controls](docs/PANEL.md)
+
+The notebook runs **Train → Compiler → Inference** in MLX or PyTorch. Optional full training updates separate copies of the model. The original stays intact. [Earlier 135M tests on both backends](docs/BENCHMARKS.md) · [Other evidence](docs/EVIDENCE.md)
 
 ## Why another framework?
-
-If a prompt solves it, ship the prompt. Reach for ORIGAMI when you need to explain a change, reproduce it and find out what else it broke.
 
 <picture>
   <source media="(max-width: 620px)" srcset="docs/art/methods-mobile.svg">
   <img src="docs/art/methods.svg" width="100%" alt="Retrieval adds context to the prompt. LoRA learns a low-rank update. ORIGAMI can temporarily change an activation between frozen layers.">
 </picture>
 
-**Need a missing document?** Retrieve it. **Need a lasting behavior?** Consider LoRA. **Already using either?** Test whether the model uses the right fact, which layer responds and whether the change damages another answer.
+Use retrieval to bring in missing facts. Use LoRA to learn a persistent update. Use ORIGAMI to learn a relationship from pairs, reconstruct a missing representation or try a reversible change inside a model. All three can work together.
 
-You can build these experiments with low-level hooks. ORIGAMI packages the probes, controls, rollback checks and [task tests](docs/ACCEPTANCE.md) together. [Prior work and limits](docs/ACTIVATION_AUDIT.md#prior-work-and-scope)
+The practical advantage is one workflow for learning a change, trying it on a new case, protecting other behavior and checking the result. A [full audit](docs/ACTIVATION_AUDIT.md) can replay a saved state in a clean run. You can also [train a separate task model](docs/RELEASE.md#compiler-inference-and-training) or [study interactions between signals](docs/GEOMETRY.md).
 
-## Bring your own checkpoint
+## One more use for it · debugging
 
-Stop the demo with Ctrl+C. In the same environment, point ORIGAMI at a local, supported Transformers safetensors folder with its tokenizer. For supported MLX checkpoints on Apple Silicon use `python -m pip install '.[apple]'`.
-
-~~~sh
-python -m pip install '.[hf]'
-export MODEL="/path/to/checkpoint"
-origami model info "$MODEL"
-~~~
-
-~~~python
-import os
-import origami
-
-with origami.autonomous(os.environ["MODEL"]) as bot:
-    model = bot.session
-    pairs = [(f"The {x} is red. Color:", f"The {x} is blue. Color:")
-             for x in ("door", "car", "cup")]
-    change = model.learn(pairs)
-    for layer in model.layers:
-        run = model.sweep("The boat is red. Color:", change, layer=layer)
-        i = run["strengths"].index(0.5)
-        print(layer, run["winners"][0], run["winners"][i], run["restored"])
-~~~
-
-Prefer a UI? Run `origami ui --model "$MODEL"` and press **Run locally**. Your checkpoint supplies the layer numbers. It may react differently or barely move. Check the token probabilities even when the winner stays the same.
-
-[Supported formats](docs/PORTABLE.md) · [Already loaded a PyTorch model?](docs/AUTONOMOUS.md) · [Runnable example](examples/portable/first_run.py) · [Optional first download](docs/WORKBENCH.md)
-
-## Your first real audit
-
-**Did the edit change the winner, or did the model just like option A?**
-
-Unlike the color demo, this audit needs no example pairs. It rotates the options with and without the question to estimate how much of the signal comes from their order. It then tests a small change at one of three measured layers.
-
-~~~python
-import os
-import origami
-
-with origami.autonomous(os.environ["MODEL"]) as bot:
-    result = bot.audit(
-        "Iris arrived after Chen. Noor arrived after Iris. Who came last?",
-        ["Iris", "Chen", "Noor"],
-    )
-    stages = result.inspect()
-    print(stages["order_winners"], stages["order_disagreements"])
-    print(stages["draft"], stages["calibrated"], stages["edited_native"])
-    print(stages["proposal"], result.answer, result.action)
-    print(result.verify(origami.Receiver("Noor")))
-
-    result.visualize("audit.html")
-    result.export_evidence("arrival.evidence")
-~~~
+A support bot has to tell a refund *request* from a completed *payment*. We gave two models four fictional tickets and swapped the answer order on each. Both got **4 of 8** first answers right.
 
 <picture>
-  <source media="(max-width: 620px)" srcset="docs/art/handoff-mobile.svg">
-  <img src="docs/art/handoff.svg" width="100%" alt="Expected full-audit checks. Transplant the edited state into a clean run to reproduce edited logits. Cancel the edit at the next block to recover the original logits.">
+  <source media="(max-width: 620px)" srcset="docs/art/refunds-mobile.svg">
+  <img src="docs/art/refunds.svg" width="100%" alt="Same refund request, choices reversed. SmolLM2 picks Sent then Pending, always the second option. Qwen2.5 picks Pending both times. Dots mark picks.">
 </picture>
 
-**Transplant** asks whether the saved vector is enough to reproduce the effect. **Cancellation** asks whether the effect vanishes when the original vector goes back in. A full audit compares every next-token score, repeats the controls in the opposite direction and checks the loaded parameters.
+**SmolLM2 picked the second option every time.** Swapping the choices flipped its answer. **Qwen2.5 always picked Pending**, even when the ticket said *sent*.
 
-Open `audit.html` to choose a target and see its lead or deficit against the strongest rival. The target enters **after** the decision. Look for a causal result before claiming an intervention. A skipped probe or a lightweight trace provides less evidence.
+One score hid two different problems. ORIGAMI lets you turn each into a regression test and see which part of a proposed fix actually helped. [Inspect all 16 decisions](src/origami/workbench/refunds.json) · [Test design and limits](docs/USE_CASES.md#1-debug-a-support-bot)
 
-<details>
-<summary><strong>Read the decision one stage at a time</strong></summary>
+Meet [Ori](docs/art/ori.svg), our paper robot. Checks both sides. Still folds under pressure.
 
-| Field in <code>result.inspect()</code> | Question it answers |
-|---|---|
-| <code>draft</code> and <code>first_read</code> | What did it say first? With supplied choices these agree. With generated drafts they can differ. |
-| <code>order_winners</code> and <code>balanced</code> | Do the raw picks change when the options rotate? Which choice wins on mean score? |
-| <code>calibrated</code> | Who wins after discounting the blank-question scores? |
-| <code>edited_native</code> | What did the edited first prompt alone pick? The older <code>native</code> key names that pick when edited. |
-| <code>proposal</code> | Did the bounded edit vote change the calibrated winner? |
-| <code>answer</code> | Did the optional reviewer accept or veto a revision? |
-
-If the mean already picked Noor, averaging alone could have produced that answer. Compare calibration with the proposal to isolate the edit vote.
-
-</details>
-
-Verify a saved bundle offline with `origami evidence verify arrival.evidence --target Noor`. Use fresh output paths. **Keep reports private.** They can contain prompts, model outputs and activation data. [Verification limits](docs/AUDITING.md) · [Independent SVD calculation](src/origami/auditing/verify.py)
-
-## Would you ship this decision?
-
-An operations bot has to name the live region. The last **completed** switch wins. A planned switch does nothing. Renaming the ticket had better do even less.
-
-<picture>
-  <source media="(max-width: 620px)" srcset="docs/art/switches-mobile.svg">
-  <img src="docs/art/switches.svg" width="100%" alt="Expected answers in the starter contract. East is live while West is planned. Completing the switch changes the answer to West. Renaming the original ticket keeps East.">
-</picture>
-
-~~~sh
-origami accept init switches.json
-origami accept run "$MODEL" switches.json --out run.json --html decisions.html
-origami accept check switches.json run.json
-~~~
-
-Set your expectations **before** scoring. Each case runs from every cyclic starting order. Both sides of a pair must be right every time. Two identical wrong answers still fail. The starter also protects a separate West-only case. For this exact grammar a [tiny rule](examples/portable/switch_rule.py) gets all four right.
-
-**Exit 0** passes. **Exit 1** means the task failed and you still get a report. **Exit 2** means the check could not finish. [Write a contract with your own cases and required abstentions](docs/ACCEPTANCE.md)
-
-## Which test do you need?
-
-| Call | Result | Prompt reads with k supplied choices |
-|---|---|---|
-| `bot.reflect(question, choices)` | Lightweight score trace | 2k + 2 with an edit, plus 2 for a disputed revision |
-| `bot.audit(question, choices)` | Decision and full causal evidence when an edit runs | Reflection plus 11 on PyTorch or 12 on MLX |
-| `bot.session.audit(prompt, relation)` | Next-token comparison using your own direction | 4, clean → edit → edit → clean |
-| `suite.run(bot)` | Labeled acceptance report | k full reflections per case |
-
-Here `bot` comes from `origami.autonomous`. Explore [receiver controls](docs/AUDITING.md), [source and subject checks](docs/READOUT.md#right-quote-wrong-subject) or [automatic drafts](docs/SELF_AUDIT.md). For unattended jobs, [isolate requests](docs/PREVIEW.md#independent-requests). Portable generation is greedy and capped at 256 new tokens.
-
-## Show me the receipts
-
-- **Control** · All 45 recorded sweeps recovered the original logits after the edit was removed. The three-pair diagnostic uses 36 prompt reads. The four readers share one additional generation.
-- **Usefulness** · On 350 multiword question/model pairs, the relational reader fixed 19 exact answers and broke 17 relative to the native draft. A simpler cosine reader got more right overall. [Evidence and replication](docs/EVIDENCE.md)
-
-**Final transmission from Earth** · The boat is red. The aliens have requested a second opinion.
-
-[Engine status](docs/ENGINES.md) · [Train and Compiler](docs/RELEASE.md) · [Preview scope and feedback](docs/PREVIEW.md) · [Contributing](CONTRIBUTING.md) · [Safety](SECURITY.md) · [Notices](NOTICE.md) · [Changes](CHANGELOG.md) · [Crane mark](docs/art/crane.svg)
+[Logo kit](docs/BRAND.md) · [Engine status](docs/ENGINES.md) · [Contributing](CONTRIBUTING.md) · [Safety](SECURITY.md) · [Changes](CHANGELOG.md) · [MIT license](LICENSE) · [Notices](NOTICE.md)

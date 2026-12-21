@@ -388,7 +388,9 @@ class Runtime:
                 )
             ):
                 raise ValueError("Reserved chat marker")
-            if b.kind.startswith("mlx/"):
+            if b.kind == "mlx/llama":
+                text = "User: " + content + "\nAssistant:"
+            elif b.kind.startswith("mlx/"):
                 from ..integrated.chat import chat as wrap
 
                 text = wrap(b.engine.kind, content).removeprefix("<|startoftext|>")

@@ -65,6 +65,45 @@ def _key(ids):
     return hashlib.sha256(np.asarray(ids, dtype="<i8").tobytes()).hexdigest()
 
 
+def _score_trial(base, changed, targets, goal, min_gain, max_js, s, layer):
+    n = len(targets)
+    drifts = [_divergence(a, b) for a, b in zip(base[n:], changed[n:])]
+    flips = sum(int(a.argmax() != b.argmax()) for a, b in zip(base[n:], changed[n:]))
+    gains = [
+        float((changed[i][u] - changed[i][v]) - (base[i][u] - base[i][v]))
+        for i, (_, u, v) in enumerate(targets)
+    ]
+    safe = not flips and max(drifts) <= max_js
+    useful = min(gains) >= 0 and np.mean(gains) >= min_gain and max(gains) > 0
+    hits = sum(int(changed[i].argmax() == u) for i, (_, u, _) in enumerate(targets))
+    lost = sum(
+        int(base[i].argmax() == u and changed[i].argmax() != u)
+        for i, (_, u, _) in enumerate(targets)
+    )
+    useful = bool(
+        useful
+        and not lost
+        and (
+            goal == "margin"
+            or hits == n
+            and any(base[i].argmax() != u for i, (_, u, _) in enumerate(targets))
+        )
+    )
+    return dict(
+        strength=s,
+        layer=layer,
+        gains=gains,
+        protected_flips=flips,
+        worst_js=max(drifts),
+        safe=safe,
+        goal=goal,
+        correct=hits,
+        total=n,
+        lost=lost,
+        useful=useful,
+    )
+
+
 class Session:
     def __init__(self, backend):
         self._backend = backend
@@ -171,6 +210,22 @@ class Session:
         from .agent import _reflect
 
         return _reflect(self, question, choices, compare=compare)
+
+    @_serial
+    def states(self, texts, *, layer=None, pooled=False):
+        """Copy a [texts, width] matrix at a measured layer for offline diagnostics."""
+        if (
+            not isinstance(texts, (tuple, list))
+            or not 1 <= len(texts) <= 256
+            or not all(isinstance(x, str) for x in texts)
+            or type(pooled) is not bool
+        ):
+            raise ValueError("Supply 1–256 texts and a Boolean pooling flag")
+        layer = self.layers[1] if layer is None else layer
+        self._edit(None, 0, layer)
+        i = self.layers.index(layer)
+        data = self._capture(texts)
+        return np.stack([data[s][i, int(pooled)] for s in texts])
 
     @_serial
     def measure(self, first, second):
@@ -435,31 +490,7 @@ class Session:
             reads=4,
         )
 
-    @_serial
-    def select(
-        self,
-        relation,
-        checks,
-        *,
-        protected,
-        strengths=(0.15, 0.3),
-        layer=None,
-        max_js=0.02,
-        min_gain=0.1,
-        goal="token",
-    ):
-        """Validate an edit on paired probes. Reject harm or inconsistency before use."""
-        self._check(relation)
-        if layer is None:
-            layer = self.layers[1]
-        if goal not in ("token", "margin"):
-            raise ValueError("Choose token or margin")
-        _finite(max_js, 0, 1)
-        _finite(min_gain, 0, 100)
-        if not isinstance(strengths, (tuple, list)) or not 1 <= len(strengths) <= 4:
-            raise ValueError("Supply one to four positive strengths")
-        for s in strengths:
-            _finite(s, 1e-6, 0.8)
+    def _panel(self, checks, protected):
         if (
             not isinstance(checks, (tuple, list))
             or not isinstance(protected, (tuple, list))
@@ -491,6 +522,71 @@ class Session:
         seq = [t[0] for t in targets] + [self._ids(s) for s in protected]
         if len(set(map(tuple, seq))) != len(seq):
             raise ValueError("Use distinct validation and protected prompts")
+        return targets, seq
+
+    @_serial
+    def chord(
+        self,
+        first,
+        second,
+        checks,
+        *,
+        confirm,
+        protected,
+        layer=None,
+        step=0.2,
+        max_js=0.02,
+        min_gain=0.1,
+        goal="token",
+    ):
+        """Test two learned changes alone and jointly, then confirm one fixed action.
+
+        first and second are lists of before/after pairs. Checks and confirm
+        contain (prompt, preferred token, rival token). The final Plan includes
+        all costs, signed margin responses, protected checks and a clean replay.
+        """
+        from .chord import choose
+
+        return choose(
+            self,
+            first,
+            second,
+            checks,
+            confirm,
+            protected,
+            layer,
+            step,
+            max_js,
+            min_gain,
+            goal,
+        )
+
+    @_serial
+    def select(
+        self,
+        relation,
+        checks,
+        *,
+        protected,
+        strengths=(0.15, 0.3),
+        layer=None,
+        max_js=0.02,
+        min_gain=0.1,
+        goal="token",
+    ):
+        """Validate an edit on paired probes. Reject harm or inconsistency before use."""
+        self._check(relation)
+        if layer is None:
+            layer = self.layers[1]
+        if goal not in ("token", "margin"):
+            raise ValueError("Choose token or margin")
+        _finite(max_js, 0, 1)
+        _finite(min_gain, 0, 100)
+        if not isinstance(strengths, (tuple, list)) or not 1 <= len(strengths) <= 4:
+            raise ValueError("Supply one to four positive strengths")
+        for s in strengths:
+            _finite(s, 1e-6, 0.8)
+        targets, seq = self._panel(checks, protected)
         layers = (
             (self.layers[1], self.layers[2], self.layers[0])
             if layer == "auto"
@@ -513,50 +609,9 @@ class Session:
         trials = []
         for s, edit in edits:
             changed = read(edit)
-            n = len(targets)
-            drifts = [_divergence(a, b) for a, b in zip(base[n:], changed[n:])]
-            flips = sum(
-                int(a.argmax() != b.argmax()) for a, b in zip(base[n:], changed[n:])
-            )
-            gains = [
-                float((changed[i][u] - changed[i][v]) - (base[i][u] - base[i][v]))
-                for i, (_, u, v) in enumerate(targets)
-            ]
-            safe = not flips and max(drifts) <= max_js
-            useful = min(gains) >= 0 and np.mean(gains) >= min_gain and max(gains) > 0
-            hits = sum(
-                int(changed[i].argmax() == u) for i, (_, u, _) in enumerate(targets)
-            )
-            lost = sum(
-                int(base[i].argmax() == u and changed[i].argmax() != u)
-                for i, (_, u, _) in enumerate(targets)
-            )
-            useful = bool(
-                useful
-                and not lost
-                and (
-                    goal == "margin"
-                    or hits == n
-                    and any(
-                        base[i].argmax() != u for i, (_, u, _) in enumerate(targets)
-                    )
-                )
-            )
-            trials.append(
-                dict(
-                    strength=s,
-                    layer=edit[0],
-                    gains=gains,
-                    protected_flips=flips,
-                    worst_js=max(drifts),
-                    safe=safe,
-                    goal=goal,
-                    correct=hits,
-                    total=n,
-                    lost=lost,
-                    useful=useful,
-                )
-            )
+            t = _score_trial(base, changed, targets, goal, min_gain, max_js, s, edit[0])
+            trials.append(t)
+            safe, useful = t["safe"], t["useful"]
             if safe and useful:
                 break
         restored = read(None)
@@ -641,8 +696,16 @@ def from_pretrained(
     start = time.perf_counter()
     try:
         if backend == "mlx":
-            if device not in ("mlx", "auto") or download or revision is not None:
-                raise ValueError("MLX requires local weights with the default device")
+            if device not in ("mlx", "auto"):
+                raise ValueError("MLX requires the default device")
+            if download or revision is not None:
+                from .backend import resolve_hf
+
+                if str(model) not in {"smollm2", "smollm2-135m"}:
+                    raise ValueError(
+                        "Use local MLX weights or a supported SmolLM2 alias"
+                    )
+                model = resolve_hf(model, download, revision)
             engine = AppleDecoder(model, max_weight_gb * 10**9)
         else:
             engine = TorchDecoder(

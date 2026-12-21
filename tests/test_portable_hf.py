@@ -2,7 +2,7 @@
 
 import pytest
 import numpy as np
-from origami import from_pretrained
+from origami import check_cache, from_pretrained
 
 torch = pytest.importorskip("torch")
 tr = pytest.importorskip("transformers")
@@ -58,6 +58,8 @@ def test_local_causal_lm(tmp_path, family):
     with from_pretrained(tmp_path, device="cpu") as m:
         b = m._backend
         assert b.encode(prompt) == ids
+        assert check_cache(b.model, torch.tensor([ids]), steps=2).use_cache
+        assert m.states([prompt]).shape == (1, m.width)
         assert m.generate(prompt, max_new_tokens=4) == tok.decode(
             ref[0, len(ids) :], skip_special_tokens=True
         )

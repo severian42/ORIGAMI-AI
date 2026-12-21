@@ -43,6 +43,7 @@ def check(bot):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("model", help="Local checkpoint folder or cached alias")
+    p.add_argument("--backend", choices=["auto", "hf", "mlx"], default="auto")
     args = p.parse_args()
-    with origami.autonomous(args.model) as engine:
+    with origami.autonomous(args.model, backend=args.backend) as engine:
         check(engine)

@@ -351,3 +351,14 @@ __all__ += ["AuditResult", "Receiver", "ControlReport", "load_evidence"]
 
 from .auditing.acceptance import AcceptanceSuite, AcceptanceReport
 __all__ += ["AcceptanceSuite", "AcceptanceReport"]
+
+from .anchoring import auto_plan, DeltaAnchor, selectivity_loss
+from .bridge import fit_bridge
+from .cache_check import check_cache
+from .quantize import SalienceQuantizer
+from .xray import xray
+
+__all__ += [
+    "auto_plan", "DeltaAnchor", "selectivity_loss", "fit_bridge",
+    "check_cache", "SalienceQuantizer", "xray",
+]

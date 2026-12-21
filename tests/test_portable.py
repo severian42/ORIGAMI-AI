@@ -164,3 +164,45 @@ def test_pack_free(monkeypatch):
         Native("smol")
     with pytest.raises(ValueError):
         from_pretrained("fake", download="false")
+
+
+class Interaction(Receiver):
+    """Only the product of the directions changes this receiver's answer."""
+
+    conflict = False
+
+    def run(self, ids, depths, edit, steps):
+        states, z, _ = super().run(ids, depths, None, steps)
+        if edit is not None and (ids[0] != 4 or getattr(self, "harm", False)):
+            d = edit[1]
+            z[6] = float(100 * d[1] * d[3]) * (
+                -1 if self.conflict and ids[0] == 5 else 1
+            )
+            self.touched = True
+        return states, z, [int(z.argmax())] * steps
+
+
+def test_chord_interaction_veto_and_restore():
+    receiver = Interaction()
+    m = Session(receiver)
+    assert m.states(["A", "B", "A"]).shape == (3, 4)
+    args = ([("A", "B")], [("C", "D")], [("B A", " correct", " wrong")])
+    extra = dict(confirm=[("Q", " correct", " wrong")], protected=["P"])
+    with pytest.raises(ValueError, match="disjoint"):
+        m.chord(*args, confirm=[("B  A", " correct", " wrong")], protected=["P"])
+    plan = m.chord(*args, **extra)
+    assert plan.action == "intervene" and plan.reads == 4 + 20 + 6
+    assert all(not t["useful"] for t in plan.trials[:4])
+    assert plan.trials[-2]["mixed_margin"][0] == pytest.approx(2)
+    assert m.generate("A B", plan=plan, max_new_tokens=1) == "correct"
+    assert m.generate("P", plan=plan, max_new_tokens=1) == "wrong"
+    receiver.conflict = True
+    veto = m.chord(*args, **extra)
+    assert veto.reason == "confirmation_failed" and veto.transform is None
+    assert len([t for t in veto.trials if t["phase"] == "confirm"]) == 1
+    receiver.harm = True
+    assert m.chord(*args, **extra).action == "preserve"
+    receiver.leaks = True
+    receiver.touched = False
+    with pytest.raises(RuntimeError, match="Restore"):
+        m.chord(*args, **extra)

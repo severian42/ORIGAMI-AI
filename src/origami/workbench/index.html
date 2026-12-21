@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ORIGAMI · Workbench</title>
-<link rel="icon" href="data:,">
+<title>ORIGAMI · Relational intelligence workbench</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-5%20-5%20110%20110%22%3E%3Crect%20x%3D%22-5%22%20y%3D%22-5%22%20width%3D%22110%22%20height%3D%22110%22%20rx%3D%2221%22%20fill%3D%22%2310162e%22/%3E%3Cpath%20d%3D%22M0%2011%2023%2023%2050%209%2077%2023%20100%2011%2095%2065%2073%2089%2050%2096%2027%2089%205%2065Z%22%20fill%3D%22%23101733%22%20/%3E%0A%3Cpath%20d%3D%22M0%2011%2021%2024%2050%209%2079%2024%20100%2011%2094%2059%2075%2080%2050%2089%2025%2080%206%2059Z%22%20fill%3D%22%23fffef5%22%20/%3E%0A%3Cpath%20d%3D%22M0%2011%2021%2024%209%2047Z%22%20fill%3D%22%23bcd4f8%22%20/%3E%0A%3Cpath%20d%3D%22M9%2047%2026%2070%2050%2089%2025%2080%206%2059Z%22%20fill%3D%22%232bc2bb%22%20/%3E%0A%3Cpath%20d%3D%22M50%209%2079%2024%2050%2036Z%22%20fill%3D%22%23bcd4f8%22%20/%3E%0A%3Cpath%20d%3D%22M100%2011%2094%2059%2075%2080%2050%2089%2082%2051Z%22%20fill%3D%22%2385a2e0%22%20/%3E%0A%3Cpath%20d%3D%22M21%2024%2050%209%2050%2036Z%22%20fill%3D%22%23cbfff0%22%20/%3E%0A%3Cpath%20d%3D%22M12%2041%2028%2030%2050%2036%2072%2030%2088%2041%2078%2064%2050%2079%2022%2064Z%22%20fill%3D%22%23101733%22%20/%3E%0A%3Cpath%20d%3D%22M26%2045%2031%2042%2037%2045%2038%2059%2034%2062%2028%2060Z%22%20fill%3D%22%2375f6d8%22%20/%3E%0A%3Cpath%20d%3D%22M74%2045%2069%2042%2063%2045%2062%2059%2066%2062%2072%2060Z%22%20fill%3D%22%2375f6d8%22%20/%3E%0A%3Cpath%20d%3D%22M24%2078%2050%2086%2076%2078%2067%2093%2047%2099%2031%2091Z%22%20fill%3D%22%23ff6950%22%20/%3E%0A%3Cpath%20d%3D%22M24%2078%2050%2086%2047%2099%2031%2091Z%22%20fill%3D%22%23ffb25c%22%20/%3E%0A%3C/svg%3E">
 <style>/*STYLE*/</style>
 </head>
 <body>
@@ -12,6 +12,7 @@
 <header><div class="wrap bar">
   <div class="brand"><svg aria-hidden="true" class="badge"><use href="#badge"/></svg><svg class="wordmark" role="img" aria-label="ORIGAMI"><use href="#wordmark"/></svg><span>Workbench</span></div>
   <nav aria-label="Workbench">
+    <button id="tickets"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Refund test</button>
     <button id="lab"><svg class="icon" aria-hidden="true"><use href="#i-pulse"/></svg> Direction lab</button>
     <button id="reader"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg> Passage reader</button>
     <button id="proof"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg> Evidence</button>
@@ -30,6 +31,32 @@
     </div>
   </div>
 <div class="wrap desk">
+<div id="refunds" hidden>
+<section>
+  <h2><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg> Support inbox</h2>
+  <label for="ticket" class="block">Choose a ticket</label>
+  <select id="ticket">
+    <option value="requested">Refund requested</option>
+    <option value="sent">Refund sent</option>
+    <option value="renamed">Same request, new ID</option>
+    <option value="other-ticket">Two tickets in one note</option>
+  </select>
+  <p id="ticketBody"></p>
+  <div class="row"><span class="label">Expected answer</span><strong id="expected"></strong></div>
+  <div class="row order"><span id="order"></span><button type="button" id="swap" class="primary"><svg class="icon" aria-hidden="true"><use href="#i-switch"/></svg>Swap order</button></div>
+  <p class="clue">A request alone counts as pending. Try switching the options, then change the ticket. Which models follow the payment status?</p>
+</section>
+<section>
+  <h2><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg> Same score, different mistakes</h2>
+  <p class="clue">Both models got 4 of 8 first answers right across four synthetic tickets in two orders. Here’s what they did on this one.</p>
+  <div id="picks" aria-live="polite" aria-atomic="true"></div>
+  <details id="steps"><summary>What happened inside each decision?</summary>
+    <div id="refundTrace"></div>
+    <p class="clue">The edit alone tests one temporary change on the first prompt. The proposal combines the calibrated scores with a bounded vote from the edit. A disputed change gets a separate review.</p>
+  </details>
+  <p id="lessonTicket"></p>
+</section>
+</div>
 <div id="workspace">
 <section class="input">
 <div class="row panelHead"><h2><svg class="icon" aria-hidden="true"><use href="#i-stack"/></svg><span id="inputTitle"></span></h2><select aria-label="Example" id="preset"></select></div>
@@ -39,7 +66,7 @@
 </form>
 <div id="hint"></div>
 <div role="status" id="status"></div>
-<div id="bridge" hidden><svg class="friend" aria-hidden="true"><use href="#alien"/></svg><span id="lesson"></span><button type="button" class="link" id="cross"></button></div>
+<div id="bridge" hidden><svg class="friend" aria-hidden="true"><use href="#badge"/></svg><span id="lesson"></span><button type="button" class="link" id="cross"></button></div>
 </section>
 <section id="result" aria-label="Measurements"></section>
 </div>
@@ -63,19 +90,23 @@
 </div>
 </main>
 <dialog id="modal" aria-labelledby="dialogTitle"><div class="row"><h2 id="dialogTitle"></h2><button id="close" aria-label="Close">×</button></div>
-<div id="help"><div id="offline" hidden><p>This file replays recordings. To measure your own prompts, start the local server from a terminal with your model backend installed.</p><pre>origami ui</pre><p>Choose Live in the new browser tab, pick a cached checkpoint and press Run locally.</p></div><h3>Two experiments, one frozen model</h3>
+<div id="help"><div id="offline" hidden><p>This file replays recordings. To measure your own prompts, start the local server from a terminal with your model backend installed.</p><pre>origami ui</pre><p>Choose Live in the new browser tab, pick a cached checkpoint and press Run locally.</p></div><h3>Relational intelligence in practice</h3>
+<p>Give ORIGAMI pairs of examples that differ in one way. It learns the change inside the model. Test the same relationship on a new prompt and see which layers can use it. A useful change should help on new cases and preserve the answers you already trust.</p>
+<h3>Look inside a frozen model</h3>
 <p>Which part of an answer can we trust? Direction lab tests whether changing one internal signal moves the next token. Passage reader checks how the unedited model’s draft compares with the words in a source. A change shows influence. A quote shows provenance. Either can still be wrong.</p>
 <h3>Start with a little mischief</h3><p>Use Color shift. Keep strength at 0.5 and compare the three layers. The remaining layers decide whether a nudge survives to the output. The direction comes from the average change across the paired examples. No weights change.</p>
 <h3>Reading the chart</h3>
 <p>Select a layer, click the plot, move the slider or play a sweep. Playback steps through the nine measurements and returns to your starting value. It costs zero extra model calls. Use the arrow keys on the slider for one step at a time.</p><p>Each dot or square is a measured next-token probability over the full vocabulary. We track the original top token and the other token with the highest peak. A third token can win. Whitespace is shown as ␣ or escaped text. Strength is the size of the nudge relative to the activation norm.</p>
 <h3>Passage reader</h3><p>Select a policy in the table to see its exact quote. All four policies use the same unedited generation. Try Boat color, then Missing evidence. The reader starts a fresh generation with no steering. Preserve means a reader kept the draft. Even unanimous readers can pick the wrong subject. An exact quote can still answer the wrong question.</p>
+<h3>Try the refund test</h3>
+<p>Swap two options on the same support ticket. The first answer is the model’s original pick. The final answer also takes other option orders, a temporary edit and any review into account. Open the decision details to compare them. These are recorded decisions on two models. No checkout or customer data is needed.</p>
 <h3>Bring your own checkpoint</h3>
 <p>For a local dense Llama, Qwen2, Qwen3 or Mistral checkpoint, use a standalone Transformers safetensors folder. GGUF and adapter-only folders are unsupported. In the extracted repository, activate your environment and run</p>
 <pre>python -m pip install '.[hf]'
 origami model list
 origami model info "/path/to/checkpoint"
 origami ui --model "/path/to/checkpoint"</pre>
-<p>Use the apple extra for supported MLX SmolLM3 and LFM3 weights. The last command opens Live with Custom checkpoint selected. Run locally discovers your model’s layers. No automatic downloads. With an alias already cached, use <code>origami ui</code> and select it in Live.</p>
+<p>On Apple Silicon, install the apple extra for supported SmolLM2, SmolLM3 or LFM3 weights. Add <code>--backend mlx</code> to both model info and the UI command to select MLX. Use <code>--backend hf</code> for PyTorch. The last command opens Live with Custom checkpoint selected. Run locally discovers your model’s layers. No automatic downloads. With an alias already cached, use <code>origami ui</code> and select it in Live.</p>
 <p>A flat winner can hide a probability shift. If a change pushes the wrong way, preserve the baseline and try swapping the order of the prompt examples. Neither view updates weights.</p>
 <p>Recorded mode replays shipped observations. Live mode measures your inputs. Exported JSON includes your inputs and outputs. Close the server with Ctrl+C in your terminal.</p></div>
 <div id="snippet"><pre id="code"></pre><button id="copy">Copy Python</button><p id="codeTip"></p></div>

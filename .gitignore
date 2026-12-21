@@ -30,3 +30,13 @@ manifest.json
 audit.html
 control.html
 *.whl
+
+# Local notebook and multitask study outputs
+.ipynb_checkpoints/
+origami-runs/
+**/observations/
+**/readouts/
+**/panel.json
+**/predictions.json
+**/transfer-predictions.json
+**/steering-trace.json

@@ -8,6 +8,7 @@ from ..integrated.runtime import digest
 
 HF_FAMILIES = ("llama", "qwen2", "qwen3", "mistral")
 ALIASES = {
+    "smollm2-135m": "HuggingFaceTB/SmolLM2-135M",
     "smollm2": "HuggingFaceTB/SmolLM2-360M",
     "qwen2.5": "Qwen/Qwen2.5-0.5B",
     "qwen3": "Qwen/Qwen3-1.7B",
@@ -326,6 +327,8 @@ class AppleDecoder:
     def __init__(self, model, limit):
         from ..integrated.runtime import MLX
 
+        if str(model) in {"smollm2", "smollm2-135m"}:
+            model = resolve_hf(model, False, None)
         self.engine = e = MLX(model, memory_limit=f"{limit//10**9}GB", max_length=512)
         self.device = "mlx"
         self.kind = "mlx/" + e.kind
@@ -337,8 +340,12 @@ class AppleDecoder:
         self.decode = e.tok.decode
         self.eos = e.eos
         self.dtype = "mlx-native"
-        self.bos = e.encode(
-            "<|begin_of_text|>" if e.kind == "smollm3" else "<|startoftext|>"
+        self.bos = (
+            []
+            if e.kind == "llama"
+            else e.encode(
+                "<|begin_of_text|>" if e.kind == "smollm3" else "<|startoftext|>"
+            )
         )
 
     def encode(self, text):
@@ -377,7 +384,8 @@ class AppleDecoder:
                     if layer.is_attention_layer:
                         window = (
                             model.config.sliding_window
-                            if e.kind == "lfm3" and layer.layer_type == "sliding_attention"
+                            if e.kind == "lfm3"
+                            and layer.layer_type == "sliding_attention"
                             else None
                         )
                         mask = create_attention_mask(h, c, window_size=window)
@@ -414,7 +422,9 @@ class AppleDecoder:
                     )
                     h = mx.concatenate([h[:, :-1], z.astype(h.dtype)], axis=1)
             norm = (
-                model.model.norm if e.kind == "smollm3" else model.model.embedding_norm
+                model.model.norm
+                if e.kind in ("smollm3", "llama")
+                else model.model.embedding_norm
             )
             last = norm(h[:, -1])
             if first and readout is not None:

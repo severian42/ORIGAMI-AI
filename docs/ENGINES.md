@@ -4,6 +4,8 @@ All portable operations work without the original calibration files. The table s
 
 | Engine | Public operation | Boundary |
 |---|---|---|
+| Multitask training | benchmark.train_panel, compile_panel, score_panel | [Fine-tune separate 360M copies and freeze each receiver](PANEL.md). All layers update. |
+| Local task deployment | benchmark.export_receiver, PanelSession.predict | Serve a trained receiver or confirmed transfer with its exact checkpoint. Inspect choice order and answer projection without additional training. |
 | Relational acceptance | AcceptanceSuite.run, verify | [Score labeled task changes and protected answers](ACCEPTANCE.md) in every cyclic order. |
 | Causal audit | Runtime.audit, replay_audit, load_evidence | SVD reconstruction and next-block controls on a real probe. See [the audit guide](AUDITING.md). |
 | Receiver verification | Runtime.control, result.verify(receiver) | Specified label margin, signed intervention trials, held-out transfer and explicit protection checks. Experimental. |

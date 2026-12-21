@@ -4,7 +4,8 @@
 
 | Name | Weight format and implementation | Local evidence |
 |---|---|---|
-| smollm2 | HuggingFaceTB/SmolLM2-360M, Llama | Transformers CPU and MPS |
+| smollm2-135m | HuggingFaceTB/SmolLM2-135M, Llama | PyTorch and MLX, including [full training](BENCHMARKS.md) |
+| smollm2 | HuggingFaceTB/SmolLM2-360M, Llama | Transformers CPU and MPS, MLX |
 | qwen2.5 | Qwen/Qwen2.5-0.5B | Transformers CPU and MPS |
 | qwen3 | Qwen/Qwen3-1.7B | Transformers CPU and MPS |
 | smol | HuggingFaceTB/SmolLM3-3B dense BF16 | MLX |
@@ -12,7 +13,7 @@
 
 The portable tests cover Transformers 4.57.3 and 5.27.1 with PyTorch 2.8.0. The combined Apple install uses the newer branch. Use Python 3.12 on Apple Silicon for that combination.
 
-HF accepts dense Llama, Qwen2, Qwen3 and Mistral causal decoders with standard safetensors and tokenizers. Mistral has a tiny generated model test only. CUDA is implemented and untested on hardware. No GGUF, multimodal, arbitrary remote code, quantized HF or adapter-only directories. MLX expects the two listed model layouts and tied embeddings. Use the actual local folder when alias lookup is ambiguous. Auto-detection reads its config. Use one MLX session per process.
+HF accepts dense Llama, Qwen2, Qwen3 and Mistral causal decoders with standard safetensors and tokenizers. Mistral has a tiny generated model test only. CUDA is implemented and untested on hardware. No GGUF, multimodal, arbitrary remote code, quantized HF or adapter-only directories. MLX accepts the listed SmolLM2, SmolLM3 and LFM3 layouts with tied embeddings. For SmolLM2 use an explicit `backend="mlx"` on Apple Silicon. Auto selects PyTorch for that family. The [application examples](USE_CASES.md) accept either backend. Use the actual local folder when alias lookup is ambiguous. Auto-detection reads its config. Use one MLX session per process.
 
 `origami.from_pretrained(name, backend="auto", device="auto", download=False, revision=None, max_weight_gb=24)` returns a context manager. HF prefers CUDA then MPS then CPU. Force `device="cpu"` for compatibility. Use a pinned revision for an explicitly downloaded HF ID. Loading hashes local files. Budget for this full read on each open. Choose a smaller checkpoint if it fails the weight check. The limit is an estimate and excludes transient memory. The session caps total length at the smaller of the configured context and 4096 tokens, with up to 256 generated tokens.
 

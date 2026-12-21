@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="650" height="770" viewBox="0 0 650 770" role="img" aria-labelledby="title desc">
+<title id="title">Same prompt, different answer</title>
+<desc id="desc">On SmolLM2 the most likely next token was Active. An intervention at layer 24 made closed the top token. After removal, Active returned. The stack is schematic.</desc>
+<defs>
+<linearGradient id="sky" x2="0%" y2="100%"><stop stop-color="#111831"/><stop offset="1" stop-color="#15203d"/></linearGradient>
+
+<style>
+text {font-family:Arial,Helvetica,sans-serif;fill:#f8f6ea}
+.mono {font-family:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+.bold {font-weight:700}
+@media (prefers-reduced-motion:no-preference) { .send {animation:send 2s linear infinite} } @keyframes send { to {stroke-dashoffset:-42} }
+@media (prefers-reduced-motion: reduce) { * {animation:none !important} }
+</style>
+</defs>
+<rect x="0" y="0" width="650" height="770" rx="25" fill="url(#sky)" />
+<text x="36" y="51" font-size="25" class="mono bold" text-anchor="start" style="fill:#78f3d2;letter-spacing:0px">SmolLM2 · 360M</text>
+<text x="36" y="103" font-size="35" class="bold" text-anchor="start" style="fill:#fcf9ed;letter-spacing:0px">The database is online. Status:</text>
+<path d="M36 132H614" fill="none" stroke="#425078" stroke-width="1.8" />
+<g transform="translate(8 156)" >
+<g transform="translate(238 32) scale(1.12)" >
+<g transform="translate(76 146)" >
+<path d="M-69 0 0 -29 69 0 69 10 0 40 -69 10Z" fill="#101733" />
+<path d="M-69 0 0 -29 69 0 0 30Z" fill="#2a4380" stroke="#94bcff" stroke-width="2.2"/>
+<path d="M-68 2 0 31 0 39 -68 10Z" fill="#94bcff" opacity=".48"/>
+<path d="M68 8 0 39 -69 8" fill="none" stroke="#94bcff" stroke-width="2" />
+<path d="M-32 -1 -7 -10 26 3 -2 13Z" fill="none" stroke="#94bcff" stroke-width="1.6" />
+<circle cx="-32" cy="-1" r="4" fill="#94bcff" />
+<circle cx="-7" cy="-10" r="4" fill="#94bcff" />
+<circle cx="26" cy="3" r="4" fill="#94bcff" />
+<circle cx="-2" cy="13" r="4" fill="#94bcff" />
+</g>
+<g transform="translate(76 104)" >
+<path d="M-69 0 0 -29 69 0 69 10 0 40 -69 10Z" fill="#101733" />
+<path d="M-69 0 0 -29 69 0 0 30Z" fill="#354d8d" stroke="#a2c0ff" stroke-width="2.2"/>
+<path d="M-68 2 0 31 0 39 -68 10Z" fill="#a2c0ff" opacity=".48"/>
+<path d="M68 8 0 39 -69 8" fill="none" stroke="#a2c0ff" stroke-width="2" />
+<path d="M-32 -1 -7 -10 26 3 -2 13Z" fill="none" stroke="#a2c0ff" stroke-width="1.6" />
+<circle cx="-32" cy="-1" r="4" fill="#a2c0ff" />
+<circle cx="-7" cy="-10" r="4" fill="#a2c0ff" />
+<circle cx="26" cy="3" r="4" fill="#a2c0ff" />
+<circle cx="-2" cy="13" r="4" fill="#a2c0ff" />
+</g>
+<g transform="translate(76 62)" >
+<path d="M-69 0 0 -29 69 0 69 10 0 40 -69 10Z" fill="#101733" />
+<path d="M-69 0 0 -29 69 0 0 30Z" fill="#b5473b" stroke="#ffd599" stroke-width="2.2"/>
+<path d="M-68 2 0 31 0 39 -68 10Z" fill="#ffd599" opacity=".48"/>
+<path d="M68 8 0 39 -69 8" fill="none" stroke="#ffd599" stroke-width="2" />
+<path d="M-32 -1 -7 -10 26 3 -2 13Z" fill="none" stroke="#ffd599" stroke-width="1.6" />
+<circle cx="-32" cy="-1" r="4" fill="#ffd599" />
+<circle cx="-7" cy="-10" r="4" fill="#ffd599" />
+<circle cx="26" cy="3" r="4" fill="#ffd599" />
+<circle cx="-2" cy="13" r="4" fill="#ffd599" />
+</g>
+<g transform="translate(76 20)" >
+<path d="M-69 0 0 -29 69 0 69 10 0 40 -69 10Z" fill="#101733" />
+<path d="M-69 0 0 -29 69 0 0 30Z" fill="#176173" stroke="#78f3d2" stroke-width="2.2"/>
+<path d="M-68 2 0 31 0 39 -68 10Z" fill="#78f3d2" opacity=".48"/>
+<path d="M68 8 0 39 -69 8" fill="none" stroke="#78f3d2" stroke-width="2" />
+<path d="M-32 -1 -7 -10 26 3 -2 13Z" fill="none" stroke="#78f3d2" stroke-width="1.6" />
+<circle cx="-32" cy="-1" r="4" fill="#78f3d2" />
+<circle cx="-7" cy="-10" r="4" fill="#78f3d2" />
+<circle cx="26" cy="3" r="4" fill="#78f3d2" />
+<circle cx="-2" cy="13" r="4" fill="#78f3d2" />
+</g>
+</g>
+<path d="M42 111H243" fill="none" stroke="#ffae75" stroke-width="3" stroke-dasharray="7 7" class="send"/>
+<path d="M235 102l18 9-18 9Z" fill="#ffae75" />
+<text x="43" y="91" font-size="30" class="bold" text-anchor="start" style="fill:#fcf9ed;letter-spacing:0px">Layer 24</text>
+<text x="43" y="148" font-size="25" class="" text-anchor="start" style="fill:#ffc39b;letter-spacing:0px">Edit strength 0.5</text>
+<text x="459" y="68" font-size="25" class="" text-anchor="start" style="fill:#afbcd8;letter-spacing:0px">Same</text>
+<text x="459" y="100" font-size="25" class="" text-anchor="start" style="fill:#afbcd8;letter-spacing:0px">weights</text>
+<path d="M434 21h10v196h-10" fill="none" stroke="#768bc2" stroke-width="2" />
+</g>
+<g transform="translate(32 482)" >
+<rect x="0" y="0" width="584" height="71" rx="14" fill="#202e51" />
+<text x="22" y="45" font-size="26" class="" text-anchor="start" style="fill:#edf2ff;letter-spacing:0px">Original</text>
+<text x="280" y="46" font-size="31" class="mono bold" text-anchor="start" style="fill:#78f3d2;letter-spacing:0px">Active</text>
+<text x="558" y="46" font-size="27" class="mono bold" text-anchor="end" style="fill:#78f3d2;letter-spacing:0px">15.4%</text>
+<rect x="0" y="81" width="584" height="71" rx="14" fill="#392e43" />
+<text x="22" y="126" font-size="26" class="" text-anchor="start" style="fill:#edf2ff;letter-spacing:0px">With edit</text>
+<text x="280" y="127" font-size="31" class="mono bold" text-anchor="start" style="fill:#ffac7a;letter-spacing:0px">closed</text>
+<text x="558" y="127" font-size="27" class="mono bold" text-anchor="end" style="fill:#ffac7a;letter-spacing:0px">19.3%</text>
+<rect x="0" y="162" width="584" height="71" rx="14" fill="#202e51" />
+<text x="22" y="207" font-size="26" class="" text-anchor="start" style="fill:#edf2ff;letter-spacing:0px">Edit removed</text>
+<text x="280" y="208" font-size="31" class="mono bold" text-anchor="start" style="fill:#78f3d2;letter-spacing:0px">Active</text>
+<text x="558" y="208" font-size="27" class="mono bold" text-anchor="end" style="fill:#78f3d2;letter-spacing:0px">15.4%</text>
+<text x="0" y="-18" font-size="20" class="mono bold" text-anchor="start" style="fill:#afbcd8;letter-spacing:2px">RUN</text>
+<text x="277" y="-18" font-size="20" class="mono bold" text-anchor="start" style="fill:#afbcd8;letter-spacing:2px">TOP TOKEN</text>
+<text x="564" y="-18" font-size="20" class="mono bold" text-anchor="end" style="fill:#afbcd8;letter-spacing:2px">PROB.</text>
+</g>
+
+</svg>

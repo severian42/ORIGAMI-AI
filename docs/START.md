@@ -13,10 +13,13 @@ origami model list
 |---|---|
 | CPU demos and small compiler, no LLM | `python -m pip install .` |
 | Transformers on CPU, NVIDIA CUDA or Apple MPS | `python -m pip install '.[hf]'` |
-| Apple Silicon with local SmolLM3 or LFM3 | `python -m pip install '.[apple]'` |
+| Apple Silicon with supported SmolLM2, SmolLM3 or LFM3 | `python -m pip install '.[apple]'` |
 | Both portable backends on Apple Silicon | `python -m pip install '.[hf,apple]'` |
 | Fit the assignment compiler | `python -m pip install '.[compiler]'` |
 | Local PyTorch adapter training | `python -m pip install '.[llm]'` |
+| [Multitask benchmark](PANEL.md) | `python -m pip install '.[hf,benchmark]' jupyterlab` or `python -m pip install '.[apple,benchmark]' jupyterlab` |
+
+From the repository root, `python examples/benchmark/scale.py demo --out panel.html` creates a local [seven-task comparison](PANEL.md) with just the base install. Open the HTML file in your browser.
 
 Use a separate environment for the legacy llm and full-test extras. They require Transformers 4, while MLX-LM needs Transformers 5.
 
@@ -30,8 +33,9 @@ Open a terminal in the repository. In a fresh, activated Python environment, ins
 
 ~~~sh
 export MODEL="/path/to/checkpoint"
-origami model info "$MODEL"
-python examples/portable/first_run.py "$MODEL"
+export BACKEND=hf  # or mlx
+origami model info "$MODEL" --backend "$BACKEND"
+python examples/portable/first_run.py "$MODEL" --backend "$BACKEND"
 origami ui --model "$MODEL"
 ~~~
 
@@ -49,6 +53,10 @@ python -m pip install --no-index --find-links=wheelhouse origami-local==1.0.1
 
 For the base wheel, the example above installs only the replay dependencies. For the HF option use `'./origami_local-1.0.1-py3-none-any.whl[hf]'` when downloading and `'origami-local[hf]==1.0.1'` when installing. The wheel does not include repository example scripts. Confirm backend packages with `origami model list`, then check the actual weights with `origami model info` followed by a folder or cached alias.
 
+## PyTorch and MLX
+
+The [field recipes](USE_CASES.md) run on both backends with the same SmolLM2 checkpoint. Choose `--backend hf` or `--backend mlx` for the scripts and the model CLI. For the Workbench, select the backend with an explicit local folder, for example `origami ui --model "$MODEL" --backend mlx`. A full-parameter [training and inference notebook](BENCHMARKS.md) uses the additional benchmark extra. It calls the PyTorch training backend `torch`.
+
 ## Use a pretrained model
 
 This example explicitly allows a first download of SmolLM2-360M. With a local folder or cached checkpoint, omit `download=True`. The library never needs a hosted inference API.
@@ -56,7 +64,8 @@ This example explicitly allows a first download of SmolLM2-360M. With a local fo
 ~~~python
 import origami
 
-with origami.from_pretrained("smollm2", download=True) as model:
+backend = "hf"  # or "mlx" on Apple Silicon
+with origami.from_pretrained("smollm2", backend=backend, download=True) as model:
     print(model.generate("The capital of France is", max_new_tokens=8))
     print(model.measure("A train arrived.", "A train pulled in."))
     change = model.learn([

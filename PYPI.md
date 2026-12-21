@@ -1,6 +1,12 @@
-# ORIGAMI · Local relational intelligence
+# ORIGAMI · Relational intelligence for pretrained language models
 
-**Which changes inside a frozen model actually reach its answer?** ORIGAMI lets you measure hidden states, test a temporary intervention and inspect the evidence on your own machine.
+**ORIGAMI is a lightweight relational intelligence framework for pretrained language models.** Measure, learn, reconstruct and manipulate relationships inside a model’s representations while its weights stay frozen.
+
+**What does that buy you?** Show a coding assistant three examples of an API change. Ask it to apply the same change to a new call. ORIGAMI can build a target representation *before it sees any proposed patches*, then check which patch fits without changing the arguments.
+
+Receiver-aware controls check when a proposed transformation helps, when it interferes with other behavior and when to preserve the original. Try roleplay, coding, model interoperability and document reading in the source examples. The optional benchmark notebook fine-tunes separate copies of SmolLM2, fits a receiver and evaluates SuperGLUE validation tasks on PyTorch or MLX.
+
+Try **Refund test** in the Workbench. Two models each got four of eight first answers right on four example tickets in two orders. One always picked the second position. The other always picked Pending. Click **Swap order** to see the difference. Then use **Direction lab** to change a signal inside a model while keeping the prompt fixed.
 
 Install the base package for offline reports and the recorded workbench. Use a virtual environment with Python 3.11 or 3.12.
 
@@ -26,10 +32,12 @@ import origami
 
 with origami.autonomous("/path/to/checkpoint") as model:
     result = model.audit(
-        "Iris arrived after Chen. Noor arrived after Iris. Who was last?",
-        ["Iris", "Chen", "Noor"],
+        "Ticket 42. The refund was sent on Monday. Ticket 87 is still pending. "
+        "Has the money for ticket 42 been sent yet?",
+        ["Sent", "Pending"],
     )
-    print(result.answer, result.verify())
+    stages = result.inspect()
+    print(stages["order_winners"], stages["edited_native"], result.answer)
     result.visualize("audit.html")
     result.export_evidence("evidence")
 ~~~

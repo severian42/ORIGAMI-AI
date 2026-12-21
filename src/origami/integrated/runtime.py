@@ -71,7 +71,35 @@ class MLX:
             raise MemoryError("Checkpoint alone exceeds memory budget")
         if not cfg.get("tie_word_embeddings"):
             raise ValueError("Tied output embeddings required")
-        if self.kind == "smollm3":
+        if self.kind == "llama":
+            # Dense SmolLM2 only. Other Llama layouts can use different BOS or RoPE.
+            from mlx_lm.models.llama import Model, ModelArgs
+
+            shape = tuple(
+                cfg.get(k)
+                for k in (
+                    "hidden_size",
+                    "num_hidden_layers",
+                    "num_attention_heads",
+                    "num_key_value_heads",
+                    "vocab_size",
+                    "bos_token_id",
+                )
+            )
+            if (
+                shape not in ((576, 30, 9, 3, 49152, 0), (960, 32, 15, 5, 49152, 0))
+                or cfg.get("rope_scaling")
+                or cfg.get("rope_interleaved")
+                or "quantization" in cfg
+                or "quantization_config" in cfg
+                or (self.root / "adapter_config.json").exists()
+            ):
+                raise ValueError("Expected dense SmolLM2 135M or 360M")
+            net = Model(ModelArgs.from_dict(cfg))
+            weights = net.sanitize(
+                {k: v for f in self.files for k, v in mx.load(str(f)).items()}
+            )
+        elif self.kind == "smollm3":
             from mlx_lm.models.smollm3 import Model, ModelArgs
 
             if "quantization" in cfg:
@@ -97,7 +125,7 @@ class MLX:
                     class_predicate=lambda path, module: path + ".scales" in weights,
                 )
         else:
-            raise ValueError("Supported MLX families are smollm3 and lfm3")
+            raise ValueError("Supported MLX layouts are SmolLM2, SmolLM3 and LFM3")
         net.load_weights(list(weights.items()), strict=True)
         net.freeze()
         net.eval()

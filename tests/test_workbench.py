@@ -99,7 +99,9 @@ def test_local_requests(monkeypatch):
         def send(method, path, headers):
             c = HTTPConnection(*s.server_address, timeout=4)
             try:
-                c.request(method, path, "{}", headers)
+                # Browser navigation sends no GET body. Unread bytes can cause
+                # the socket to reset while the client reads a large response.
+                c.request(method, path, "{}" if method == "POST" else None, headers)
                 r = c.getresponse()
                 return r.status, r.read()
             finally:
@@ -159,3 +161,61 @@ def test_local_folder_and_bridge(monkeypatch, tmp_path):
     assert "Boat color" in page()
     with pytest.raises(SystemExit):
         main(["--model", str(tmp_path / "missing")])
+
+
+def test_recorded_refund_story():
+    """All headline counts must come from the packaged paired decisions."""
+    from origami import AcceptanceSuite
+
+    fixture = json.loads(
+        files("origami.workbench").joinpath("refunds.json").read_text("utf-8")
+    )
+    contract = fixture["contract"]
+    AcceptanceSuite(**contract)
+    choices = contract["choices"]
+    key = {c["id"]: c["expected"] for c in contract["cases"]}
+    assert list(fixture["runs"]) == ["smollm2", "qwen2.5"]
+    for model, rows in fixture["runs"].items():
+        assert [(r["case"], r["order"]) for r in rows] == [
+            (case, order) for case in key for order in (choices, choices[::-1])
+        ]
+        assert sum(r["first"] == key[r["case"]] for r in rows) == 4
+        assert all(r["restored"] and r["layer"] > 0 for r in rows)
+        assert all(r["reads"] == (6 if r["review"] is None else 8) for r in rows)
+        assert all(
+            r["answer"] == (r["proposal"] if r["review"] else r["first"]) for r in rows
+        )
+        if model == "smollm2":
+            assert all(r["first"] == r["order"][1] for r in rows)
+            assert sum(r["answer"] == key[r["case"]] for r in rows) == 5
+            assert rows[-1]["case"] == "other-ticket"
+            assert rows[-1]["first"] == rows[-1]["edited"] == "Pending"
+            assert rows[-1]["mean"] == rows[-1]["answer"] == "Sent"
+            assert rows[-1]["review"] is True
+        else:
+            assert all(r["first"] == r["answer"] == "Pending" for r in rows)
+    assert "Swap order" in page() and 'id="ori"' in page()
+
+
+@pytest.mark.parametrize("backend", ["hf", "mlx"])
+def test_selected_backend_reaches_custom_workbench_only(monkeypatch, tmp_path, backend):
+    from origami.workbench.app import Engine
+
+    seen = []
+
+    def capture(name, **kwargs):
+        seen.append((name, kwargs))
+        raise RuntimeError("captured")
+
+    monkeypatch.setattr("origami.autonomous", capture)
+    model = str(tmp_path)
+    for choice in ("custom", next(iter(MODELS))):
+        with pytest.raises(RuntimeError, match="captured"):
+            Engine(model, backend).execute(
+                dict(model=choice, inputs=EXAMPLES["Color shift"])
+            )
+    assert seen[0] == (model, {"download": False, "backend": backend})
+    assert seen[1][1] == {"download": False}
+    assert f'"backend": "{backend}"' in page(custom=True, backend=backend)
+    with pytest.raises(SystemExit):
+        main(["--backend", backend])

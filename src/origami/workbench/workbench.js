@@ -37,8 +37,8 @@ function stopSweep() {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) stopSweep();
 });
-let tab = "lab",
-  live = Boolean(DATA.custom && DATA.token),
+let live = Boolean(DATA.custom && DATA.token),
+  tab = "lab",
   model = live ? "custom" : "smol",
   depth = 2,
   step = 5,
@@ -61,26 +61,36 @@ const sessions = new Map();
 const sessionKey = (preset = $("preset").value) => [tab, live, model, preset].join("/");
 const presets = new Map();
 function saveView() {
-  if (tab === "proof" || !input) return;
+  if (tab === "proof" || tab === "tickets" || !input) return;
   presets.set(tab + "/" + live, $("preset").value);
   sessions.set(sessionKey(), { input, result, depth, step });
 }
+const tabs = ["tickets", "lab", "reader", "proof"];
 function setup(preset) {
-  for (let key of ["lab", "reader", "proof"]) selected(key, key === tab);
+  for (let key of tabs) selected(key, key === tab);
   stopSweep();
   document.body.dataset.tab = tab;
   const lab = tab === "lab",
-    proof = tab === "proof";
-  $("workspace").hidden = $("controls").hidden = proof;
+    proof = tab === "proof",
+    tickets = tab === "tickets";
+  $("workspace").hidden = $("controls").hidden = proof || tickets;
+  $("refunds").hidden = !tickets;
   $("evidence").hidden = !proof;
   text("title", $(tab).textContent.trim());
   document.title = $(tab).textContent.trim() + " · ORIGAMI Workbench";
+  if (tickets) {
+    text("subtitle", "Does the model follow the facts or the order of the options?");
+    $("save").hidden = true;
+    text("cost", "Recorded decisions · No live model calls");
+    showTicket();
+    return;
+  }
   text(
     "subtitle",
     proof
       ? "Separate a successful edit from a correct answer."
       : lab
-        ? "Nudge a hidden state and see how the next token changes."
+        ? "Learn a relationship from pairs. Try it on a new prompt."
         : "Compare one unedited draft with four ways of reading the source.",
   );
   if (proof) {
@@ -466,6 +476,61 @@ function table(headers, rows) {
   }
   return t;
 }
+let reversed = false;
+function showTicket() {
+  const { contract, runs } = DATA.refunds;
+  const current = contract.cases.find((c) => c.id === $("ticket").value);
+  const order = [...contract.choices];
+  if (reversed) order.reverse();
+  text("ticketBody", current.question);
+  text("expected", current.expected);
+  text("order", "A · " + order[0] + "     B · " + order[1]);
+  const picks = $("picks");
+  picks.replaceChildren();
+  const decisions = Object.entries(runs).map(([key, rows]) => {
+    const row = rows.find((r) => r.case === current.id && r.order[0] === order[0]);
+    const card = el("div", "", "choiceCard");
+    const head = el("div", "", "row");
+    head.append(el("b", DATA.models[key]), el("span", "First answer", "label"));
+    const options = el("div", "", "picks");
+    for (const [i, answer] of order.entries()) {
+      const picked = answer === row.first;
+      const item = el("span", (i ? "B  " : "A  ") + answer, picked ? "pick" : "");
+      if (picked) item.append(el("strong", "Picked"));
+      options.append(item);
+    }
+    const correct = row.answer === current.expected;
+    const final = el("div", "Final answer · " + (row.answer ?? "Abstain") +
+      (correct ? " · Correct" : " · Incorrect"), correct ? "pass" : "fail");
+    card.append(head, options, final);
+    picks.append(card);
+    return row;
+  });
+  const stages = [
+    ["First answer", r => r.first],
+    ["Mean over orders", r => r.mean],
+    ["After calibration", r => r.calibrated],
+    ["Edit alone", r => r.edited],
+    ["Proposed", r => r.proposal],
+    ["Review", r => r.review == null ? "Skipped" : r.review ? "Accepted" : "Vetoed"],
+    ["Final answer", r => r.answer],
+    ["Edited layer", r => r.layer],
+    ["Scores restored", r => r.restored == null ? "—" : r.restored ? "Yes" : "No"],
+    ["Prompt reads", r => r.reads],
+  ];
+  $("refundTrace").replaceChildren(table(
+    ["Stage", ...Object.keys(runs).map(k => DATA.models[k].split(" · ")[0])],
+    stages.map(([label, value]) => [label, ...decisions.map(r => value(r) ?? "—")]),
+  ));
+  text("lessonTicket", current.id === "other-ticket" && reversed
+    ? "SmolLM2 changed its answer. Averaging the two orders already favored Sent. The edit alone still picked Pending."
+    : "Across the eight first answers, SmolLM2 always picked B. Qwen2.5 always picked Pending. Neither model passed every check.");
+}
+$("ticket").onchange = showTicket;
+$("swap").onclick = () => {
+  reversed = !reversed;
+  showTicket();
+};
 function readerView(box) {
   const answers = result.answers;
   const chars = Array.from(input.passage);
@@ -565,18 +630,19 @@ function dialog(code, offline = false) {
 $("python").onclick = () => {
   const js = JSON.stringify;
   const name = model === "custom" ? "/path/to/checkpoint" : model;
+  const arg = js(name) + (model === "custom" && DATA.backend !== "auto" ? ", backend=" + js(DATA.backend) : "");
   dialog(
     "import origami\n\n" +
       (tab === "lab"
         ? "with origami.from_pretrained(" +
-          js(name) +
+          arg +
           ") as m:\n    print(m.info['layers'])\n    relation = m.learn(" +
           js(input.pairs) +
           ")\n    for layer in m.layers:\n        print(m.sweep(" +
           js(input.prompt) +
           ", relation, layer=layer))"
         : "with origami.autonomous(" +
-          js(name) +
+          arg +
           ") as bot:\n    answers = bot.compare_readers(" +
           js(input.passage) +
           ", " +
@@ -658,7 +724,7 @@ $("preset").onchange = () => {
   sessions.delete(sessionKey());
   reset();
 };
-for (let key of ["proof", "lab", "reader"])
+for (let key of tabs)
   $(key).onclick = () => {
     if (tab !== key) {
       saveView();

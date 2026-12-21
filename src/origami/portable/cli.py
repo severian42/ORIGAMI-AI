@@ -63,7 +63,12 @@ def main(argv=None):
                 dict(
                     hf=ALIASES,
                     hf_families=HF_FAMILIES,
-                    mlx={"smol": "SmolLM3-3B", "lfm": "LFM3-1.7B MLX 8bit"},
+                    mlx={
+                        "smollm2-135m": "SmolLM2-135M",
+                        "smollm2": "SmolLM2-360M",
+                        "smol": "SmolLM3-3B",
+                        "lfm": "LFM3-1.7B MLX 8bit",
+                    },
                     installed={
                         m: find_spec(m) is not None
                         for m in ["torch", "transformers", "mlx", "mlx_lm"]

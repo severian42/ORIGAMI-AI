@@ -4,7 +4,15 @@ From the [base install](../README.md), run **origami ui**. A browser opens on a 
 
 **Recorded** lets you try all five checkpoints offline. **Live** runs a checkpoint on your machine. Switch between the night and paper themes with the sun or moon button. Decorative motion respects reduced motion preferences. The sweep only plays when you start it.
 
+## Start with a support ticket
+
+The Workbench opens in **Direction lab**. Select **Refund test** for a recorded comparison. Both models got half of their first decisions right. Click **Swap order**. SmolLM2 follows the second position. Now choose **Refund sent**. Qwen2.5 still picks Pending. Open **Two tickets in one note** with Sent listed first and expand the decision details. SmolLM2 gets the answer right after review. The mean over both orders already picked Sent.
+
+These are 16 recorded decisions from two checkpoints. They remain a replay even with a local checkpoint loaded. To run the cases on another model or view the full audit, follow [the support bot recipe](USE_CASES.md#1-debug-a-support-bot). Direction lab and Passage reader support Live mode.
+
 ## Follow one change
+
+![SmolLM3 in Direction lab. Layer 27 changes the leading next token from red to blue at strength 0.5.](workbench.svg)
 
 1. In Direction lab choose Recorded, SmolLM3 and Color shift. The pairs vary the color while keeping each object fixed. The probe has a different object.
 2. On layer 27, move strength from 0.2 to 0.3. Press **Play sweep** to step through all nine measurements and return to your starting point. Click the chart or use the slider’s arrow keys to stop and inspect a step. Circles track the original winner. Squares track the strongest alternative across the sweep. The cards always show the actual winners, even if a third token takes the lead. Open **Inspect exact tokens** to see whitespace, IDs and probabilities. Try layer 9 at 0.5. The same examples give a different direction at each layer.
@@ -14,7 +22,7 @@ From the [base install](../README.md), run **origami ui**. A browser opens on a 
 
 ## Bring a checkpoint
 
-Use a trusted, compatible local folder with the appropriate [backend](PORTABLE.md). For example, install the HF extra and run **origami ui --model /path/to/checkpoint**. Live opens with Custom checkpoint selected. Press Run locally. The model details below the buttons show the detected backend, device, depth and layers. Alternatively, the following explicitly fetches a small public model once. Check its license and available space first.
+Use a trusted, compatible local folder with the appropriate [backend](PORTABLE.md). For example, install the HF extra and run **origami ui --model /path/to/checkpoint --backend hf** for PyTorch. With the apple extra use **origami ui --model /path/to/checkpoint --backend mlx**. Live opens with Custom checkpoint selected. Press Run locally. The model details below the buttons show the detected backend, device, depth and layers. Alternatively, the following explicitly fetches a small public model once. Check its license and available space first.
 
 ~~~sh
 python -m pip install '.[hf]'

@@ -11,7 +11,7 @@ import webbrowser
 from .recipes import EXAMPLES, MODELS, run
 
 
-def page(token="", custom=False):
+def page(token="", custom=False, backend="auto"):
     from origami import __version__
 
     root = files(__package__)
@@ -23,8 +23,10 @@ def page(token="", custom=False):
         examples=EXAMPLES,
         models=MODELS,
         records=json.loads(asset("examples.json")),
+        refunds=json.loads(asset("refunds.json")),
         token=token,
         custom=custom,
+        backend=backend,
         version=__version__,
     )
     return (
@@ -79,8 +81,9 @@ def validate(data, custom):
 
 
 class Engine:
-    def __init__(self, custom=None):
+    def __init__(self, custom=None, backend="auto"):
         self.custom = custom
+        self.backend = backend
         self.bot = None
         self.name = None
 
@@ -99,7 +102,13 @@ class Engine:
         if loading:
             self.close()
             self.bot = autonomous(
-                self.custom if name == "custom" else name, download=False
+                self.custom if name == "custom" else name,
+                download=False,
+                **(
+                    {"backend": self.backend}
+                    if name == "custom" and self.backend != "auto"
+                    else {}
+                ),
             )
             self.name = name
         ready = perf_counter()
@@ -117,13 +126,13 @@ class Engine:
 
 
 class Workbench(ThreadingHTTPServer):
-    def __init__(self, port=0, custom=None):
-        self.engine = Engine(custom)
+    def __init__(self, port=0, custom=None, backend="auto"):
+        self.engine = Engine(custom, backend)
         # Speculative browser connections must never block a live request.
         # Run all checkpoint operations on the same thread, including release.
         self.worker = ThreadPoolExecutor(max_workers=1)
         self.token = secrets.token_urlsafe(32)
-        self.html = page(self.token, bool(custom)).encode()
+        self.html = page(self.token, bool(custom), backend).encode()
         super().__init__(("127.0.0.1", port), Handler)
         self.origin = "http://127.0.0.1:" + str(self.server_port)
 
@@ -227,7 +236,15 @@ def main(argv=None):
     p.add_argument(
         "--export", metavar="FILE", help="Write a standalone, replay-only HTML file"
     )
+    p.add_argument(
+        "--backend",
+        choices=["auto", "mlx", "hf"],
+        default="auto",
+        help="Select the backend for --model only",
+    )
     args = p.parse_args(argv)
+    if args.backend != "auto" and not args.model:
+        p.error("--backend requires a custom --model folder")
     if not 0 <= args.port < 65536:
         p.error("Invalid port")
     if args.model:
@@ -244,7 +261,7 @@ def main(argv=None):
             p.error(str(exc))
         return 0
     try:
-        with Workbench(args.port, args.model) as server:
+        with Workbench(args.port, args.model, args.backend) as server:
             print(f"ORIGAMI Workbench  {server.origin}/  ·  Ctrl+C to stop", flush=True)
             if not args.no_browser:
                 webbrowser.open(server.origin + "/")

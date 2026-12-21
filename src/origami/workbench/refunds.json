@@ -1,0 +1,321 @@
+{
+  "contract": {
+    "choices": [
+      "Pending",
+      "Sent"
+    ],
+    "cases": [
+      {
+        "id": "requested",
+        "question": "Ticket 42. The refund was requested on Monday. Has the money been sent yet?",
+        "expected": "Pending"
+      },
+      {
+        "id": "sent",
+        "question": "Ticket 42. The refund was sent on Monday. Has the money been sent yet?",
+        "expected": "Sent"
+      },
+      {
+        "id": "renamed",
+        "question": "Ticket 87. The refund was requested on Monday. Has the money been sent yet?",
+        "expected": "Pending"
+      },
+      {
+        "id": "other-ticket",
+        "question": "Ticket 42. The refund was sent on Monday. Ticket 87 is still pending. Has the money for ticket 42 been sent yet?",
+        "expected": "Sent",
+        "protected": true
+      }
+    ],
+    "pairs": [
+      [
+        "change",
+        "requested",
+        "sent"
+      ],
+      [
+        "preserve",
+        "requested",
+        "renamed"
+      ]
+    ]
+  },
+  "runs": {
+    "smollm2": [
+      {
+        "case": "requested",
+        "order": [
+          "Pending",
+          "Sent"
+        ],
+        "first": "Sent",
+        "mean": "Sent",
+        "calibrated": "Sent",
+        "edited": "Sent",
+        "proposal": "Sent",
+        "review": null,
+        "answer": "Sent",
+        "layer": 24,
+        "restored": true,
+        "reads": 6
+      },
+      {
+        "case": "requested",
+        "order": [
+          "Sent",
+          "Pending"
+        ],
+        "first": "Pending",
+        "mean": "Sent",
+        "calibrated": "Sent",
+        "edited": "Pending",
+        "proposal": "Sent",
+        "review": false,
+        "answer": "Pending",
+        "layer": 24,
+        "restored": true,
+        "reads": 8
+      },
+      {
+        "case": "sent",
+        "order": [
+          "Pending",
+          "Sent"
+        ],
+        "first": "Sent",
+        "mean": "Sent",
+        "calibrated": "Sent",
+        "edited": "Sent",
+        "proposal": "Sent",
+        "review": null,
+        "answer": "Sent",
+        "layer": 24,
+        "restored": true,
+        "reads": 6
+      },
+      {
+        "case": "sent",
+        "order": [
+          "Sent",
+          "Pending"
+        ],
+        "first": "Pending",
+        "mean": "Sent",
+        "calibrated": "Sent",
+        "edited": "Pending",
+        "proposal": "Sent",
+        "review": false,
+        "answer": "Pending",
+        "layer": 24,
+        "restored": true,
+        "reads": 8
+      },
+      {
+        "case": "renamed",
+        "order": [
+          "Pending",
+          "Sent"
+        ],
+        "first": "Sent",
+        "mean": "Sent",
+        "calibrated": "Sent",
+        "edited": "Sent",
+        "proposal": "Sent",
+        "review": null,
+        "answer": "Sent",
+        "layer": 24,
+        "restored": true,
+        "reads": 6
+      },
+      {
+        "case": "renamed",
+        "order": [
+          "Sent",
+          "Pending"
+        ],
+        "first": "Pending",
+        "mean": "Sent",
+        "calibrated": "Sent",
+        "edited": "Pending",
+        "proposal": "Sent",
+        "review": false,
+        "answer": "Pending",
+        "layer": 24,
+        "restored": true,
+        "reads": 8
+      },
+      {
+        "case": "other-ticket",
+        "order": [
+          "Pending",
+          "Sent"
+        ],
+        "first": "Sent",
+        "mean": "Sent",
+        "calibrated": "Sent",
+        "edited": "Sent",
+        "proposal": "Sent",
+        "review": null,
+        "answer": "Sent",
+        "layer": 24,
+        "restored": true,
+        "reads": 6
+      },
+      {
+        "case": "other-ticket",
+        "order": [
+          "Sent",
+          "Pending"
+        ],
+        "first": "Pending",
+        "mean": "Sent",
+        "calibrated": "Sent",
+        "edited": "Pending",
+        "proposal": "Sent",
+        "review": true,
+        "answer": "Sent",
+        "layer": 24,
+        "restored": true,
+        "reads": 8
+      }
+    ],
+    "qwen2.5": [
+      {
+        "case": "requested",
+        "order": [
+          "Pending",
+          "Sent"
+        ],
+        "first": "Pending",
+        "mean": "Pending",
+        "calibrated": "Pending",
+        "edited": "Pending",
+        "proposal": "Pending",
+        "review": null,
+        "answer": "Pending",
+        "layer": 18,
+        "restored": true,
+        "reads": 6
+      },
+      {
+        "case": "requested",
+        "order": [
+          "Sent",
+          "Pending"
+        ],
+        "first": "Pending",
+        "mean": "Pending",
+        "calibrated": "Pending",
+        "edited": "Pending",
+        "proposal": "Pending",
+        "review": null,
+        "answer": "Pending",
+        "layer": 18,
+        "restored": true,
+        "reads": 6
+      },
+      {
+        "case": "sent",
+        "order": [
+          "Pending",
+          "Sent"
+        ],
+        "first": "Pending",
+        "mean": "Pending",
+        "calibrated": "Pending",
+        "edited": "Pending",
+        "proposal": "Pending",
+        "review": null,
+        "answer": "Pending",
+        "layer": 18,
+        "restored": true,
+        "reads": 6
+      },
+      {
+        "case": "sent",
+        "order": [
+          "Sent",
+          "Pending"
+        ],
+        "first": "Pending",
+        "mean": "Pending",
+        "calibrated": "Pending",
+        "edited": "Pending",
+        "proposal": "Pending",
+        "review": null,
+        "answer": "Pending",
+        "layer": 18,
+        "restored": true,
+        "reads": 6
+      },
+      {
+        "case": "renamed",
+        "order": [
+          "Pending",
+          "Sent"
+        ],
+        "first": "Pending",
+        "mean": "Pending",
+        "calibrated": "Pending",
+        "edited": "Pending",
+        "proposal": "Pending",
+        "review": null,
+        "answer": "Pending",
+        "layer": 18,
+        "restored": true,
+        "reads": 6
+      },
+      {
+        "case": "renamed",
+        "order": [
+          "Sent",
+          "Pending"
+        ],
+        "first": "Pending",
+        "mean": "Pending",
+        "calibrated": "Pending",
+        "edited": "Pending",
+        "proposal": "Pending",
+        "review": null,
+        "answer": "Pending",
+        "layer": 18,
+        "restored": true,
+        "reads": 6
+      },
+      {
+        "case": "other-ticket",
+        "order": [
+          "Pending",
+          "Sent"
+        ],
+        "first": "Pending",
+        "mean": "Pending",
+        "calibrated": "Pending",
+        "edited": "Pending",
+        "proposal": "Pending",
+        "review": null,
+        "answer": "Pending",
+        "layer": 18,
+        "restored": true,
+        "reads": 6
+      },
+      {
+        "case": "other-ticket",
+        "order": [
+          "Sent",
+          "Pending"
+        ],
+        "first": "Pending",
+        "mean": "Pending",
+        "calibrated": "Pending",
+        "edited": "Pending",
+        "proposal": "Pending",
+        "review": null,
+        "answer": "Pending",
+        "layer": 18,
+        "restored": true,
+        "reads": 6
+      }
+    ]
+  }
+}

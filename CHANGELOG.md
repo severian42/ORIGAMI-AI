@@ -1,3 +1,15 @@
+# Unreleased · Relational intelligence
+
+- Added a [seven-task SmolLM2-360M trial](docs/PANEL.md), training to a development plateau, reusable local task receivers and an offline dashboard for model comparisons, geometry, cross-model transfer and steering.
+- Added [roleplay, coding and cross-model transfer](docs/USE_CASES.md) on PyTorch and MLX. The Workbench opens in Direction lab. Custom model sessions accept an explicit backend.
+- Added dense SmolLM2-135M and 360M on MLX and a [public validation notebook](docs/BENCHMARKS.md) with full-parameter training, compiled receivers, inference controls and paired comparisons.
+
+- Meet Ori in the README, Workbench and offline reports. The new [refund test](docs/USE_CASES.md) replays option swaps and individual decision stages from two local models. Added runnable support, dependency and monitoring examples.
+
+- Added opt-in dense training plans, anchored updates, selective contrast loss, cache checks and a packed key codec.
+- Added two-direction activation trials, grouped transfer checks and additive versus interaction diagnostics. See the [geometry guide](docs/GEOMETRY.md) and [measured limitations](docs/GEOMETRY_RESULTS.md).
+- Existing frozen inference and training defaults are unchanged.
+
 # 1.0.1 · Relational Acceptance Testing
 
 - Freeze task contracts and run every cyclic start. Re-score complete reports offline and inspect corrections, harms, abstentions and protected answers. CLI failures distinguish unmet requirements from incomplete checks.

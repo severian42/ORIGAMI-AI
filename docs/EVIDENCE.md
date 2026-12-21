@@ -1,5 +1,11 @@
 # What the demos establish
 
+[Public SuperGLUE results](BENCHMARKS.md) cover the opt-in SmolLM2 training pipeline. The frozen-model studies below answer different questions.
+
+## Two similar scores can hide different problems
+
+[Refund test](USE_CASES.md#1-debug-a-support-bot) includes four synthetic tickets, each shown in two orders. SmolLM2 and Qwen2.5 each got four of eight first reads right. SmolLM2 always chose the second position. Qwen2.5 always chose Pending. Both failed the complete acceptance test. The [recorded stages](../src/origami/workbench/refunds.json) include the separate edited pick and final decision.
+
 ## A repeatable intervention
 
 The [recording](../src/origami/workbench/examples.json) contains synthetic prompts evaluated on five local checkpoints. On SmolLM3, three red-to-blue pairs and a new boat prompt give the following greedy next tokens.

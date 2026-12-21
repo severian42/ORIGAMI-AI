@@ -1,0 +1,27 @@
+{
+  "choices": ["Pending", "Sent"],
+  "cases": [
+    {
+      "id": "requested",
+      "question": "Ticket 42. The refund was requested on Monday. Has the money been sent yet?",
+      "expected": "Pending"
+    },
+    {
+      "id": "sent",
+      "question": "Ticket 42. The refund was sent on Monday. Has the money been sent yet?",
+      "expected": "Sent"
+    },
+    {
+      "id": "renamed",
+      "question": "Ticket 87. The refund was requested on Monday. Has the money been sent yet?",
+      "expected": "Pending"
+    },
+    {
+      "id": "other-ticket",
+      "question": "Ticket 42. The refund was sent on Monday. Ticket 87 is still pending. Has the money for ticket 42 been sent yet?",
+      "expected": "Sent",
+      "protected": true
+    }
+  ],
+  "pairs": [["change", "requested", "sent"], ["preserve", "requested", "renamed"]]
+}

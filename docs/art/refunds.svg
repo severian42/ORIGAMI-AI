@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="380" viewBox="0 0 1260 380" role="img" aria-labelledby="title desc">
+<title id="title">One ticket, two orderings</title>
+<desc id="desc">Refund requested. SmolLM2 picks Sent then Pending when the options swap. Qwen2.5 picks Pending both ways. A dot marks the selected answer.</desc>
+<defs>
+
+<style>
+text {font-family:Arial,Helvetica,sans-serif;fill:#f8f6ea}
+.mono {font-family:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+.bold {font-weight:700}
+
+@media (prefers-reduced-motion: reduce) { * {animation:none !important} }
+</style>
+</defs>
+<rect x="0" y="0" width="1260" height="380" rx="24" fill="#fbf8ee" stroke="#c6c9ce" stroke-width="2"/>
+<path d="M0 24Q0 0 24 0H1236Q1260 0 1260 24V89H0Z" fill="#151f39" />
+<g transform="translate(26 10) scale(.68)" >
+<path d="M0 11 23 23 50 9 77 23 100 11 95 65 73 89 50 96 27 89 5 65Z" fill="#101733" />
+<path d="M0 11 21 24 50 9 79 24 100 11 94 59 75 80 50 89 25 80 6 59Z" fill="#fffef5" />
+<path d="M0 11 21 24 9 47Z" fill="#bcd4f8" />
+<path d="M9 47 26 70 50 89 25 80 6 59Z" fill="#2bc2bb" />
+<path d="M50 9 79 24 50 36Z" fill="#bcd4f8" />
+<path d="M100 11 94 59 75 80 50 89 82 51Z" fill="#85a2e0" />
+<path d="M21 24 50 9 50 36Z" fill="#cbfff0" />
+<path d="M12 41 28 30 50 36 72 30 88 41 78 64 50 79 22 64Z" fill="#101733" />
+<path d="M26 45 31 42 37 45 38 59 34 62 28 60Z" fill="#75f6d8" />
+<path d="M74 45 69 42 63 45 62 59 66 62 72 60Z" fill="#75f6d8" />
+<path d="M24 78 50 86 76 78 67 93 47 99 31 91Z" fill="#ff6950" />
+<path d="M24 78 50 86 47 99 31 91Z" fill="#ffb25c" />
+</g>
+<text x="114" y="55" font-size="30" class="bold" text-anchor="start" style="fill:#fbf8ee;letter-spacing:0px">Ticket 42</text>
+<path d="M266 22v44" fill="none" stroke="#546da0" stroke-width="2" />
+<text x="300" y="55" font-size="31" class="bold" text-anchor="start" style="fill:#fbf8ee;letter-spacing:0px">Refund requested. Has the money been sent?</text>
+<text x="1220" y="52" font-size="22" class="mono bold" text-anchor="end" style="fill:#78f3d2;letter-spacing:0px">EXPECTED   Pending</text>
+<text x="36" y="144" font-size="21" class="mono bold" text-anchor="start" style="fill:#4b5771;letter-spacing:1.7px">FIRST ANSWERS</text>
+<text x="273" y="144" font-size="21" class="mono bold" text-anchor="start" style="fill:#4b5771;letter-spacing:1.7px">ORIGINAL ORDER</text>
+<text x="667" y="144" font-size="21" class="mono bold" text-anchor="start" style="fill:#4b5771;letter-spacing:1.7px">SWAPPED ORDER</text>
+<text x="1022" y="144" font-size="21" class="mono bold" text-anchor="start" style="fill:#4b5771;letter-spacing:1.7px">WHAT STUCK</text>
+<text x="36" y="212" font-size="32" class="bold" text-anchor="start" style="fill:#151f39;letter-spacing:0px">SmolLM2</text>
+<g transform="translate(273 176)" >
+<rect x="0" y="0" width="154" height="53" rx="10" fill="#f0f2f6" />
+<text x="77.0" y="35" font-size="23" class="" text-anchor="middle" style="fill:#4b5771;letter-spacing:0px">Pending</text>
+</g>
+<g transform="translate(436 176)" >
+<rect x="0" y="0" width="154" height="53" rx="10" fill="#ffe0cd" />
+<text x="86.0" y="35" font-size="23" class="bold" text-anchor="middle" style="fill:#aa361e;letter-spacing:0px">Sent</text>
+<circle cx="18" cy="26" r="8" fill="#aa361e" />
+<circle cx="18" cy="26" r="3" fill="#fbf8ee" />
+</g>
+<g transform="translate(628 202)" >
+<path d="M-20 -6H20L12 -14 M20 6H-20L-12 14" fill="none" stroke="#546da0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(667 176)" >
+<rect x="0" y="0" width="154" height="53" rx="10" fill="#f0f2f6" />
+<text x="77.0" y="35" font-size="23" class="" text-anchor="middle" style="fill:#4b5771;letter-spacing:0px">Sent</text>
+</g>
+<g transform="translate(830 176)" >
+<rect x="0" y="0" width="154" height="53" rx="10" fill="#c5f5de" />
+<text x="86.0" y="35" font-size="23" class="bold" text-anchor="middle" style="fill:#09665c;letter-spacing:0px">Pending</text>
+<circle cx="18" cy="26" r="8" fill="#09665c" />
+<circle cx="18" cy="26" r="3" fill="#fbf8ee" />
+</g>
+<text x="1022" y="212" font-size="30" class="bold" text-anchor="start" style="fill:#151f39;letter-spacing:0px">Position B</text>
+<path d="M36 254H1224" fill="none" stroke="#d5dce6" stroke-width="2" />
+<text x="36" y="316" font-size="32" class="bold" text-anchor="start" style="fill:#151f39;letter-spacing:0px">Qwen2.5</text>
+<g transform="translate(273 280)" >
+<rect x="0" y="0" width="154" height="53" rx="10" fill="#c5f5de" />
+<text x="86.0" y="35" font-size="23" class="bold" text-anchor="middle" style="fill:#09665c;letter-spacing:0px">Pending</text>
+<circle cx="18" cy="26" r="8" fill="#09665c" />
+<circle cx="18" cy="26" r="3" fill="#fbf8ee" />
+</g>
+<g transform="translate(436 280)" >
+<rect x="0" y="0" width="154" height="53" rx="10" fill="#f0f2f6" />
+<text x="77.0" y="35" font-size="23" class="" text-anchor="middle" style="fill:#4b5771;letter-spacing:0px">Sent</text>
+</g>
+<g transform="translate(628 306)" >
+<path d="M-20 -6H20L12 -14 M20 6H-20L-12 14" fill="none" stroke="#546da0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(667 280)" >
+<rect x="0" y="0" width="154" height="53" rx="10" fill="#f0f2f6" />
+<text x="77.0" y="35" font-size="23" class="" text-anchor="middle" style="fill:#4b5771;letter-spacing:0px">Sent</text>
+</g>
+<g transform="translate(830 280)" >
+<rect x="0" y="0" width="154" height="53" rx="10" fill="#c5f5de" />
+<text x="86.0" y="35" font-size="23" class="bold" text-anchor="middle" style="fill:#09665c;letter-spacing:0px">Pending</text>
+<circle cx="18" cy="26" r="8" fill="#09665c" />
+<circle cx="18" cy="26" r="3" fill="#fbf8ee" />
+</g>
+<text x="1022" y="316" font-size="30" class="bold" text-anchor="start" style="fill:#151f39;letter-spacing:0px">“Pending”</text>
+
+</svg>

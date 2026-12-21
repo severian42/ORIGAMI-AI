@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>ORIGAMI · Inside a training run</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          15px/1.48 -apple-system,
+          BlinkMacSystemFont,
+          Segoe UI,
+          sans-serif;
+        color: #f2f6ff;
+        background: #0b1020;
+        --a: #78f3d2;
+        --b: #96bcff;
+        --c: #ff9985;
+        --dim: #b6c5e3;
+        --line: #303f5b;
+        --surface: #151e34;
+      }
+      .wrap {
+        max-width: 1150px;
+        margin: auto;
+        padding: 0 26px;
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 64px;
+      }
+      nav span {
+        color: var(--dim);
+        border-left: 1px solid var(--line);
+        padding-left: 14px;
+      }
+      nav b {
+        margin-left: auto;
+      }
+      header {
+        background: linear-gradient(120deg, #141b35, #202c50);
+        overflow: hidden;
+        border-block: 1px solid var(--line);
+      }
+      header .wrap {
+        position: relative;
+        padding-block: 32px;
+      }
+      .sky {
+        position: absolute;
+        right: -70px;
+        bottom: 0;
+        width: 70%;
+        mask-image: linear-gradient(
+          to right,
+          transparent 1%,
+          rgb(0 0 0 / 5%) 27%,
+          black 55%
+        );
+        height: 100%;
+        pointer-events: none;
+      }
+      .intro {
+        position: relative;
+        max-width: 52%;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(28px, 4.25vw, 49px);
+        letter-spacing: -0.04em;
+        line-height: 1.12;
+        margin: 9px 0 12px;
+      }
+      h2 {
+        font-size: 21px;
+        letter-spacing: -0.02em;
+      }
+      h3 {
+        font-size: 17px;
+        margin: 0 0 10px;
+      }
+      small,
+      nav b,
+      .tag {
+        font:
+          600 12px/1.45 ui-monospace,
+          Menlo,
+          monospace;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--a);
+      }
+      p {
+        color: var(--dim);
+        max-width: 76ch;
+      }
+      .cards,
+      .row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-top: 18px;
+      }
+      .row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .card,
+      section {
+        min-width: 0;
+        border-radius: 15px;
+        border: 1px solid var(--line);
+        padding: 20px;
+        background: var(--surface);
+      }
+      .card strong {
+        display: block;
+        font-size: 32px;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.15;
+        margin: 6px 0;
+      }
+      .card span {
+        color: var(--dim);
+        font-size: 14px;
+      }
+      .tabs {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 25px 0 15px;
+      }
+      button,
+      select {
+        cursor: pointer;
+        color: inherit;
+        font: 600 14px/1.4 inherit;
+        font-family: inherit;
+        font-size: 14px;
+        border: 1px solid #435477;
+        border-radius: 9px;
+        background: #19243d;
+        padding: 10px 15px;
+        min-height: 41px;
+        max-width: 100%;
+      }
+      button[aria-pressed="true"] {
+        background: var(--a);
+        color: #10172c;
+        border-color: var(--a);
+        font-weight: 700;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #ffc68b;
+        outline-offset: 3px;
+      }
+      section > p,
+      .note {
+        margin: 9px 0 17px;
+      }
+      section + section {
+        margin-top: 16px;
+      }
+      .row section {
+        margin-top: 0;
+      }
+      .flex {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .bar {
+        display: grid;
+        grid-template-columns: 150px 1fr 78px;
+        gap: 13px;
+        align-items: center;
+        font-variant-numeric: tabular-nums;
+        margin: 14px 0;
+      }
+      .line {
+        height: 12px;
+        overflow: hidden;
+        background: #0b1226;
+        border-radius: 4px;
+      }
+      .line i {
+        display: block;
+        height: 100%;
+        border-radius: 4px;
+      }
+      .bar b {
+        text-align: right;
+        font-size: 14px;
+      }
+      .note {
+        background: #10192c;
+        border-left: 3px solid var(--a);
+        padding: 14px;
+        border-radius: 6px;
+        color: #d5dff3;
+      }
+      .chart {
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        text-align: right;
+        white-space: nowrap;
+        padding: 11px 12px;
+        border-bottom: 1px solid var(--line);
+      }
+      tr:last-child td {
+        border: 0;
+      }
+      th {
+        color: var(--dim);
+        font-weight: 500;
+        font-size: 13px;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+        padding-left: 2px;
+      }
+      strong {
+        color: var(--a);
+      }
+      .red {
+        color: var(--c);
+      }
+      .mini {
+        font-size: 13px;
+        color: var(--dim);
+      }
+      footer {
+        padding: 24px 0 36px;
+        color: var(--dim);
+        font-size: 13px;
+      }
+      .key {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        font-size: 14px;
+      }
+      .inner {
+        padding-top: 20px;
+      }
+      .legend {
+        margin-top: 22px;
+      }
+      .subtle {
+        color: var(--dim);
+      }
+      @media (max-width: 760px) {
+        .wrap {
+          padding: 0 14px;
+        }
+        .sky {
+          display: none;
+        }
+        .intro {
+          max-width: 100%;
+        }
+        .row,
+        .cards {
+          grid-template-columns: 1fr;
+          gap: 9px;
+        }
+        .card,
+        section {
+          padding: 15px;
+        }
+        .card strong {
+          font-size: 26px;
+        }
+        .bar {
+          grid-template-columns: 116px 1fr 59px;
+          gap: 7px;
+          font-size: 13px;
+        }
+        .bar b {
+          font-size: 12px;
+        }
+        nav b {
+          display: none;
+        }
+        nav span {
+          font-size: 13px;
+        }
+        button {
+          flex: 1;
+          padding: 8px 10px;
+        }
+        .tabs {
+          margin-top: 15px;
+        }
+        .cards {
+          gap: 7px;
+        }
+        header .wrap {
+          padding-block: 20px;
+        }
+        nav {
+          min-height: 52px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!--ART-->
+    <nav class="wrap">
+      <svg aria-hidden="true" width="34" height="34"><use href="#badge" /></svg
+      ><svg width="123" height="22" aria-label="ORIGAMI" role="img">
+        <use href="#wordmark" /></svg
+      ><span>Run report</span><b id="version"></b>
+    </nav>
+    <header>
+      <div class="wrap">
+        <svg class="sky" aria-hidden="true" viewBox="0 0 820 212">
+          <use href="#horizon" />
+        </svg>
+        <div class="intro">
+          <div class="tag">SmolLM2 · 360M · Public validation</div>
+          <h1>What changed inside<br />one small model?</h1>
+          <p>
+            Five tasks share a checkpoint. Two more test whether the model can
+            use what it learned on science questions.
+          </p>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div id="summary" class="cards"></div>
+      <div class="tabs" id="tabs" role="group" aria-label="View results"></div>
+      <div id="results" aria-live="polite"></div>
+      <footer id="footer"></footer>
+    </main>
+    <script>
+      "use strict";
+      const data = PANEL_DATA,
+        b = data.benchmark,
+        $ = (s) => document.getElementById(s),
+        pct = (x) => (x * 100).toFixed(1) + "%",
+        pt = (x) => (x > 0 ? "+" : "") + (x * 100).toFixed(1),
+        ci = (r) => "[" + r.interval.map(pt).join(", ") + "]",
+        fmt = (x) => x.toLocaleString("en-US");
+      const node = (tag, txt, cls) => {
+        const n = document.createElement(tag);
+        if (txt !== undefined) n.textContent = txt;
+        if (cls) n.className = cls;
+        return n;
+      };
+      const tasks = data.tasks,
+        names = {
+          cb: "Commitment",
+          rte: "Entailment",
+          copa: "Cause & effect",
+          sst2: "Sentiment",
+          mrpc: "Paraphrase",
+        },
+        labels = {
+          small: "Frozen 135M",
+          frozen: "Frozen 360M",
+          ce: "Cross-entropy",
+          consistency: "Consistency",
+          joint: "ORIGAMI",
+        };
+      const plot = $("results"),
+        colors = ["#78f3d2", "#96bcff", "#ff9985", "#c2acff"];
+      const card = (title, x, note) => {
+        let c = node("div", undefined, "card");
+        c.append(node("small", title), node("strong", x), node("span", note));
+        return c;
+      };
+      const summary = b.primary.conventional;
+      $("summary").append(
+        card(
+          "ORIGAMI",
+          pct(data.mean_accuracy.joint),
+          "Mean accuracy on the three primary tasks",
+        ),
+        card(
+          "Conventional",
+          pct(data.mean_accuracy.conventional),
+          "Best comparison chosen on development data",
+        ),
+        card(
+          "Difference",
+          pt(summary.delta) + " pp",
+          "Paired 95% interval " + ci(summary) + " pp",
+        ),
+      );
+      $("version").textContent = data.backend + " · seed " + data.seed;
+      $("footer").textContent =
+        "Local aggregate results · One training seed. The primary result weights SST-2, MRPC and RTE equally. CB and COPA were previously studied. All scores use constrained choices. No official leaderboard submission.";
+      const section = (title, desc) => {
+        let s = node("section");
+        s.append(node("h2", title), node("p", desc));
+        plot.append(s);
+        return s;
+      };
+      function table(s, cols, rows) {
+        let div = node("div", undefined, "chart"),
+          tab = node("table"),
+          r = node("tr");
+        for (let x of cols) r.append(node("th", x));
+        tab.append(r);
+        for (let row of rows) {
+          r = node("tr");
+          for (let x of row) r.append(node("td", x));
+          tab.append(r);
+        }
+        div.append(tab);
+        s.append(div);
+      }
+      function bar(s, name, v, color, total = "") {
+        let row = node("div", undefined, "bar"),
+          line = node("div", undefined, "line"),
+          p = node("i");
+        p.style.width = pct(v);
+        p.style.background = color;
+        line.append(p);
+        row.append(node("span", name), line, node("b", total || pct(v)));
+        s.append(row);
+      }
+      function select(s, options, fn) {
+        let menu = node("select");
+        menu.setAttribute("aria-label", s.querySelector("h2").textContent);
+        for (let [key, title] of options) {
+          let o = node("option", title);
+          o.value = key;
+          menu.append(o);
+        }
+        let div = node("div", undefined, "inner");
+        menu.onchange = () => {
+          div.replaceChildren();
+          fn(menu.value, div);
+        };
+        s.append(menu, div);
+        menu.onchange();
+      }
+      function pick(s, fn) {
+        select(
+          s,
+          tasks.map((t) => [t, names[t] + " · " + t.toUpperCase()]),
+          fn,
+        );
+      }
+      function accuracy() {
+        let s = section(
+          "Which questions did it get right?",
+          "Each model gets the same input. Both paths can use the same readouts. A fix is a question only the joint system got right. A new error is the reverse.",
+        );
+        table(
+          s,
+          [
+            "Task",
+            "Questions",
+            "Conventional",
+            "ORIGAMI",
+            "Fixes",
+            "New errors",
+            "Net pp",
+          ],
+          tasks.map((t) => {
+            let z = b.paired[t].conventional,
+              v = b.scores[t],
+              [a, m] = data.conventional[t];
+            return [
+              t.toUpperCase(),
+              z.n,
+              pct(v[a][m].accuracy),
+              pct(v.joint.selected.accuracy),
+              z.fixes,
+              z.harms,
+              pt(z.delta),
+            ];
+          }),
+        );
+        s.append(
+          node(
+            "div",
+            b.passed
+              ? "The run cleared the predeclared improvement and retention thresholds."
+              : "The run did not clear all three requirements for a win. We required +3 points, an interval above zero and no loss over 3 points on any task.",
+            "note",
+          ),
+        );
+        const comparison = section(
+          "Would you pay to train it?",
+          "The frozen runs fit only small readouts. Each trained checkpoint also changed every weight. Simple readouts can use first-state ridge and score averaging. The full menu also learns from changes between answer orders.",
+        );
+        pick(comparison, (t, u) => {
+          table(
+            u,
+            [
+              "Checkpoint",
+              "First",
+              "Order mean",
+              "Simple menu",
+              "Full menu",
+              "Selected method",
+            ],
+            Object.keys(labels).map((a) => {
+              let v = b.scores[t][a],
+                d = data.development[a][t];
+              return [
+                labels[a],
+                ...["first", "mean", d.simple, d.policy].map((key) =>
+                  pct(v[key].accuracy),
+                ),
+                d.policy,
+              ];
+            }),
+          );
+          if (data.secondary) {
+            for (let a of ["small", "frozen"]) {
+              let m = data.secondary[a][t].selected_vs_simple;
+              u.append(
+                node(
+                  "p",
+                  labels[a] +
+                    " · Adding the contrast options to the menu fixed " +
+                    m.fixes +
+                    " and broke " +
+                    m.harms +
+                    " compared with its simpler menu. Change " +
+                    pt(m.delta) +
+                    " pp, paired interval " +
+                    ci(m) +
+                    " pp.",
+                  "mini",
+                ),
+              );
+            }
+          }
+        });
+        let r = section(
+          "Same question, different readouts",
+          "Select a task to compare learning the relationship, averaging answer orders and moving the final representation through the answer head.",
+        );
+        pick(r, (t, u) => {
+          let v = b.scores[t].joint;
+          for (let [i, [m, name]] of [
+            ["first", "First order"],
+            ["mean", "Order mean"],
+            ["plain", "Plain ridge"],
+            ["contrast", "Contrast ridge"],
+            ["simple_mix", "Simple blend"],
+            ["mix", "Full blend"],
+            ["inverse", "Bounded edit"],
+            ["shuffled", "Wrong item"],
+          ].entries()) {
+            let z = v[m];
+            bar(
+              u,
+              name,
+              z.accuracy,
+              colors[i % 4],
+              z.correct + " / " + z.total,
+            );
+          }
+          u.append(
+            node(
+              "div",
+              "Selected on development · " +
+                data.development.joint[t].policy +
+                "   /   Direct and inverse agreed on " +
+                b.interventions.joint[t].direct_agreement +
+                " of " +
+                v.mix.total +
+                " answers. An unclipped inverse reproduces the requested score differences.",
+              "note",
+            ),
+          );
+        });
+      }
+      function geometry() {
+        const r = section(
+          "How much movement reaches the answer?",
+          "We moved the options and measured how the final state moved. Only the part along differences between the model’s answer rows can change their relative scores. The rest is invisible to this particular decision.",
+        );
+        pick(r, (t, u) => {
+          let z = data.motion.readout.joint[t];
+          u.append(
+            node(
+              "div",
+              "For " +
+                names[t] +
+                ", the native answer depends on " +
+                z.rank +
+                (z.rank === 1 ? " direction" : " directions") +
+                " in a space of " +
+                fmt(z.dimensions) +
+                " dimensions on the 360M model. A bigger visible fraction can carry signal or interference. Check accuracy alongside it.",
+              "note",
+            ),
+          );
+          table(
+            u,
+            [
+              "Checkpoint",
+              "Visible motion",
+              "Stable choice",
+              "Order error",
+              "Mean accuracy",
+            ],
+            Object.keys(labels).map((a) => {
+              let m = data.motion.readout[a][t];
+              return [
+                labels[a],
+                (100 * m.visible_fraction).toFixed(4) + "%",
+                m.stable + " / " + m.items,
+                m.rms_order_error.toFixed(3),
+                pct(b.scores[t][a].mean.accuracy),
+              ];
+            }),
+          );
+          u.append(
+            node(
+              "p",
+              "Visible motion is the mean fraction of squared movement in the answer subspace. A stable choice picks the same answer at every position. Order error measures residual score variation in logits, after aligning the answers. Lower means more consistent.",
+              "mini",
+            ),
+          );
+        });
+        const s = section(
+          "Where did the intervention take effect?",
+          "The live run selected a layer for each question. Movement measures the distance between unit-normalized final states. The last three columns compare how much each edit moved the answer scores.",
+        );
+        pick(s, (t, u) => {
+          let z = data.motion.live[t];
+          table(
+            u,
+            [
+              "Layer",
+              "Cases",
+              "Flips",
+              "Movement",
+              "Filtered",
+              "Unfiltered",
+              "Shuffled",
+            ],
+            [...Object.entries(z.layers), ["All", z.overall]].map(
+              ([key, v]) => [
+                key,
+                v.items,
+                v.flips,
+                v.final_distance.toFixed(4),
+                ...["effect", "unfiltered", "shuffled"].map((k) =>
+                  v.mean_spread[k].toFixed(4),
+                ),
+              ],
+            ),
+          );
+          u.append(
+            node(
+              "p",
+              "Score change is the mean gap between the most and least boosted choices, in logits. This panel measures influence. Check Steering for the effect on accuracy. The model chose the layer, so differences across layers also reflect which questions reached each one.",
+              "mini",
+            ),
+          );
+        });
+      }
+      function training() {
+        const s = section(
+          "When did learning stop helping?",
+          "The lowest development loss selects the checkpoint. Two epochs without a 0.005 improvement stop training after at least four epochs. Lower loss is better.",
+        );
+        let arms = ["ce", "consistency", "joint"];
+        select(
+          s,
+          [
+            ["all", "Equal-weight task mean"],
+            ...tasks.map((t) => [t, names[t]]),
+          ],
+          (t, u) => {
+            let seq = arms.map((a) =>
+                data.training[a].history.map((e) =>
+                  t === "all" ? e.dev : e.task_dev[t],
+                ),
+              ),
+              max = Math.max(...seq.flat()),
+              min = Math.min(...seq.flat()),
+              n = Math.max(...seq.map((a) => a.length));
+            const svg = (tag, attrs) => {
+              let q = document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                tag,
+              );
+              for (let k in attrs) q.setAttribute(k, attrs[k]);
+              return q;
+            };
+            let g = svg("svg", {
+                viewBox: "0 0 760 235",
+                role: "img",
+                "aria-label": "Development loss by epoch. Exact values follow.",
+              }),
+              xx = (i) => 65 + (650 * i) / (n - 1),
+              yy = (v) => 15 + (180 * (max - v)) / (max - min || 1);
+            for (let i = 0; i <= 4; i++) {
+              let value = min + ((max - min) * i) / 4,
+                y = yy(value),
+                text = svg("text", {
+                  x: 5,
+                  y: y + 5,
+                  fill: "#b6c5e3",
+                  "font-size": 15,
+                });
+              text.textContent = value.toFixed(3);
+              g.append(
+                svg("path", { d: "M60 " + y + "H726", stroke: "#384767" }),
+                text,
+              );
+            }
+            for (let i = 0; i < n; i++) {
+              let text = svg("text", {
+                x: xx(i),
+                y: 222,
+                fill: "#b6c5e3",
+                "text-anchor": "middle",
+                "font-size": 15,
+              });
+              text.textContent = i + 1;
+              g.append(text);
+            }
+            seq.forEach((arr, j) => {
+              let color = colors[[1, 2, 0][j]];
+              g.append(
+                svg("polyline", {
+                  points: arr.map((v, i) => xx(i) + "," + yy(v)).join(" "),
+                  fill: "none",
+                  stroke: color,
+                  "stroke-width": 3,
+                }),
+              );
+              arr.forEach((v, i) =>
+                g.append(
+                  svg("circle", {
+                    cx: xx(i),
+                    cy: yy(v),
+                    r: data.training[arms[j]].selected_epoch === i + 1 ? 6 : 3,
+                    fill: color,
+                    stroke: "#0b1020",
+                  }),
+                ),
+              );
+            });
+            u.append(g);
+            let key = node("div", undefined, "key");
+            arms.forEach((a, i) => {
+              let v = node("span", "● " + labels[a]);
+              v.style.color = colors[[1, 2, 0][i]];
+              key.append(v);
+            });
+            u.append(
+              key,
+              node(
+                "p",
+                "Large dots mark the checkpoint chosen on the shared objective.",
+                "mini",
+              ),
+            );
+            table(
+              u,
+              ["Epoch", ...arms.map((a) => labels[a])],
+              Array.from({ length: n }, (_, i) => [
+                i + 1,
+                ...seq.map((z) => z[i]?.toFixed(4) ?? "—"),
+              ]),
+            );
+          },
+        );
+        let r = section(
+          "What did it cost?",
+          "These are measured training times including checkpointing and development. Later compilation and test-time calls have separate costs.",
+        );
+        table(
+          r,
+          ["Run", "Best epoch", "Epochs", "Tokens", "Steps", "Minutes"],
+          arms.map((a) => {
+            let z = data.training[a];
+            return [
+              labels[a],
+              z.selected_epoch,
+              z.history.length,
+              fmt(z.updates.tokens),
+              z.updates.batches,
+              (z.seconds / 60).toFixed(1),
+            ];
+          }),
+        );
+        let clock = section(
+          "What does each stage read?",
+          "Compilation includes collecting fit and development states. Language and science each use all rotations once per model. Times are seconds on this machine and include model setup. Each frozen copy skipped weight training.",
+        );
+        table(
+          clock,
+          [
+            "Checkpoint",
+            "Compile (s)",
+            "Language (s)",
+            "Language tokens",
+            "Science (s)",
+            "Science tokens",
+          ],
+          Object.keys(labels).map((a) => {
+            let v = b.costs[a],
+              w = data.science.work[a];
+            return [
+              labels[a],
+              data.compile_work[a].seconds.toFixed(1),
+              v.seconds.toFixed(1),
+              fmt(v.tokens),
+              w.seconds.toFixed(1),
+              fmt(w.tokens),
+            ];
+          }),
+        );
+        clock.append(
+          node(
+            "div",
+            "Transfer analysis reused captures and took " +
+              data.transfer.seconds.toFixed(1) +
+              " seconds. The separate live steering check used " +
+              fmt(
+                tasks.reduce(
+                  (n, t) => n + data.steering.tasks[t].work.prefills,
+                  0,
+                ),
+              ) +
+              " prompt reads over " +
+              data.steering.seconds.toFixed(1) +
+              " seconds. Setup for file downloads, independent verification and report generation is excluded.",
+            "note",
+          ),
+        );
+      }
+      function transfer() {
+        const s = section(
+          "Can a different model supply the answer?",
+          "A linear map learns from paired training states without using new answer labels. It tries to match the trained 360M model’s order-averaged answers. Rejected maps leave the source unchanged.",
+        );
+        select(
+          s,
+          [
+            ["small", "Frozen 135M → trained 360M"],
+            ["frozen", "Frozen 360M → trained 360M"],
+          ],
+          (a, u) => {
+            table(
+              u,
+              [
+                "Task",
+                "Map",
+                "Native agreement",
+                "Direct ridge",
+                "ORIGAMI",
+                "Mispaired",
+                "Correct · native",
+                "Correct · direct",
+                "Correct · map",
+              ],
+              tasks.map((t) => {
+                let z = data.transfer.methods[a][t],
+                  s = z.scores;
+                return [
+                  t.toUpperCase(),
+                  z.accepted ? "Accepted" : "Preserve",
+                  ...["native", "direct", "bridge", "mispaired"].map((m) =>
+                    pct(s[m].agree / z.n),
+                  ),
+                  ...["native", "direct", "bridge"].map(
+                    (k) => s[k].correct + " / " + z.n,
+                  ),
+                ];
+              }),
+            );
+            u.append(
+              node(
+                "div",
+                "Agreement measures imitation. Correctness uses the public answers. Direct ridge fits scores alone. The mispaired control matches different training questions. Rejected controls reuse native scores.",
+                "note",
+              ),
+            );
+            if (data.secondary) {
+              u.append(
+                node("h3", "Did it just learn to say yes?", "legend"),
+                node(
+                  "p",
+                  "An accepted map can collapse to one answer. Counts below follow the original answer order. The last column checks whether the same test accepted deliberately mismatched training pairs.",
+                  "mini",
+                ),
+              );
+              table(
+                u,
+                [
+                  "Task",
+                  "Teacher counts",
+                  "Map counts",
+                  "Most common choice",
+                  "Mispaired passed?",
+                ],
+                tasks.map((t) => {
+                  let row = data.transfer.methods[a][t],
+                    h = data.secondary[a][t].histograms;
+                  return [
+                    t.toUpperCase(),
+                    h.teacher.join(" / "),
+                    h.bridge.join(" / "),
+                    pct(Math.max(...h.bridge) / row.n),
+                    row.mispaired_accepted ? "Yes · inspect" : "No",
+                  ];
+                }),
+              );
+              const cases = tasks.filter(
+                (t) =>
+                  data.transfer.methods[a][t].accepted &&
+                  Math.max(...data.secondary[a][t].histograms.bridge) /
+                    data.transfer.methods[a][t].n >=
+                    0.95,
+              );
+              if (cases.length)
+                u.append(
+                  node(
+                    "div",
+                    "Check " +
+                      cases.map((t) => t.toUpperCase()).join(", ") +
+                      ". These maps returned one option at least 95% of the time. A single frequent answer can inflate agreement. This warning is descriptive and never changes the score.",
+                    "note",
+                  ),
+                );
+            }
+          },
+        );
+        let r = section(
+          "Can the rule travel to science?",
+          "No science labels trained or selected a receiver. Each answer takes a turn in position A. Native A compares the model’s own centered scores at that position. The probe learns a direction from the five language tasks.",
+        );
+        for (let t of ["ARC-Easy", "ARC-Challenge"]) {
+          let q = data.science.scores[t],
+            n = data.science.counts[t];
+          r.append(node("h3", t + " · " + n + " questions", "legend"));
+          table(
+            r,
+            [
+              "Model",
+              "First",
+              "Mean",
+              "Native A",
+              "Slot A probe",
+              "Shuffle",
+              "Blend",
+            ],
+            Object.keys(labels).map((a) => [
+              labels[a],
+              ...[
+                "first",
+                "mean",
+                "native_A",
+                "transferred",
+                "shuffled",
+                "blend",
+              ].map((k) => pct(q[a][k] / n)),
+            ]),
+          );
+        }
+        if (data.positions) {
+          let check = section(
+            "Does the order of the other options matter?",
+            "Exploratory replay on the same science questions. We reversed each list, rotated it again and restored the original answer identities. Counts show how many were correct before and after. Flips count changed answers even if both were wrong.",
+          );
+          select(
+            check,
+            [
+              ["ARC-Easy", "ARC-Easy"],
+              ["ARC-Challenge", "ARC-Challenge"],
+            ],
+            (task, u) => {
+              let v = data.positions.scores[task];
+              table(
+                u,
+                [
+                  "Position",
+                  "Cases",
+                  "CE",
+                  "CE reversed",
+                  "Joint",
+                  "Joint reversed",
+                  "Joint flips",
+                  "Joint right both times",
+                ],
+                Object.entries(v).map(([letter, z]) => [
+                  letter,
+                  z.n,
+                  z.ce.original,
+                  z.ce.reversed,
+                  z.joint.original,
+                  z.joint.reversed,
+                  z.joint.changed,
+                  z.joint.both_correct,
+                ]),
+              );
+              u.append(
+                node(
+                  "p",
+                  "CE is standard cross-entropy training. Joint adds consistency and relational supervision. Each column uses only questions with the indicated position. A second presentation of the same question adds no independent sample.",
+                  "mini",
+                ),
+              );
+            },
+          );
+        }
+      }
+      function mechanism() {
+        let s = section(
+          "Does the internal edit reach the answer?",
+          "A separate run uses 24 examples per task with the live controller on the trained ORIGAMI checkpoint. Its prompt template differs from the main trial. Counts below are correct answers.",
+        );
+        table(
+          s,
+          [
+            "Task",
+            "First",
+            "Edit only",
+            "Unfiltered",
+            "Shuffled",
+            "Order mean",
+            "Final",
+            "Restored",
+          ],
+          tasks.map((t) => {
+            let z = data.steering.tasks[t];
+            return [
+              t.toUpperCase(),
+              ...[
+                "first_read",
+                "native",
+                "unfiltered",
+                "shuffled",
+                "balanced",
+                "answer",
+              ].map((k) => z.correct[k]),
+              z.restores + " / " + z.n,
+            ];
+          }),
+        );
+        pick(s, (t, u) => {
+          let v = data.steering.tasks[t],
+            f = v.paired.answer_vs_balanced;
+          u.append(
+            node(
+              "div",
+              v.sensitive +
+                " questions changed with option order. " +
+                v.flips +
+                " changed under the edit alone. Compared with averaging, the final controller fixed " +
+                f.fixes +
+                " and broke " +
+                f.harms +
+                ". The diagnostic run used " +
+                v.work.prefills +
+                " prompt reads.",
+              "note",
+            ),
+          );
+        });
+        let r = section(
+          "Which step earned its keep?",
+          "Each comparison changes a specific part of the system. Differences and 95% paired intervals are in percentage points over the three primary tasks.",
+        );
+        table(
+          r,
+          ["Comparison", "Difference", "Interval"],
+          [
+            ["Overall vs conventional", "conventional"],
+            ["Joint vs consistency, same mean", "geometry"],
+            ["Joint vs cross-entropy, same mean", "train_vs_ce"],
+            ["Selected vs order mean", "controller"],
+            ["Blend with vs without contrast", "contrast"],
+            ["Inverse vs direct scoring", "inverse_vs_direct"],
+          ].map(([title, k]) => [
+            title,
+            pt(b.primary[k].delta),
+            ci(b.primary[k]),
+          ]),
+        );
+      }
+      for (let [name, fn] of [
+        ["Answers", accuracy],
+        ["Training", training],
+        ["Geometry", geometry],
+        ["Transfer", transfer],
+        ["Steering", mechanism],
+      ]) {
+        let btn = node("button", name);
+        btn.onclick = () => {
+          for (let el of $("tabs").children)
+            el.setAttribute("aria-pressed", String(el === btn));
+          plot.replaceChildren();
+          fn();
+        };
+        $("tabs").append(btn);
+      }
+      $("tabs").firstChild.click();
+    </script>
+  </body>
+</html>

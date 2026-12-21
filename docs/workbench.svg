@@ -2,7 +2,20 @@
 <title id="title">ORIGAMI Direction lab</title>
 <desc id="desc">SmolLM3. Red and blue next-token probabilities versus intervention strength at layer 27 on the held-out boat prompt.</desc>
 <rect x="1" y="1" width="1038" height="312" rx="20" fill="#f6f7fa" stroke="#dfe2eb"/>
-<g transform="translate(32 24)"><path fill="#ff774d" d="M1 6 30 18 21 35Z"/><path fill="#de432b" d="m1 6 21 16-1 13Z"/><path fill="#fc5b31" d="m16 30 20-28-6 25Z"/><path fill="#b9372c" d="M16 30 30 20 21 35Z"/><path fill="#ff9261" d="m21 35 17-21 9 7-8-2Z"/></g>
+<g transform="translate(32 17) scale(.48)" >
+<path d="M0 11 23 23 50 9 77 23 100 11 95 65 73 89 50 96 27 89 5 65Z" fill="#101733" />
+<path d="M0 11 21 24 50 9 79 24 100 11 94 59 75 80 50 89 25 80 6 59Z" fill="#fffef5" />
+<path d="M0 11 21 24 9 47Z" fill="#bcd4f8" />
+<path d="M9 47 26 70 50 89 25 80 6 59Z" fill="#2bc2bb" />
+<path d="M50 9 79 24 50 36Z" fill="#bcd4f8" />
+<path d="M100 11 94 59 75 80 50 89 82 51Z" fill="#85a2e0" />
+<path d="M21 24 50 9 50 36Z" fill="#cbfff0" />
+<path d="M12 41 28 30 50 36 72 30 88 41 78 64 50 79 22 64Z" fill="#101733" />
+<path d="M26 45 31 42 37 45 38 59 34 62 28 60Z" fill="#75f6d8" />
+<path d="M74 45 69 42 63 45 62 59 66 62 72 60Z" fill="#75f6d8" />
+<path d="M24 78 50 86 76 78 67 93 47 99 31 91Z" fill="#ff6950" />
+<path d="M24 78 50 86 47 99 31 91Z" fill="#ffb25c" />
+</g>
 <g font-family="Arial, Helvetica, sans-serif" fill="#202637">
 <text x="90" y="54" font-weight="bold" letter-spacing="2" font-size="22">ORIGAMI</text>
 <text x="222" y="54" fill="#596677" font-size="19">Direction lab</text>
