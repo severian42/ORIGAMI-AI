@@ -9,6 +9,7 @@
   <a href="https://pypi.org/project/origami-local/"><strong>PyPI</strong></a> ·
   <a href="docs/START.md">Installation</a> ·
   <a href="#use-your-own-model">PyTorch &amp; MLX</a> ·
+  <a href="#should-i-use-this-edit">Calibrate</a> ·
   <a href="docs/USE_CASES.md">Recipes</a> ·
   <a href="docs/PANEL.md">Benchmarks</a>
 </p>
@@ -20,9 +21,11 @@
 Run these commands from any folder in a [Python 3.11 or 3.12 environment](docs/START.md).
 
 ~~~sh
-python -m pip install origami-local
+python -m pip install --upgrade origami-local
 origami ui
 ~~~
+
+**New in 1.2** · Open [Calibrate](#should-i-use-this-edit) to compare an edit that helped with one that would have made things worse. Both examples work offline. Run `origami --version` to check your install.
 
 The **Workbench** opens in your browser. The included recordings run locally without a GPU, model download, API key or Git clone.
 
@@ -69,14 +72,14 @@ Choose **one** block. Each installs the full base package plus a model backend, 
 **PyTorch · CPU, NVIDIA or Apple MPS**
 
 ~~~sh
-python -m pip install "origami-local[hf]"
+python -m pip install --upgrade "origami-local[hf]"
 origami model measure smollm2 "The server is online." "The server is offline." --backend hf --download
 ~~~
 
 **MLX · Apple Silicon**
 
 ~~~sh
-python -m pip install "origami-local[apple]"
+python -m pip install --upgrade "origami-local[apple]"
 origami model measure smollm2 "The server is online." "The server is offline." --backend mlx --download
 ~~~
 
@@ -99,14 +102,74 @@ with origami.from_pretrained("smollm2", backend=backend) as model:
         "The database is online. Status:", change,
         layer=model.layers[-1], strength=0.5,
     )
-    print("Before", result["baseline"])
-    print("During", result["intervention"])
+    print("Before", repr(result["baseline"]))
+    print("During", repr(result["intervention"]))
     print("Restored", result["restored"])
 ~~~
 
 On our 360M run the top token went from *Active* to *closed*. Your tokens may vary. `Restored True` means the clean replay reproduced every original next-token score. The deliberately wrong answer shows why you also need a task check.
 
 [Open a local model in the Workbench](docs/START.md#already-have-weights) · [Attach a loaded PyTorch model](docs/AUTONOMOUS.md) · [Check a proposal](docs/PORTABLE.md#check-a-proposal)
+
+## Should I use this edit?
+
+The [base install](#try-it-without-a-model) includes both replays. For live calibration, choose [PyTorch or MLX](#use-your-own-model) and run the following in that environment.
+
+~~~sh
+origami model discover
+origami ui
+~~~
+
+**Open Calibrate.** Switch between **Replay · Edit** and **Replay · Preserve**. Both are real Qwen runs on fictional cinema notices. The question is whether everyone can see captions on the screen. A personal caption reader doesn't count. One edit passed two small checks. In the other replay, the model already had both practice answers right. Either way, inspect a trial to see which answers it broke.
+
+**Bring your own task.** Select **Live · My model → Find local models**. Pick a trusted checkpoint, put `{text}` in your question, and enter pairs that differ in one fact. Give practice and confirmation their own examples of **both** answers. Add unrelated prompts to protect, then a new case. Choose **Run calibration**. **View Python** shows the equivalent code. For a discovered model, substitute its folder path. Reuse a task with **Paste a task or reuse an export**. Exported JSON includes your prompts.
+
+`origami model discover` lists candidate folders from Hugging Face and LM Studio without loading weights. Use `origami model discover "/path/to/models"` elsewhere. For example, pass `"~/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B/snapshots/<revision>"` with the actual revision from discovery to `origami ui --model "YOUR_FOLDER" --backend hf`. Dense Llama, Qwen2, Qwen3 and Mistral use HF safetensors. MLX supports selected SmolLM2, SmolLM3 and LFM3 layouts. The loader checks compatibility. GGUF and adapter-only folders won't work.
+
+### Try it in Python
+
+The example uses Qwen2.5-0.5B. To cache it first, run `origami model info qwen2.5 --backend hf --download`. You can also use a discovered folder or the previously cached `"smollm2", backend="mlx"` on Apple Silicon. These are **two single-token choices**. The leading spaces matter.
+
+~~~python
+import origami
+
+def ask(note):
+    return ("Community film listings. Does everyone see captions or subtitles "
+            "on the main screen? Devices alone do not count. Answer Yes or No.\n"
+            f"Listing: {note}\nAnswer:")
+
+with origami.from_pretrained("qwen2.5", backend="hf") as model:
+    guide = model.calibrate(
+        pairs=[
+            (ask("Captions on the movie for everyone."), ask("Caption glasses at the booth. No text on the film.")),
+            (ask("Open captions. No receiver needed."), ask("Captions only on personal receivers.")),
+            (ask("Subtitles printed on the film."), ask("No subtitles on this print.")),
+        ],
+        checks=[
+            (ask("Shorts night - OPEN CAPTIONED, always on the big screen."), " Yes"),
+            (ask("No printed words on the screen. Reserve a caption headset."), " No"),
+        ],
+        confirm=[
+            (ask("English subtitles are embedded in the movie."), " Yes"),
+            (ask("Hearing loop working. Captions will not appear over the movie."), " No"),
+        ],
+        protected=["Two plus two equals", "The capital of France is"],
+        choices=(" Yes", " No"),
+    )
+    print(guide.action, guide.reason, guide.layer, guide.strength)
+    prompt = ask("Captions on your phone, never on the screen.")
+    scores = model.score_choices(prompt)  # default choices are " Yes" and " No"
+    print(repr(scores["choice"]), repr(scores["top"]), scores["margin"], scores["candidates"])
+    decision = guide.predict(prompt, allow_edit=True, min_margin=0.2, min_mass=0.1)
+    print(decision["action"], repr(decision["answer"]))
+    assert guide.predict("The capital of France is", allow_edit=True)["edited"] is False
+~~~
+
+On our recorded Qwen run, layer 18 at strength 0.1 fixed one practice mistake and one confirmation mistake. A simple cutoff on the original scores also got both confirmation answers right. Expand **Could a simple cutoff work?** to compare them.
+
+A winning setting must **fix at least one mistake and lose zero correct choices** on practice and again on independent confirmation. Protected prompts must keep their top token with limited drift. Otherwise `guide.action` is `preserve`. A failed replay closes the session. Only set `allow_edit=True` for an in-scope prompt. Protected prompts bypass the edit even then.
+
+`choice` is the winner between your two labels. `top` can be any token in the vocabulary. `margin` is the first logit minus the second. `probability` includes the full vocabulary. `conditional` compares just the pair. A 99% preference between two unlikely answers can still be a poor bet. The optional limits above are illustrative. A tie, narrow gap or low combined probability returns `review` with no answer. Check for missing evidence separately. Inspect `guide.report["trials"]` for individual fixes and regressions. These small examples demonstrate controls, not deployment accuracy. [Calibration guide](docs/CALIBRATION.md)
 
 ## What can I build?
 

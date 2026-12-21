@@ -1,5 +1,7 @@
 # Get started with ORIGAMI
 
+**New in 1.2** · [Find your model, inspect candidate scores and test a reversible edit](CALIBRATION.md).
+
 [PyPI package](https://pypi.org/project/origami-local/) · [Live model](#use-a-pretrained-model) · [Local weights](#already-have-weights) · [Examples](#scripts-and-notebooks) · [Troubleshooting](#troubleshooting)
 
 ## Install and open the Workbench
@@ -23,7 +25,8 @@ py -3.12 -m venv .venv
 **In the activated environment, on any platform**
 
 ~~~sh
-python -m pip install origami-local
+python -m pip install --upgrade origami-local
+origami --version
 origami ui
 ~~~
 
@@ -36,6 +39,7 @@ In the browser, open **Direction lab → Recorded → SmolLM3 → Color shift**.
 | Try the synthetic recovery test | `origami intrinsic demo` · expect band 7 and 48/48 decisions |
 | See a compiler decision | `origami demo --explain` |
 | Share the bundled replay | `origami ui --export demo.html` · choose a new filename |
+| Find local checkpoint candidates without loading weights | `origami model discover` |
 | See which model backends are installed | `origami model list` |
 
 The recorded Workbench and base demos run offline once installed. See the [Workbench tour](WORKBENCH.md) for the refund and missing-evidence exercises.
@@ -110,7 +114,7 @@ Choose **Live → Custom checkpoint** and press **Run locally**. `--model` for t
 
 ## Scripts and notebooks
 
-The installed wheel includes the Python API, CLI and Workbench. To use the paths starting with `examples/`, [download the repository ZIP](https://github.com/severian42/ORIGAMI-AI/archive/refs/heads/main.zip), extract it and open a terminal in the folder containing `examples` and `pyproject.toml`. Keep your environment active. There is no second package install. For a reproducible snapshot, [get the original v1.1.1 source](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v1.1.1.zip).
+The installed wheel includes the Python API, CLI and Workbench. To use the paths starting with `examples/`, [download the repository ZIP](https://github.com/severian42/ORIGAMI-AI/archive/refs/heads/main.zip), extract it and open a terminal in the folder containing `examples` and `pyproject.toml`. Keep your environment active. There is no second package install. For a reproducible snapshot, [get the v1.2.0 source](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v1.2.0.zip).
 
 **No model needed**
 
@@ -144,7 +148,7 @@ To use only this notebook, [download First_steps.ipynb](https://github.com/sever
 | Goal | Command |
 |---|---|
 | Upgrade the base package | `python -m pip install --upgrade origami-local` |
-| Install the exact first public release | `python -m pip install "origami-local==1.1.1"` |
+| Pin this release | `python -m pip install "origami-local==1.2.0"` |
 | Use both backends on Apple Silicon | `python -m pip install "origami-local[hf,apple]"` |
 | Fit the assignment compiler | `python -m pip install "origami-local[compiler]"` |
 | PyTorch adapter training | `python -m pip install "origami-local[llm]"` |
@@ -160,17 +164,17 @@ The live inference CLI calls the PyTorch backend `hf`. The training runner calls
 On a connected machine with matching OS, architecture and Python version, download the wheel and its dependencies. Copy the resulting `wheelhouse` to the offline machine.
 
 ~~~sh
-python -m pip download --only-binary=:all: -d wheelhouse "origami-local==1.1.1"
+python -m pip download --only-binary=:all: -d wheelhouse "origami-local==1.2.0"
 ~~~
 
 On the offline machine, run this from the directory containing `wheelhouse`.
 
 ~~~sh
-python -m pip install --no-index --find-links=wheelhouse "origami-local==1.1.1"
+python -m pip install --no-index --find-links=wheelhouse "origami-local==1.2.0"
 origami intrinsic demo
 ~~~
 
-For a Transformers install, use `"origami-local[hf]==1.1.1"` in **both** commands. Model weights are separate. Bring a compatible local folder for live inference.
+For a Transformers install, use `"origami-local[hf]==1.2.0"` in **both** commands. Model weights are separate. Bring a compatible local folder for live inference.
 
 ## Troubleshooting
 

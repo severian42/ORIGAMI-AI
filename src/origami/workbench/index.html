@@ -14,6 +14,7 @@
   <nav aria-label="Workbench">
     <button id="tickets"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Refund test</button>
     <button id="lab"><svg class="icon" aria-hidden="true"><use href="#i-pulse"/></svg> Direction lab</button>
+    <button id="calibrate"><svg class="icon" aria-hidden="true"><use href="#i-signal"/></svg> Calibrate</button>
     <button id="reader"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg> Passage reader</button>
     <button id="proof"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg> Evidence</button>
   </nav>
@@ -56,6 +57,30 @@
   </details>
   <p id="lessonTicket"></p>
 </section>
+</div>
+<div id="calPanel" hidden>
+<section>
+<div class="row"><h2>Guided calibration</h2><select id="calSource" aria-label="Calibration source"></select></div>
+<p class="calHelp" id="calHint"></p>
+<div id="calLive" hidden>
+<button type="button" id="findLocal">Find local models</button>
+<select id="calModel" aria-label="Calibration checkpoint"></select>
+<p class="calHelp" id="found"></p>
+<details id="calBulk"><summary>Paste a task or reuse an export</summary>
+<p class="calHelp">Replace the example with your JSON or a previous calibration export. Only the task is copied. Results and model selection are ignored. Use fresh confirmation cases after tuning.</p>
+<textarea id="calJSON" rows="8" aria-label="Task JSON" maxlength="1500000" spellcheck="false"></textarea>
+<div class="row"><button id="calFill" type="button">Show current task</button>
+<button id="calApply" type="button">Replace form</button></div>
+<p id="calImportStatus" role="status"></p></details>
+</div>
+<form id="calForm" autocomplete="off">
+<div id="calInputs"></div>
+<div class="row"><button class="primary" id="calRun">Run calibration</button>
+<button type="button" id="calPython">View Python</button></div>
+</form>
+<p id="calStatus" role="status"></p>
+</section>
+<section id="calOutput" aria-label="Calibration report" tabindex="-1"></section>
 </div>
 <div id="workspace">
 <section class="input">
@@ -100,10 +125,12 @@
 <h3>Passage reader</h3><p>Select a policy in the table to see its exact quote. All four policies use the same unedited generation. Try Boat color, then Missing evidence. The reader starts a fresh generation with no steering. Preserve means a reader kept the draft. Even unanimous readers can pick the wrong subject. An exact quote can still answer the wrong question.</p>
 <h3>Try the refund test</h3>
 <p>Swap two options on the same support ticket. The first answer is the model’s original pick. The final answer also takes other option orders, a temporary edit and any review into account. Open the decision details to compare them. These are recorded decisions on two models. No checkout or customer data is needed.</p>
+<h3>Calibrate a decision</h3>
+<p>Start with the two recorded Qwen runs. Pick Live to edit the examples. Find local models checks the Hugging Face and LM Studio caches without opening any weights. Select only trusted checkpoints. Compare one pair of single-token answers, with leading spaces where needed. Give the search and confirmation steps different cases with both answers. If either fails, the new case uses the original scores. A passing check is limited to your examples. Exports contain your inputs.</p>
 <h3>Bring your own checkpoint</h3>
-<p>For a local dense Llama, Qwen2, Qwen3 or Mistral checkpoint, use a standalone Transformers safetensors folder. GGUF and adapter-only folders are unsupported. In the extracted repository, activate your environment and run</p>
-<pre>python -m pip install '.[hf]'
-origami model list
+<p>For a local dense Llama, Qwen2, Qwen3 or Mistral checkpoint, use a standalone Transformers safetensors folder. GGUF and adapter-only folders are unsupported. Activate your environment and run</p>
+<pre>python -m pip install 'origami-local[hf]'
+origami model discover
 origami model info "/path/to/checkpoint"
 origami ui --model "/path/to/checkpoint"</pre>
 <p>On Apple Silicon, install the apple extra for supported SmolLM2, SmolLM3 or LFM3 weights. Add <code>--backend mlx</code> to both model info and the UI command to select MLX. Use <code>--backend hf</code> for PyTorch. The last command opens Live with Custom checkpoint selected. Run locally discovers your model’s layers. No automatic downloads. With an alias already cached, use <code>origami ui</code> and select it in Live.</p>

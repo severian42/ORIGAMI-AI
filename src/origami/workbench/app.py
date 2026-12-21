@@ -8,6 +8,7 @@ import json
 import secrets
 from time import perf_counter
 import webbrowser
+from .calibrate import SAMPLE, prepare
 from .recipes import EXAMPLES, MODELS, run
 
 
@@ -24,6 +25,9 @@ def page(token="", custom=False, backend="auto"):
         models=MODELS,
         records=json.loads(asset("examples.json")),
         refunds=json.loads(asset("refunds.json")),
+        sample=SAMPLE,
+        calibration=json.loads(asset("calibration.json")),
+        preserve=json.loads(asset("preserve.json")),
         token=token,
         custom=custom,
         backend=backend,
@@ -33,19 +37,22 @@ def page(token="", custom=False, backend="auto"):
         asset("index.html")
         .replace("<!--BRAND-->", asset("brand.html"))
         .replace("/*STYLE*/", asset("workbench.css"))
-        .replace("/*SCRIPT*/", asset("workbench.js"))
+        .replace(
+            "/*SCRIPT*/",
+            asset("workbench.js").replace("/*CALIBRATION*/", asset("calibration.js")),
+        )
         .replace(
             "WORKBENCH_DATA", json.dumps(data, allow_nan=False).replace("<", "\\u003c")
         )
     )
 
 
-def validate(data, custom):
+def validate(data, custom, cached=()):
     if type(data) != dict or set(data) != {"model", "inputs"}:
         raise ValueError("Expected model and inputs")
     name, inputs = data["model"], data["inputs"]
     if not isinstance(name, str) or not (
-        name in MODELS or (name == "custom" and custom)
+        name in MODELS or name in cached or (name == "custom" and custom)
     ):
         raise ValueError("Choose an available local model")
     if type(inputs) != dict:
@@ -61,7 +68,9 @@ def validate(data, custom):
         ):
             raise ValueError(f"Use nonempty plain text up to {n} characters")
 
-    if set(inputs) == {"prompt", "pairs"}:
+    if set(inputs) == {"calibration"}:
+        prepare(inputs["calibration"])
+    elif set(inputs) == {"prompt", "pairs"}:
         check(inputs["prompt"], 512)
         if type(inputs["pairs"]) != list or not 1 <= len(inputs["pairs"]) <= 6:
             raise ValueError("Use one to six pairs")
@@ -88,8 +97,28 @@ class Engine:
     def __init__(self, custom=None, backend="auto"):
         self.custom = custom
         self.backend = backend
+        self.cached = {}
         self.bot = None
         self.name = None
+
+    def discover(self):
+        from origami import discover_models
+        from hashlib import sha256
+
+        options = {}
+        for row in discover_models():
+            for backend in row["backends"]:
+                key = (
+                    "local-" + sha256((backend + row["path"]).encode()).hexdigest()[:20]
+                )
+                self.cached[key] = row["path"], backend
+                options[key] = dict(
+                    name=row["name"],
+                    backend=backend,
+                    installed=backend in row["installed"],
+                    size=row["weight_bytes"],
+                )
+        return options
 
     def close(self):
         if self.bot is not None:
@@ -100,23 +129,28 @@ class Engine:
     def execute(self, payload):
         from origami import autonomous
 
-        name, inputs = validate(payload, self.custom)
+        name, inputs = validate(payload, self.custom, self.cached)
         started = perf_counter()
         loading = self.name != name
         if loading:
             self.close()
+            path, backend = self.cached.get(
+                name,
+                (self.custom, self.backend) if name == "custom" else (name, "auto"),
+            )
             self.bot = autonomous(
-                self.custom if name == "custom" else name,
+                path,
                 download=False,
-                **(
-                    {"backend": self.backend}
-                    if name == "custom" and self.backend != "auto"
-                    else {}
-                ),
+                **({"backend": backend} if backend != "auto" else {}),
             )
             self.name = name
         ready = perf_counter()
-        result = run(self.bot, inputs)
+        try:
+            result = run(self.bot, inputs)
+        except Exception:
+            if "calibration" in inputs:
+                self.close()
+            raise
         result["timing"] = dict(
             load_seconds=ready - started if loading else 0.0,
             run_seconds=perf_counter() - ready,
@@ -198,13 +232,17 @@ class Handler(BaseHTTPRequestHandler):
             and self.headers.get_content_type() == "application/json"
         ):
             return self.respond(403, {})
-        if self.path not in ("/run", "/unload"):
+        if self.path not in ("/run", "/unload", "/discover"):
             return self.respond(404, {})
         try:
             length = int(self.headers.get("Content-Length", "0"))
             if not 1 <= length <= 32000:
                 return self.respond(413, dict(error="Request too large"))
             data = json.loads(self.rfile.read(length).decode("utf-8"))
+            if self.path == "/discover":
+                return self.respond(
+                    200, self.server.worker.submit(self.server.engine.discover).result()
+                )
             if self.path == "/unload":
                 self.server.worker.submit(self.server.engine.close).result()
                 return self.respond(200, {})
@@ -217,6 +255,16 @@ class Handler(BaseHTTPRequestHandler):
             msg = f"Backend unavailable. Install the {extra} extra in this environment and restart the server. See Quick guide."
         except (FileNotFoundError, OSError):
             msg = "Local weights unavailable. Use origami model info with your folder or alias. See Quick guide."
+        except RuntimeError as exc:
+            msg = (
+                str(exc)
+                if str(exc)
+                in (
+                    "Restore check failed, session closed",
+                    "Repeat check failed, session closed",
+                )
+                else "Model runtime unavailable. Check backend and memory."
+            )
         except (ValueError, OverflowError) as exc:
             msg = (
                 str(exc)

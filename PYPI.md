@@ -9,7 +9,7 @@
 Use a Python 3.11 or 3.12 virtual environment. Run these commands from any folder.
 
 ~~~sh
-python -m pip install origami-local
+python -m pip install --upgrade origami-local
 origami ui
 ~~~
 
@@ -23,8 +23,8 @@ Choose one backend. Each command installs the base package too.
 
 | Backend | Install |
 |---|---|
-| PyTorch and Hugging Face | `python -m pip install "origami-local[hf]"` |
-| MLX on Apple Silicon | `python -m pip install "origami-local[apple]"` |
+| PyTorch and Hugging Face | `python -m pip install --upgrade "origami-local[hf]"` |
+| MLX on Apple Silicon | `python -m pip install --upgrade "origami-local[apple]"` |
 
 For a first measurement, the command below downloads SmolLM2-360M and compares two prompts across three layers. Use `--backend mlx` for the Apple extra.
 
@@ -33,6 +33,12 @@ origami model measure smollm2 "The server is online." "The server is offline." -
 ~~~
 
 For an existing checkpoint, replace `smollm2` with its local directory and omit `--download`. [Supported checkpoints and formats](https://github.com/severian42/ORIGAMI-AI/blob/main/docs/PORTABLE.md)
+
+## New in 1.2 · Calibrate a reversible change
+
+In **Calibrate**, compare the recorded **Edit** and **Preserve** runs, or pick **Live · My model → Find local models**. Supply examples, independent checks and prompts to protect. Inspect gains, mistakes and candidate probabilities before allowing an edit. A failed check keeps the original behavior. A successful check only covers your examples.
+
+Use `origami model discover` to find local candidates, `model.score_choices()` for two single-token completions and `model.calibrate()` for a guided search. [Python and Workbench walkthrough](https://github.com/severian42/ORIGAMI-AI/blob/main/docs/CALIBRATION.md)
 
 ## Audit a model decision
 

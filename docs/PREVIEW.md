@@ -1,4 +1,4 @@
-# Developer preview · 1.1.1
+# Developer guide · 1.2.0
 
 **A good first issue to investigate** is a change that helps one input and breaks another. Bring two or three paired examples, a separate probe and a case where you need the current behavior preserved. Compare ordinary generation, a simpler prompt change and the intervention. Record failures as well as successes.
 
@@ -6,6 +6,7 @@
 |---|---|
 | See an activation edit without downloading a model | [Offline workbench](WORKBENCH.md) |
 | Bring a checkpoint or attach a loaded model | [Setup](START.md) · [PyTorch attachment](AUTONOMOUS.md) |
+| Test a guided intervention on a binary decision | [Practice, protect and confirm](CALIBRATION.md) |
 | Diagnose label flips or veto a harmful change | [Sweep and selection](PORTABLE.md) · [Receiver checks](RECEIVER.md) · [Predictive control](PREDICTIVE.md) |
 | Compare an answer with its source | [One generation, four readers](READOUT.md) |
 | Fit a reader on a frozen model or fine-tune a separate copy | [Frozen compiler](PANEL.md#skip-the-fine-tunes) · [Seven-task notebook](../examples/benchmark/Multitask.ipynb) |

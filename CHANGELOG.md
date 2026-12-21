@@ -1,3 +1,10 @@
+# 1.2.0 · Guided intervention calibration
+
+- Find cached checkpoints offline with `origami model discover` and inspect two candidate scores with `model.score_choices()`.
+- Compare reversible interventions, protect existing answers and confirm one setting on fresh cases in [Python or the Workbench](docs/CALIBRATION.md). Existing inference defaults stay unchanged.
+- Inspect per-class accuracy, constant answers, score thresholds and the difference between a protected token flip and a distribution shift. Reuse a task by pasting a Workbench export. Only the inputs carry over.
+- Fixed Workbench model initialization and bounded the size of the bulk text area for large reports.
+
 # 1.1.1 · Check the change
 
 - Reject incomplete HF checkpoints, including incomplete shards, before issuing a portable profile. Model info includes runtime versions. The CLI reports loading on stderr.

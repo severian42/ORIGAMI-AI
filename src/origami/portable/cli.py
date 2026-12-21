@@ -19,6 +19,12 @@ def main(argv=None):
     sub.add_parser(
         "list", help="Show backends, families and aliases without loading weights"
     )
+    discover = sub.add_parser(
+        "discover", help="Find local checkpoint candidates without loading weights"
+    )
+    discover.add_argument(
+        "root", nargs="?", help="Optional checkpoint or parent folder"
+    )
     for op, help in [
         ("chat", "Private, stateful chat from stdin, one message per line"),
         ("info", "Check a model and show its dimensions"),
@@ -57,6 +63,14 @@ def main(argv=None):
         if op in ("generate", "chat"):
             q.add_argument("--max-new-tokens", type=int, default=32)
     a = app.parse_args(argv)
+    if a.op == "discover":
+        from .discovery import discover_models
+
+        try:
+            print(json.dumps(discover_models(a.root), indent=2))
+        except (OSError, ValueError) as exc:
+            app.error(str(exc))
+        return
     if a.op == "list":
         print(
             json.dumps(

@@ -498,6 +498,32 @@ class Session:
         return self._backend.decode(tokens)
 
     @_serial
+    def score_choices(self, prompt, choices=(" Yes", " No")):
+        """Full vocabulary and conditional scores for two single-token completions."""
+        from .calibration import score_choices
+
+        return score_choices(self, prompt, choices)
+
+    @_serial
+    def calibrate(
+        self,
+        pairs,
+        checks,
+        *,
+        confirm,
+        protected,
+        choices=(" Yes", " No"),
+        strengths=(0.1, 0.25, 0.5),
+        max_js=0.02,
+    ):
+        """Search signed edits and confirm one frozen candidate on separate cases."""
+        from .calibration import calibrate
+
+        return calibrate(
+            self, pairs, checks, confirm, protected, choices, strengths, max_js
+        )
+
+    @_serial
     def sweep(self, prompt, relation, *, layer=None):
         """Trace next-token probabilities over nine strengths and check restoration.
 

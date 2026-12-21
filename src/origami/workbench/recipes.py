@@ -71,7 +71,11 @@ def run(bot, inputs):
 
     m = bot.session
     before = m.work
-    if "pairs" in inputs:
+    if "calibration" in inputs:
+        from .calibrate import run_calibration
+
+        result = run_calibration(m, inputs["calibration"])
+    elif "pairs" in inputs:
         # Text aliases, e.g. case-folding tokenizers, must not inflate support.
         pairs = [tuple(tuple(m._ids(s)) for s in pair) for pair in inputs["pairs"]]
         probe = tuple(m._ids(inputs["prompt"]))
