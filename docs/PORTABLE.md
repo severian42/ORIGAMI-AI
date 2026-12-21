@@ -62,3 +62,25 @@ For normalized source x and unit direction d, the nonzero intersection of the ra
 - `audit` uses four prefills and reports exact restoration and repeatability, Jensen–Shannon divergence in bits and the top token. `select` takes 1–8 disjoint calibration checks and 1–8 protected prompts. Each alternative must append one token without retokenizing the prefix. Reserve a separate transfer set. Default strengths are .15 and .30 at the middle layer. With `layer="auto"`, try middle, late, early at each increasing strength. At most four strengths. Total prefills equal (2 + trials) times the number of prompts. Include calibration when reporting cost.
 - Default acceptance needs at least one newly correct target, the desired token first on all checks, no falling desired-versus-rival margins, average improvement of at least .1 logit, no protected first-token changes and at most .02 bits of drift on any protected prompt. The first passing trial wins. `goal="margin"` is a weaker diagnostic setting. A rejected plan preserves. Restoration failure closes the session and raises. The exact token sequences for protected prompts bypass edits under that plan. Paraphrases and later tokens have no such guarantee.
 - `m.info` reports setup and profile. `m.work` reports prefills, prompt tokens, generated tokens and edit attempts. These are operation counts, not wall-clock or quality estimates. Serialize calls through the session. Close it after use.
+
+## Check a proposal
+
+A score gap tells you how far apart the top candidates are. It cannot tell you whether the right option was in the list. Use a local rule you trust, for example a schema check on a proposed data migration.
+
+~~~python
+ranked = model.rank(source, candidates, relation=change)
+result = ranked.checked(lambda proposal: permitted(source, proposal))
+print(result.proposal, result.disposition, result.reason)
+if result.answer is not None:
+    print("Passed the task check", result.answer)
+~~~
+
+The [complete shipment example](../examples/field/shipments.py) defines `permitted` and includes invalid pools. Run `python examples/field/shipments.py "$MODEL" --backend "$BACKEND"`. For a known schema change, a deterministic update alone can solve the task. This example tests how to constrain a learned proposal when a model is part of a larger workflow.
+
+`rank` and `match` return proposals. Call `.checked(validate)` on either result. It checks only the proposed winner, never a runner-up. A refusal stays an abstention. A failed validation retains the proposed text for inspection and returns no answer. The validator must return a Python boolean. Exceptions propagate. These checks use no extra model calls unless your callback makes them. Keep unattended actions disabled until the rule covers your failure cases.
+
+For a passage readout, `readout.checked(passage, validate_span)` first checks the exact offsets. Your `validate_span(passage, start, end)` must independently verify the requested subject and event. A name in the article may belong to a different prize. For a structured feed, match the span against the requested field in the correct record. For open text without a reliable verifier, keep the case for review. The Workbench's missing-evidence lesson uses a known example.
+
+**Distinct evidence.** `change.examples` and `change.protected` count supplied rows. `unique_examples` and `unique_protected` count distinct tokenized pairs. Older files report `None` for unknown counts. `target.unique_support` counts distinct tokenized source and direction paths contributing at each depth. `support` includes repeats. Repeated constraints reweight a fit. Distinct strings can still be correlated. A single path gives nearly zero disagreement by construction.
+
+**Checkpoint identity.** The HF loader checks tensor coverage before opening a session. A warning about missing parameters from an earlier session is reason to obtain a complete checkpoint and relearn the transform. Exact restoration compares clean runs on the current instance. Keep the runtime versions in `model.info` alongside a saved transform for cross-machine reproduction.

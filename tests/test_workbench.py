@@ -219,3 +219,12 @@ def test_selected_backend_reaches_custom_workbench_only(monkeypatch, tmp_path, b
     assert f'"backend": "{backend}"' in page(custom=True, backend=backend)
     with pytest.raises(SystemExit):
         main(["--backend", backend])
+
+
+@pytest.mark.parametrize(
+    "pairs,prompt",
+    [([["one", "two"], ["one", "two"]], "three"), ([["one", "two"]], "two")],
+)
+def test_workbench_requires_new_probe_and_unique_pairs(pairs, prompt):
+    with pytest.raises(ValueError, match="Duplicate pair|Probe overlaps"):
+        validate(dict(model="smol", inputs=dict(prompt=prompt, pairs=pairs)), None)

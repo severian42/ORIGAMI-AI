@@ -1,5 +1,7 @@
 # A tour of the workbench
 
+**Interpreting evidence.** Live Direction lab requires distinct before/after pairs and a probe different from every example, including after tokenization. The reader action “preserve” keeps the draft. Always check that the quoted passage supports the requested subject and event. The Missing evidence preset contains a lesson specific to that passage.
+
 From the [base install](../README.md), run **origami ui**. A browser opens on a randomly chosen loopback port. Use **origami ui --no-browser --port 8765** to open the printed address yourself. Stop the server with Ctrl+C. Export a shareable replay with **origami ui --export demo.html**. Choose a new filename. It embeds only the bundled demos, never the live session. Open it directly in a modern browser.
 
 **Recorded** lets you try all five checkpoints offline. **Live** runs a checkpoint on your machine. Switch between the night and paper themes with the sun or moon button. Decorative motion respects reduced motion preferences. The sweep only plays when you start it.

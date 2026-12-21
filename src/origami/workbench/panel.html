@@ -353,6 +353,7 @@
       </div>
     </header>
     <main class="wrap">
+      <p class="note">PANEL_SCOPE</p>
       <div id="summary" class="cards"></div>
       <div class="tabs" id="tabs" role="group" aria-label="View results"></div>
       <div id="results" aria-live="polite"></div>
@@ -862,7 +863,7 @@
       function transfer() {
         const s = section(
           "Can a different model supply the answer?",
-          "A linear map learns from paired training states without using new answer labels. It tries to match the trained 360M model’s order-averaged answers. Rejected maps leave the source unchanged.",
+          "A linear map learns from paired training states without using new answer labels. It tries to match the trained 360M model’s order-averaged answers. Rejected maps leave the source unchanged. A score fit never authorizes deployment. Local replay shows the difference in correct answers against the best fixed slot, direct ridge, native and mispaired controls.",
         );
         select(
           s,
@@ -883,19 +884,21 @@
                 "Correct · native",
                 "Correct · direct",
                 "Correct · map",
+                "Gain over best control",
               ],
               tasks.map((t) => {
                 let z = data.transfer.methods[a][t],
                   s = z.scores;
                 return [
                   t.toUpperCase(),
-                  z.accepted ? "Accepted" : "Preserve",
+                  z.accepted ? "Score fit only" : "Preserve",
                   ...["native", "direct", "bridge", "mispaired"].map((m) =>
                     pct(s[m].agree / z.n),
                   ),
                   ...["native", "direct", "bridge"].map(
                     (k) => s[k].correct + " / " + z.n,
                   ),
+                  data.transfer_controls ? String(data.transfer_controls[a][t].gain) : "Unavailable",
                 ];
               }),
             );

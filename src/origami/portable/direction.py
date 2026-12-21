@@ -37,6 +37,9 @@ class Transform:
     examples: int
     protected: int
     coherence: tuple[float, ...]
+    # T1 files predating these counts have unknown multiplicities.
+    unique_examples: int | None = None
+    unique_protected: int | None = None
 
     def __post_init__(self):
         if not isinstance(self.profile, str) or not re.fullmatch(
@@ -70,6 +73,14 @@ class Transform:
             or not 0 <= self.protected <= 64
         ):
             raise ValueError("Bad transform metadata")
+        for unique, total in (
+            (self.unique_examples, self.examples),
+            (self.unique_protected, self.protected),
+        ):
+            if unique is not None and (
+                type(unique) is not int or not int(total > 0) <= unique <= total
+            ):
+                raise ValueError("Invalid distinct pair count")
 
     @property
     def vectors(self):

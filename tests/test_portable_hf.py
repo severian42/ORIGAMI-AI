@@ -95,7 +95,7 @@ def test_local_causal_lm(tmp_path, family):
         orig = m._run(tok.encode("red"))[1]
         p = np.exp(orig - orig.max())
         assert trace["winners"][0]["id"] == p.argmax()
-        assert trace["series"][0]["values"][0] == pytest.approx(p.max()/p.sum())
+        assert trace["series"][0]["values"][0] == pytest.approx(p.max() / p.sum())
         with pytest.raises(ValueError):
             m.sweep("red", r, layer=-1)
         a = m.audit("red", r)
@@ -157,3 +157,54 @@ def test_local_causal_lm(tmp_path, family):
         from_torch(model.train(), tok)
     with from_pretrained(tmp_path, device="cpu", autonomous=True) as app:
         assert app.generate(prompt, max_new_tokens=4) == baseline.text
+
+
+@pytest.mark.parametrize("sharded", [False, True])
+@pytest.mark.parametrize("tied", [False, True])
+def test_checkpoint_completeness(tmp_path, sharded, tied):
+    """A reusable fingerprint covers every parameter actually loaded."""
+    from tokenizers import Tokenizer, models
+    from safetensors.torch import load_file, save_file
+    import json
+
+    tok = tr.PreTrainedTokenizerFast(
+        tokenizer_object=Tokenizer(
+            models.WordLevel({"unk": 0, "a": 1, "b": 2}, unk_token="unk")
+        ),
+        unk_token="unk",
+    )
+    tok.save_pretrained(tmp_path)
+    cfg = tr.LlamaConfig(
+        vocab_size=3,
+        hidden_size=32,
+        intermediate_size=64,
+        num_hidden_layers=4,
+        num_attention_heads=4,
+        num_key_value_heads=4,
+        tie_word_embeddings=tied,
+    )
+    tr.LlamaForCausalLM(cfg).save_pretrained(
+        tmp_path, max_shard_size="12KB" if sharded else "1GB"
+    )
+    for seed in (11, 22):
+        torch.manual_seed(seed)
+        with from_pretrained(tmp_path, device="cpu", backend="hf") as m:
+            if seed == 11:
+                profile, x = m.profile, m.states(["a", "b"])
+            else:
+                assert m.profile == profile
+                np.testing.assert_array_equal(m.states(["a", "b"]), x)
+    key = "model.layers.1.mlp.down_proj.weight"
+    file = tmp_path / "model.safetensors"
+    if sharded:
+        index = tmp_path / "model.safetensors.index.json"
+        data = json.loads(index.read_text())
+        file = tmp_path / data["weight_map"].pop(key)
+        index.write_text(json.dumps(data))
+    tensors = load_file(file)
+    tensors.pop(key)
+    save_file(
+        {k: v.clone() for k, v in tensors.items()}, file, metadata={"format": "pt"}
+    )
+    with pytest.raises(ValueError, match="Incomplete checkpoint"):
+        from_pretrained(tmp_path, device="cpu", backend="hf")

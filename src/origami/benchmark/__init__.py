@@ -12,5 +12,6 @@ from .science import prepare_science, run_science
 from .transfer import run_transfer
 from .steer import steer_panel
 from .deploy import export_receiver, PanelSession
-from .report import summary, dashboard
+from .report import summary, dashboard, verify_archive
+from .validation import verify_results
 from .frozen import compile_frozen

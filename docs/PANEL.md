@@ -200,7 +200,7 @@ The [live steering panel](../src/origami/benchmark/steer.py) actually edits an i
 
 [Science transfer](../src/origami/benchmark/science.py) uses a different experiment. Train one shared linear direction on centered fit states to tell when the correct option is in slot A. At inference each option takes a turn in A. This gives one score per choice even for new questions with four or five answers. Controls include native scores, first-slot logits, a shuffled-label probe and an equal unit-length blend. No ARC labels set the policy.
 
-Use the trained model and a compact task receiver with no dataset at inference. Keep the receiver with the exact model files it was fitted against. The helper checks model, tokenizer and head compatibility. For a 135M transfer that passed the score-error check, export with `arm="small", transfer=True` and open `INPUTS / "small"`. The exporter declines failed maps and warns about transfer limitations on accepted ones.
+Use the trained model and a compact task receiver with no dataset at inference. Keep the receiver with the exact model files it was fitted against. The helper checks model, tokenizer and head compatibility. For a 135M transfer that passed the score-error check, export with `arm="small", transfer=True, experimental=True` and open `INPUTS / "small"`. The exporter declines failed maps and requires explicit research opt-in even if a map passed the score check. The local transfer panel reports how many correct answers the map gained or lost against the best of native, direct ridge, mismatched pairs and the most frequent answer slot. The last control uses the evaluation labels to bound any constant answer. It is descriptive. Never select a method using this table. Test a frozen choice on separate, labeled target cases before using it. Check class collapse, harmful switches and uncertainty.
 
 ~~~python
 import os
@@ -298,3 +298,13 @@ with ChoiceSession(os.environ["OUT"], backend=os.environ["BACKEND"]) as reader:
 Each row of `centered_scores` refers to one option, each column to a position. Read a column downward to compare the options in a common position. The mean averages each row across positions.
 
 On both tested backends the joint checkpoint initially chose Condensation. Averaging gave Gravity. Comparing each option in position A gave Evaporation. This is an illustrative new question. The differing answers explain why the demo shows every position and leaves the decision to the caller.
+
+## Verify a report in 1.1.1
+
+From the checkout, the base install can run `python examples/benchmark/verify_panel.py --archive`. This checks the published aggregate against its bundled fingerprint, the development choices, counts and arithmetic. It cannot independently reproduce confidence intervals from aggregates alone.
+
+For local runs use `python examples/benchmark/verify_panel.py "$INPUTS" "$OUT"`. Keep the original pinned datasets, fitted receiver files, saved observations, decisions and traces. The checker and `lab.summary(OUT, inputs=INPUTS)` replay the frozen language receivers, recompute paired cluster intervals and the pass decision, refit transfer controls from their locked anchors, and recount science, live steering and transfer results. Experimental transfer export also replays the requested map before packaging it. The CLI adds separate checks of the splits, stopping rule and predictions. Replaying a saved trace cannot verify the original timer or prove that a model produced it.
+
+The dashboard uses a checksum to detect accidental changes after replay. Checksums provide consistency checks within a trusted local workflow. They provide no authentication against an author who can rewrite both data and checksums. Archive any older HTML before resuming if its content differs. `dashboard(..., resume=True)` only reuses identical output.
+
+Interrupted scoring recomputes the predictions from the locked states and reuses a prior file only on agreement. Transfer checks existing coefficients and predictions. New steering traces include timing and a content digest so a completed trace can be scored without repeating the live calls. Preserve any conflicting partial run for inspection. Old incomplete traces lack this recovery information. Training still needs a fresh output directory if it did not finish.

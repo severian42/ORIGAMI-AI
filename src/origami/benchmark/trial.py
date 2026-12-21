@@ -24,6 +24,7 @@ from .convergence import (
 from .panel import rows, keys, PRIMARY, MODELS
 from .readouts import PanelReceiver, fit_receiver
 from .evaluate import metrics
+from .train import publish_or_compare
 
 
 def verify_run(inputs, output):
@@ -37,10 +38,19 @@ def verify_run(inputs, output):
         or partition(root, conf["seed"], conf["smoke"]) != conf["partition"]
     ):
         raise ValueError("Inputs or training split changed")
+    verify_history(out)
+    return root, out, conf, manifest
+
+
+def verify_history(out):
+    """Check provenance even when the source dataset is unavailable."""
+    manifest = read_json(out / "trained.json")
+    if digest(out / "panel.json") != manifest["config"]:
+        raise ValueError("Training configuration changed")
     for a in ARMS:
         if digest(out / a / "work.json") != manifest["logs"][a]:
             raise ValueError("Training log changed")
-    return root, out, conf, manifest
+    return manifest
 
 
 def location(root, out, arm):
@@ -153,14 +163,43 @@ def _compile(root, out, conf, *, backend):
     return decision
 
 
+def check_receiver(path, selection):
+    """A valid digest is insufficient if the plan describes another policy."""
+    rx = PanelReceiver.load(path)
+    if rx.policy != selection["policy"]:
+        raise ValueError(
+            "Policy mismatch between compiled receiver and frozen selection"
+        )
+    for value, field in ((rx.mix, "weights"), (rx.simple_mix, "simple_weights")):
+        if not np.array_equal(value, selection[field]) or not np.isfinite(value).all():
+            raise ValueError(
+                "Blend mismatch between compiled receiver and frozen selection"
+            )
+
+
 def locked(out):
+    verify_history(out)
     decisions = read_json(out / "decisions.json")
     if digest(out / "trained.json") != decisions["trained"]:
         raise ValueError("Training manifest changed")
+    from .validation import require_keys, check_selection
+
+    check_selection(decisions["scores"], decisions["conventional"], decisions["simple"])
+
+    require_keys(decisions["hashes"], MODELS, "receiver arms")
     for arm in MODELS:
+        require_keys(
+            decisions["hashes"][arm],
+            ["anchors.npz"] + [t + ".npz" for t in TASKS],
+            "receiver files",
+        )
         for name, sha in decisions["hashes"][arm].items():
             if digest(out / "readouts" / arm / name) != sha:
                 raise ValueError("Compiled receiver changed")
+        for task in TASKS:
+            check_receiver(
+                out / "readouts" / arm / (task + ".npz"), decisions["scores"][arm][task]
+            )
     return decisions
 
 
@@ -264,6 +303,19 @@ def score_panel(inputs, output):
     if (out / "report.json").exists():
         raise FileExistsError("Run already scored")
     start = perf_counter()
+    costs, pred, edits = replay_decisions(out, conf, plan)
+    publish_or_compare(
+        out / "predictions.json",
+        dict(lock=digest(out / "decisions.json"), predictions=pred),
+    )
+    report = calculate_report(root, out, conf, plan, costs, pred, edits)
+    report["seconds"] = perf_counter() - start
+    write(out / "report.json", report)
+    return report
+
+
+def replay_decisions(out, conf, plan):
+    """Recompute every prediction from the verified frozen states and receivers."""
     costs = {}
     pred = {}
     edits = {}
@@ -283,10 +335,10 @@ def score_panel(inputs, output):
                 scores.update(edited)
                 scores["selected"] = scores[rx.policy]
                 pred[arm][t] = {k: v.argmax(1).tolist() for k, v in scores.items()}
-    write(
-        out / "predictions.json",
-        dict(lock=digest(out / "decisions.json"), predictions=pred),
-    )
+    return costs, pred, edits
+
+
+def calculate_report(root, out, conf, plan, costs, pred, edits):
     report = dict(
         scores={},
         paired={},
@@ -335,13 +387,14 @@ def score_panel(inputs, output):
     test = main["conventional"]
     report.update(
         primary=main,
-        passed=bool(
-            test["delta"] >= 0.03
-            and test["interval"][0] > 0
-            and min(report["paired"][t]["conventional"]["delta"] for t in TASKS)
-            >= -0.03
-        ),
-        seconds=perf_counter() - start,
+        passed=passes(test, report["paired"]),
     )
-    write(out / "report.json", report)
     return report
+
+
+def passes(test, paired):
+    return bool(
+        test["delta"] >= 0.03
+        and test["interval"][0] > 0
+        and min(paired[t]["conventional"]["delta"] for t in TASKS) >= -0.03
+    )

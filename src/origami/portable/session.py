@@ -42,10 +42,31 @@ def _divergence(a, b):
 
 
 @dataclass(frozen=True)
+class CheckedProposal:
+    proposal: str | None
+    answer: str | None
+    disposition: str
+    reason: str
+
+
+@dataclass(frozen=True)
 class Ranking:
     order: tuple[tuple[str, float], ...]
     answer: str | None
     reason: str
+
+    def checked(self, validate):
+        """Require an explicit task check on the proposed winner. Never promote a runner-up."""
+        if not callable(validate):
+            raise TypeError("Expected a candidate validator")
+        if self.answer is None:
+            return CheckedProposal(None, None, "abstain", self.reason)
+        ok = validate(self.answer)
+        if type(ok) is not bool:
+            raise TypeError("Validator must return a boolean")
+        if not ok:
+            return CheckedProposal(self.answer, None, "reject", "failed_task_check")
+        return CheckedProposal(self.answer, self.answer, "accept", "passed_task_check")
 
 
 @dataclass(frozen=True)
@@ -115,7 +136,22 @@ class Session:
         self.width = backend.width
         signature = f"paired-v1/{backend.kind}/{backend.dtype}/{backend.device}/{backend.fingerprint}"
         self.profile = hashlib.sha256(signature.encode()).hexdigest()
+        from importlib.metadata import version, PackageNotFoundError
+
+        packages = ["numpy", "tokenizers"]
+        packages += (
+            ["mlx", "mlx-lm"]
+            if backend.kind.startswith("mlx/")
+            else ["torch", "transformers"]
+        )
+        versions = {}
+        for name in packages:
+            try:
+                versions[name] = version(name)
+            except PackageNotFoundError:
+                continue
         self.info = dict(
+            versions=versions,
             backend=backend.kind,
             device=backend.device,
             dtype=backend.dtype,
@@ -193,11 +229,13 @@ class Session:
             raise ArithmeticError("Non-finite model readout")
         return h, z, tokens
 
-    def _capture(self, texts):
+    def _capture(self, texts, *, tokens=None):
         # Per-operation deduplication only. Discard prompts and states on return.
         ids = {s: self._ids(s) for s in dict.fromkeys(texts)}
         if sum(map(len, ids.values())) > 16384:
             raise ValueError("Reduce the batch below 16384 distinct prompt tokens")
+        if tokens is not None:
+            tokens.update({s: tuple(seq) for s, seq in ids.items()})
         states = {}
         for s, seq in ids.items():
             h, _, _ = self._run(seq, measure=True)
@@ -257,7 +295,21 @@ class Session:
                 )
         if not pairs:
             raise ValueError("Supply a positive example")
-        data = self._capture([s for row in (*pairs, *protect) for s in row])
+        tokens = {}
+        data = self._capture(
+            [s for row in (*pairs, *protect) for s in row], tokens=tokens
+        )
+
+        def distinct(group):
+            return len({(tokens[a], tokens[b]) for a, b in group})
+
+        if any(distinct(group) < len(group) for group in (pairs, protect)):
+            import warnings
+
+            warnings.warn(
+                "Repeated pairs reweight the fit. Check unique_examples and unique_protected.",
+                stacklevel=2,
+            )
 
         def group(rows):
             return np.asarray([[data[s][:, 0] for s in r] for r in rows])
@@ -271,6 +323,8 @@ class Session:
             len(pairs),
             len(protect),
             c,
+            distinct(pairs),
+            distinct(protect),
         )
 
     @_serial
@@ -328,14 +382,24 @@ class Session:
             for r in path:
                 self._check(r)
             paths.append((name, path))
-        return solve(
-            self._capture([name for name, _ in paths]),
+        tokens = {}
+        target = solve(
+            self._capture([name for name, _ in paths], tokens=tokens),
             paths,
             self.profile,
             self.layers,
             self.width,
             max_disagreement,
+            tokens=tokens,
         )
+        if target.unique_support != target.support:
+            import warnings
+
+            warnings.warn(
+                "Repeated reference paths reweight the estimate. Check unique_support.",
+                stacklevel=2,
+            )
+        return target
 
     def _target(self, target):
         if not isinstance(target, Target) or (

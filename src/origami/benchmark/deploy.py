@@ -13,7 +13,9 @@ from .train import aligned
 from .trial import locked
 
 
-def export_receiver(output, task, destination, *, arm="joint", transfer=False):
+def export_receiver(
+    output, task, destination, *, arm="joint", transfer=False, experimental=False
+):
     """Export only learned coefficients and compatibility metadata. Never ship training rows."""
     output = Path(output)
     path = Path(destination)
@@ -21,8 +23,15 @@ def export_receiver(output, task, destination, *, arm="joint", transfer=False):
         raise ValueError("Unknown task or arm")
     if transfer and arm not in ("small", "frozen"):
         raise ValueError("Choose a frozen source")
+    if transfer and experimental is not True:
+        raise ValueError(
+            "Score agreement cannot approve transfer. For research only, explicitly pass experimental=True."
+        )
     lock = locked(output)
-    if read_json(output / "panel.json")["smoke"]:
+    config = read_json(output / "panel.json")
+    if config["inputs"] != PINS:
+        raise ValueError("Wrong pinned input versions")
+    if config["smoke"]:
         raise ValueError("Smoke runs cannot be deployed")
     if not read_json(output / "trained.json")["converged"]:
         raise ValueError("Unconverged trial")
@@ -34,12 +43,26 @@ def export_receiver(output, task, destination, *, arm="joint", transfer=False):
     )
     if transfer:
         r = read_json(output / "transfer.json")
-        if r["lock"] != digest(output / "decisions.json"):
+        if r["predictions"] != digest(output / "transfer-predictions.json") or r[
+            "lock"
+        ] != digest(output / "decisions.json"):
             raise ValueError("Stale transfer")
         bridge = r["methods"][arm][task]
         if not bridge["accepted"]:
             raise ValueError("Transfer declined. Use the source's own receiver.")
         import warnings
+
+        from .transfer import verify_maps
+
+        predictions = read_json(output / "transfer-predictions.json")
+        verify_maps(output, r["methods"], predictions, arms=(arm,), tasks=(task,))
+        votes = predictions[arm][task]["bridge"]
+        if max(np.bincount(votes)) >= 0.95 * len(votes):
+            warnings.warn(
+                "Class collapse. One option received at least 95% of transferred decisions.",
+                UserWarning,
+                stacklevel=2,
+            )
 
         warnings.warn(
             "Experimental score transfer. Passing a response-error test does not ensure useful answers. "

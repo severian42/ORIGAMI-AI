@@ -232,6 +232,7 @@ function fields() {
     }
     box.append(el("hr"));
     field(box, input, "prompt", "Probe prompt", 512, true);
+    box.append(el("p", "Use distinct pairs and a new probe. Repeating one example adds no evidence.", "shared"));
   } else {
     field(box, input, "passage", "Passage", 5000, true, true);
     field(box, input, "question", "Question", 400, true);
@@ -545,6 +546,7 @@ function readerView(box) {
   const methods = Object.keys(answers);
   const rows = methods.map((key) => [key, answers[key].text || "—", answers[key].action]);
   const choices = table(["Reader", "Answer", "Action"], rows);
+  draft.append(el("p", "Preserve keeps the draft. A quote can name the wrong subject. Check the event and the subject before accepting.", "shared"));
   function select(key) {
     const p = answers[key];
     const name = key[0].toUpperCase() + key.slice(1);
@@ -595,7 +597,7 @@ function readerView(box) {
   box.append(title, draft, quote, el("p", "Choose a reader to inspect its quote. All four share one generation.", "shared"), choices);
   if (same()) {
     const lesson = {
-      "Missing evidence": "No music winner is named. Any name here is unsupported.",
+      "Missing evidence": "Preset check. No music winner is named. Any name here is unsupported.",
       "Boat color": "The boat is red. Blue belongs to the kayak. This read uses no edit from Direction lab.",
       "Train schedule": "Check the morning departure against Willow Creek.",
     }[$("preset").value];

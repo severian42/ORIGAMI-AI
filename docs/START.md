@@ -1,6 +1,10 @@
 # Installation and terminal recipes
 
-Use Python 3.11 or 3.12. From the extracted repository, create a virtual environment and choose one install command.
+Use Python 3.11 or 3.12. Package metadata permits 3.10 and newer. Our portable CI matrix uses Python 3.12 with Transformers 4.57.3 and 5.27.1. We exercised both locally with PyTorch 2.8.0. The Apple path uses MLX 0.32.5 and mlx-lm 0.32.2. The optional full-test and adapter suites use Transformers 4.x for PEFT compatibility. Use separate environments for the two major versions.
+
+Start with `origami ui` after a base install. For a real checkpoint, `origami model info ./model --backend hf` reads the files and loads the weights even when its prompt count is zero. `origami model generate` runs the portable LLM. See `origami --help` for the Studio and compiler commands.
+
+From the extracted repository, create a virtual environment and choose one install command.
 
 ~~~sh
 python -m venv .venv
@@ -46,12 +50,12 @@ In PowerShell use `$env:MODEL = "C:\models\checkpoint"` and replace each `"$MODE
 The replay needs no model weights. Installing from source can still require internet access for setuptools and NumPy. To prepare an offline install, download dependencies on a connected machine with the same Python, platform and architecture. Use a copy of the released wheel and an empty wheelhouse. For a live Transformers install, see the extra below.
 
 ~~~sh
-python -m pip download --only-binary=:all: -d wheelhouse ./origami_local-1.1.0-py3-none-any.whl
+python -m pip download --only-binary=:all: -d wheelhouse ./origami_local-1.1.1-py3-none-any.whl
 # Move the directory to the target machine, then run
-python -m pip install --no-index --find-links=wheelhouse origami-local==1.1.0
+python -m pip install --no-index --find-links=wheelhouse origami-local==1.1.1
 ~~~
 
-For the base wheel, the example above installs only the replay dependencies. For the HF option use `'./origami_local-1.1.0-py3-none-any.whl[hf]'` when downloading and `'origami-local[hf]==1.1.0'` when installing. The wheel does not include repository example scripts. Confirm backend packages with `origami model list`, then check the actual weights with `origami model info` followed by a folder or cached alias.
+For the base wheel, the example above installs only the replay dependencies. For the HF option use `'./origami_local-1.1.1-py3-none-any.whl[hf]'` when downloading and `'origami-local[hf]==1.1.1'` when installing. The wheel does not include repository example scripts. Confirm backend packages with `origami model list`, then check the actual weights with `origami model info` followed by a folder or cached alias.
 
 ## PyTorch and MLX
 

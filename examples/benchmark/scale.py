@@ -41,8 +41,7 @@ def run(root, out, *, backend, mode, download=False):
             fn(root, out)
     data = lab.summary(out, inputs=root)
     report = out / "dashboard.html"
-    if not report.exists():
-        lab.dashboard(data, report)
+    lab.dashboard(data, report, resume=mode == "resume")
     print(data["mean_accuracy"])
     print("Paired change", data["benchmark"]["primary"]["conventional"])
     print("Report", report)

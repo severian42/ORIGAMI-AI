@@ -12,11 +12,18 @@ def main():
     parser.add_argument("checkpoint", help="Local checkpoint or cached alias")
     parser.add_argument("output", type=Path, help="New, private output directory")
     parser.add_argument("--backend", choices=["auto", "hf", "mlx"], default="auto")
+    parser.add_argument(
+        "--device",
+        default="auto",
+        help="Use cpu for HF on CPU, or auto for the backend default",
+    )
     args = parser.parse_args()
     contract = json.loads(Path(__file__).with_name("refunds.json").read_text("utf-8"))
     case = next(c for c in contract["cases"] if c["id"] == "other-ticket")
     args.output.mkdir(mode=0o700, exist_ok=False)
-    with origami.autonomous(args.checkpoint, backend=args.backend) as bot:
+    with origami.autonomous(
+        args.checkpoint, backend=args.backend, device=args.device
+    ) as bot:
         result = bot.audit(case["question"], list(reversed(contract["choices"])))
         stages = result.inspect()
         print(case["question"])

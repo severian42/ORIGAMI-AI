@@ -94,6 +94,13 @@ def main(argv=None):
                 raise ValueError(
                     "Expected an object containing pairs and optional protect"
                 )
+        import sys
+
+        print(
+            "Checking checkpoint files and loading frozen weights…",
+            file=sys.stderr,
+            flush=True,
+        )
         with from_pretrained(
             a.model,
             backend=a.backend,
@@ -139,7 +146,13 @@ def main(argv=None):
             if a.op == "learn":
                 r = m.learn(doc["pairs"], protect=doc.get("protect", ()))
                 r.save(a.output)
-                result = dict(examples=r.examples, coherence=r.coherence)
+                result = dict(
+                    examples=r.examples,
+                    unique_examples=r.unique_examples,
+                    protected=r.protected,
+                    unique_protected=r.unique_protected,
+                    coherence=r.coherence,
+                )
             if a.op == "measure":
                 result = m.measure(a.prompt, a.other)
             if a.op == "generate":

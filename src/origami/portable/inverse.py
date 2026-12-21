@@ -13,6 +13,7 @@ class Target:
     payload: bytes = field(repr=False)
     support: tuple[int, ...]
     disagreement: tuple[float, ...]
+    unique_support: tuple[int, ...] | None = None
 
     @property
     def vectors(self):
@@ -29,9 +30,18 @@ class Target:
             or not all(type(n) == int and n > 0 for n in self.support)
         ):
             raise ValueError("Invalid target support")
+        if self.unique_support is not None and (
+            type(self.unique_support) != tuple
+            or len(self.unique_support) != 3
+            or any(
+                type(u) is not int or not 1 <= u <= n
+                for u, n in zip(self.unique_support, self.support)
+            )
+        ):
+            raise ValueError("Invalid distinct support")
 
 
-def solve(states, paths, profile, layers, width, max_disagreement):
+def solve(states, paths, profile, layers, width, max_disagreement, *, tokens=None):
     # Intersection of a forward ray with the unit sphere. Zero displacement
     # is uninformative. Never silently replace an outward ray with its inverse.
     votes = []
@@ -57,6 +67,16 @@ def solve(states, paths, profile, layers, width, max_disagreement):
     disagreement = 1 - np.clip(np.linalg.norm(mean, axis=1), 0, 1)
     if np.any(disagreement > max_disagreement):
         raise ValueError("Inconsistent endpoint constraints")
+    # Count distinct source + ordered direction sequences. Repeating a
+    # constraint can reweight the estimate but adds no independent observation.
+    paths_by_key = [
+        (tokens[s] if tokens is not None else s, tuple(t.payload for t in ts))
+        for s, ts in paths
+    ]
+    unique = tuple(
+        len({key for key, weight in zip(paths_by_key, col) if weight > 0})
+        for col in w.T
+    )
     return Target(
         profile,
         layers,
@@ -64,4 +84,5 @@ def solve(states, paths, profile, layers, width, max_disagreement):
         unit(mean).astype("<f4").tobytes(),
         tuple(map(int, (w > 0).sum(0))),
         tuple(map(float, disagreement)),
+        unique,
     )

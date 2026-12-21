@@ -206,3 +206,85 @@ def test_chord_interaction_veto_and_restore():
     receiver.touched = False
     with pytest.raises(RuntimeError, match="Restore"):
         m.chord(*args, **extra)
+
+
+def test_check_proposal_and_repeated_evidence(tmp_path):
+    m = Session(Receiver())
+    with pytest.warns(UserWarning, match="Repeated pairs"):
+        change = m.learn([("A", "B")] * 6)
+    assert (change.examples, change.unique_examples) == (6, 1)
+    path = tmp_path / "t.origami"
+    change.save(path)
+    with pytest.warns(UserWarning, match="Repeated reference"):
+        end = m.reconstruct("A", change, also=[("A", Transform.load(path))] * 7)
+    assert end.support == (8, 8, 8) and end.unique_support == (1, 1, 1)
+    original = m.work
+    ranked = m.match(end, ["C", "B", "D"])
+    before = m.work
+    assert ranked.checked(lambda s: s == "B").answer == "B"
+    rejected = ranked.checked(lambda s: s == "D")
+    assert (rejected.proposal, rejected.answer, rejected.disposition) == (
+        "B",
+        None,
+        "reject",
+    )
+    with pytest.raises(TypeError):
+        ranked.checked(lambda _: "no")
+    assert m.work == before and before["prefills"] > original["prefills"]
+    # No valid winner may be promoted from an ambiguous result.
+    result = m.rank("A", ["B", "C"], min_gap=2).checked(
+        lambda s: pytest.fail("no winner")
+    )
+    assert result.answer is None and result.disposition == "abstain"
+
+
+def test_patch_guard_rejects_malformed_and_wrong_updates():
+    from pathlib import Path
+    import runpy
+
+    valid = runpy.run_path(
+        str(Path(__file__).resolve().parents[1] / "examples/field/coding.py")
+    )["valid"]
+    source = "client.fetch('item',timeout=10)"
+    assert valid(source, "client.retrieve('item',timeout=10)")
+    for bad in (
+        "client.retrieve(",
+        "client.retrieve('item',timeout=30)",
+        "other.retrieve('item',timeout=10)",
+        source,
+    ):
+        assert not valid(source, bad)
+
+
+def test_passage_membership_is_insufficient():
+    from origami.portable.document import Readout
+
+    def music_winner(p, a, b):
+        return p[:a].endswith("Music winner: ") and p[b:] == "."
+
+    wrong = Readout("Robin", 12, 17, "preserve", "Robin", {}, {})
+    assert (
+        wrong.checked("Art winner: Robin.", music_winner).reason
+        == "unsupported_relation"
+    )
+    assert wrong.checked("Art winner: Alice.", music_winner).answer is None
+    good = Readout("Robin", 14, 19, "preserve", "Robin", {}, {})
+    assert good.checked("Music winner: Robin.", music_winner).answer == "Robin"
+
+
+def test_aliases_share_token_evidence_and_live_probes_must_be_new():
+    from types import SimpleNamespace
+    from origami.workbench.recipes import run
+
+    m = Session(Receiver())
+    bot = SimpleNamespace(session=m)
+    with pytest.raises(ValueError, match="identical tokens"):
+        run(bot, dict(pairs=[["A", "B"], ["A ", "B"]], prompt="C"))
+    with pytest.raises(ValueError, match="after tokenization"):
+        run(bot, dict(pairs=[["A", "B"]], prompt=" A"))
+    assert m.work["prefills"] == 0
+    with pytest.warns(UserWarning, match="Repeated pairs"):
+        r = m.learn([("A", "B"), ("A ", "B")])
+    with pytest.warns(UserWarning, match="Repeated reference"):
+        t = m.reconstruct("A", r, also=[(" A", r)])
+    assert r.unique_examples == 1 and t.unique_support == (1, 1, 1)

@@ -1,3 +1,10 @@
+# 1.1.1 · Check the change
+
+- Reject incomplete HF checkpoints, including incomplete shards, before issuing a portable profile. Model info includes runtime versions. The CLI reports loading on stderr.
+- Check a proposed answer against a task validator with `.checked(...)`. Try the [shipment example](examples/field/shipments.py) with and without a valid answer. Count distinct training pairs and reconstruction paths. The Workbench requires a separate probe.
+- [Verify the bundled results](docs/PANEL.md) offline or recalculate local scores and intervals from pinned inputs, frozen receivers and saved decisions. Detect conflicting partial runs, stale dashboards and inconsistent export metadata. No published scores changed.
+- **Migration.** Local `benchmark.summary` now requires `inputs=`. Research exports of cross-model maps require `experimental=True` in addition to `transfer=True`. A successful score fit alone cannot approve a transfer. Existing T1 transforms still load. Older files report unknown distinct pair counts. Relearn any transform created from a checkpoint that warned about missing weights.
+
 # 1.1.0 · Relational intelligence
 
 - Added a [seven-task SmolLM2-360M trial](docs/PANEL.md), training to a development plateau, reusable local task receivers and an offline dashboard for model comparisons, geometry, cross-model transfer and steering.

@@ -43,8 +43,21 @@ def doctor():
 def parser():
     p = argparse.ArgumentParser(
         prog="origami",
-        epilog="Try origami accept --help for task tests, origami evidence --help for causal audits, origami ui for the local workbench, origami model --help for pretrained LLMs, origami intrinsic --help for calibrated comparisons or origami legacy --help for experiments.",
-        description="Train, compile and use local ORIGAMI systems.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        description="""Start here
+  origami ui                     Replay the local Workbench
+  origami model info ./model     Inspect a frozen local checkpoint
+
+Command groups
+  origami model       Load, probe and generate with a frozen LLM
+  origami ui          Explore recorded or live experiments
+  origami accept      Check task outcomes and protected behavior
+  origami evidence    Inspect causal audits
+  origami intrinsic   Run calibrated comparisons
+  origami legacy      Reproduce earlier experiments
+
+Studio commands below use the training and compiler workflows.
+Use origami model generate for the portable model session.""",
     )
     from .. import __version__
 
@@ -216,7 +229,7 @@ def run(opts):
             row.get("choices", ()),
             documents=row.get("documents", ()),
             skill=row.get("skill", "default"),
-            **opts
+            **opts,
         )
     if op == "evaluate":
         return app.evaluate(path, **opts)
@@ -231,7 +244,7 @@ def run(opts):
             out=out,
             strategy=opts.pop("method"),
             preserve_capabilities=opts.pop("protect"),
-            **opts
+            **opts,
         )
     else:
         if op == "learn":

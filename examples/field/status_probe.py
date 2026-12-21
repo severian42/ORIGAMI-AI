@@ -9,13 +9,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint", help="Local checkpoint or cached alias")
     parser.add_argument("--backend", choices=["auto", "hf", "mlx"], default="auto")
+    parser.add_argument(
+        "--device",
+        default="auto",
+        help="Use cpu for HF on CPU, or auto for the backend default",
+    )
     args = parser.parse_args()
     pairs = [
         (f"The {s} is online. Status:", f"The {s} is offline. Status:")
         for s in ("router", "server", "worker")
     ]
     prompt = "The database is online. Status:"
-    with origami.from_pretrained(args.checkpoint, backend=args.backend) as model:
+    with origami.from_pretrained(
+        args.checkpoint, backend=args.backend, device=args.device
+    ) as model:
         signal = model.learn(pairs)
         print(prompt)
         print("Layer | Original | At strength 0.5 | Restored")

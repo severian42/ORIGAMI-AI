@@ -167,6 +167,28 @@ class Readout:
     control: dict
     work: dict
 
+    def checked(self, passage, validate):
+        """Check exact source offsets and require a caller-supplied subject/event test."""
+        from .session import CheckedProposal
+
+        if not callable(validate):
+            raise TypeError("Expected a source validator")
+        if not self.text:
+            return CheckedProposal(None, None, "abstain", "no_evidence")
+        if (
+            type(self.start) is not int
+            or type(self.end) is not int
+            or not 0 <= self.start < self.end <= len(passage)
+            or passage[self.start : self.end] != self.text
+        ):
+            return CheckedProposal(self.text, None, "reject", "span_mismatch")
+        ok = validate(passage, self.start, self.end)
+        if type(ok) is not bool:
+            raise TypeError("Source validator must return a boolean")
+        if not ok:
+            return CheckedProposal(self.text, None, "reject", "unsupported_relation")
+        return CheckedProposal(self.text, self.text, "accept", "passed_source_check")
+
 
 def rank(passage, observation, locations, names, x, policy, allow_abstain=True):
     from .document_profile import PROFILE

@@ -130,18 +130,50 @@ class TorchDecoder:
         if self.device == "cuda" and torch.cuda.is_bf16_supported():
             dtype = torch.bfloat16
         self.dtype = str(dtype)
-        self.model = (
-            AutoModelForCausalLM.from_pretrained(
-                root,
-                dtype=dtype,
-                local_files_only=True,
-                trust_remote_code=False,
-                use_safetensors=True,
-            )
-            .to(self.device)
-            .eval()
-            .requires_grad_(False)
+        # A valid container can omit tensors. Transformers may replace them
+        # with random values, invalidating any cross-session file identity.
+        from safetensors import safe_open
+
+        stored = {}
+        for file in weights:
+            with safe_open(str(file), framework="pt", device="cpu") as archive:
+                for key in archive.keys():
+                    if key in stored:
+                        raise ValueError("Duplicate checkpoint tensor " + key)
+                    stored[key] = file.name
+        if len(weights) > 1 or weights[0].name != "model.safetensors":
+            if stored != json.loads(index.read_text())["weight_map"]:
+                raise ValueError("Incomplete checkpoint or inconsistent shard index")
+        model, info = AutoModelForCausalLM.from_pretrained(
+            root,
+            dtype=dtype,
+            local_files_only=True,
+            trust_remote_code=False,
+            use_safetensors=True,
+            output_loading_info=True,
         )
+        # Check actual parameters too. Legitimate tied aliases share an object.
+        # Non-persistent buffers vary across Transformers versions.
+        groups = {}
+        for name, param in model.named_parameters(remove_duplicate=False):
+            groups.setdefault(id(param), set()).add(name)
+        missing = set(info.get("missing_keys", ()))
+        for names in groups.values():
+            if names.isdisjoint(stored):
+                missing.update(names)
+            elif len(names) > 1:
+                missing.difference_update(names - stored.keys())
+        # Some versions leave the embedding on the meta device when a
+        # tied checkpoint stores only lm_head.weight. Never publish that model.
+        missing.update(
+            name for name, param in model.named_parameters() if param.is_meta
+        )
+        if missing or info.get("mismatched_keys") or info.get("error_msgs"):
+            raise ValueError(
+                "Incomplete checkpoint. Cannot reuse a model identity with missing "
+                "or incompatible tensors. " + ", ".join(sorted(missing)[:5])
+            )
+        self.model = model.to(self.device).eval().requires_grad_(False)
         self._bind()
 
     @classmethod

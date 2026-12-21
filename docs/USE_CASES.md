@@ -10,6 +10,8 @@ The seven recipes use invented data and real model runs. They make no calls to p
 
 **Running the code?** Use the repository root, a fresh Python environment and a supported local checkpoint. The examples use a cached alias. You can replace it with the absolute path to your model. To opt in to a first download, see [installation](START.md#use-a-pretrained-model).
 
+To force CPU in the single-model field examples, use `--backend hf --device cpu`. For interoperability choose `--source-device` and `--target-device` independently. Leave MLX on its default device.
+
 Choose a backend. These settings use the same SmolLM2 checkpoint on either.
 
 | Backend | Install | Set in your shell |
@@ -150,6 +152,8 @@ Three examples replace `client.fetch` with `client.retrieve`. The [coding assist
 ~~~sh
 python examples/field/coding.py "$MODEL" --backend "$BACKEND"
 ~~~
+
+The demo first removes the correct patch and requires review. It then reruns with every patch available. It uses `min_gap=0.00001` instead of the default `0.001` because the proposals are close and an independent guard can reject a wrong update. A smaller threshold admits more false positives without that guard. See [checked answers](PORTABLE.md#check-a-proposal).
 
 Both SmolLM2 sizes on PyTorch and MLX ranked the exact method-only change first in this example. An independent Python syntax-tree comparison permits only the requested rename. A tie, an unsupported estimate or a failed check sends the case for review. Nothing runs the proposal or writes to your codebase. The candidate list is supplied. For a known rename, a deterministic source transformation alone is simpler. This exercise helps evaluate proposals from a separate coding agent.
 

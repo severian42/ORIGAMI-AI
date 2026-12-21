@@ -241,7 +241,7 @@ def train(
 
 from .integrated import Model, Trainer, Policy, Report, Memory, paired, recommend
 
-__version__ = "1.1.0"
+__version__ = "1.1.1"
 
 
 def predict(path, x, **kwargs):

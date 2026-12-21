@@ -43,6 +43,13 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("checkpoint")
     p.add_argument("--backend", choices=["auto", "hf", "mlx"], default="auto")
+    p.add_argument(
+        "--device",
+        default="auto",
+        help="Use cpu for HF on CPU, or auto for the backend default",
+    )
     args = p.parse_args()
-    with origami.from_pretrained(args.checkpoint, backend=args.backend) as model:
+    with origami.from_pretrained(
+        args.checkpoint, backend=args.backend, device=args.device
+    ) as model:
         run(model)

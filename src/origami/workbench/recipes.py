@@ -72,6 +72,15 @@ def run(bot, inputs):
     m = bot.session
     before = m.work
     if "pairs" in inputs:
+        # Text aliases, e.g. case-folding tokenizers, must not inflate support.
+        pairs = [tuple(tuple(m._ids(s)) for s in pair) for pair in inputs["pairs"]]
+        probe = tuple(m._ids(inputs["prompt"]))
+        if any(a == b for a, b in pairs) or len(set(pairs)) != len(pairs):
+            raise ValueError(
+                "Examples collapse to identical tokens. Try distinct pairs."
+            )
+        if any(probe in pair for pair in pairs):
+            raise ValueError("Probe matches a training example after tokenization.")
         relation = m.learn(inputs["pairs"])
         layers = [m.sweep(inputs["prompt"], relation, layer=i) for i in m.layers]
         result = dict(

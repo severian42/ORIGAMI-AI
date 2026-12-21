@@ -16,7 +16,34 @@ def steer_panel(inputs, output):
     locked(out)
     if not manifest["converged"] or conf["smoke"]:
         raise ValueError("Full run required")
+    if (out / "steering.json").exists():
+        raise FileExistsError("Steering already scored")
+    trace = out / "steering-trace.json"
+    if trace.exists():
+        from .convergence import read_json
+
+        saved = read_json(trace)
+        if saved["lock"] != digest(out / "decisions.json"):
+            raise ValueError("Stale steering trace")
+        if saved.get("trace_hash") != trace_hash(saved["traces"]):
+            raise ValueError(
+                "Unverified steering trace. Preserve this run and inspect the saved trace."
+            )
+        if "seconds" not in saved:
+            raise ValueError(
+                "Legacy steering trace lacks timing. Preserve it and rerun in a fresh directory."
+            )
+        return finish_steering(root, out, conf, saved)
     return limited_mlx(_steer)(root, out, conf, backend=conf["backend"])
+
+
+def trace_hash(traces):
+    from hashlib import sha256
+    import json
+
+    return sha256(
+        json.dumps(traces, sort_keys=True, allow_nan=False).encode()
+    ).hexdigest()
 
 
 def _steer(root, out, conf, *, backend):
@@ -73,9 +100,57 @@ def _steer(root, out, conf, *, backend):
                     )
                 )
             traces[t] = samples
-    write(out / "steering-trace.json", dict(lock=lock, traces=traces))
+    saved = dict(
+        lock=lock,
+        traces=traces,
+        trace_hash=trace_hash(traces),
+        seconds=perf_counter() - start,
+    )
+    write(out / "steering-trace.json", saved)
+    return finish_steering(root, out, conf, saved)
+
+
+def finish_steering(root, out, conf, saved):
+    report = dict(
+        tasks=steering_metrics(root, conf, saved["traces"]),
+        lock=saved["lock"],
+        seconds=saved["seconds"],
+        trace=digest(out / "steering-trace.json"),
+    )
+    write(out / "steering.json", report)
+    return report
+
+
+def steering_metrics(root, conf, traces):
+    from .validation import require_keys, votes
+
+    require_keys(traces, TASKS, "steering tasks")
     summary = {}
-    for i, (t, samples) in enumerate(traces.items()):
+    for i, t in enumerate(TASKS):
+        samples = traces[t]
+        names = (
+            "first_read",
+            "balanced",
+            "calibrated",
+            "native",
+            "proposal",
+            "answer",
+            "shuffled",
+            "unfiltered",
+            "shuffled_proposal",
+            "unfiltered_proposal",
+        )
+        for sample in samples:
+            require_keys(sample["predictions"], names, "steering methods")
+            if sample["restored"] is not True:
+                raise ValueError("Live intervention was not restored")
+            votes(
+                list(sample["predictions"].values()),
+                len(names),
+                3 if t == "cb" else 2,
+                "steering",
+                minimum=-1,
+            )
         records = rows(root, t, True)[:24]
         gold = np.array([r["label"] for r in records])
         if [r["idx"] for r in records] != [r["idx"] for r in samples]:
@@ -112,11 +187,4 @@ def _steer(root, out, conf, *, backend):
             },
             primary_reads=sum(r["primary"]["prefills"] for r in samples),
         )
-    report = dict(
-        tasks=summary,
-        lock=lock,
-        seconds=perf_counter() - start,
-        trace=digest(out / "steering-trace.json"),
-    )
-    write(out / "steering.json", report)
-    return report
+    return summary

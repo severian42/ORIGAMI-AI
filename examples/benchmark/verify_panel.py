@@ -10,6 +10,9 @@ import argparse
 
 
 def verify(inputs, out):
+    from origami.benchmark import verify_results
+
+    verify_results(inputs, out)
     import pyarrow.parquet as pq
     from origami.benchmark.panel import PINS
     from origami.benchmark.science import SCIENCE_PINS
@@ -54,7 +57,7 @@ def verify(inputs, out):
 
     def keys(r):
         return {
-            " ".join(r[c].lower().split())
+            " ".join(r[c].casefold().split())
             for c in ("sentence", "sentence1", "sentence2", "premise", "hypothesis")
             if c in r
         }
@@ -176,7 +179,30 @@ def verify(inputs, out):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("inputs", type=Path)
-    p.add_argument("output", type=Path)
+    p.add_argument(
+        "--archive",
+        action="store_true",
+        help="Check bundled aggregate contents and arithmetic only. No data downloads.",
+    )
+    p.add_argument("inputs", type=Path, nargs="?")
+    p.add_argument("output", type=Path, nargs="?")
     a = p.parse_args()
-    verify(a.inputs, a.output)
+    if a.archive:
+        if a.inputs or a.output:
+            p.error("Use --archive alone")
+        from origami.benchmark import verify_archive
+
+        verify_archive(
+            json.loads(
+                (
+                    Path(__file__).resolve().parents[2] / "benchmarks/panel-40.json"
+                ).read_text()
+            )
+        )
+        print(
+            "Bundled aggregate and arithmetic checked. Per-item predictions and uncertainty require a local run."
+        )
+    else:
+        if not a.inputs or not a.output:
+            p.error("Supply inputs and output, or --archive")
+        verify(a.inputs, a.output)

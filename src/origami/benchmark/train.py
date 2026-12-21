@@ -12,9 +12,32 @@ ARMS = ("frozen", "ce", "consistency", "origami")
 
 
 def write(path, body):
-    raw = json.dumps(body, indent=2, allow_nan=False)
-    with path.open("x", encoding="utf-8") as f:
-        f.write(raw + "\n")
+    """Publish complete JSON atomically. Never replace another run's work."""
+    import os, tempfile
+
+    raw = json.dumps(body, indent=2, allow_nan=False) + "\n"
+    fd, name = tempfile.mkstemp(dir=path.parent)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(raw.encode("utf8"))
+            f.flush()
+            os.fsync(f.fileno())
+        os.link(name, path)
+    finally:
+        Path(name).unlink(missing_ok=True)
+
+
+def publish_or_compare(path, body):
+    """Only reuse an interrupted stage if recomputation agrees exactly."""
+    if path.exists():
+        if json.dumps(
+            json.loads(path.read_text(encoding="utf8")), sort_keys=True
+        ) != json.dumps(body, sort_keys=True):
+            raise ValueError(
+                f"Conflicting {path.name}. Preserve this run and inspect its inputs."
+            )
+    else:
+        write(path, body)
 
 
 def work():
@@ -71,7 +94,7 @@ def train(
     lr=1e-5,
     patience=2,
     device="auto",
-    smoke=False
+    smoke=False,
 ):
     """Create a new directory and save all arms. No evaluation labels used."""
     started = perf_counter()
@@ -191,7 +214,7 @@ def train(
                                     mx.get_peak_memory,
                                 )
                             ],
-                            flush=True
+                            flush=True,
                         )
                     norms.append(norm)
                     total += val * len(group)

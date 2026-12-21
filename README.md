@@ -74,11 +74,15 @@ export BACKEND=mlx
 
 **Run the coding example with either backend**
 
+Run these scripts from the repository root. The wheel includes the library, CLI and Workbench. The [examples](examples/field) live in the repository.
+
 ~~~sh
 export MODEL=smollm2
 origami model info "$MODEL" --backend "$BACKEND" --download
 python examples/field/coding.py "$MODEL" --backend "$BACKEND"
 ~~~
+
+The demo also removes the only valid patch. A tempting replacement can change the timeout. A separate syntax check rejects it. The script uses a smaller matching gap than the default because it has that guard. [Try the same test on shipment records](examples/field/shipments.py) or [add your own acceptance rule](docs/PORTABLE.md#check-a-proposal).
 
 The download is explicit. For a local directory, set `MODEL` to its path and omit `--download`. Open the same directory in the live Workbench with `origami ui --model "$MODEL" --backend "$BACKEND"`.
 
@@ -123,7 +127,7 @@ We tested SmolLM2-360M on **2,582 questions across seven public tasks**. On SST-
 | Both orders, average the scores | 649 | 74.4% |
 | Both orders, read the change in the hidden state | **729** | **83.6%** |
 
-The last two used identical model calls. A small readout learned from labeled examples fixed 129 mistakes and introduced 49. Even with the original 360M weights frozen, the selected readout got **702/872**.
+The last two used identical model calls. With two options, the contrast calculation is equivalent to ordinary ridge regression on the difference between the two hidden states. The useful operation here is changing the presentation and measuring the response. A small readout learned from labeled examples fixed 129 mistakes and introduced 49. Even with the original 360M weights frozen, the selected readout got **702/872**.
 
 **How far did that travel?** Across the three primary tasks, the joint pipeline scored 68.99% against 68.66% for the development-selected comparison. The interval includes a tie. Ordinary cross-entropy training paired with ORIGAMI’s readouts reached 69.95%. The most useful part of this run was learning how to read a model and checking the tradeoffs task by task.
 
@@ -132,6 +136,7 @@ The last two used identical model calls. A small readout learned from labeled ex
 **Explore the evidence offline** after the base install. Open `panel.html` and try **Geometry** or **Transfer**. One model appeared to match its teacher nearly 80% of the time by always answering Yes.
 
 ~~~sh
+python examples/benchmark/verify_panel.py --archive
 python examples/benchmark/scale.py demo --out panel.html
 ~~~
 

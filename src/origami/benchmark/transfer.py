@@ -5,7 +5,7 @@ from time import perf_counter
 import numpy as np
 
 from ..bridge import fit_bridge
-from .train import aligned, write
+from .train import aligned, write, publish_or_compare
 from .receiver import center
 from .convergence import digest, TASKS
 from .trial import locked, checked_cost, verify_run
@@ -118,40 +118,9 @@ def run_transfer(inputs, output):
     if (out / "transfer.json").exists():
         raise FileExistsError("Transfer scored already")
     start = perf_counter()
-    folder = out / "bridges"
-    folder.mkdir(exist_ok=True)
-    info = {}
-    predictions = {}
-    for arm in ("small", "frozen"):
-        print("Transfer", arm, flush=True)
-        info[arm] = {}
-        predictions[arm] = {}
-        local = out / "readouts" / arm
-        teacher = out / "readouts" / "joint"
-        with (
-            np.load(local / "anchors.npz", allow_pickle=False) as source,
-            np.load(teacher / "anchors.npz", allow_pickle=False) as native,
-            np.load(out / "observations" / (arm + ".npz"), allow_pickle=False) as test,
-        ):
-            for t in TASKS:
-
-                def combine(z):
-                    return np.concatenate([z["fit_" + t], z["dev_" + t]])
-
-                x, z = combine(source), combine(native)
-                sw = PanelReceiver.load(local / (t + ".npz")).head
-                tw = PanelReceiver.load(teacher / (t + ".npz")).head
-                pred, report, compact_pair = transfer_one(
-                    x, z, len(source["fit_" + t]), sw, tw, test[t], conf["seed"]
-                )
-                if compact_pair is not None:
-                    a, b = compact_pair
-                    np.savez(folder / (arm + "-" + t + ".npz"), coef=a, bias=b, head=sw)
-                    report["sha256"] = digest(folder / (arm + "-" + t + ".npz"))
-                predictions[arm][t] = {k: v.tolist() for k, v in pred.items()}
-                info[arm][t] = report
+    info, predictions = replay_maps(out, conf, save=True)
     # No teacher validation states or validation labels above this line.
-    write(out / "transfer-predictions.json", predictions)
+    publish_or_compare(out / "transfer-predictions.json", predictions)
     with np.load(out / "observations" / "joint.npz", allow_pickle=False) as target:
         for t in TASKS:
             gold = np.array([r["label"] for r in rows(root, t, True)])
@@ -177,3 +146,85 @@ def run_transfer(inputs, output):
     )
     write(out / "transfer.json", report)
     return report
+
+
+def replay_maps(out, conf, *, arms=("small", "frozen"), tasks=TASKS, save=False):
+    """Refit score-space gates and negative controls from locked anchors. No labels."""
+    folder = out / "bridges"
+    if save:
+        folder.mkdir(exist_ok=True)
+    info = {}
+    predictions = {}
+    for arm in arms:
+        if save:
+            print("Transfer", arm, flush=True)
+        info[arm] = {}
+        predictions[arm] = {}
+        local = out / "readouts" / arm
+        teacher = out / "readouts" / "joint"
+        with (
+            np.load(local / "anchors.npz", allow_pickle=False) as source,
+            np.load(teacher / "anchors.npz", allow_pickle=False) as native,
+            np.load(out / "observations" / (arm + ".npz"), allow_pickle=False) as test,
+        ):
+            for t in tasks:
+
+                def combine(z):
+                    return np.concatenate([z["fit_" + t], z["dev_" + t]])
+
+                x, z = combine(source), combine(native)
+                sw = PanelReceiver.load(local / (t + ".npz")).head
+                tw = PanelReceiver.load(teacher / (t + ".npz")).head
+                pred, report, compact_pair = transfer_one(
+                    x, z, len(source["fit_" + t]), sw, tw, test[t], conf["seed"]
+                )
+                if compact_pair is not None:
+                    a, b = compact_pair
+                    file = folder / (arm + "-" + t + ".npz")
+                    if file.exists() or not save:
+                        with np.load(file, allow_pickle=False) as prior:
+                            if not all(
+                                prior[k].shape == v.shape
+                                and np.allclose(prior[k], v, rtol=1e-10, atol=1e-12)
+                                for k, v in dict(coef=a, bias=b, head=sw).items()
+                            ):
+                                raise ValueError("Conflicting bridge coefficients")
+                    else:
+                        import tempfile, os
+
+                        with tempfile.NamedTemporaryFile(dir=folder, delete=False) as f:
+                            tmp = f.name
+                            np.savez(f, coef=a, bias=b, head=sw)
+                        try:
+                            os.link(tmp, file)
+                        finally:
+                            os.unlink(tmp)
+                    report["sha256"] = digest(folder / (arm + "-" + t + ".npz"))
+                predictions[arm][t] = {k: v.tolist() for k, v in pred.items()}
+                info[arm][t] = report
+    return info, predictions
+
+
+def verify_maps(out, info, predictions, *, arms=("small", "frozen"), tasks=TASKS):
+    from .convergence import read_json
+    from .validation import same
+
+    for arm in arms:
+        checked_cost(out, arm)
+    gates, expected = replay_maps(
+        out, read_json(out / "panel.json"), arms=arms, tasks=tasks
+    )
+    for arm in arms:
+        for t in tasks:
+            row = info[arm][t]
+            saved = {
+                k: v
+                for k, v in row.items()
+                if k not in ("n", "teacher_correct", "scores")
+            }
+            same(saved, gates[arm][t], "transfer gate " + arm + "/" + t)
+            same(
+                predictions[arm][t],
+                expected[arm][t],
+                "transfer decisions " + arm + "/" + t,
+            )

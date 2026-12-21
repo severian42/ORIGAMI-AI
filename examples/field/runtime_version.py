@@ -15,8 +15,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint", help="Local checkpoint or cached alias")
     parser.add_argument("--backend", choices=["auto", "hf", "mlx"], default="auto")
+    parser.add_argument(
+        "--device",
+        default="auto",
+        help="Use cpu for HF on CPU, or auto for the backend default",
+    )
     args = parser.parse_args()
-    with origami.autonomous(args.checkpoint, backend=args.backend) as bot:
+    with origami.autonomous(
+        args.checkpoint, backend=args.backend, device=args.device
+    ) as bot:
         for label, passage in [
             ("Original", NOTES),
             ("Updated", NOTES.replace("runner@3.2", "runner@3.4")),

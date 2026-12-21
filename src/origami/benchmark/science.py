@@ -212,6 +212,19 @@ def _science(root, out, conf, *, backend):
             lock=levels,
         )
         write(path, results[arm])
+    report = science_metrics(root, results, levels)
+    write(out / "science.json", report)
+    return report
+
+
+def science_metrics(root, results, levels):
+    from .validation import require_keys, votes, SCIENCE_METHODS
+
+    require_keys(results, MODELS, "science models")
+    for d in results.values():
+        if d["lock"] != levels:
+            raise ValueError("Stale science predictions")
+        require_keys(d["predictions"], SCIENCE_METHODS, "science methods")
     # Look up original letter or numeric keys only after predictions from all arms are saved.
     start = 0
     summary = {}
@@ -219,6 +232,13 @@ def _science(root, out, conf, *, backend):
         data = science_rows(root, task, blind=False)
         truth = np.array([r["choices"]["label"].index(r["answerKey"]) for r in data])
         end = start + len(truth)
+        for d in results.values():
+            for v in d["predictions"].values():
+                votes(v, sum(n for n, _ in SCIENCE_PINS.values()), 5, "science")
+                if any(
+                    j >= len(r["choices"]["label"]) for j, r in zip(v[start:end], data)
+                ):
+                    raise ValueError("Invalid science option")
         summary[task] = {}
         for arm, d in results.items():
             summary[task][arm] = {
@@ -232,5 +252,4 @@ def _science(root, out, conf, *, backend):
         work={a: d["work"] for a, d in results.items()},
         lock=levels,
     )
-    write(out / "science.json", report)
     return report

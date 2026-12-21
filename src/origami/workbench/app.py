@@ -72,6 +72,10 @@ def validate(data, custom):
                 check(x, 256)
             if row[0] == row[1]:
                 raise ValueError("Each pair needs two different examples")
+        if len(set(map(tuple, inputs["pairs"]))) != len(inputs["pairs"]):
+            raise ValueError("Duplicate pair. Use distinct examples.")
+        if any(inputs["prompt"] in row for row in inputs["pairs"]):
+            raise ValueError("Probe overlaps an example. Try a held-out prompt.")
     elif set(inputs) == {"passage", "question"}:
         check(inputs["passage"], 5000)
         check(inputs["question"], 400)
@@ -122,6 +126,7 @@ class Engine:
             k: info[k]
             for k in ("backend", "device", "depth", "layers", "dtype", "profile")
         }
+        result["checkpoint"]["versions"] = info.get("versions", {})
         return result
 
 
