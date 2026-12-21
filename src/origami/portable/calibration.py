@@ -74,6 +74,63 @@ def _verify(m, a, b, kind):
         raise RuntimeError(f"{kind} check failed, session closed")
 
 
+def _serve(scores, min_margin, min_mass):
+    if scores["choice"] is None or abs(scores["margin"]) < min_margin:
+        return None, "low_margin"
+    if sum(c["probability"] for c in scores["candidates"]) < min_mass:
+        return None, "low_mass"
+    return scores["choice"], None
+
+
+def _counts(rows, key):
+    correct = sum(r[key] == r["expected"] for r in rows)
+    review = sum(r[key] is None for r in rows)
+    return dict(
+        correct=correct,
+        wrong=len(rows) - review - correct,
+        review=review,
+        total=len(rows),
+        coverage=1 - review / len(rows),
+    )
+
+
+def _comparison(rows):
+    return dict(
+        original=_counts(rows, "original"),
+        guided=_counts(rows, "guided"),
+        gained=sum(r["original"] != r["expected"] == r["guided"] for r in rows),
+        lost=sum(r["original"] == r["expected"] != r["guided"] for r in rows),
+        lost_to_review=sum(
+            r["original"] == r["expected"] and r["guided"] is None for r in rows
+        ),
+        new_errors=sum(
+            r["original"] in (None, r["expected"])
+            and r["guided"] not in (None, r["expected"])
+            for r in rows
+        ),
+    )
+
+
+def _batch(m, rows, choices, excluded):
+    if not isinstance(rows, (tuple, list)) or not 1 <= len(rows) <= 64:
+        raise ValueError("Use 1–64 labeled evaluation cases")
+    seen = set(excluded)
+    tokens = 0
+    for row in rows:
+        if not isinstance(row, (tuple, list)) or len(row) != 2 or row[1] not in choices:
+            raise ValueError("Each evaluation case needs a prompt and one exact choice")
+        ids, _ = _encode(m, row[0], choices)
+        key = _key(ids)
+        if key in seen:
+            raise ValueError(
+                "Use fresh, distinct evaluation prompts after tokenization"
+            )
+        seen.add(key)
+        tokens += len(ids)
+    if tokens > 16384:
+        raise ValueError("Use at most 16384 evaluation prompt tokens")
+
+
 @dataclass(frozen=True)
 class Calibration:
     """Session-bound binary decision. A report alone cannot authorize an edit."""
@@ -88,8 +145,65 @@ class Calibration:
     _relation: Transform | None = field(repr=False)
     _blocked: frozenset = field(repr=False)
 
-    def predict(self, prompt, *, allow_edit=False, min_margin=0.0, min_mass=0.0):
+    min_margin: float
+    min_mass: float
+    _cutoff: float = field(repr=False)
+    _seen: frozenset = field(repr=False)
+
+    def evaluate(self, cases, *, allow_edit=False):
+        """Compare a fresh labeled batch to the original and a frozen forced cutoff.
+
+        Each case is a (prompt, expected choice) pair. Only opt in for a batch
+        entirely within scope. Labels never enter model inputs or the search.
+        """
+        m = self._model
+        with m._lock:
+            if m._backend is None:
+                raise RuntimeError("Session is closed")
+            _batch(m, cases, self.choices, self._seen)
+            before = m.work
+            rows = []
+            for text, expected in cases:
+                d = self.predict(text, allow_edit=allow_edit)
+                base = d["baseline"]
+                original, reason = _serve(base, self.min_margin, self.min_mass)
+                rows.append(
+                    dict(
+                        expected=expected,
+                        original=original,
+                        original_review=reason,
+                        guided=d["answer"],
+                        threshold=self.choices[
+                            0 if base["margin"] > self._cutoff else 1
+                        ],
+                        decision=d,
+                    )
+                )
+            policies = ("original", "threshold", "guided")
+            by_label = []
+            for label in self.choices:
+                group = [r for r in rows if r["expected"] == label]
+                if group:
+                    by_label.append(
+                        dict(expected=label, **{k: _counts(group, k) for k in policies})
+                    )
+            return dict(
+                by_label=by_label,
+                constant={
+                    k: len(rows) > 1 and len({r[k] for r in rows}) == 1
+                    for k in policies
+                },
+                **_comparison(rows),
+                threshold=_counts(rows, "threshold"),
+                cutoff=self._cutoff,
+                rows=rows,
+                work={k: v - before[k] for k, v in m.work.items()},
+            )
+
+    def predict(self, prompt, *, allow_edit=False, min_margin=None, min_mass=None):
         """Only opt in on an in-scope prompt. Thresholds return review, never a forced guess."""
+        min_margin = self.min_margin if min_margin is None else min_margin
+        min_mass = self.min_mass if min_mass is None else min_mass
         _finite(min_margin, 0, 1e6)
         _finite(min_mass, 0, 1)
         if type(allow_edit) is not bool:
@@ -123,11 +237,9 @@ class Calibration:
                     raise
                 current = _scores(m, z, indices, self.choices)
                 action = "intervene"
-            answer = current["choice"]
-            if answer is None or abs(current["margin"]) < min_margin:
-                action, reason, answer = "review", "low_margin", None
-            elif sum(c["probability"] for c in current["candidates"]) < min_mass:
-                action, reason, answer = "review", "low_mass", None
+            answer, review = _serve(current, min_margin, min_mass)
+            if review:
+                action, reason = "review", review
             return dict(
                 action=action,
                 reason=reason,
@@ -156,13 +268,19 @@ def _panel(m, rows, choices, name):
     return result
 
 
-def _stats(m, panel, choices, base, edited, max_js):
+def _stats(m, panel, choices, base, edited, max_js, min_margin, min_mass):
     rows = []
     for (ids, indices, gold), a, b in zip(panel, base, edited):
         before = _scores(m, a, indices, choices)
         after = _scores(m, b, indices, choices)
+        a1, why1 = _serve(before, min_margin, min_mass)
+        a2, why2 = _serve(after, min_margin, min_mass)
         rows.append(
             dict(
+                original=a1,
+                guided=a2,
+                original_review=why1,
+                guided_review=why2,
                 expected=gold,
                 baseline=before,
                 edited=after,
@@ -182,13 +300,27 @@ def _stats(m, panel, choices, base, edited, max_js):
     fixed = sum(r["fixed"] for r in rows)
     broken = sum(r["broken"] for r in rows)
     safe = all(not g["flipped"] and g["js_bits"] <= max_js for g in guards)
-    reason = (
-        "protected_drift"
-        if not safe
-        else "lost_correct_answer" if broken else "no_fix" if not fixed else "passed"
-    )
+    serving = _comparison(rows)
+    ties = sum(r["fixed"] and r["baseline"]["choice"] is None for r in rows)
+    if not safe:
+        reason = "protected_drift"
+    elif broken:
+        reason = "lost_correct_answer"
+    elif serving["lost"]:
+        reason = "lost_served_answer"
+    elif serving["new_errors"]:
+        reason = "new_served_error"
+    elif not fixed:
+        reason = "no_fix"
+    elif not serving["gained"]:
+        reason = "no_served_gain"
+    else:
+        reason = "passed"
     return dict(
         reason=reason,
+        serving=serving,
+        ties_resolved=ties,
+        mistakes_corrected=fixed - ties,
         fixed=fixed,
         broken=broken,
         protected=guards,
@@ -230,7 +362,20 @@ def _diagnostics(trials, confirmation, choices):
     )
 
 
-def calibrate(m, pairs, checks, confirm, protected, choices, strengths, max_js):
+def calibrate(
+    m,
+    pairs,
+    checks,
+    confirm,
+    protected,
+    choices,
+    strengths,
+    max_js,
+    min_margin,
+    min_mass,
+):
+    _finite(min_margin, 0, 1e6)
+    _finite(min_mass, 0, 1)
     choices = _choices(choices)
     _finite(max_js, 0, 1)
     if not isinstance(strengths, (list, tuple)) or not 1 <= len(strengths) <= 4:
@@ -276,11 +421,14 @@ def calibrate(m, pairs, checks, confirm, protected, choices, strengths, max_js):
                     trial = dict(
                         layer=layer,
                         strength=s,
-                        **_stats(m, dev, choices, base, z, max_js),
+                        **_stats(
+                            m, dev, choices, base, z, max_js, min_margin, min_mass
+                        ),
                     )
                     trials.append(trial)
                     if trial["reason"] == "passed" and (
-                        winner is None or trial["fixed"] > winner["fixed"]
+                        winner is None
+                        or trial["serving"]["gained"] > winner["serving"]["gained"]
                     ):
                         winner = trial
                         best = z
@@ -293,7 +441,9 @@ def calibrate(m, pairs, checks, confirm, protected, choices, strengths, max_js):
             changed = read(hold, op)
             _verify(m, changed, read(hold, op), "Repeat")
             _verify(m, clean, read(hold, None), "Restore")
-            confirmation = _stats(m, hold, choices, clean, changed, max_js)
+            confirmation = _stats(
+                m, hold, choices, clean, changed, max_js, min_margin, min_mass
+            )
     except Exception:
         m.close()
         raise
@@ -307,6 +457,8 @@ def calibrate(m, pairs, checks, confirm, protected, choices, strengths, max_js):
     layer = winner["layer"] if accepted else None
     strength = winner["strength"] if accepted else 0.0
     report = dict(
+        min_margin=min_margin,
+        min_mass=min_mass,
         action=action,
         reason=reason,
         choices=list(choices),
@@ -331,4 +483,8 @@ def calibrate(m, pairs, checks, confirm, protected, choices, strengths, max_js):
         m,
         relation if accepted else None,
         frozenset(map(_key, guard)),
+        min_margin,
+        min_mass,
+        report["diagnostics"]["cutoff"],
+        frozenset(map(_key, prompts)),
     )

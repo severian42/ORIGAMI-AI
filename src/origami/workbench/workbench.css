@@ -422,3 +422,12 @@ dialog h3 {color:var(--mint);font-size:16px;margin-bottom:5px}
 #calPanel textarea[rows="2"] {min-height:64px}
 #calPanel .calWarning {background:var(--a-tint);color:var(--a);padding:12px;border-radius:10px;margin:12px 0;font-weight:550}
 #calPanel #calJSON {field-sizing:fixed; height:11rem; max-height:40vh; overflow:auto; font:13px/1.45 var(--mono); margin:10px 0}
+.calPolicy {background:var(--wash);padding:4px 12px;margin:8px 0 15px;border-radius:12px}
+.calPolicy table {width:100%;table-layout:fixed}
+.calPolicy td,.calPolicy th {padding:8px 2px;overflow-wrap:anywhere}
+.calPolicy p {margin:6px 0}
+#calOutput details details {margin-left:8px}
+#calOutput h4 {margin:10px 0 4px}
+#calOutput .calQuote {white-space:pre-wrap;overflow-wrap:anywhere}
+
+#calPanel #calFile[hidden] {display:none}

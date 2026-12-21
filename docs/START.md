@@ -114,7 +114,7 @@ Choose **Live → Custom checkpoint** and press **Run locally**. `--model` for t
 
 ## Scripts and notebooks
 
-The installed wheel includes the Python API, CLI and Workbench. To use the paths starting with `examples/`, [download the repository ZIP](https://github.com/severian42/ORIGAMI-AI/archive/refs/heads/main.zip), extract it and open a terminal in the folder containing `examples` and `pyproject.toml`. Keep your environment active. There is no second package install. For a reproducible snapshot, [get the v1.2.0 source](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v1.2.0.zip).
+The installed wheel includes the Python API, CLI and Workbench. To use the paths starting with `examples/`, [download the repository ZIP](https://github.com/severian42/ORIGAMI-AI/archive/refs/heads/main.zip), extract it and open a terminal in the folder containing `examples` and `pyproject.toml`. Keep your environment active. There is no second package install. For a reproducible snapshot, [get the v1.2.1 source](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v1.2.1.zip).
 
 **No model needed**
 
@@ -148,7 +148,7 @@ To use only this notebook, [download First_steps.ipynb](https://github.com/sever
 | Goal | Command |
 |---|---|
 | Upgrade the base package | `python -m pip install --upgrade origami-local` |
-| Pin this release | `python -m pip install "origami-local==1.2.0"` |
+| Pin this release | `python -m pip install "origami-local==1.2.1"` |
 | Use both backends on Apple Silicon | `python -m pip install "origami-local[hf,apple]"` |
 | Fit the assignment compiler | `python -m pip install "origami-local[compiler]"` |
 | PyTorch adapter training | `python -m pip install "origami-local[llm]"` |
@@ -164,17 +164,17 @@ The live inference CLI calls the PyTorch backend `hf`. The training runner calls
 On a connected machine with matching OS, architecture and Python version, download the wheel and its dependencies. Copy the resulting `wheelhouse` to the offline machine.
 
 ~~~sh
-python -m pip download --only-binary=:all: -d wheelhouse "origami-local==1.2.0"
+python -m pip download --only-binary=:all: -d wheelhouse "origami-local==1.2.1"
 ~~~
 
 On the offline machine, run this from the directory containing `wheelhouse`.
 
 ~~~sh
-python -m pip install --no-index --find-links=wheelhouse "origami-local==1.2.0"
+python -m pip install --no-index --find-links=wheelhouse "origami-local==1.2.1"
 origami intrinsic demo
 ~~~
 
-For a Transformers install, use `"origami-local[hf]==1.2.0"` in **both** commands. Model weights are separate. Bring a compatible local folder for live inference.
+For a Transformers install, use `"origami-local[hf]==1.2.1"` in **both** commands. Model weights are separate. Bring a compatible local folder for live inference.
 
 ## Troubleshooting
 

@@ -101,13 +101,7 @@ def discover_models(root=None):
             *folder.glob("*/*"),
             *folder.glob("models--*/snapshots/*"),
         ]
-    installed = {
-        key: all(find_spec(d) is not None for d in deps)
-        for key, deps in {
-            "hf": ("torch", "transformers", "safetensors"),
-            "mlx": ("mlx", "mlx_lm", "tokenizers"),
-        }.items()
-    }
+    installed = installed_backends()
     found = []
     for path in sorted(set(paths)):
         try:
@@ -118,3 +112,41 @@ def discover_models(root=None):
             row["installed"] = [b for b in row["backends"] if installed[b]]
             found.append(row)
     return sorted(found, key=lambda r: r["weight_bytes"])
+
+
+def installed_backends():
+    return {
+        key: all(find_spec(d) is not None for d in deps)
+        for key, deps in {
+            "hf": ("torch", "transformers", "safetensors"),
+            "mlx": ("mlx", "mlx_lm", "tokenizers"),
+        }.items()
+    }
+
+
+def alias_backend(name, available):
+    if name in {"smol", "lfm"}:
+        return "mlx"
+    if name in {"smollm2", "smollm2-135m"} and available["mlx"] and not available["hf"]:
+        return "mlx"
+    return "hf"
+
+
+def checkpoint_key(path, backend):
+    from hashlib import sha256
+
+    return "local-" + sha256((backend + path).encode()).hexdigest()[:20]
+
+
+def resolve_checkpoint(key, *, backend):
+    """Resolve a Workbench selection in this user's caches. Never download or guess."""
+    if backend not in ("hf", "mlx"):
+        raise ValueError("Specify the selected backend")
+    for item in discover_models():
+        if checkpoint_key(item["path"], backend) == key and backend in item["backends"]:
+            if backend not in item["installed"]:
+                raise ImportError("Install the selected checkpoint backend")
+            return item["path"]
+    raise FileNotFoundError(
+        "Checkpoint selection unavailable. Run origami model discover and select the trusted revision again."
+    )

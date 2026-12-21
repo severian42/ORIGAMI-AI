@@ -36,9 +36,9 @@ For an existing checkpoint, replace `smollm2` with its local directory and omit 
 
 ## New in 1.2 · Calibrate a reversible change
 
-In **Calibrate**, compare the recorded **Edit** and **Preserve** runs, or pick **Live · My model → Find local models**. Supply examples, independent checks and prompts to protect. Inspect gains, mistakes and candidate probabilities before allowing an edit. A failed check keeps the original behavior. A successful check only covers your examples.
+In **Calibrate**, compare the recorded **Edit** and **Preserve** runs, or pick **Live · My model → Find local models**. Supply examples, independent checks and prompts to protect. Set review limits before searching. Expand **Evaluate a batch** to compare up to 64 fresh labeled cases with the original and a simple cutoff. Check which correct answers are lost or sent to review. A failed check keeps the original behavior. A successful check only covers your examples.
 
-Use `origami model discover` to find local candidates, `model.score_choices()` for two single-token completions and `model.calibrate()` for a guided search. [Python and Workbench walkthrough](https://github.com/severian42/ORIGAMI-AI/blob/main/docs/CALIBRATION.md)
+Use `origami model discover` to find local candidates, `model.score_choices()` for two single-token completions, `model.calibrate()` for a guided search and `guide.evaluate()` for held-out decisions. [Python and Workbench walkthrough](https://github.com/severian42/ORIGAMI-AI/blob/main/docs/CALIBRATION.md)
 
 ## Audit a model decision
 

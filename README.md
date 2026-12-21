@@ -122,7 +122,7 @@ origami ui
 
 **Open Calibrate.** Switch between **Replay · Edit** and **Replay · Preserve**. Both are real Qwen runs on fictional cinema notices. The question is whether everyone can see captions on the screen. A personal caption reader doesn't count. One edit passed two small checks. In the other replay, the model already had both practice answers right. Either way, inspect a trial to see which answers it broke.
 
-**Bring your own task.** Select **Live · My model → Find local models**. Pick a trusted checkpoint, put `{text}` in your question, and enter pairs that differ in one fact. Give practice and confirmation their own examples of **both** answers. Add unrelated prompts to protect, then a new case. Choose **Run calibration**. **View Python** shows the equivalent code. For a discovered model, substitute its folder path. Reuse a task with **Paste a task or reuse an export**. Exported JSON includes your prompts.
+**Bring your own task.** Select **Live · My model → Find local models**. Pick a trusted checkpoint, put `{text}` in your question, and enter pairs that differ in one fact. Give practice and confirmation their own examples of **both** answers. Add unrelated prompts to protect, then a new case. Choose **Run calibration**. **View Python** shows the equivalent code. For a discovered model, the snippet resolves the same cache entry locally. Custom folders require your path. Reuse a task with **Paste a task or reuse an export**. Exported JSON includes your prompts.
 
 `origami model discover` lists candidate folders from Hugging Face and LM Studio without loading weights. Use `origami model discover "/path/to/models"` elsewhere. For example, pass `"~/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B/snapshots/<revision>"` with the actual revision from discovery to `origami ui --model "YOUR_FOLDER" --backend hf`. Dense Llama, Qwen2, Qwen3 and Mistral use HF safetensors. MLX supports selected SmolLM2, SmolLM3 and LFM3 layouts. The loader checks compatibility. GGUF and adapter-only folders won't work.
 
@@ -155,19 +155,30 @@ with origami.from_pretrained("qwen2.5", backend="hf") as model:
         ],
         protected=["Two plus two equals", "The capital of France is"],
         choices=(" Yes", " No"),
+        min_margin=0.2, min_mass=0.1,  # illustrative review limits
     )
     print(guide.action, guide.reason, guide.layer, guide.strength)
     prompt = ask("Captions on your phone, never on the screen.")
     scores = model.score_choices(prompt)  # default choices are " Yes" and " No"
     print(repr(scores["choice"]), repr(scores["top"]), scores["margin"], scores["candidates"])
-    decision = guide.predict(prompt, allow_edit=True, min_margin=0.2, min_mass=0.1)
+    decision = guide.predict(prompt, allow_edit=True)
     print(decision["action"], repr(decision["answer"]))
     assert guide.predict("The capital of France is", allow_edit=True)["edited"] is False
+
+    batch = guide.evaluate([
+        (ask("All dialogue appears on screen during the matinee."), " Yes"),
+        (ask("Text is visible only on a borrowed handheld device."), " No"),
+    ], allow_edit=True)
+    for policy in ("original", "guided", "threshold"):
+        print(policy, batch[policy])
+    print("Added", batch["gained"], "Lost", batch["lost"], batch["work"])
 ~~~
 
-On our recorded Qwen run, layer 18 at strength 0.1 fixed one practice mistake and one confirmation mistake. A simple cutoff on the original scores also got both confirmation answers right. Expand **Could a simple cutoff work?** to compare them.
+**Would you actually get a better answer?** Open **Evaluate a batch** in Live mode. Give it fresh labeled cases. Compare right, wrong and referred decisions. The original and guided policies share the limits you set before calibration. The practice cutoff always chooses, sending equal scores at the cutoff to the second label. No extra model calls are needed for either comparator.
 
-A winning setting must **fix at least one mistake and lose zero correct choices** on practice and again on independent confirmation. Protected prompts must keep their top token with limited drift. Otherwise `guide.action` is `preserve`. A failed replay closes the session. Only set `allow_edit=True` for an in-scope prompt. Protected prompts bypass the edit even then.
+On our recorded Qwen run with both limits at zero, layer 18 at strength 0.1 fixed one practice mistake and one confirmation mistake. A simple cutoff on the original scores also got both confirmation answers right. Expand **Could a simple cutoff work?** to compare them.
+
+The guide returns `intervene` only when the edit improves both raw choices and answers delivered after review limits, with no correct answers lost or fresh errors introduced on practice and confirmation. Ties resolved and wrong answers corrected are shown separately. Protected prompts must keep their top token with limited drift. Otherwise `guide.action` is `preserve`. A failed replay closes the session. Only set `allow_edit=True` for an in-scope prompt. Protected prompts bypass the edit even then.
 
 `choice` is the winner between your two labels. `top` can be any token in the vocabulary. `margin` is the first logit minus the second. `probability` includes the full vocabulary. `conditional` compares just the pair. A 99% preference between two unlikely answers can still be a poor bet. The optional limits above are illustrative. A tie, narrow gap or low combined probability returns `review` with no answer. Check for missing evidence separately. Inspect `guide.report["trials"]` for individual fixes and regressions. These small examples demonstrate controls, not deployment accuracy. [Calibration guide](docs/CALIBRATION.md)
 

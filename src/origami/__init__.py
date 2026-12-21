@@ -241,7 +241,7 @@ def train(
 
 from .integrated import Model, Trainer, Policy, Report, Memory, paired, recommend
 
-__version__ = "1.2.0"
+__version__ = "1.2.1"
 
 
 def predict(path, x, **kwargs):
@@ -340,9 +340,9 @@ __all__ += ["Continuous", "RelationPage", "Readout"]
 from .intrinsic import RelationalEngine, RelationMemory, Relation, Question, Budget, fit_direction
 __all__ += ["RelationalEngine", "RelationMemory", "Relation", "Question", "Budget", "fit_direction"]
 
-from .portable.discovery import discover_models
+from .portable.discovery import discover_models, resolve_checkpoint
 from .portable.calibration import Calibration
-__all__ += ["discover_models", "Calibration"]
+__all__ += ["discover_models", "resolve_checkpoint", "Calibration"]
 from .portable import from_pretrained, Transform
 __all__ += ["from_pretrained", "Transform"]
 

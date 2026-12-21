@@ -25,6 +25,7 @@ SAMPLE = {
     "max_js": 0.02,
     "min_margin": 0.0,
     "min_mass": 0.0,
+    "batch": [],
 }
 
 
@@ -32,7 +33,7 @@ def prepare(spec):
     from ..portable.session import _finite
     from ..portable.calibration import _choices
 
-    if type(spec) != dict or set(spec) != set(SAMPLE):
+    if type(spec) != dict or set(spec) not in (set(SAMPLE), set(SAMPLE) - {"batch"}):
         raise ValueError("Incomplete calibration settings")
 
     def check(s, limit=512):
@@ -42,6 +43,7 @@ def prepare(spec):
             or len(s) > limit
             or "<|" in s
             or "\0" in s
+            or "\r" in s
         ):
             raise ValueError(f"Use nonempty plain text up to {limit} characters")
 
@@ -78,6 +80,8 @@ def prepare(spec):
     choices = _choices(spec["choices"])
     for c in choices:
         check(c, 40)
+        if "\n" in c:
+            raise ValueError("Use single-line answer tokens")
     pairs = [[prompt(x), prompt(y)] for x, y in spec["pairs"]]
 
     def labeled(group):
@@ -96,14 +100,34 @@ def prepare(spec):
         protected=spec["protected"],
         strengths=spec["strengths"],
         max_js=spec["max_js"],
+        min_margin=spec["min_margin"],
+        min_mass=spec["min_mass"],
     )
+    batch = spec.get("batch", [])
+    if (
+        type(batch) != list
+        or len(batch) > 64
+        or any(
+            type(row) != list or len(row) != 2 or row[1] not in choices for row in batch
+        )
+    ):
+        raise ValueError("Use up to 64 evaluation cases with an exact expected choice")
     probe = prompt(spec["probe"])
     texts = (
         [s for row in pairs for s in row]
         + [s for s, _ in args["checks"] + args["confirm"]]
         + spec["protected"]
         + [probe]
+        + [prompt(x) for x, y in batch]
     )
+    if batch:
+        used = set(texts[: -len(batch)])
+        for i, item in enumerate(texts[-len(batch) :], 1):
+            if item in used:
+                raise ValueError(
+                    f"Batch case {i} repeats a prompt. Use a fresh case distinct from the probe and all other rows."
+                )
+            used.add(item)
     if len(set(texts)) != len(texts):
         raise ValueError(
             "Use a different prompt for every example, check, protected prompt and probe"
@@ -112,20 +136,22 @@ def prepare(spec):
 
 
 def run_calibration(model, spec):
-    from ..portable.calibration import _encode
+    from ..portable.calibration import _encode, _batch
 
     args, probe, texts = prepare(spec)
+    batch = [
+        [spec["template"].replace("{text}", x), y] for x, y in spec.get("batch", [])
+    ]
     ids = [tuple(model._ids(s)) for s in texts]
     if len(set(ids)) != len(ids):
-        raise ValueError("Prompts overlap after tokenization")
+        raise ValueError(
+            "Prompts overlap after tokenization. Check the batch, probe and calibration rows."
+        )
     _encode(model, probe, args["choices"])
+    if batch:
+        _batch(model, batch, args["choices"], ())
     result = model.calibrate(**args)
-    return dict(
-        report=result.report,
-        decision=result.predict(
-            probe,
-            allow_edit=True,
-            min_margin=spec["min_margin"],
-            min_mass=spec["min_mass"],
-        ),
-    )
+    data = dict(report=result.report, decision=result.predict(probe, allow_edit=True))
+    if batch:
+        data["batch"] = result.evaluate(batch, allow_edit=True)
+    return data

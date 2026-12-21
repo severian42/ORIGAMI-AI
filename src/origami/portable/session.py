@@ -515,12 +515,23 @@ class Session:
         choices=(" Yes", " No"),
         strengths=(0.1, 0.25, 0.5),
         max_js=0.02,
+        min_margin=0.0,
+        min_mass=0.0,
     ):
         """Search signed edits and confirm one frozen candidate on separate cases."""
         from .calibration import calibrate
 
         return calibrate(
-            self, pairs, checks, confirm, protected, choices, strengths, max_js
+            self,
+            pairs,
+            checks,
+            confirm,
+            protected,
+            choices,
+            strengths,
+            max_js,
+            min_margin,
+            min_mass,
         )
 
     @_serial
@@ -770,6 +781,18 @@ def from_pretrained(
             )
             else "hf"
         )
+    if (
+        requested == "auto"
+        and str(model) in {"smollm2", "smollm2-135m"}
+        and device in {"mlx", "auto"}
+    ):
+        from .discovery import installed_backends, alias_backend
+
+        backend = (
+            "mlx"
+            if device == "mlx"
+            else alias_backend(str(model), installed_backends())
+        )
     if backend == "hf":
         from pathlib import Path
         import json
@@ -783,6 +806,13 @@ def from_pretrained(
             and requested == "auto"
         ):
             backend = "mlx"
+        elif requested == "auto" and root.is_dir() and device in {"auto", "mlx"}:
+            from .discovery import _inspect, installed_backends
+
+            available = installed_backends()
+            if device == "mlx" or (available["mlx"] and not available["hf"]):
+                if "mlx" in (_inspect(root) or {}).get("backends", []):
+                    backend = "mlx"
     start = time.perf_counter()
     try:
         if backend == "mlx":

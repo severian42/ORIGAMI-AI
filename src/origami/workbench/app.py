@@ -15,6 +15,9 @@ from .recipes import EXAMPLES, MODELS, run
 def page(token="", custom=False, backend="auto"):
     from origami import __version__
 
+    from ..portable.discovery import alias_backend, installed_backends
+
+    installed = installed_backends()
     root = files(__package__)
 
     def asset(name):
@@ -23,6 +26,8 @@ def page(token="", custom=False, backend="auto"):
     data = dict(
         examples=EXAMPLES,
         models=MODELS,
+        available=installed,
+        aliases={name: alias_backend(name, installed) for name in MODELS},
         records=json.loads(asset("examples.json")),
         refunds=json.loads(asset("refunds.json")),
         sample=SAMPLE,
@@ -103,14 +108,12 @@ class Engine:
 
     def discover(self):
         from origami import discover_models
-        from hashlib import sha256
+        from ..portable.discovery import checkpoint_key
 
         options = {}
         for row in discover_models():
             for backend in row["backends"]:
-                key = (
-                    "local-" + sha256((backend + row["path"]).encode()).hexdigest()[:20]
-                )
+                key = checkpoint_key(row["path"], backend)
                 self.cached[key] = row["path"], backend
                 options[key] = dict(
                     name=row["name"],
@@ -236,7 +239,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(404, {})
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if not 1 <= length <= 32000:
+            if not 1 <= length <= 262144:
                 return self.respond(413, dict(error="Request too large"))
             data = json.loads(self.rfile.read(length).decode("utf-8"))
             if self.path == "/discover":

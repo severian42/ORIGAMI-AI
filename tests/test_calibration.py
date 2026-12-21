@@ -252,3 +252,129 @@ def test_workbench_discovery_uses_server_paths_and_cleans_up(monkeypatch):
         engine.execute(
             dict(model="/untrusted/snapshot", inputs=dict(calibration=SAMPLE))
         )
+
+
+def test_serving_limits_reject_an_unusable_fix_and_are_inherited():
+    with Session(Fixture()) as m:
+        g = m.calibrate(**task(), min_margin=3)
+        assert g.reason == "no_eligible_trial"
+        assert not g.report["confirmation"]
+        assert any(
+            t["reason"] == "no_served_gain" and t["fixed"] for t in g.report["trials"]
+        )
+        assert g.predict("new", allow_edit=True)["action"] == "review"
+        assert g.predict("new", min_margin=0)["answer"] == " n"
+
+
+def test_batch_is_frozen_and_no_extra_reads_for_comparators():
+    with Session(Fixture()) as m:
+        g = m.calibrate(**task())
+        g.report["diagnostics"]["cutoff"] = 100
+        before = m.work
+        for rows in (
+            [],
+            [("yes", " y")],
+            [("new", " y"), ("NEW", " n")],
+            [("new", " y"), ("PASS", " y")],
+            [("guard", " n")],
+            [("start", " y")],
+            [("new", "x")],
+            [("new", " y")] * 65,
+        ):
+            with pytest.raises(ValueError):
+                g.evaluate(rows, allow_edit=True)
+        assert m.work == before
+        rows = [("new", " y"), ("other", " n")]
+        x = g.evaluate(rows, allow_edit=True)
+        assert x["cutoff"] == 0
+        assert x["work"]["prefills"] == 8
+        assert x["original"]["correct"] == x["threshold"]["correct"] == 1
+        assert x["guided"]["correct"] == 2 and x["gained"] == 1 and x["lost"] == 0
+        assert g.evaluate(rows)["work"]["prefills"] == 2
+        assert x["constant"] == dict(original=True, threshold=True, guided=False)
+        assert x["by_label"][0]["original"]["wrong"] == 1
+        assert x["by_label"][0]["guided"]["correct"] == 1
+        assert x["by_label"][1]["guided"]["correct"] == 1
+        json.dumps(x, allow_nan=False)
+
+
+def test_approval_checks_delivery_again_at_confirmation():
+    class Fragile(Fixture):
+        def run(self, ids, depths, edit, steps):
+            h, z, tokens = super().run(ids, depths, edit, steps)
+            if ids[0] == 7 and edit is not None:
+                z[8] = 0.96
+            return h, z, tokens
+
+    with Session(Fragile()) as m:
+        guide = m.calibrate(**task(), min_margin=0.2)
+        panel = guide.report["confirmation"]
+        assert panel["correct"] == 2
+        assert panel["serving"]["lost_to_review"] == 1
+        assert guide.reason == "confirmation_lost_served_answer"
+        assert guide.action == "preserve" and guide.report["repeatable"]
+
+
+def test_ties_are_separate_from_corrections_and_new_errors():
+    class Tie(Fixture):
+        def run(self, ids, depths, edit, steps):
+            h, z, tokens = super().run(ids, depths, edit, steps)
+            if ids[0] in (2, 6) and edit is None:
+                z[8] = 1
+            if ids[0] == 7:
+                z[8] = 1 if edit is None else 2
+            return h, z, tokens
+
+    with Session(Tie()) as m:
+        g = m.calibrate(**task())
+        c = g.report["confirmation"]
+        assert c["ties_resolved"] == 1 and c["mistakes_corrected"] == 0
+        assert c["serving"]["new_errors"] == 1
+        assert g.reason == "confirmation_new_served_error"
+
+
+def test_workbench_batch_scored_after_search_and_multiline_guard():
+    from origami.workbench.calibrate import run_calibration
+
+    spec = dict(
+        **task(), template="{text}", probe="new", max_js=0.02, min_mass=0, min_margin=0
+    )
+    for k in ("pairs", "checks", "confirm"):
+        spec[k] = [list(row) for row in spec[k]]
+    spec["strengths"] = list(spec["strengths"])
+    spec["protected"] = ["guard\nother"]
+    with Session(Fixture()) as m:
+        no_batch = run_calibration(m, spec)
+        result = run_calibration(m, spec | dict(batch=[["other", " n"]]))
+        assert no_batch["report"] == result["report"]
+        assert result["batch"]["guided"]["correct"] == 1
+        assert result["batch"]["work"]["prefills"] == 4
+        assert prepare(spec)[0]["protected"] == ["guard\nother"]
+        before = m.work
+        with pytest.raises(ValueError, match="Batch case 1"):
+            run_calibration(m, spec | dict(batch=[["new", " n"]]))
+        with pytest.raises(ValueError, match="overlap"):
+            run_calibration(m, spec | dict(batch=[["NEW", " n"]]))
+        assert m.work == before
+
+
+def test_resolve_checkpoint_is_local_and_backend_specific(monkeypatch):
+    from origami.portable import discovery
+
+    for backends, result in [
+        (dict(hf=True, mlx=True), "hf"),
+        (dict(hf=False, mlx=True), "mlx"),
+    ]:
+        assert discovery.alias_backend("smollm2", backends) == result
+        assert discovery.alias_backend("qwen3", backends) == "hf"
+    row = dict(path="/local/model", backends=["mlx"], installed=["mlx"])
+    monkeypatch.setattr(discovery, "discover_models", lambda: [row])
+    key = discovery.checkpoint_key(row["path"], "mlx")
+    assert origami.resolve_checkpoint(key, backend="mlx") == row["path"]
+    with pytest.raises(FileNotFoundError):
+        origami.resolve_checkpoint(key, backend="hf")
+    with pytest.raises(FileNotFoundError):
+        origami.resolve_checkpoint(row["path"], backend="mlx")
+    row["installed"] = []
+    with pytest.raises(ImportError):
+        origami.resolve_checkpoint(key, backend="mlx")

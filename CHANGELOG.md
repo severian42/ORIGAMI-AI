@@ -1,3 +1,10 @@
+# 1.2.1 · Check the answers you actually deliver
+
+- Apply review limits during selection, confirmation and prediction. Distinguish tie resolutions, corrections, lost answers and new errors.
+- Compare up to 64 fresh cases in Python and Workbench against the unchanged model and a frozen practice cutoff with shared reads.
+- Preserve multiline protected text. Show backend availability, prefer an installed compatible backend for SmolLM2 and reproduce discovered checkpoints locally in generated Python.
+- The guide also rejects a change from review to a wrong answer, including a raw tie. Saved tasks can produce a more conservative decision on rerun.
+
 # 1.2.0 · Guided intervention calibration
 
 - Find cached checkpoints offline with `origami model discover` and inspect two candidate scores with `model.score_choices()`.

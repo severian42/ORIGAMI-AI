@@ -68,6 +68,9 @@
 <p class="calHelp" id="found"></p>
 <details id="calBulk"><summary>Paste a task or reuse an export</summary>
 <p class="calHelp">Replace the example with your JSON or a previous calibration export. Only the task is copied. Results and model selection are ignored. Use fresh confirmation cases after tuning.</p>
+<button type="button" id="calOpen">Open JSON file</button>
+<button type="button" id="calTask">Save task only</button>
+<input type="file" id="calFile" accept=".json,application/json" hidden aria-label="Open a local task or export">
 <textarea id="calJSON" rows="8" aria-label="Task JSON" maxlength="1500000" spellcheck="false"></textarea>
 <div class="row"><button id="calFill" type="button">Show current task</button>
 <button id="calApply" type="button">Replace form</button></div>
