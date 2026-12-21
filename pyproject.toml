@@ -18,6 +18,14 @@ classifiers = [
  "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = ["numpy>=1.24,<3"]
+
+[project.urls]
+Homepage = "https://github.com/severian42/ORIGAMI-AI"
+Documentation = "https://github.com/severian42/ORIGAMI-AI/blob/main/docs/START.md"
+Source = "https://github.com/severian42/ORIGAMI-AI"
+Issues = "https://github.com/severian42/ORIGAMI-AI/issues"
+Changelog = "https://github.com/severian42/ORIGAMI-AI/blob/main/CHANGELOG.md"
+
 [project.optional-dependencies]
 hf = ["torch>=2.8,<3", "transformers>=4.57.3,<6", "safetensors>=0.4.5", "huggingface-hub>=0.34,<3"]
 apple = ["huggingface-hub>=0.34,<3", "mlx==0.32.5", "mlx-lm==0.32.2", "tokenizers>=0.22.2,<0.24"]

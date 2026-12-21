@@ -2,7 +2,7 @@
 
 Can the receiver still hear the melody if we change the instrument? ORIGAMI now lets you ask that question of two internal directions, two models or two representations of the same attention keys.
 
-These are **opt-in experimental tools in the source tree**. Install this checkout with `python -m pip install .` for NumPy experiments or `python -m pip install '.[hf]'` for local Transformers and PyTorch. The existing inference, training, compiler and workbench defaults stay the same. Do not install a second distribution that owns the same `origami` import.
+These are **opt-in experimental tools in the source tree**. Get the [example files](START.md#scripts-and-notebooks). Install from PyPI with `python -m pip install origami-local` for NumPy experiments or `python -m pip install 'origami-local[hf]'` for local Transformers and PyTorch. The existing inference, training, compiler and workbench defaults stay the same. Do not install a second distribution that owns the same `origami` import.
 
 | Question | Try from the repository root |
 | --- | --- |

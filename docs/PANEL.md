@@ -131,10 +131,10 @@ The standalone MLX frozen compiler reproduced all ten receiver coefficient sets 
 
 [Notebook](../examples/benchmark/Multitask.ipynb) · [Runner](../examples/benchmark/scale.py) · [Score checker](../examples/benchmark/verify_panel.py) · [Aggregate JSON](../benchmarks/panel-40.json)
 
-From the repository root, use a new Python 3.12 environment. With just the base installation, explore the saved results without a GPU or downloads.
+Get the [example files](START.md#scripts-and-notebooks) and open the folder containing `pyproject.toml` in a fresh Python 3.12 environment. With just the base installation, explore the saved results without a GPU or downloads.
 
 ~~~sh
-python -m pip install .
+python -m pip install origami-local
 python examples/benchmark/scale.py demo --out panel.html
 ~~~
 
@@ -142,8 +142,8 @@ Full training is opt-in. It updates separate copies of the model. Give the run a
 
 | Backend | Installation | Shell setting |
 |---|---|---|
-| Apple Silicon | `python -m pip install '.[apple,benchmark]'` | `export BACKEND=mlx` |
-| PyTorch | `python -m pip install '.[hf,benchmark]'` | `export BACKEND=torch` |
+| Apple Silicon | `python -m pip install 'origami-local[apple,benchmark]'` | `export BACKEND=mlx` |
+| PyTorch | `python -m pip install 'origami-local[hf,benchmark]'` | `export BACKEND=torch` |
 
 ~~~sh
 export INPUTS="$HOME/origami-runs/panel-inputs"

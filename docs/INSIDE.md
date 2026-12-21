@@ -19,12 +19,10 @@ At strength 0.5, the probability of the next token being “blue” rose from **
 
 ## Try it without a model
 
-Use Python 3.11 or 3.12 from the repository root. The distribution is **origami-local**. Import it as **origami**.
+Use Python 3.11 or 3.12 in a [virtual environment](START.md). The distribution is **origami-local**. Import it as **origami**.
 
 ~~~sh
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install .
+python -m pip install origami-local
 origami ui
 ~~~
 
@@ -49,19 +47,20 @@ At **one layer per run**, we add a scaled direction to the boat prompt’s last 
 
 ## Bring your own checkpoint
 
-Stop the demo with Ctrl+C. In the same environment, point ORIGAMI at a local, supported Transformers safetensors folder with its tokenizer. For supported MLX checkpoints on Apple Silicon use `python -m pip install '.[apple]'`.
+Stop the demo with Ctrl+C. In the same environment, point ORIGAMI at a local, supported Transformers safetensors folder with its tokenizer. For MLX on Apple Silicon, install `"origami-local[apple]"` instead and set `BACKEND=mlx`.
 
 ~~~sh
-python -m pip install '.[hf]'
+python -m pip install 'origami-local[hf]'
 export MODEL="/path/to/checkpoint"
-origami model info "$MODEL"
+export BACKEND=hf
+origami model info "$MODEL" --backend "$BACKEND"
 ~~~
 
 ~~~python
 import os
 import origami
 
-with origami.autonomous(os.environ["MODEL"]) as bot:
+with origami.autonomous(os.environ["MODEL"], backend=os.environ["BACKEND"]) as bot:
     model = bot.session
     pairs = [(f"The {x} is red. Color:", f"The {x} is blue. Color:")
              for x in ("door", "car", "cup")]
@@ -72,7 +71,7 @@ with origami.autonomous(os.environ["MODEL"]) as bot:
         print(layer, run["winners"][0], run["winners"][i], run["restored"])
 ~~~
 
-Prefer a UI? Run `origami ui --model "$MODEL"` and press **Run locally**. Your checkpoint supplies the layer numbers. It may react differently or barely move. Check the token probabilities even when the winner stays the same.
+Prefer a UI? Run `origami ui --model "$MODEL" --backend "$BACKEND"` and press **Run locally**. Your checkpoint supplies the layer numbers. It may react differently or barely move. Check the token probabilities even when the winner stays the same.
 
 [Supported formats](PORTABLE.md) · [Already loaded a PyTorch model?](AUTONOMOUS.md) · [Runnable example](../examples/portable/first_run.py) · [Optional first download](WORKBENCH.md)
 
@@ -86,7 +85,7 @@ Unlike the color demo, this audit needs no example pairs. It rotates the options
 import os
 import origami
 
-with origami.autonomous(os.environ["MODEL"]) as bot:
+with origami.autonomous(os.environ["MODEL"], backend=os.environ["BACKEND"]) as bot:
     result = bot.audit(
         "Iris arrived after Chen. Noor arrived after Iris. Who came last?",
         ["Iris", "Chen", "Noor"],

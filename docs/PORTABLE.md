@@ -1,5 +1,7 @@
 # Portable session guide
 
+Install [`origami-local` from PyPI](START.md) and choose your backend. The PyTorch examples below use the `hf` extra. For SmolLM2 on Apple Silicon with the `apple` extra, pass `backend="mlx"` explicitly. [Cache the model once](START.md#use-a-pretrained-model) before running offline.
+
 ## Choose a model
 
 | Name | Weight format and implementation | Local evidence |

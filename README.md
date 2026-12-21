@@ -5,18 +5,41 @@
 </picture>
 </h1>
 
-**ORIGAMI is a lightweight relational intelligence framework for pretrained language models.** Measure, learn, reconstruct and manipulate relationships inside a model’s representations while its weights stay frozen.
+<p align="center">
+  <a href="https://pypi.org/project/origami-local/"><strong>PyPI</strong></a> ·
+  <a href="docs/START.md">Installation</a> ·
+  <a href="#use-your-own-model">PyTorch &amp; MLX</a> ·
+  <a href="docs/USE_CASES.md">Recipes</a> ·
+  <a href="docs/PANEL.md">Benchmarks</a>
+</p>
 
-**What does that buy you?** Show a coding assistant three examples of an API change. Ask it to apply the same change to a new call. ORIGAMI can build a target representation *before it sees any proposed patches*, then check which patch fits without changing the arguments.
+**ORIGAMI is a lightweight relational intelligence framework for pretrained language models.** Measure how a model represents a relationship, learn a change from examples, reconstruct a missing representation and test a reversible edit while the weights stay frozen.
+
+## Try it without a model
+
+Run these commands from any folder in a [Python 3.11 or 3.12 environment](docs/START.md).
+
+~~~sh
+python -m pip install origami-local
+origami ui
+~~~
+
+The **Workbench** opens in your browser. The included recordings run locally without a GPU, model download, API key or Git clone.
+
+**Convince the model the boat is blue.** In **Direction lab**, choose **Recorded → SmolLM3 → Color shift**. Set strength to **0.5**. At layer **27**, the model’s top word changes to *blue*. Switch to layer **9** and it stays *red*. The boat, for the record, is still red.
+
+Press **Ctrl+C** in the terminal to stop. Prefer the terminal? Run `origami intrinsic demo` for a synthetic reconstruction check. Expect **48/48**.
+
+[Windows, macOS and Linux setup](docs/START.md) · [Take the Workbench tour](docs/WORKBENCH.md) · [First notebook](examples/portable/First_steps.ipynb)
+
+## One change, three questions
+
+Show a coding assistant three examples of an API change. ORIGAMI can build a target representation for a fourth call *before it sees any proposed patches*. It ranks the proposals, then a separate syntax check guards the arguments.
 
 ~~~diff
 -client.fetch("invoices", timeout=10)
 +client.retrieve("invoices", timeout=10)
 ~~~
-
-[Run the coding assistant](examples/field/coding.py) · [Try it locally](#try-it-without-a-model) · [PyTorch and MLX](#use-your-own-model) · [Recipes](docs/USE_CASES.md) · [Benchmark notebook](examples/benchmark/Multitask.ipynb) · [Results](docs/PANEL.md)
-
-## One change, three questions
 
 | What should change? | What should carry over? | Who checks? |
 |---|---|---|
@@ -39,69 +62,63 @@ We deliberately pushed the model to contradict its prompt. Removing the edit res
 
 [Run this example](examples/field/status_probe.py) · [Inspect the measurements](docs/USE_CASES.md#3-stress-test-a-monitoring-assistant) · [See the math](docs/WORKBENCH.md#under-the-hood)
 
-## Try it without a model
-
-Use Python 3.11 or 3.12 from the repository root. The bundled Workbench replays local measurements without a GPU, model download or API key.
-
-~~~sh
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install .
-origami ui
-~~~
-
-In **Direction lab**, choose **Recorded → SmolLM3 → Color shift**. Try layer 27 at strength 0.5. The top word changes from *red* to *blue*. Try the same strength at layer 9. Same lesson, different receiver.
-
-Share the bundled replay with `origami ui --export demo.html`. [Windows and offline setup](docs/START.md) · [Workbench tour](docs/WORKBENCH.md)
-
 ## Use your own model
 
-Choose one backend. Both run the same examples on dense SmolLM2 checkpoints. For other architectures, check the [model matrix](docs/PORTABLE.md).
+Choose **one** block. Each installs the full base package plus a model backend, then measures how the word *offline* changes the model’s internal state. The first run with `--download` fetches [SmolLM2-360M](https://huggingface.co/HuggingFaceTB/SmolLM2-360M) from Hugging Face. Already have weights? Replace `smollm2` with a [supported local folder](docs/PORTABLE.md#choose-a-model) and remove `--download`.
 
-**PyTorch with Hugging Face Transformers**
-
-~~~sh
-python -m pip install '.[hf]'
-export BACKEND=hf
-~~~
-
-**MLX on Apple Silicon**
+**PyTorch · CPU, NVIDIA or Apple MPS**
 
 ~~~sh
-python -m pip install '.[apple]'
-export BACKEND=mlx
+python -m pip install "origami-local[hf]"
+origami model measure smollm2 "The server is online." "The server is offline." --backend hf --download
 ~~~
 
-**Run the coding example with either backend**
-
-Run these scripts from the repository root. The wheel includes the library, CLI and Workbench. The [examples](examples/field) live in the repository.
+**MLX · Apple Silicon**
 
 ~~~sh
-export MODEL=smollm2
-origami model info "$MODEL" --backend "$BACKEND" --download
-python examples/field/coding.py "$MODEL" --backend "$BACKEND"
+python -m pip install "origami-local[apple]"
+origami model measure smollm2 "The server is online." "The server is offline." --backend mlx --download
 ~~~
 
-The demo also removes the only valid patch. A tempting replacement can change the timeout. A separate syntax check rejects it. The script uses a smaller matching gap than the default because it has that guard. [Try the same test on shipment records](examples/field/shipments.py) or [add your own acceptance rule](docs/PORTABLE.md#check-a-proposal).
+Look for `layers`, `last` and `pooled` in the JSON. At each layer, ORIGAMI compares the two prompts at the final token and across the whole prompt. A cosine near 1 means the measured vectors point in similar directions. Two sentences can still say opposite things.
 
-The download is explicit. For a local directory, set `MODEL` to its path and omit `--download`. Open the same directory in the live Workbench with `origami ui --model "$MODEL" --backend "$BACKEND"`.
+### Try a reversible edit in Python
+
+Run this in the same environment after the measurement above. The package is called `origami-local` on PyPI and `origami` in Python.
 
 ~~~python
-import os
 import origami
 
-with origami.from_pretrained(os.environ["MODEL"], backend=os.environ["BACKEND"]) as m:
-    change = m.learn([
+backend = "hf"  # Change to "mlx" for the Apple Silicon install.
+with origami.from_pretrained("smollm2", backend=backend) as model:
+    change = model.learn([
         (f"The {s} is online. Status:", f"The {s} is offline. Status:")
         for s in ("router", "server", "worker")
     ])
-    result = m.audit("The database is online. Status:", change, layer=m.layers[-1])
-    print(result["baseline"], result["intervention"], result["restored"])
+    result = model.audit(
+        "The database is online. Status:", change,
+        layer=model.layers[-1], strength=0.5,
+    )
+    print("Before", result["baseline"])
+    print("During", result["intervention"])
+    print("Restored", result["restored"])
 ~~~
 
-This learns a direction from examples, changes a hidden state for a forward pass and reruns the clean model. It uses extra reads. [Learn a reusable transformation](docs/PORTABLE.md) · [Attach an existing PyTorch model](docs/AUTONOMOUS.md) · [Inspect costs](docs/INSIDE.md#which-test-do-you-need)
+On our 360M run the top token went from *Active* to *closed*. Your tokens may vary. `Restored True` means the clean replay reproduced every original next-token score. The deliberately wrong answer shows why you also need a task check.
+
+[Open a local model in the Workbench](docs/START.md#already-have-weights) · [Attach a loaded PyTorch model](docs/AUTONOMOUS.md) · [Check a proposal](docs/PORTABLE.md#check-a-proposal)
 
 ## What can I build?
+
+Everything above works with pip alone. For the example scripts and benchmarks below, [download the examples and notebooks](https://github.com/severian42/ORIGAMI-AI/archive/refs/heads/main.zip) and open a terminal in the extracted folder. Keep your Python environment active. The scripts run against your installed package.
+
+Try the coding assistant with the cached model. For MLX, replace `hf` with `mlx`.
+
+~~~sh
+python examples/field/coding.py smollm2 --backend hf
+~~~
+
+The demo removes the only valid patch first. Look for **Review required** before the correct diff. [Try the same test on shipment records](examples/field/shipments.py).
 
 | Application | Run it on PyTorch or MLX |
 |---|---|
@@ -133,7 +150,7 @@ The last two used identical model calls. With two options, the contrast calculat
 
 **What about a new subject?** With no science examples in fine-tuning, the joint model got 292/570 on ARC-Easy versus 265 for ordinary fine-tuning using the same averaging rule. The difference on ARC-Challenge was two answers. [See how reversing the choices changes the result](docs/PANEL.md#does-the-order-of-the-other-options-matter).
 
-**Explore the evidence offline** after the base install. Open `panel.html` and try **Geometry** or **Transfer**. One model appeared to match its teacher nearly 80% of the time by always answering Yes.
+**Explore the evidence offline** from the extracted folder with the base install. Open `panel.html` and try **Geometry** or **Transfer**. One model appeared to match its teacher nearly 80% of the time by always answering Yes.
 
 ~~~sh
 python examples/benchmark/verify_panel.py --archive

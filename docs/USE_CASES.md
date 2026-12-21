@@ -6,18 +6,18 @@
 
 The seven recipes use invented data and real model runs. They make no calls to payment, deployment or monitoring systems. Substitute your own cases before drawing conclusions about your application.
 
-**Just looking?** Install the base package from the repository and run `origami ui`. Choose **Refund test**. To share the replay, export it with `origami ui --export demo.html`. That file contains bundled examples only.
+**Just looking?** Run `python -m pip install origami-local` and then `origami ui` from any folder. Choose **Refund test**. To share the replay, export it with `origami ui --export demo.html`. That file contains bundled examples only.
 
-**Running the code?** Use the repository root, a fresh Python environment and a supported local checkpoint. The examples use a cached alias. You can replace it with the absolute path to your model. To opt in to a first download, see [installation](START.md#use-a-pretrained-model).
+**Running the code?** Get the [example files](START.md#scripts-and-notebooks) and run the scripts from the extracted folder in your active environment. The examples use a cached alias. You can replace it with the absolute path to your model. To opt in to a first download, see [installation](START.md#use-a-pretrained-model).
 
 To force CPU in the single-model field examples, use `--backend hf --device cpu`. For interoperability choose `--source-device` and `--target-device` independently. Leave MLX on its default device.
 
-Choose a backend. These settings use the same SmolLM2 checkpoint on either.
+Choose one row and run both commands in a macOS or Linux shell. In PowerShell use `$env:BACKEND = "hf"` and `$env:MODEL = "smollm2"`, then use `$env:BACKEND` and `$env:MODEL` in commands. Both backends use the same SmolLM2 checkpoint.
 
 | Backend | Install | Set in your shell |
 |---|---|---|
-| PyTorch | `python -m pip install '.[hf]'` | `export BACKEND=hf` |
-| MLX on Apple Silicon | `python -m pip install '.[apple]'` | `export BACKEND=mlx` |
+| PyTorch | `python -m pip install 'origami-local[hf]'` | `export BACKEND=hf` |
+| MLX on Apple Silicon | `python -m pip install 'origami-local[apple]'` | `export BACKEND=mlx` |
 
 ~~~sh
 export MODEL=smollm2
@@ -166,7 +166,7 @@ origami model info smollm2-135m --backend "$BACKEND" --download
 python examples/field/interoperability.py smollm2-135m smollm2   --source-backend "$BACKEND" --target-backend "$BACKEND"
 ~~~
 
-Install both extras together with `python -m pip install '.[hf,apple]'` on Apple Silicon to mix backends. Set `--source-backend hf --target-backend mlx` or reverse the flags. The script opens one model at a time.
+Install both extras together with `python -m pip install 'origami-local[hf,apple]'` on Apple Silicon to mix backends. Set `--source-backend hf --target-backend mlx` or reverse the flags. The script opens one model at a time.
 
 | Stage | Services | What stays independent |
 |---|---:|---|

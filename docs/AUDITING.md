@@ -1,6 +1,6 @@
 # Audit a decision, then challenge it
 
-Use an isolated Python environment and a [supported checkpoint](PORTABLE.md). For a source checkout, install with `python -m pip install '.[hf]'` or `python -m pip install '.[apple]'`. The example uses a cached Hugging Face alias. Replace it with a local model folder if needed.
+Use an isolated Python environment and a [supported checkpoint](PORTABLE.md). Install `python -m pip install "origami-local[hf]"` for this Qwen example. For MLX choose a [supported Apple checkpoint](START.md#mlx-on-apple-silicon). The example uses a cached Hugging Face alias. Replace it with a local model folder if needed.
 
 ~~~python
 import origami

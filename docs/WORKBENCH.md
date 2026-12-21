@@ -2,7 +2,7 @@
 
 **Interpreting evidence.** Live Direction lab requires distinct before/after pairs and a probe different from every example, including after tokenization. The reader action “preserve” keeps the draft. Always check that the quoted passage supports the requested subject and event. The Missing evidence preset contains a lesson specific to that passage.
 
-From the [base install](../README.md), run **origami ui**. A browser opens on a randomly chosen loopback port. Use **origami ui --no-browser --port 8765** to open the printed address yourself. Stop the server with Ctrl+C. Export a shareable replay with **origami ui --export demo.html**. Choose a new filename. It embeds only the bundled demos, never the live session. Open it directly in a modern browser.
+Install with `python -m pip install origami-local` in a [fresh environment](START.md), then run `origami ui`. A browser opens on a randomly chosen loopback port. Use **origami ui --no-browser --port 8765** to open the printed address yourself. Stop the server with Ctrl+C. Export a shareable replay with **origami ui --export demo.html**. Choose a new filename. It embeds only the bundled demos, never the live session. Open it directly in a modern browser.
 
 **Recorded** lets you try all five checkpoints offline. **Live** runs a checkpoint on your machine. Switch between the night and paper themes with the sun or moon button. Decorative motion respects reduced motion preferences. The sweep only plays when you start it.
 
@@ -27,12 +27,12 @@ These are 16 recorded decisions from two checkpoints. They remain a replay even 
 Use a trusted, compatible local folder with the appropriate [backend](PORTABLE.md). For example, install the HF extra and run **origami ui --model /path/to/checkpoint --backend hf** for PyTorch. With the apple extra use **origami ui --model /path/to/checkpoint --backend mlx**. Live opens with Custom checkpoint selected. Press Run locally. The model details below the buttons show the detected backend, device, depth and layers. Alternatively, the following explicitly fetches a small public model once. Check its license and available space first.
 
 ~~~sh
-python -m pip install '.[hf]'
+python -m pip install 'origami-local[hf]'
 origami model info smollm2 --download
 origami ui
 ~~~
 
-Select SmolLM2 in Live. Paste one to six distinct pairs and a separate probe. Try the smallest change you can express. Keep a second set of probes where the answer must stay put. Change one thing at a time. Use [select and a plan](PORTABLE.md) to evaluate an intervention on independent calibration examples before generating with it.
+Select SmolLM2 in Live. The built-in SmolLM2 choice uses PyTorch. For MLX, launch with the local model folder and `--backend mlx` as shown above. Paste one to six distinct pairs and a separate probe. Try the smallest change you can express. Keep a second set of probes where the answer must stay put. Change one thing at a time. Use [select and a plan](PORTABLE.md) to evaluate an intervention on independent calibration examples before generating with it.
 
 Only Run locally invokes the checkpoint. The browser controls explore already measured results. Switching tabs keeps the current example and results in page memory. Editing a preset labels the working copy Custom inputs. A preset change resets the chosen example. Export before changing models or presets. Reload to clear the page. A live JSON export includes the checkpoint profile, never its folder path. One model is held at a time until unload, replacement or shutdown. No download fallback, checkpoint upload, hosted inference or session database. Keep the server on your own machine. See [data handling](../SECURITY.md).
 

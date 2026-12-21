@@ -10,12 +10,12 @@ We used the public [SuperGLUE](https://arxiv.org/abs/1905.00537) validation spli
 
 ## Run it
 
-Use a clean Python 3.12 environment in the repository root. Choose one install command.
+Open the [examples folder](START.md#scripts-and-notebooks) in a fresh Python 3.12 environment. Start at the directory containing `pyproject.toml`. Choose one install command.
 
 | Backend | Installation |
 |---|---|
-| PyTorch on CPU, MPS or CUDA | `python -m pip install '.[hf,benchmark]' jupyterlab` |
-| MLX on Apple Silicon | `python -m pip install '.[apple,benchmark]' jupyterlab` |
+| PyTorch on CPU, MPS or CUDA | `python -m pip install 'origami-local[hf,benchmark]' jupyterlab` |
+| MLX on Apple Silicon | `python -m pip install 'origami-local[apple,benchmark]' jupyterlab` |
 
 ~~~sh
 jupyter lab examples/benchmark/Train_and_evaluate.ipynb

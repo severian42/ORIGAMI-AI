@@ -6,7 +6,7 @@ This experimental agent runs a short question through a local checkpoint, varies
 
 ## Start here
 
-From the checkout, install the backend for your existing weights with python -m pip install '.[hf]' or python -m pip install '.[apple]'. No checkpoint downloads occur. Replace qwen3 with your supported local folder or cached alias. Use the normal portable install instructions for Python and dependency versions.
+Install from PyPI with `python -m pip install "origami-local[hf]"` for this Qwen example. See [installation](START.md) for Apple Silicon options. No checkpoint downloads occur. Replace qwen3 with your supported local folder or cached alias. Use the normal portable install instructions for Python and dependency versions.
 
 ~~~sh
 origami-agent qwen3 "Jules finished before Ana. Ana finished before Sam. Who was last?" --choice Jules --choice Ana --choice Sam
