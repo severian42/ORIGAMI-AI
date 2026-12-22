@@ -511,3 +511,16 @@ dialog h3 {color:var(--mint);font-size:16px;margin-bottom:5px}
 #evoAction,#evoRelease{font-size:13px;padding:12px;border-radius:10px;line-height:1.55}
 #evoAction{background:var(--inset)}
 @media(max-width:600px){#evoBars>div{grid-template-columns:95px 1fr 58px;font-size:12px}}
+
+#evoBoundary,#evoBreakdown{margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:12px}
+#evoBoundary h3,#evoBreakdown summary{font-size:14px;margin:0;font-weight:650}
+#evoBreakdown summary{cursor:pointer}
+#evoOutside{font-size:13px;line-height:1.55}
+#evoClasses{max-height:320px;overflow:auto}
+#learnStatus:not(:empty).evoSuccess{color:inherit;background:transparent}
+#evoPrivate {border-top:1px solid var(--line);padding-top:12px}
+#evoPrivate h3{font-size:14px;margin:0}
+#evoCase {font-size:13px;overflow-wrap:anywhere;line-height:1.5;margin:14px 0}
+#evoCase span {display:block;margin:10px 0 3px;opacity:.8;font-size:12px}
+#evoCase div {white-space:pre-wrap}
+#evoItem {width:100%;margin-top:8px}

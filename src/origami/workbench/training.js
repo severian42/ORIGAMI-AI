@@ -85,6 +85,7 @@ function learnTable(id, headers, rows) {
   $(id).replaceChildren(table);
 }
 function openTraining() {
+  clearEvoCases();
   $("save").hidden = true;
   text(
     "subtitle",
@@ -299,8 +300,10 @@ $("learnFile").onchange = async (e) => {
         : validateLearning(obj);
     learnData = d;
     if (tab === "training") openTraining();
+    $("learnStatus").classList.add("evoSuccess");
     text("learnStatus", "Report loaded locally.");
   } catch {
+    $("learnStatus").classList.remove("evoSuccess");
     text(
       "learnStatus",
       "Could not read this file. Use an ORIGAMI training report under 8 MB. The previous report is still open.",

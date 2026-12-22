@@ -17,6 +17,8 @@
 
 **A local training and relational intelligence library for pretrained language models.** Give your model a task, a way to check its answers and a few things it already does well. **Evolve** lets it practice, trains a removable LoRA adapter on verified answers, then checks whether the new skill cost you an old one.
 
+**New in 1.8 · Give your model a review queue.** Show it requests that look familiar but belong elsewhere. Set an error budget, teach contrasting examples and inspect each changed answer locally. [Run the paired example and check the failure cases](docs/REVIEW.md). After installing the Evolve extra, try `origami evolve init --review alerts.json` and `origami evolve run --lesson alerts.json --model ./model --out trial --predictions`.
+
 Imagine a tiny model reading the on-call inbox.
 
 ~~~diff

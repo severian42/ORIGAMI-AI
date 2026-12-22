@@ -43,8 +43,22 @@ class EvolveConfig:
     max_z: float = 4.5
     min_accuracy: float = 0.8
     min_pairs: float = 0.7
+    selective: bool = False
+    max_false_activation: float = 0.0
+    counterfactual: float = 0.0
+    min_class_recall: float = 0.0
 
     def __post_init__(self):
+        if type(self.selective) is not bool or (self.selective and not self.scoped):
+            raise ValueError("Selective routing requires scoped=True")
+        if (
+            type(self.max_false_activation) not in (float, int)
+            or not 0 <= self.max_false_activation < 1
+            or (self.max_false_activation and not self.selective)
+        ):
+            raise ValueError(
+                "Use a false activation budget in [0, 1) with selective routing"
+            )
         if type(self.scoped) is not bool or type(self.refresh) is not bool:
             raise ValueError("Use boolean scope and refresh flags")
         for name, lo, hi in [
@@ -70,6 +84,8 @@ class EvolveConfig:
             ("max_z", 0, 20),
             ("min_accuracy", 0, 1),
             ("min_pairs", 0, 1),
+            ("counterfactual", 0, 2),
+            ("min_class_recall", 0, 1),
         ]:
             x = getattr(self, name)
             if type(x) not in (int, float) or not lo <= x <= hi:
@@ -143,6 +159,8 @@ class Evolve(Scope, ResponseOps):
         )
         self.work["embedding_positions"] = 0
         self._use_scope = False
+        self._scaffold = ""
+        self.work["scope_positions"] = 0
         self._phase = "ready"
         self._report = dict(
             schema="origami.evolve.v1",
@@ -163,6 +181,9 @@ class Evolve(Scope, ResponseOps):
         self.net = self.fold = None
         self._scaffold = ""
         self._seen.clear()
+        if hasattr(self, "_score_cache"):
+            self._score_cache.clear()
+        self._records = None
         self._phase = "closed"
 
     def _require(self, *phases):
@@ -194,16 +215,23 @@ class Evolve(Scope, ResponseOps):
             if not ids or len(ids) + self.cfg.tokens > self.cfg.max_length:
                 raise ValueError("Prompt too long or empty")
             keys = {normalize(q), tuple(ids)}
-            if keys & seen:
+            if seen is not None and keys & seen:
                 raise ValueError("Duplicate or overlapping prompts")
-            seen.update(keys)
+            if seen is not None:
+                seen.update(keys)
             rows.append((ids, [], None, None))
         return rows
 
-    def generate(self, prompts, *, original=False):
-        """Greedy completions. None means the stop was not reached within budget."""
+    def generate(self, prompts, *, original=False, fallback=False):
+        """Greedy completions. None means review or no stop within budget.
+
+        In selective mode, use decide() for reasons. Explicit fallback=True
+        allows the original model to handle bypassed prompts.
+        """
         self._require("ready", "fitted", "audited", "mounted")
-        rows = self._prompts(prompts, set())
+        if self.config.selective and not (original or fallback):
+            return [d["answer"] for d in self.decide(prompts)]
+        rows = self._prompts(prompts, None)
         if self._phase == "audited" and not self._report["accepted"] and not original:
             raise RuntimeError("Audit blocked this branch. Use original=True")
         if original:
@@ -403,8 +431,16 @@ class Evolve(Scope, ResponseOps):
             logits, y = self._forward(batch)
             ce = F.cross_entropy(logits.flatten(0, 1), y.flatten())
             rehearsal = F.cross_entropy(old.flatten(0, 1), labels.flatten())
+            paired_loss = ce.new_zeros(())
+            if cfg.counterfactual:
+                from ..learning.generative import contrast
+
+                # The paired draws occupy the start of this batch. Compare only
+                # at the first divergent answer token after a shared prefix.
+                paired_loss = contrast(logits, divergence(batch[: draws * 2]))
             loss = (
                 ce
+                + cfg.counterfactual * paired_loss
                 + 0.1 * rehearsal
                 + 0.4 * kl
                 + (0.2 if cfg.policy == "invariant" else 0.0) * interaction
@@ -420,14 +456,17 @@ class Evolve(Scope, ResponseOps):
                 raise RuntimeError("Disconnected adapter")
             opt.step()
             self.work["updates"] += 1
-            stats.append([ce.item(), kl.item(), interaction.item()])
+            stats.append([ce.item(), kl.item(), interaction.item(), paired_loss.item()])
         return dict(
+            counterfactual=float(np.mean(stats, axis=0)[3]),
             ce=float(np.mean(stats, axis=0)[0]),
             kl=float(np.mean(stats, axis=0)[1]),
             interaction=float(np.mean(stats, axis=0)[2]),
         )
 
     def _panel(self, sets):
+        if "unsupported" in sets and self.config.selective:
+            raise ValueError("Reserve unsupported for review prompts")
         if len(sets) < 2:
             raise ValueError("Supply target and protected skills")
         panel = self._sets(sets, self._seen)
@@ -470,6 +509,9 @@ class Evolve(Scope, ResponseOps):
         calibration,
         tests,
         scaffold="",
+        unsupported=None,
+        reject_calibration=None,
+        unsupported_test=None,
     ):
         """Check prompt overlap, token lengths and pair encodings without a forward pass.
 
@@ -499,6 +541,27 @@ class Evolve(Scope, ResponseOps):
             )
         self._sets(validation, seen)
         self._sets(tests, seen)
+        self._scaffold = scaffold
+        self._negatives(unsupported, seen, "unsupported training")
+        self._negatives(reject_calibration, seen, "unsupported calibration")
+        self._negatives(unsupported_test, seen, "unsupported test", 1024)
+        if self.config.counterfactual:
+            self._check_pairs(lessons, validation, tests)
+
+    def _check_pairs(self, lessons, *panels):
+        if (
+            not lessons
+            or self.config.batch % 2
+            or any("pair" not in r for r in lessons)
+        ):
+            raise ValueError(
+                "Counterfactual training requires paired lessons and an even batch"
+            )
+        for panel in panels:
+            if not any("pair" in r for r in panel["target"]):
+                raise ValueError(
+                    "Counterfactual training requires validation and test pairs"
+                )
 
     def fit(
         self,
@@ -510,16 +573,32 @@ class Evolve(Scope, ResponseOps):
         scaffold="",
         calibration=None,
         lessons=None,
+        unsupported=None,
+        reject_calibration=None,
+        progress=None,
     ):
         """Search for externally verified completions. Train only on accepted responses and anchors."""
         self._require("ready")
         if not callable(verify) or not isinstance(scaffold, str):
             raise TypeError("Supply a local verifier and text scaffold")
+        if progress is not None and not callable(progress):
+            raise ValueError("progress must be callable")
+        if self.config.counterfactual:
+            self._check_pairs(lessons, validation)
         self._phase = "fitting"
         initial = self.fold.snapshot()
         try:
             self._run(
-                questions, validation, anchors, verify, scaffold, calibration, lessons
+                questions,
+                validation,
+                anchors,
+                verify,
+                scaffold,
+                calibration,
+                lessons,
+                unsupported,
+                reject_calibration,
+                progress,
             )
             self._phase = "fitted"
         except BaseException:
@@ -529,7 +608,17 @@ class Evolve(Scope, ResponseOps):
         return self.report()
 
     def _run(
-        self, questions, validation, anchors, verify, scaffold, calibration, lessons
+        self,
+        questions,
+        validation,
+        anchors,
+        verify,
+        scaffold,
+        calibration,
+        lessons,
+        unsupported,
+        reject_calibration,
+        progress,
     ):
         import torch
 
@@ -549,6 +638,10 @@ class Evolve(Scope, ResponseOps):
             if scaffold
             else []
         )
+        neg = self._negatives(unsupported, self._seen, "unsupported training")
+        hold = self._negatives(
+            reject_calibration, self._seen, "unsupported calibration"
+        )
         pairs_for_training = []
         if lessons is not None:
             if cfg.batch < 2 or cfg.batch % 2:
@@ -561,6 +654,9 @@ class Evolve(Scope, ResponseOps):
             ]
             if unpaired:
                 self._report["lesson_examples"] = len(seed_rows)
+            if cfg.counterfactual:
+                for pair in pairs_for_training:
+                    divergence(pair)
             for row in lessons:
                 if verify(row["prompt"], row["answer"].strip()) is not True:
                     raise ValueError("Lesson rejected by verifier")
@@ -615,10 +711,28 @@ class Evolve(Scope, ResponseOps):
             positive = queries[:256]
             w = fit_scope(self._features(positive + rows), len(positive), cfg.support)
             self.fold.scope.copy_(torch.from_numpy(w))
+            if cfg.selective:
+                self._fit_boundary(
+                    (list(seed_rows) if lessons else []) + positive, neg, hold
+                )
             self._use_scope = True
         rng = random.Random(cfg.seed)
         archive = {}
         for r in range(1, cfg.rounds + 1):
+
+            def emit(stage, **details):
+                if progress:
+                    progress(
+                        dict(
+                            stage=stage,
+                            round=r,
+                            elapsed=perf_counter() - start,
+                            work=self.work.copy(),
+                            **details,
+                        )
+                    )
+
+            emit("practice")
             t = perf_counter()
             # New weights change hidden coordinates. Re-read fixed, disjoint references
             # after promotion, never use self-generated examples as calibration labels.
@@ -628,6 +742,7 @@ class Evolve(Scope, ResponseOps):
                 questions, queries, hinted, verify, archive, prism, r, original
             )
             report = dict(round=r, search=discovery, search_seconds=perf_counter() - t)
+            emit("training", archive=discovery["archive"])
             if not archive and not pairs_for_training:
                 report.update(
                     promoted=False, reasons=["no verified traces"], candidate=best
@@ -644,6 +759,13 @@ class Evolve(Scope, ResponseOps):
                 )
                 t = perf_counter()
                 current = self._measure(panel)
+                if cfg.selective:
+                    current["target"] = [
+                        a if on else None
+                        for a, on in zip(
+                            current["target"], self._switches(panel["target"])
+                        )
+                    ]
                 candidate = self._report_scores(panel, current, base)
                 drift = math.expm1(float(self._score(guards)[0].mean()) - base_loss)
                 reasons = []
@@ -670,30 +792,94 @@ class Evolve(Scope, ResponseOps):
                 )
             report.update(retained=best, identifier=self.fold.identifier())
             self._report["rounds"].append(report)
+            emit(
+                "validation",
+                correct=report["candidate"]["target"]["correct"],
+                n=best["target"]["n"],
+                promoted=report["promoted"],
+                reasons=list(report["reasons"]),
+            )
         self._report["fit_seconds"] = perf_counter() - start
 
-    def audit(self, tests, *, predictions=False):
+    def audit(self, tests, *, predictions=False, unsupported=None, records=False):
         """Seal training. Compare base and promoted branch on disjoint prompts once."""
         self._require("fitted")
         if type(predictions) is not bool:
             raise ValueError("Use a boolean for predictions")
         self._phase = "sealed"
         start = perf_counter()
+        if type(records) is not bool:
+            raise ValueError("records must be boolean")
+        if self.config.counterfactual and not any("pair" in r for r in tests["target"]):
+            raise ValueError("Missing counterfactual test pairs")
         panel = self._panel(tests)
+        outside = self._negatives(unsupported, self._seen, "unsupported test", 1024)
         if panel.keys() != self._report["baseline"].keys():
             raise ValueError("Audit every validation skill")
         with self._original():
             base = self._measure(panel)
         final = self._measure(panel)
+        active = final
+        flags = {k: [True] * len(v) for k, v in panel.items()}
+        if self.config.scoped:
+            flags = {k: self._switches(v).tolist() for k, v in panel.items()}
+        if self.config.selective:
+            final["target"] = [
+                a if on else None for a, on in zip(final["target"], flags["target"])
+            ]
         stats = self._report_scores(panel, final, base)
         if self.config.scoped:
-            routed = {k: int(self._switches(v).sum()) for k, v in panel.items()}
+            routed = {k: sum(v) for k, v in flags.items()}
             with self._force_on():
                 active = self._measure(panel)
             self._report.update(
                 forced=self._report_scores(panel, active, base), routed=routed
             )
-        reasons = release_reasons(stats, self.config)
+        from .evidence import class_scores, records_for, extra_reasons
+
+        self._report["classes"] = class_scores(
+            panel["target"], final["target"], flags["target"]
+        )
+        self._records = None
+        if records:
+            self._records = records_for(tests, base, final, active, flags)
+        if outside:
+            switches = self._switches(outside).tolist()
+            with self._original():
+                old = self._decode(outside)
+            with self._force_on():
+                forced = self._decode(outside)
+            results = [a if on else None for a, on in zip(forced, switches)]
+            self._report["unsupported"] = dict(
+                n=len(outside),
+                activated=sum(switches),
+                answered=sum(bool(a) for a in results),
+                forced_answers=sum(bool(a) for a in forced),
+            )
+            if records:
+                for q, b, a, f, on in zip(unsupported, old, results, forced, switches):
+                    self._records.append(
+                        dict(
+                            panel="unsupported",
+                            prompt=q,
+                            expected=None,
+                            original=b,
+                            deployed=a,
+                            forced=f,
+                            routed=on,
+                            action="answer" if a else "review",
+                        )
+                    )
+        if records:
+            import hashlib
+
+            digest = hashlib.sha256()
+            for line in self._prediction_lines():
+                digest.update(line)
+            self._report["predictions_sha256"] = digest.hexdigest()
+        reasons = release_reasons(stats, self.config) + extra_reasons(
+            self._report, self.config
+        )
         if not any(r["promoted"] for r in self._report["rounds"]):
             reasons.append("no promoted branch")
         self._report.update(
@@ -704,12 +890,28 @@ class Evolve(Scope, ResponseOps):
         )
         self._audited = self.fold.identifier()
         self._report["identifier"] = self._audited
+        self._report["work"] = self.work.copy()
         self._phase = "audited"
         return (self.report(), base, final) if predictions else self.report()
 
     def report(self):
         self._require("fitted", "audited")
-        return copy.deepcopy(dict(self._report, work=self.work))
+        return copy.deepcopy(
+            dict(self._report, work=self._report.get("work", self.work))
+        )
+
+    def _prediction_lines(self):
+        for row in self._records:
+            yield (json.dumps(row, ensure_ascii=False) + "\n").encode()
+
+    def save_predictions(self, path):
+        """Private, opt-in item evidence. Kept out of the portable report."""
+        from .fold import write_once
+
+        self._require("audited")
+        if self._records is None:
+            raise RuntimeError("Call audit with records=True")
+        return write_once(path, self._prediction_lines())
 
     def save_report(self, path):
         from .fold import write_once
@@ -724,12 +926,16 @@ class Evolve(Scope, ResponseOps):
             raise ValueError("Export blocked: " + ", ".join(self._report["reasons"]))
         if self.fold.identifier() != self._audited:
             raise RuntimeError("Fold changed after audit")
-        return self.fold.export(path)
+        from .evidence import digest_report, validate_report
 
-    def mount(self, path):
+        data = self.report()
+        validate_report(data)
+        return self.fold.export(path, audit_digest=digest_report(data))
+
+    def mount(self, path, *, audit_digest=None):
         """Install a complete matching fold into a fresh inference session."""
         self._require("ready")
-        stamp = self.fold.load(path)
+        stamp = self.fold.load(path, audit_digest=audit_digest)
         self._use_scope = self.config.scoped
         self._phase = "mounted"
         return stamp

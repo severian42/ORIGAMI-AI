@@ -4,6 +4,7 @@ import copy
 import csv
 import json
 import random
+import os
 from importlib.resources import files
 from itertools import islice
 from pathlib import Path
@@ -16,6 +17,55 @@ from .engine import EvolveConfig
 def starter():
     """A complete synthetic incident lesson, including protected examples and test."""
     return json.loads(files("origami.evolve").joinpath("alerts.json").read_text("utf8"))
+
+
+def review_lesson(weight=0.0):
+    """Create a paired current-vs-history lesson with explicit unsupported panels."""
+    d = starter()
+    d["settings"].update(
+        selective=True,
+        counterfactual=weight,
+        candidates=0,
+        steps=32,
+        min_class_recall=0.8,
+        policy="replay",
+    )
+    d["scaffold"] = ""
+
+    def request(n, current):
+        previous = ("HIGH", "LOW")[n % 2]
+        first = f"Previous severity: {previous}"
+        second = f"Severity: {current}"
+        lines = (first, second) if n % 4 < 2 else (second, first)
+        return f"Alert {n} on mail.\n" + "\n".join(lines) + "\nAction:"
+
+    def pairs(start, n):
+        return [
+            dict(prompt=request(i, y), answer=a, pair=str(i))
+            for i in range(start, start + n)
+            for y, a in [("HIGH", " page now"), ("LOW", " log only")]
+        ]
+
+    # Each pair holds the history and field order fixed. Only current severity flips.
+    d["lessons"] = pairs(100, 48)
+    d["discover"] = pairs(200, 24)
+    d["calibration"] = pairs(300, 8)
+    d["validation"]["target"] = pairs(400, 12)
+    d["test"]["target"] = pairs(500, 32)
+    # Two unsupported actions share the wrapper and history. IDs remain disjoint.
+    d["unsupported"] = {
+        name: [
+            request(i, y)
+            for i in range(start, start + n)
+            for y in ("UNKNOWN", "MAINTENANCE")
+        ]
+        for name, start, n in [
+            ("train", 600, 32),
+            ("calibration", 700, 12),
+            ("test", 800, 24),
+        ]
+    }
+    return d
 
 
 def read_json(path):
@@ -31,7 +81,12 @@ def save_lesson(lesson, path):
     raw = json.dumps(lesson, ensure_ascii=False, allow_nan=False, indent=2)
     if len(raw.encode()) > 32_000_000:
         raise ValueError("Reduce the number or length of rows")
-    with Path(path).open("x", encoding="utf8") as stream:
+    with open(
+        path,
+        "x",
+        encoding="utf8",
+        opener=lambda name, flags: os.open(name, flags, 0o600),
+    ) as stream:
         stream.write(raw + "\n")
 
 
@@ -49,7 +104,7 @@ def validate(lesson):
     if (
         not isinstance(lesson, dict)
         or not required <= lesson.keys()
-        or lesson.keys() - required - {"scaffold"}
+        or lesson.keys() - required - {"scaffold", "unsupported"}
     ):
         raise ValueError("Expected a complete Evolve lesson. Try origami evolve init")
     cfg = EvolveConfig(**lesson["settings"])
@@ -73,10 +128,12 @@ def validate(lesson):
             for name in ("prompt", "answer"):
                 text = row.get(name)
                 if not isinstance(text, str) or not text.strip() or len(text) > 32768:
-                    raise ValueError(f"Invalid {name} on {key} row {i+1}")
+                    raise ValueError(f"Invalid {name} on {key} row {i + 1}")
             q = normalize(row["prompt"])
             if q in seen or (key != "lessons" and q in prefix):
-                raise ValueError(f"Duplicate or overlapping prompt on {key} row {i+1}")
+                raise ValueError(
+                    f"Duplicate or overlapping prompt on {key} row {i + 1}"
+                )
             seen.add(q)
             if cfg.stop == "line" and "\n" in row["answer"]:
                 raise ValueError(
@@ -87,7 +144,7 @@ def validate(lesson):
                 or not row["pair"].strip()
                 or len(row["pair"]) > 100
             ):
-                raise ValueError(f"Invalid pair identifier on {key} row {i+1}")
+                raise ValueError(f"Invalid pair identifier on {key} row {i + 1}")
             examples.append((None, None, row["answer"].strip(), row.get("pair")))
         group_examples(examples, paired)
 
@@ -115,6 +172,41 @@ def validate(lesson):
             check(f"{split}.{k}", rows, 1, 1024, k == "target" and cfg.min_pairs > 0)
     if lesson["validation"].keys() != lesson["test"].keys():
         raise ValueError("Protect the same named skills in both panels")
+    if cfg.selective and "unsupported" in lesson["test"]:
+        raise ValueError("Reserve unsupported for review prompts")
+    if cfg.counterfactual and (
+        any("pair" not in r for r in lesson["lessons"])
+        or any(
+            not any("pair" in r for r in lesson[k]["target"])
+            for k in ("validation", "test")
+        )
+    ):
+        raise ValueError(
+            "Counterfactual training requires paired lessons and evaluation pairs"
+        )
+    if cfg.selective != ("unsupported" in lesson):
+        raise ValueError(
+            "Use selective=True with unsupported train, calibration and test panels"
+        )
+    if cfg.selective:
+        outside = lesson["unsupported"]
+        if not isinstance(outside, dict) or set(outside) != {
+            "train",
+            "calibration",
+            "test",
+        }:
+            raise ValueError("Supply unsupported train, calibration and test lists")
+        for role, questions in outside.items():
+            if not isinstance(questions, list) or not 1 <= len(questions) <= (
+                1024 if role == "test" else 256
+            ):
+                raise ValueError("Invalid unsupported panel size")
+            check(
+                "unsupported." + role,
+                [dict(prompt=q, answer="unused") for q in questions],
+                1,
+                1024,
+            )
     return counts
 
 
@@ -169,12 +261,14 @@ def prepare(
             or (pair is not None and pair not in r)
         ):
             raise ValueError(
-                f"Missing requested columns on row {i+1}. Set --prompt and --answer to your column names"
+                f"Missing requested columns on row {i + 1}. Set --prompt and --answer to your column names"
             )
         q, y = r[prompt], r[answer]
         if labels is not None:
+            if isinstance(y, str) and y.isascii() and y.isdigit() and len(y) <= 10:
+                y = int(y)
             if type(y) is not int or not 0 <= y < len(labels):
-                raise ValueError(f"Unmapped integer label on row {i+1}")
+                raise ValueError(f"Unmapped integer label on row {i + 1}")
             y = labels[y]
         if (
             not isinstance(q, str)
@@ -183,7 +277,7 @@ def prepare(
             or not y.strip()
         ):
             raise ValueError(
-                f"Expected text on row {i+1}. Map integer classes with --labels or transform rows in Python"
+                f"Expected text on row {i + 1}. Map integer classes with --labels or transform rows in Python"
             )
         if len(q) > 32768 or len(y) > 32768:
             raise ValueError("Oversized row")

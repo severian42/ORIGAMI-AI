@@ -48,7 +48,10 @@ def write_once(path, payload):
     """Publish a complete file on the same filesystem, refusing to replace an existing one."""
     path = Path(path)
     with tempfile.NamedTemporaryFile(dir=path.parent) as temp:
-        temp.write(payload)
+        if isinstance(payload, bytes):
+            temp.write(payload)
+        else:
+            temp.writelines(payload)
         temp.flush()
         os.fsync(temp.fileno())
         os.link(temp.name, path)
@@ -96,6 +99,14 @@ class Fold:
         self.norm = math.sqrt(norm)
         self.count = sum(v.numel() for v in self.params.values())
         self.tensors = dict(self.params)
+        if cfg.selective:
+            from .boundary import BINS
+
+            self.meta["boundary"] = "context-ngram-v1"
+            self.boundary = torch.zeros(
+                2 * net.config.hidden_size + 2 * BINS + 1, dtype=torch.float32
+            )
+            self.tensors["boundary"] = self.boundary
         if cfg.scoped:
             self.scope = torch.zeros(net.config.hidden_size + 1, dtype=torch.float32)
             self.tensors["scope"] = self.scope
@@ -137,22 +148,28 @@ class Fold:
     def identifier(self):
         return digest(self.snapshot(), self.meta)
 
-    def export(self, path):
+    def export(self, path, *, audit_digest=None):
         from safetensors.torch import save
 
         if Path(path).suffix != ".safetensors":
             raise ValueError("Use .safetensors")
         values = self.snapshot()
         meta = dict(self.meta, identifier=digest(values, self.meta))
+        if audit_digest:
+            meta["audit_digest"] = audit_digest
         return write_once(path, save(values, metadata=meta))
 
-    def load(self, path):
+    def load(self, path, *, audit_digest=None):
         from safetensors import safe_open
 
         if Path(path).stat().st_size > self.count * 4 + 1024 * 1024:
             raise ValueError("Oversized fold")
         with safe_open(path, framework="pt", device="cpu") as f:
             meta = f.metadata() or {}
+            recorded = meta.pop("audit_digest", None)
+            if audit_digest is not None and audit_digest != (recorded or ""):
+                raise ValueError("Adapter differs from the audited fold or report")
+            self.audit_digest = recorded
             stamp = meta.pop("identifier", None)
             if meta != self.meta or set(f.keys()) != self.tensors.keys():
                 raise ValueError("Wrong base, format or settings")

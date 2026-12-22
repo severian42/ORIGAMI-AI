@@ -84,9 +84,31 @@
 </section>
 <section id="evoAudit" hidden>
   <div class="row"><h2>Did the change travel?</h2><select id="evoView" aria-label="Evolve readout"></select></div>
+  <p id="evoRelease" aria-live="polite"></p>
   <p id="evoContext" class="calHelp"></p>
   <div class="learnScroll" id="evoMatrix"></div>
-  <p id="evoRelease" aria-live="polite"></p>
+  <div id="evoBoundary">
+    <h3>When should it ask for review?</h3>
+    <p id="evoOutside"></p>
+    <div class="learnScroll" id="evoCoverage"></div>
+    <p class="calHelp" id="evoGate"></p>
+  </div>
+  <details id="evoBreakdown">
+    <summary>Held-out recall by answer</summary>
+    <p class="calHelp">Classes follow their first appearance in the test split. Match IDs to your private predictions file. Skipped answers count as misses.</p>
+    <div class="learnScroll" id="evoClasses"></div>
+  </details>
+  <p class="calHelp" id="evoWork"></p>
+  <div id="evoPrivate" hidden>
+    <div class="row"><h3>Inspect individual decisions</h3><button id="evoChoose">Open predictions</button></div>
+    <input id="evoFile" type="file" hidden accept=".jsonl">
+    <p id="evoStatus" role="status" class="calHelp">Open the matching private predictions.jsonl locally. It can contain sensitive prompts.</p>
+    <div id="evoItems" hidden>
+      <div class="row"><select id="evoFilter" aria-label="Filter predictions"></select><button id="evoClear">Clear</button></div>
+      <select id="evoItem" aria-label="Select case"></select>
+      <div id="evoCase" aria-live="polite"></div>
+    </div>
+  </div>
   <p class="calHelp">A fold stores the adapter weights and any prompt switch. The base weights stay frozen. Open a local Evolve report here to inspect your own results. This view never starts training.</p>
 </section>
 <section id="preservePanel" hidden>

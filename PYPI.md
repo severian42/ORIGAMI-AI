@@ -4,7 +4,9 @@
 
 ORIGAMI is a relational intelligence library for pretrained language models. Evolve is its local training loop. Give it a task, a way to check answers and examples of skills to preserve. It practices, learns a removable LoRA adapter and compares it with the original model before allowing export.
 
-[GitHub](https://github.com/severian42/ORIGAMI-AI) · [Installation](https://github.com/severian42/ORIGAMI-AI/blob/v1.7.0/docs/START.md) · [Prepare a dataset](https://github.com/severian42/ORIGAMI-AI/blob/v1.7.0/docs/LESSONS.md) · [Notebook](https://github.com/severian42/ORIGAMI-AI/blob/v1.7.0/examples/generative/Evolve.ipynb)
+**New in 1.8 · Give your model a review queue.** Show it requests that look familiar but belong elsewhere. Set an error budget, teach contrasting examples and inspect each changed answer locally. [Run the paired example and check the failure cases](https://github.com/severian42/ORIGAMI-AI/blob/v1.8.0/docs/REVIEW.md). After installing the Evolve extra, try `origami evolve init --review alerts.json` and `origami evolve run --lesson alerts.json --model ./model --out trial --predictions`.
+
+[GitHub](https://github.com/severian42/ORIGAMI-AI) · [Installation](https://github.com/severian42/ORIGAMI-AI/blob/v1.8.0/docs/START.md) · [Prepare a dataset](https://github.com/severian42/ORIGAMI-AI/blob/v1.8.0/docs/LESSONS.md) · [Notebook](https://github.com/severian42/ORIGAMI-AI/blob/v1.8.0/examples/generative/Evolve.ipynb)
 
 ## Two ways to start
 
@@ -40,7 +42,7 @@ origami evolve prepare hf://stanfordnlp/sst2 --download --prompt sentence --answ
 origami evolve run --model smollm2-135m --download --lesson reviews.json --out origami-runs/reviews
 ~~~
 
-Or use a local JSON array, JSONL, CSV, Parquet file or saved dataset. The starter importer expects at least 48 distinct short-answer prompts. Use `--pair` for real contrasts. Inspect the lesson and replace synthetic protection examples with skills you care about. For flexible answers use a [trusted Python verifier](https://github.com/severian42/ORIGAMI-AI/blob/v1.7.0/docs/EVOLVE.md#bring-a-real-task).
+Or use a local JSON array, JSONL, CSV, Parquet file or saved dataset. The starter importer expects at least 48 distinct short-answer prompts. Use `--pair` for real contrasts. Inspect the lesson and replace synthetic protection examples with skills you care about. For flexible answers use a [trusted Python verifier](https://github.com/severian42/ORIGAMI-AI/blob/v1.8.0/docs/EVOLVE.md#bring-a-real-task).
 
 ## What Evolve checks
 
@@ -48,6 +50,6 @@ The retained model supplies the next round of attempts. A verifier, geometric sc
 
 On a synthetic alert task with eight teaching examples, SmolLM2-135M solved 64 of 64 changed pairs on two seeds. On inventory orders, direct prompting won. On SST-2 validation the trained adapter got 669 of 872 correct, compared with 662 for eight-shot prompting, at extra training cost. A general advantage remains unproven.
 
-[Results and controls](https://github.com/severian42/ORIGAMI-AI/blob/v1.7.0/docs/EVOLVE.md#what-happened) · [SST-2 counts](https://github.com/severian42/ORIGAMI-AI/blob/v1.7.0/benchmarks/evolve-sst2.json)
+[Results and controls](https://github.com/severian42/ORIGAMI-AI/blob/v1.8.0/docs/EVOLVE.md#what-happened) · [SST-2 counts](https://github.com/severian42/ORIGAMI-AI/blob/v1.8.0/benchmarks/evolve-sst2.json)
 
-Evolve training supports compatible dense PyTorch Llama, Mistral, Qwen2 and Qwen3 decoder layouts. Use CPU, CUDA or Apple MPS. The local training studies used MPS. For frozen inference, activation steering and receiver analysis, see [PyTorch and MLX tools](https://github.com/severian42/ORIGAMI-AI/blob/v1.7.0/docs/FIELD_GUIDE.md). MLX training, GGUF and quantized training are outside this release.
+Evolve training supports compatible dense PyTorch Llama, Mistral, Qwen2 and Qwen3 decoder layouts. Use CPU, CUDA or Apple MPS. The local training studies used MPS. For frozen inference, activation steering and receiver analysis, see [PyTorch and MLX tools](https://github.com/severian42/ORIGAMI-AI/blob/v1.8.0/docs/FIELD_GUIDE.md). MLX training, GGUF and quantized training are outside this release.

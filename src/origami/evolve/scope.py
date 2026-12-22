@@ -3,6 +3,7 @@
 from contextlib import contextmanager
 import numpy as np
 from .traces import unit
+from .boundary import Boundary
 
 
 def fit_scope(x, n, support=0.5):
@@ -23,7 +24,7 @@ def fit_scope(x, n, support=0.5):
     return np.r_[w, cutoff].astype(np.float32)
 
 
-class Scope:
+class Scope(Boundary):
     def _features(self, rows):
         import torch
 
@@ -49,12 +50,15 @@ class Scope:
 
     def _switches(self, rows):
         v = self.fold.scope.numpy()
-        return self._features(rows) @ v[:-1] > v[-1]
+        on = self._features(rows) @ v[:-1] > v[-1]
+        if self.config.selective:
+            on &= self._boundary_scores(rows) > 0
+        return on
 
     def route(self, prompts):
         """Return the actual learned deployment decisions for these prompts."""
         self._require("mounted", "fitted", "audited")
-        rows = self._prompts(prompts, set())
+        rows = self._prompts(prompts, None)
         return (
             self._switches(rows).tolist() if self.config.scoped else [True] * len(rows)
         )

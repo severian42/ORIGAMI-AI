@@ -1,5 +1,7 @@
 # From your dataset to a local adapter
 
+[Add unsupported examples, paired training, per-class thresholds and private prediction replay](REVIEW.md).
+
 Install `python -m pip install -U "origami-local[evolve]"` in a fresh Python 3.11 or 3.12 environment. Use `origami evolve demo` for two offline reports. See [Evolve](EVOLVE.md) for the algorithm.
 
 ## One small, editable file
@@ -86,7 +88,7 @@ A routed decision is an estimate of task membership. It may apply the wrong skil
 
 ## Check the official validation split
 
-The 21-row check from the training split is a gate. For a separate check, train the sentiment recipe above. From a [matching checkout](https://github.com/severian42/ORIGAMI-AI/tree/v1.7.0), run the following once.
+The 21-row check from the training split is a gate. For a separate check, train the sentiment recipe above. From a [matching checkout](https://github.com/severian42/ORIGAMI-AI/tree/v1.8.0), run the following once.
 
 ~~~sh
 python examples/generative/evaluate_sst2.py --model smollm2-135m --lesson reviews.json --run origami-runs/reviews --download-validation

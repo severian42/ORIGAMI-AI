@@ -1,5 +1,7 @@
 # Evolve · Practice, check, keep or roll back
 
+[Add unsupported examples, paired training, per-class thresholds and private prediction replay](REVIEW.md).
+
 A tiny language model needs to turn an incident into a short action. It must react to the current severity, even when the previous severity is different. The same model still has to copy ticket numbers, complete Python functions and answer older questions.
 
 **Start with Training → Evolve** in `origami ui`. Open the incident example, choose **Force adapter on**, then switch to inventory. The replay demonstrates both a success and a veto. It runs offline with the base install.

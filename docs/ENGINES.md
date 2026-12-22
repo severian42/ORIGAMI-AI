@@ -4,6 +4,7 @@ All portable operations work without the original calibration files. The table s
 
 | Engine | Public operation | Boundary |
 |---|---|---|
+| Selective review | [decide, paired contrast, prediction replay](REVIEW.md) | Opt-in for Evolve. Needs separate unsupported panels. Novel topics can still activate the adapter. |
 | Evolve | [fit, audit, export, load_verified](EVOLVE.md) | Local dense PyTorch decoders. Verifier, task examples and protected prompts required. External switch can account for preservation. |
 | Invariant preservation | [Preservation("invariant")](INVARIANTS.md) | Experimental. Protected watched paths in four runs. Lost other answers in all four. |
 | Predictive preservation | [Preservation, protect and the pre-update replay](PRESERVATION.md) | Experimental PyTorch option. Verified watched greedy paths on two SmolLM2 sizes. Extra memory and forward passes. Still lost some unseen answers. |

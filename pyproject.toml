@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "origami-local"
-version = "1.7.0"
+version = "1.8.0"
 description = "Local language model training and relational intelligence. Verify new skills, audit forgetting and deploy removable adapters with ORIGAMI Evolve."
 requires-python = ">=3.10"
 license = "MIT"

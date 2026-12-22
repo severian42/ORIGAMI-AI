@@ -7,7 +7,14 @@ from importlib.resources import files
 from pathlib import Path
 
 from . import Evolve, EvolveConfig, load_verified
-from .lesson import from_source, read_json, save_lesson, starter, validate
+from .lesson import (
+    from_source,
+    read_json,
+    save_lesson,
+    starter,
+    validate,
+    review_lesson,
+)
 from ..portable.backend import resolve_hf
 
 
@@ -27,6 +34,16 @@ def summary(report):
         print(
             f"{title}    {target['correct']}/{target['n']} correct    {pairs}    "
             f"{sum(x['lost'] for x in old)}/{sum(x['initial'] for x in old)} old answers lost"
+        )
+    if "unsupported" in report:
+        u = report["unsupported"]
+        print(
+            f"Unsupported · {u['activated']}/{u['n']} switched on · {u['answered']} answered · {u['forced_answers']} forced completions"
+        )
+    if "classes" in report:
+        cs = report["classes"]
+        print(
+            f"{len(cs)} target classes · lowest recall {min(c['correct'] / c['n'] for c in cs):.1%}"
         )
     print(
         "Export passed"
@@ -48,7 +65,22 @@ def runner(args):
         for k in ("discover", "lessons")
         for r in data[k]
     }
+    outside = data.get("unsupported", {})
+
+    def progress(event):
+        work = event["work"]
+        status = f"Round {event['round']}/{config.rounds} · {event['stage']} · {event['elapsed']:.1f}s · {work['candidates']} attempts · {work['updates']} updates"
+        if event["stage"] == "validation":
+            status += f" · {event['correct']}/{event['n']} · " + (
+                "kept"
+                if event["promoted"]
+                else "rolled back — " + ", ".join(event["reasons"])
+            )
+        print(status, flush=True)
+
     job = dict(
+        unsupported=outside.get("train"),
+        reject_calibration=outside.get("calibration"),
         questions=[r["prompt"] for r in data["discover"]],
         lessons=data["lessons"],
         verify=lambda p, x: expected[p] == x,
@@ -61,7 +93,7 @@ def runner(args):
         root, config=config, device=args.device, max_weight_gb=args.max_weight_gb
     ) as model:
         print(
-            f"{model.device} · {model.fold.count:,} adapter parameters · up to {config.steps*config.rounds} updates",
+            f"{model.device} · {model.fold.count:,} adapter parameters · up to {config.steps * config.rounds} updates",
             flush=True,
         )
         model.preflight(
@@ -72,6 +104,9 @@ def runner(args):
             scaffold=job["scaffold"],
             lessons=job["lessons"],
             tests=data["test"],
+            unsupported=job["unsupported"],
+            reject_calibration=job["reject_calibration"],
+            unsupported_test=outside.get("test"),
         )
         if args.check:
             print("Input and token checks passed. No training or scoring performed.")
@@ -81,19 +116,13 @@ def runner(args):
             "Practicing with verified answers. Testing each round before promotion…",
             flush=True,
         )
-        result = model.fit(**job)
-        for r in result["rounds"]:
-            c = r["candidate"]["target"]
-            print(
-                f"Validation {r['round']}    {c['correct']}/{c['n']}    "
-                + (
-                    "kept"
-                    if r["promoted"]
-                    else "rolled back — " + ", ".join(r["reasons"])
-                ),
-                flush=True,
-            )
-        report = model.audit(data["test"])
+        model.fit(**job, progress=progress)
+        report = model.audit(
+            data["test"], unsupported=outside.get("test"), records=args.predictions
+        )
+        if args.predictions:
+            path = model.save_predictions(args.out / "predictions.jsonl")
+            print("Private prompts and answers saved locally", path)
         model.save_report(args.out / "report.json")
         summary(report)
         from ..workbench.app import page
@@ -118,6 +147,17 @@ def parser():
     sub.add_parser("demo", help="Read two recorded outcomes offline, without a model")
     init = sub.add_parser("init", help="Write the complete editable incident lesson")
     init.add_argument("file", type=Path, nargs="?", default=Path("lesson.json"))
+    init.add_argument(
+        "--review",
+        action="store_true",
+        help="Include conflicting histories and separate unsupported panels",
+    )
+    init.add_argument(
+        "--counterfactual",
+        type=float,
+        default=0.0,
+        help="Extra pair contrast weight (default 0)",
+    )
     data = sub.add_parser(
         "prepare",
         help="Create a private lesson from JSON(L), CSV, Parquet, a saved Dataset or hf://owner/dataset",
@@ -152,7 +192,31 @@ def parser():
     train = sub.add_parser(
         "run", help="Train and audit the built-in lesson or your JSON"
     )
+    data.add_argument(
+        "--unsupported",
+        type=Path,
+        help="JSON with train, calibration and test lists of fully formatted unsupported prompts",
+    )
+    data.add_argument(
+        "--max-false-activation",
+        type=float,
+        default=0.0,
+        help="Maximum fraction of unsupported prompts routed to adapter",
+    )
+    data.add_argument(
+        "--counterfactual",
+        type=float,
+        default=0.0,
+        help="Extra weight on paired answer contrast, requires --pair",
+    )
+    data.add_argument("--min-class-recall", type=float, default=0.0)
     train.add_argument("--lesson", type=Path)
+    train.add_argument(
+        "--predictions",
+        action="store_true",
+        help="Save private per-item answers including forced activation",
+    )
+
     train.add_argument("--out", type=Path, default=Path("origami-runs/first"))
     train.add_argument(
         "--check",
@@ -202,7 +266,10 @@ def main(argv=None):
                 summary(report)
             print("Open origami ui → Training → Evolve to inspect each decision.")
         elif args.command == "init":
-            save_lesson(starter(), args.file)
+            example = review_lesson(args.counterfactual) if args.review else starter()
+            if args.counterfactual:
+                example["settings"]["counterfactual"] = args.counterfactual
+            save_lesson(example, args.file)
             print("Editable lesson", args.file)
         elif args.command == "prepare":
             if args.out.exists():
@@ -212,7 +279,16 @@ def main(argv=None):
                 opts.pop(key)
             opts["template"] = args.template.replace("\\n", "\n")
             opts["protect"] = read_json(args.protect) if args.protect else None
+            negatives = opts.pop("unsupported")
+            settings = {
+                k: opts.pop(k)
+                for k in ("max_false_activation", "counterfactual", "min_class_recall")
+            }
             lesson = from_source(args.source, **opts)
+            lesson["settings"].update(settings)
+            if negatives is not None:
+                lesson["unsupported"] = read_json(negatives)
+                lesson["settings"]["selective"] = True
             save_lesson(lesson, args.out)
             print("Private lesson", args.out, json.dumps(validate(lesson)))
             if not args.pair:
@@ -244,6 +320,17 @@ def main(argv=None):
                 device=args.device,
                 max_weight_gb=args.max_weight_gb,
             ) as m:
+                if m.config.selective:
+                    print(
+                        json.dumps(
+                            dict(
+                                m.decide([text])[0],
+                                original=m.generate([text], original=True)[0],
+                            ),
+                            ensure_ascii=False,
+                        )
+                    )
+                    return 0
                 print(
                     json.dumps(
                         dict(

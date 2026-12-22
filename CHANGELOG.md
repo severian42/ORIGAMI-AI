@@ -1,3 +1,10 @@
+# 1.8.0 · Evolve with selective review
+
+- [Train a review decision](docs/REVIEW.md) with nearby unsupported requests. Audit false activation, target recall and old skills separately.
+- Opt into a contrast loss on pairs with the same history and different answers. Check both-pair accuracy and interference.
+- Bind new exports to their report, validate score arithmetic and reject missing scope evidence. Keep legacy fold loading.
+- Follow live progress and inspect private per-item predictions in Workbench. Accept numeric CSV class IDs and repeated inference inputs.
+
 # 1.7.0 · Evolve and Relational Invariant Preservation
 
 - Run `origami evolve demo` or install `origami-local[evolve]` for end-to-end practice and verification. Prepare a private lesson from local data or a Hugging Face split, inspect the generated Workbench and compare a passing adapter with the frozen model. [Get started](docs/LESSONS.md).
