@@ -4,6 +4,8 @@
 
 Install `python -m pip install -U "origami-local[evolve]"` in a fresh Python 3.11 or 3.12 environment. Use `origami evolve demo` for two offline reports. See [Evolve](EVOLVE.md) for the algorithm.
 
+**Teaching budget.** `--limit` sets how much source data to read. `--teaching-rows` sets how many selected rows become supervised examples (default 8). The [split example](INTEGRATION.md#choose-the-teaching-budget) shows the same control in Python.
+
 ## One small, editable file
 
 ~~~sh
@@ -88,7 +90,7 @@ A routed decision is an estimate of task membership. It may apply the wrong skil
 
 ## Check the official validation split
 
-The 21-row check from the training split is a gate. For a separate check, train the sentiment recipe above. From a [matching checkout](https://github.com/severian42/ORIGAMI-AI/tree/v1.9.0), run the following once.
+The 21-row check from the training split is a gate. For a separate check, train the sentiment recipe above. From a [matching checkout](https://github.com/severian42/ORIGAMI-AI/tree/v2.0.0), run the following once.
 
 ~~~sh
 python examples/generative/evaluate_sst2.py --model smollm2-135m --lesson reviews.json --run origami-runs/reviews --download-validation

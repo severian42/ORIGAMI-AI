@@ -168,6 +168,14 @@ class Fold:
         return write_once(path, save(values, metadata=meta))
 
     def load(self, path, *, audit_digest=None):
+        from safetensors import SafetensorError
+
+        try:
+            return self._read_fold(path, audit_digest)
+        except SafetensorError as exc:
+            raise ValueError("Invalid or truncated Evolve adapter") from exc
+
+    def _read_fold(self, path, audit_digest):
         from safetensors import safe_open
 
         if Path(path).stat().st_size > self.count * 4 + 1024 * 1024:
@@ -177,7 +185,6 @@ class Fold:
             recorded = meta.pop("audit_digest", None)
             if audit_digest is not None and audit_digest != (recorded or ""):
                 raise ValueError("Adapter differs from the audited fold or report")
-            self.audit_digest = recorded
             stamp = meta.pop("identifier", None)
             if meta != self.meta or set(f.keys()) != self.tensors.keys():
                 raise ValueError("Wrong base, format or settings")
@@ -188,4 +195,5 @@ class Fold:
         ):
             raise ValueError("Fold checksum mismatch")
         self.restore(values)
+        self.audit_digest = recorded
         return stamp

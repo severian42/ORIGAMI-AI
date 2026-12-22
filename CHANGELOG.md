@@ -1,3 +1,9 @@
+# 2.0.0 · Adaptive Relational Evidence Integration
+
+- Add [EvidenceSession and EvidenceIntegrator](docs/INTEGRATION.md) for calibrated local classification, abstention and inspection of Evolve and frozen-state decisions. Opt-in. The controller requires separate labeled calibration examples.
+- Choose the supervised allocation with `prepare(teaching_rows=...)` or `origami evolve prepare --teaching-rows`. Existing splits keep their eight-row default.
+- Invalid safetensors data now raises `ValueError` at fold load. The verified loader still rejects corrupt, unapproved or mismatched adapters. Existing Evolve report and fold formats stay unchanged.
+
 # 1.9.0 · Adaptive relational rehearsal
 
 - Opt in with `--rehearsal adaptive`. Use complete verified discovery pairs, limit exposure and return practice slots to trusted lessons as support falls or protected responses drift. Compare with uniform and fixed paired sampling. Existing configurations retain their original behavior.

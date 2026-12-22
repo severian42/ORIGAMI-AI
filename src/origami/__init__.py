@@ -241,7 +241,7 @@ def train(
 
 from .integrated import Model, Trainer, Policy, Report, Memory, paired, recommend
 
-__version__ = "1.9.0"
+__version__ = "2.0.0"
 
 
 def predict(path, x, **kwargs):
@@ -375,3 +375,6 @@ __all__ += ["from_classifier", "ClassifierSession", "SensitivityReport", "Recons
 from .evolve import Evolve, EvolveConfig
 
 __all__ += ["Evolve", "EvolveConfig"]
+
+from .fusion import EvidenceIntegrator, EvidenceSession, EvidenceDecision
+__all__ += ["EvidenceIntegrator", "EvidenceSession", "EvidenceDecision"]

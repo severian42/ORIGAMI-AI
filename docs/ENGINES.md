@@ -2,6 +2,8 @@
 
 [Developer guide](DEVELOPER_GUIDE.md) · [API reference](API.md) · [Python signatures](SYMBOLS.md)
 
+**Evidence integration · 2.0** — [Calibration, evaluation and review](INTEGRATION.md) for discrete labels on a local checkpoint. The fitted controller is separate from the Evolve audit. It has no open-ended generation or general preservation guarantee.
+
 **Evolve · 1.9** — [Adaptive rehearsal](REHEARSAL.md) supports complete verified contrasts, round-local feedback from answer margins and anchors, and an independent LoRA size constraint. Inspect training exposure in Workbench. These experimental controls do not guarantee retention outside the audit.
 
 All portable operations work without the original calibration files. The table separates callable behavior from evidence of utility.

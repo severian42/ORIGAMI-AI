@@ -45,7 +45,7 @@ def render():
         for name in sorted(module.__all__, key=str.casefold):
             obj = getattr(module, name)
             lines.append(f"- [`{name}`]({source(obj)}) `{signature(obj)}`")
-    for cls in (origami.Evolve, Session, origami.Runtime, origami.Compiler, origami.Transform):
+    for cls in (origami.EvidenceIntegrator, origami.EvidenceSession, origami.EvidenceDecision, origami.Evolve, Session, origami.Runtime, origami.Compiler, origami.Transform):
         lines.extend(("", f"## {cls.__name__} methods", ""))
         for name, obj in inspect.getmembers(cls, callable):
             if not name.startswith("_"):

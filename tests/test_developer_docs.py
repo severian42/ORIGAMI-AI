@@ -49,14 +49,24 @@ def test_public_signatures_and_defaults():
 def test_guide_and_script_share_the_training_function():
     code = example(GUIDE, "def train_skill(")
     assert code.split('if __name__')[0].strip() in read(EXAMPLE)
-    for doc in (GUIDE, "README.md", "docs/API.md"):
+    for doc in (GUIDE, "README.md", "docs/INTEGRATION.md", "docs/BUILDS.md", "docs/API.md"):
         for block in blocks(doc):
             compile(block, doc, "exec")
 
 
-def test_readme_lesson_and_verifier(tmp_path, monkeypatch):
+def test_readme_demo_and_receiver(capsys):
+    from origami.cli import main
+
+    expected, = re.findall(r"~~~text\n(.*?)\n~~~", read("README.md"), re.DOTALL)
+    assert main(["evolve", "demo"]) == 0
+    assert expected in capsys.readouterr().out
+    exec(example("docs/INTEGRATION.md", "from origami import EvidenceIntegrator"), {})
+    assert "'answer': 'send'" in capsys.readouterr().out
+
+
+def test_build_lesson_and_verifier(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    exec(example("README.md", "save_lesson(lesson,"), {})
+    exec(example("docs/BUILDS.md", "save_lesson(lesson,"), {})
     data = json.loads(read(tmp_path / "builds.json"))
     counts = evolve.validate(data)
     assert [counts[k] for k in ("discover", "lessons", "calibration",

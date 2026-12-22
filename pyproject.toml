@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "origami-local"
-version = "1.9.0"
-description = "Local language model training and relational intelligence. Verify new skills, audit forgetting and deploy removable adapters with ORIGAMI Evolve."
+version = "2.0.0"
+description = "Teach a local language model a skill, check what changed and decide when to use the adapter or ask for review."
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE", "NOTICE.md"]
@@ -20,6 +20,7 @@ classifiers = [
 dependencies = ["numpy>=1.24,<3"]
 
 [project.urls]
+"Combine predictions" = "https://github.com/severian42/ORIGAMI-AI/blob/main/docs/INTEGRATION.md"
 Evolve = "https://github.com/severian42/ORIGAMI-AI/blob/main/docs/EVOLVE.md"
 Homepage = "https://github.com/severian42/ORIGAMI-AI"
 Documentation = "https://github.com/severian42/ORIGAMI-AI/blob/main/docs/START.md"

@@ -217,6 +217,12 @@ def parser():
         default=128,
         help="Take the first 48–1024 rows before splitting (default 128)",
     )
+    data.add_argument(
+        "--teaching-rows",
+        type=int,
+        default=8,
+        help="Supervised rows (default 8, max 256). Trades discovery for teaching. Keep pairs intact.",
+    )
     data.add_argument("--seed", type=int, default=42)
     data.add_argument("--split", default="train")
     data.add_argument("--subset", help="Hub dataset configuration")
@@ -344,6 +350,10 @@ def main(argv=None):
                 lesson["unsupported"] = read_json(negatives)
                 lesson["settings"]["selective"] = True
             save_lesson(lesson, args.out)
+            print(
+                f"Teaching {len(lesson['lessons'])} rows, discovery {len(lesson['discover'])} rows. "
+                "Use --teaching-rows to adjust this split."
+            )
             print("Private lesson", args.out, json.dumps(validate(lesson)))
             if not args.pair:
                 print(

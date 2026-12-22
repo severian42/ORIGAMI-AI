@@ -224,11 +224,14 @@ def prepare(
     labels=None,
     template="{text}",
     limit=128,
+    teaching_rows=8,
     seed=42,
     protect=None,
 ):
     """Prepare a bounded, deterministic split of an iterable or HF Dataset.
 
+    teaching_rows uses 8 rows by default. Increase it to move examples from
+    discovery to teaching, keeping calibration and both evaluation panels fixed.
     This samples one source split. Keep official evaluation splits separate.
     Pair IDs must identify real two-row contrasts. Without them, use ordinary
     example-level gates and retain only the paired old-skill rehearsal.
@@ -308,7 +311,17 @@ def prepare(
     val = take(max(8 // width, len(units) // 6))
     test = take(len(val) // width)
     calibration = take(16 // width)
-    lessons = take(8 // width)
+    maximum = min(256, (len(units) - 1) * width)
+    if (
+        type(teaching_rows) is not int
+        or not width <= teaching_rows <= maximum
+        or teaching_rows % width
+    ):
+        raise ValueError(
+            f"Use teaching_rows between {width} and {maximum} in multiples of {width}. "
+            "Reserve discovery rows or increase the source limit."
+        )
+    lessons = take(teaching_rows // width)
     discover = take(len(units))
     old = starter() if protect is None else copy.deepcopy(protect)
     result = {

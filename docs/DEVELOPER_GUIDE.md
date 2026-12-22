@@ -1,6 +1,6 @@
 # The ORIGAMI developer guide
 
-**For ORIGAMI 1.9.0** · [API contracts](API.md) · [Exact Python signatures](SYMBOLS.md) · [Quickstart](../README.md#train-your-first-adapter) · [Coding assistant context](../llms.txt)
+**For ORIGAMI 2.0.0** · [API contracts](API.md) · [Exact Python signatures](SYMBOLS.md) · [Quickstart](../README.md#train-your-first-adapter) · [Coding assistant context](../llms.txt)
 
 Start with a decision your application needs to make. What should change the answer? What should leave it alone? Who checks the result?
 
@@ -15,12 +15,18 @@ For a build bot, the **current** test result determines the queue. The previous 
 
 **Follow one path.** For a working adapter, go through [setup](#set-up), [lesson design](#design-the-lesson), [training](#train-from-python), [audit](#read-the-audit) and [serving](#serve-or-request-review). For a frozen model, jump to [inference](#work-without-training).
 
+## Combine a verified skill with frozen inference
+
+Use [the integration guide](INTEGRATION.md) and [runnable example](../examples/generative/integrate.py) for short labels. Reserve separate labeled requests to fit the controller. Include near misses marked `None`, keep related variants together with `groups=`, and hold back a final panel. Choose `on_error="review"` for a service that queues requests if it cannot load both models. The controller can choose a simpler route. Inspect the trace before recommending the combined path.
+
+When working from source, install from the repository root with `python -m pip install ".[evolve]"` instead of the versioned PyPI command below. The examples require the matching library version.
+
 ## Set up
 
 Use a clean Python 3.11 or 3.12 environment. [Activation commands for macOS, Linux and Windows](START.md#install-and-open-the-workbench). These examples run from an empty directory with the PyPI package.
 
 ~~~sh
-python -m pip install "origami-local[evolve]==1.9.0"
+python -m pip install "origami-local[evolve]==2.0.0"
 origami --version
 origami evolve run --model smollm2-135m --download --check
 ~~~
@@ -59,7 +65,7 @@ The two rows form one contrast. Give them one ID and keep them together. Use dis
 | `test` | One final audit of the chosen branch | Fresh builds and fresh examples of those same old tasks |
 | Optional `unsupported` | Learn, calibrate and audit a refusal boundary separately | Cancelled builds, malformed events or unrelated requests |
 
-The [README builds a complete paired lesson](../README.md#bring-your-own-data) from 128 rows. To import your own file, use `from_source`. For an iterable, a DataFrame converted to records or a Hugging Face Dataset, use `prepare`. You can also assemble the roles yourself to preserve official splits.
+The [build-bot example creates a complete paired lesson](BUILDS.md) from 128 rows. To import your own file, use `from_source`. For an iterable, a DataFrame converted to records or a Hugging Face Dataset, use `prepare`. You can also assemble the roles yourself to preserve official splits.
 
 ### Import your own rows
 
@@ -102,6 +108,8 @@ protection["test"]["copy_id"] = ticket_pairs(300, 16)
 print(validate(protection))
 save_lesson(protection, "protection.json")
 ~~~
+
+The importer reserves eight supervised rows by default. Set `teaching_rows=32` in `prepare` or `from_source`, or pass `--teaching-rows 32` on the CLI. This moves records from discovery into direct instruction. Calibration, validation, audit and protected rows stay fixed for the same source, limit and seed. Check the [allocation rules](INTEGRATION.md#choose-the-teaching-budget).
 
 Pass `protect=protection` to `prepare` or `from_source`, or use `--protect protection.json` with `origami evolve prepare`. It takes the anchors and non-target panels. Edit or remove the bundled examples that are irrelevant to your product. Keep at least one protected group. Each must have a correct base answer on validation and audit. A model that already fails everything has no demonstrated skill to preserve.
 

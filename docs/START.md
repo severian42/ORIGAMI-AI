@@ -6,6 +6,8 @@
 
 [PyPI package](https://pypi.org/project/origami-local/) · [Live model](#use-a-pretrained-model) · [Local weights](#already-have-weights) · [Examples](#scripts-and-notebooks) · [Troubleshooting](#troubleshooting)
 
+For a full 2.0 workflow, [train the bundled alert example](../README.md#train-your-first-adapter) and then [compare the adapter with the frozen model](INTEGRATION.md). The Python session needs the Evolve extra. The recording below needs only the base install.
+
 ## Install and open the Workbench
 
 Use Python **3.11 or 3.12**. If you have an active virtual environment, skip to the two install and launch commands below. The package name is `origami-local`. The command and Python import are both `origami`.

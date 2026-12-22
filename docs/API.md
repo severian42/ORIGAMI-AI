@@ -1,6 +1,6 @@
 # ORIGAMI Python API
 
-**v1.9.0** · [Complete integration](DEVELOPER_GUIDE.md#train-from-python) · [All public exports and call signatures](SYMBOLS.md) · [CLI](#cli) · [RC1 compatibility](RC1.md)
+**v2.0.0** · [Complete integration](DEVELOPER_GUIDE.md#train-from-python) · [All public exports and call signatures](SYMBOLS.md) · [CLI](#cli) · [RC1 compatibility](RC1.md)
 
 Install `origami-local`. Import `origami`. The base package provides NumPy tools, local lesson utilities, report validation, the bundled Compiler reader and the offline Workbench. Add `[evolve]` for Evolve training and serving, `[hf]` or `[apple]` for [portable inference](#frozen-inference), or `[compiler]` for [Compiler fitting](#compiler).
 
@@ -28,7 +28,7 @@ from origami.evolve import (
 |---|---|
 | `starter()` | Fresh alert lesson dictionary. Includes a retry prefix, teaching pairs and protected panels. |
 | `review_lesson(weight=0.0)` | Fresh selective alert lesson. `weight` sets the counterfactual loss. Starts with `candidates=0`. |
-| `prepare(records, *, prompt="prompt", answer="answer", pair=None, labels=None, template="{text}", limit=128, seed=42, protect=None)` | Lesson from an iterable of dictionaries. Selects up to `limit` rows, shuffles whole groups and assigns roles. Requires 48–1,024 selected rows. |
+| `prepare(records, *, prompt="prompt", answer="answer", pair=None, labels=None, template="{text}", limit=128, teaching_rows=8, seed=42, protect=None)` | Lesson from an iterable of dictionaries. Selects up to `limit` rows, shuffles whole groups and assigns roles. Requires 48–1,024 selected rows. |
 | `from_source(source, *, download=False, split="train", subset=None, revision=None, **options)` | Passes rows to `prepare`. Local JSON array, JSONL, CSV, Parquet or saved Dataset directory. Use `hf://owner/name` with `download=True` for a Hub split. Hub and saved Dataset paths require `datasets`. |
 | `validate(lesson)` | Dictionary of role counts. Checks schema, settings, group structure and normalized prompt reuse. Raises on failure. Tokenizer checks happen in `preflight`. |
 | `save_lesson(lesson, path)` | Validates, creates a new UTF-8 JSON file and returns `None`. Existing paths are refused. Size limit 32 MB. |
@@ -206,6 +206,15 @@ Import `Compiler` from `origami`. The bundled synthetic profile works on a const
 - `reader.compile(text, choices)` returns diagnostics including `status`, `candidate`, `focus`, `trace` and `scores`. Inspect failures before acting on a candidate.
 - `reader.answer(text, choices, mode="safe")` returns `answer`, `route`, `diagnostics` and `seconds`. Without a model, safe mode returns a supported answer or abstains. Keep `answer=None` as an explicit unresolved result.
 - `Compiler.fit(rows, ...)` needs PyTorch. Each row has `text`, `choices` and `answer` as a matching string or zero-based index. Optional `group` links aligned variations with identical ordered choices. Split by group and evaluate unseen wording separately.
+
+## Adaptive evidence integration
+
+[Worked example, equations and failure handling](INTEGRATION.md) · [Session methods](SYMBOLS.md#evidencesession-methods) · [Controller methods](SYMBOLS.md#evidenceintegrator-methods)
+
+- `origami.EvidenceSession(model, run, *, template="{text}", device="auto", layer=None, max_weight_gb=4, false_cost=1.0, on_error="raise")` manages two local dense HF decoders. Call `fit(examples, groups=...)` once, then `decide(texts, blocked=..., policy="adaptive")` for a list of `EvidenceDecision` records. `measure(texts)` exposes states, raw outputs and route flags. Never use diagnostics to override a refusal.
+- `origami.EvidenceIntegrator(false_cost=1.0)` is NumPy-only. Fit with `fit(states, answers, targets, groups=..., routed=...)`. Call `decide(states, answers, routed=..., blocked=..., policy=...)`. Keep the layer, template, basis and checkpoint fixed. Discard the fitted object after a model change.
+- `decision.to_dict()` serializes a trace. `decision.restrict(evolve=..., frozen=...)` removes a proposal if neither application branch cleared it. `None` means review. Scores are raw fitted values.
+- `load_verified` normalizes safetensors decoding errors to `ValueError`. Missing files can raise `OSError`. Keep strict loading by default. The explicit session review mode handles load failures without answering.
 
 ## CLI
 
