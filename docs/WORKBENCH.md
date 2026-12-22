@@ -1,5 +1,9 @@
 # A tour of the workbench
 
+## Training
+
+Open **Training** to follow four lessons on SmolLM2. Compare **Training monitors** with **Held-out audit**. In the final lesson, all six proposals failed the earlier-skill guard. Move the loss slider to see which recorded candidates could have passed. The slider leaves every weight and recorded score unchanged. **Open report** reads a local `save_report` file in this tab. **Replay SmolLM2** resets the view. [Train your own model](LEARNING.md).
+
 [Receiver lab](SENSITIVITY.md) compares an exact donor swap with an optional learned edit. Use recorded examples or bring a local model. Run `origami ui --classifier /path/to/folder` to add a sequence classifier.
 
 **New in 1.2** · [Find your model, inspect candidate scores and test a reversible edit](CALIBRATION.md).

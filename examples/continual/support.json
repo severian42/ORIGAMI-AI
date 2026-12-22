@@ -1,0 +1,246 @@
+{
+  "tasks": [
+    {
+      "name": "Ticket routing",
+      "train": [
+        {
+          "prompt": "I was charged twice.",
+          "choices": [
+            "Billing",
+            "Delivery"
+          ],
+          "answer": 0
+        },
+        {
+          "prompt": "My package disappeared in transit.",
+          "choices": [
+            "Billing",
+            "Delivery"
+          ],
+          "answer": 1
+        },
+        {
+          "prompt": "Can you change my invoice?",
+          "choices": [
+            "Billing",
+            "Delivery"
+          ],
+          "answer": 0
+        },
+        {
+          "prompt": "Can you update the tracking number?",
+          "choices": [
+            "Billing",
+            "Delivery"
+          ],
+          "answer": 1
+        },
+        {
+          "prompt": "I need a refund.",
+          "choices": [
+            "Billing",
+            "Delivery"
+          ],
+          "answer": 0
+        },
+        {
+          "prompt": "Where is my parcel?",
+          "choices": [
+            "Billing",
+            "Delivery"
+          ],
+          "answer": 1
+        }
+      ],
+      "monitor": [
+        {
+          "prompt": "My credit card was overcharged.",
+          "choices": [
+            "Billing",
+            "Delivery"
+          ],
+          "answer": 0
+        },
+        {
+          "prompt": "The courier missed my house.",
+          "choices": [
+            "Billing",
+            "Delivery"
+          ],
+          "answer": 1
+        },
+        {
+          "prompt": "I cannot find my receipt.",
+          "choices": [
+            "Billing",
+            "Delivery"
+          ],
+          "answer": 0
+        },
+        {
+          "prompt": "It went to a different address.",
+          "choices": [
+            "Billing",
+            "Delivery"
+          ],
+          "answer": 1
+        }
+      ],
+      "test": [
+        {
+          "prompt": "I see two withdrawals for one order.",
+          "choices": [
+            "Billing",
+            "Delivery"
+          ],
+          "answer": 0
+        },
+        {
+          "prompt": "The box still has not arrived.",
+          "choices": [
+            "Billing",
+            "Delivery"
+          ],
+          "answer": 1
+        },
+        {
+          "prompt": "The tax looks wrong on this bill.",
+          "choices": [
+            "Billing",
+            "Delivery"
+          ],
+          "answer": 0
+        },
+        {
+          "prompt": "Which carrier did you use?",
+          "choices": [
+            "Billing",
+            "Delivery"
+          ],
+          "answer": 1
+        }
+      ]
+    },
+    {
+      "name": "Incident priority",
+      "train": [
+        {
+          "prompt": "Our entire site is down.",
+          "choices": [
+            "Routine",
+            "Urgent"
+          ],
+          "answer": 1
+        },
+        {
+          "prompt": "Can we rename a tab?",
+          "choices": [
+            "Routine",
+            "Urgent"
+          ],
+          "answer": 0
+        },
+        {
+          "prompt": "Production orders are failing now.",
+          "choices": [
+            "Routine",
+            "Urgent"
+          ],
+          "answer": 1
+        },
+        {
+          "prompt": "Please adjust the spacing.",
+          "choices": [
+            "Routine",
+            "Urgent"
+          ],
+          "answer": 0
+        },
+        {
+          "prompt": "Customers cannot check out.",
+          "choices": [
+            "Routine",
+            "Urgent"
+          ],
+          "answer": 1
+        },
+        {
+          "prompt": "I spotted a typo.",
+          "choices": [
+            "Routine",
+            "Urgent"
+          ],
+          "answer": 0
+        }
+      ],
+      "monitor": [
+        {
+          "prompt": "All accounts are locked out.",
+          "choices": [
+            "Routine",
+            "Urgent"
+          ],
+          "answer": 1
+        },
+        {
+          "prompt": "Would you add a dark theme?",
+          "choices": [
+            "Routine",
+            "Urgent"
+          ],
+          "answer": 0
+        },
+        {
+          "prompt": "Checkout is unreachable.",
+          "choices": [
+            "Routine",
+            "Urgent"
+          ],
+          "answer": 1
+        },
+        {
+          "prompt": "Can I change the logo?",
+          "choices": [
+            "Routine",
+            "Urgent"
+          ],
+          "answer": 0
+        }
+      ],
+      "test": [
+        {
+          "prompt": "We lost access to every storefront.",
+          "choices": [
+            "Routine",
+            "Urgent"
+          ],
+          "answer": 1
+        },
+        {
+          "prompt": "I have a suggestion for next quarter.",
+          "choices": [
+            "Routine",
+            "Urgent"
+          ],
+          "answer": 0
+        },
+        {
+          "prompt": "Payments stopped for everyone.",
+          "choices": [
+            "Routine",
+            "Urgent"
+          ],
+          "answer": 1
+        },
+        {
+          "prompt": "The help page could use a screenshot.",
+          "choices": [
+            "Routine",
+            "Urgent"
+          ],
+          "answer": 0
+        }
+      ]
+    }
+  ]
+}

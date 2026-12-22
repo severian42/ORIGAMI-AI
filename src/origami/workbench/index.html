@@ -15,6 +15,7 @@
     <button id="tickets"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Refund test</button>
     <button id="lab"><svg class="icon" aria-hidden="true"><use href="#i-pulse"/></svg> Direction lab</button>
     <button id="sensitivity"><svg class="icon" aria-hidden="true"><use href="#i-signal"/></svg> Receiver lab</button>
+    <button id="training"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg> Training</button>
     <button id="calibrate"><svg class="icon" aria-hidden="true"><use href="#i-signal"/></svg> Calibrate</button>
     <button id="reader"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg> Passage reader</button>
     <button id="proof"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg> Evidence</button>
@@ -57,6 +58,31 @@
     <p class="clue">The edit alone tests one temporary change on the first prompt. The proposal combines the calibrated scores with a bounded vote from the edit. A disputed change gets a separate review.</p>
   </details>
   <p id="lessonTicket"></p>
+</section>
+</div>
+<div id="trainingPanel" hidden>
+<section class="learnIntro">
+  <div class="row"><h2>What survived the next lesson?</h2><div class="row">
+    <button id="learnReset">Replay SmolLM2</button>
+    <button id="learnImport" class="primary">Open report</button>
+    <input type="file" hidden id="learnFile" accept=".json,application/json">
+  </div></div>
+  <p class="calHelp" id="learnSource"></p><p role="status" id="learnStatus"></p>
+  <div id="learnNumbers"></div>
+</section>
+<section>
+  <div class="row"><h2>Skill history</h2><select id="learnSet" aria-label="Scoring data"></select></div>
+  <div class="learnScroll" id="learnMatrix"></div>
+  <p id="learnExplain" class="calHelp"></p>
+  <p class="calHelp">Train locally with <code>AdaptiveTrainer</code>. Call <code>audit(held_out)</code> to seal the run, then <code>save_report("run.json")</code>. Files open in this tab. No model runs here.</p>
+</section>
+<section>
+  <div class="row"><h2>Decision trail</h2><select id="learnStep" aria-label="Training stage"></select></div>
+  <p id="learnChoice"></p>
+  <div class="learnScroll" id="learnTrials"></div>
+  <label for="learnCap">Try a different loss limit <strong id="learnLimit"></strong></label>
+  <input type="range" id="learnCap" min="0" max="100" step="0.1">
+  <p id="learnWhat" class="calHelp"></p>
 </section>
 </div>
 <div id="receiverPanel" hidden>

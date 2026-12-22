@@ -9,6 +9,7 @@
   <a href="https://pypi.org/project/origami-local/"><strong>PyPI</strong></a> ·
   <a href="docs/START.md">Installation</a> ·
   <a href="#use-your-own-model">PyTorch &amp; MLX</a> ·
+  <a href="docs/LEARNING.md">Train</a> ·
   <a href="docs/SENSITIVITY.md">Receiver lab</a> ·
   <a href="#should-i-use-this-edit">Calibrate</a> ·
   <a href="docs/USE_CASES.md">Recipes</a> ·
@@ -26,7 +27,13 @@ python -m pip install --upgrade origami-local
 origami ui
 ~~~
 
-**New in 1.3** · [Receiver lab](docs/SENSITIVITY.md) asks whether the model can use a signal before you spend time learning to steer it. Open the SmolLM2 replay. Watch the verb change, then see why the guard still says **Preserve**. Switch to DeBERTa to see what happens when earlier layers barely respond.
+**New in 1.4 · [Adaptive Relational Training](docs/LEARNING.md)**
+
+Teach a support model to flag urgent incidents. Did it forget where billing requests go? Open **Training** to replay a real four-task run. Compare what the training monitors predicted with what the model got right on unseen questions. Then [try your own two-choice tasks](examples/continual/train.py). Training is optional and exports a separate model.
+
+On SmolLM2-360M, guarded distillation raised average accuracy from 49.91% to 54.08%. We saw fewer severe drops and slower learning. Stronger relational weighting scored 52.85%. [See controls and costs](docs/LEARNING.md#what-happened).
+
+**Receiver analysis** · [Receiver lab](docs/SENSITIVITY.md) asks whether the model can use a signal before you spend time learning to steer it. Open the SmolLM2 replay. Watch the verb change, then see why the guard still says **Preserve**. Switch to DeBERTa to see what happens when earlier layers barely respond.
 
 **Calibrate** · Open [Calibrate](#should-i-use-this-edit) to compare an edit that helped with one that would have made things worse. Both examples work offline. Run `origami --version` to check your install.
 

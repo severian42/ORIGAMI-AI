@@ -1,3 +1,9 @@
+# 1.4.0 · Adaptive Relational Training
+
+- Train a bounded sequence of two-choice tasks on a local Hugging Face decoder. Keep the base checkpoint intact. Export a small update or an independent safetensors model.
+- Inspect answer-order sensitivity, candidate updates, replay, preservation and an independent final audit in the Training tab.
+- Compare matched interventions on two SmolLM2 checkpoints. Guarded distillation is the conservative starting point. Stronger relational weighting remains experimental. See [the results](docs/LEARNING.md).
+
 # 1.3.0 · Test the receiver first
 
 - Probe real donor states, unchanged writes and clean replay at individual blocks on HF and MLX decoders. Test a learned direction against its reverse, a verification input and protected examples.
