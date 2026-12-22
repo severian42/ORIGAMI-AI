@@ -1,5 +1,7 @@
 # A tour of the workbench
 
+[Receiver lab](SENSITIVITY.md) compares an exact donor swap with an optional learned edit. Use recorded examples or bring a local model. Run `origami ui --classifier /path/to/folder` to add a sequence classifier.
+
 **New in 1.2** · [Find your model, inspect candidate scores and test a reversible edit](CALIBRATION.md).
 
 **Interpreting evidence.** Live Direction lab requires distinct before/after pairs and a probe different from every example, including after tokenization. The reader action “preserve” keeps the draft. Always check that the quoted passage supports the requested subject and event. The Missing evidence preset contains a lesson specific to that passage.

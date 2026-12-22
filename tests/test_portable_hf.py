@@ -58,6 +58,10 @@ def test_local_causal_lm(tmp_path, family):
     with from_pretrained(tmp_path, device="cpu") as m:
         b = m._backend
         assert b.encode(prompt) == ids
+        result = m.sensitivity(prompt, "a blue boat", choices=(" red", " blue"), target=" blue")
+        assert result.restored and result.sites[-1]["matches_reference"]
+        assert result.work["prefills"] == 15
+        assert all(not layer._forward_hooks for layer in b.layers)
         assert check_cache(b.model, torch.tensor([ids]), steps=2).use_cache
         assert m.states([prompt]).shape == (1, m.width)
         assert m.generate(prompt, max_new_tokens=4) == tok.decode(

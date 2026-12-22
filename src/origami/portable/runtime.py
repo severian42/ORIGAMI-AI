@@ -589,6 +589,11 @@ class Runtime:
         return replay(self.session, result)
 
     @operation
+    def sensitivity(self, source, donor, **settings):
+        """Run isolated prefill probes without reading or appending the conversation."""
+        return self.session.sensitivity(source, donor, **settings)
+
+    @operation
     def control(
         self,
         question,

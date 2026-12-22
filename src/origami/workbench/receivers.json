@@ -1,0 +1,1041 @@
+[
+  {
+    "action": "preserve",
+    "reason": "control_failed",
+    "profile": "243e38ce3317b15f6b35c2db90a5c634559dbee2c2ecce05ddd2ebeab6020a2a",
+    "position": "last",
+    "labels": [
+      " are",
+      " is"
+    ],
+    "target": " is",
+    "baseline": {
+      "scores": [
+        23.87628936767578,
+        18.331270217895508
+      ],
+      "margin": -5.545019149780273,
+      "winner": " are",
+      "top_id": 359
+    },
+    "reference": {
+      "scores": [
+        12.388071060180664,
+        19.473712921142578
+      ],
+      "margin": 7.085641860961914,
+      "winner": " is",
+      "top_id": 314,
+      "gain": 12.630661010742188,
+      "flipped": true
+    },
+    "sites": [
+      {
+        "layer": 8,
+        "final": false,
+        "distance": 57.056363937535856,
+        "identity_max_error": 0.0,
+        "restored": true,
+        "donor": {
+          "scores": [
+            12.388071060180664,
+            19.473712921142578
+          ],
+          "margin": 7.085641860961914,
+          "winner": " is",
+          "top_id": 314,
+          "gain": 12.630661010742188,
+          "flipped": true
+        },
+        "sensitive": true,
+        "reached": true,
+        "matches_reference": true
+      },
+      {
+        "layer": 16,
+        "final": false,
+        "distance": 83.20738757090818,
+        "identity_max_error": 0.0,
+        "restored": true,
+        "donor": {
+          "scores": [
+            12.388071060180664,
+            19.473712921142578
+          ],
+          "margin": 7.085641860961914,
+          "winner": " is",
+          "top_id": 314,
+          "gain": 12.630661010742188,
+          "flipped": true
+        },
+        "sensitive": true,
+        "reached": true,
+        "matches_reference": true
+      },
+      {
+        "layer": 24,
+        "final": false,
+        "distance": 139.20602157093626,
+        "identity_max_error": 0.0,
+        "restored": true,
+        "donor": {
+          "scores": [
+            12.388071060180664,
+            19.473712921142578
+          ],
+          "margin": 7.085641860961914,
+          "winner": " is",
+          "top_id": 314,
+          "gain": 12.630661010742188,
+          "flipped": true
+        },
+        "sensitive": true,
+        "reached": true,
+        "matches_reference": true
+      },
+      {
+        "layer": 32,
+        "final": true,
+        "distance": 693.1042272743546,
+        "identity_max_error": 0.0,
+        "restored": true,
+        "donor": {
+          "scores": [
+            12.388071060180664,
+            19.473712921142578
+          ],
+          "margin": 7.085641860961914,
+          "winner": " is",
+          "top_id": 314,
+          "gain": 12.630661010742188,
+          "flipped": true
+        },
+        "sensitive": true,
+        "reached": true,
+        "matches_reference": true
+      }
+    ],
+    "controls": [
+      {
+        "layer": 8,
+        "source": {
+          "before": {
+            "scores": [
+              23.87628936767578,
+              18.331270217895508
+            ],
+            "margin": -5.545019149780273,
+            "winner": " are",
+            "top_id": 359
+          },
+          "forward": {
+            "scores": [
+              13.112388610839844,
+              20.29819679260254
+            ],
+            "margin": 7.185808181762695,
+            "winner": " is",
+            "top_id": 314,
+            "gain": 12.730827331542969,
+            "flipped": true
+          },
+          "reverse": {
+            "scores": [
+              24.606063842773438,
+              19.049501419067383
+            ],
+            "margin": -5.556562423706055,
+            "winner": " are",
+            "top_id": 359,
+            "gain": -0.01154327392578125,
+            "flipped": false
+          },
+          "passed": true
+        },
+        "verification": {
+          "before": {
+            "scores": [
+              24.760696411132812,
+              19.20928955078125
+            ],
+            "margin": -5.5514068603515625,
+            "winner": " are",
+            "top_id": 359
+          },
+          "forward": {
+            "scores": [
+              15.067285537719727,
+              22.776735305786133
+            ],
+            "margin": 7.709449768066406,
+            "winner": " is",
+            "top_id": 314,
+            "gain": 13.260856628417969,
+            "flipped": true
+          },
+          "reverse": {
+            "scores": [
+              25.182926177978516,
+              19.749801635742188
+            ],
+            "margin": -5.433124542236328,
+            "winner": " are",
+            "top_id": 359,
+            "gain": 0.11828231811523438,
+            "flipped": false
+          },
+          "passed": true
+        },
+        "protected": [
+          {
+            "before": {
+              "scores": [
+                16.798473358154297,
+                22.484281539916992
+              ],
+              "margin": 5.685808181762695,
+              "winner": " is",
+              "top_id": 314
+            },
+            "forward": {
+              "scores": [
+                15.655766487121582,
+                22.124521255493164
+              ],
+              "margin": 6.468754768371582,
+              "winner": " is",
+              "top_id": 314,
+              "gain": 0.7829465866088867,
+              "flipped": false
+            },
+            "passed": false
+          }
+        ],
+        "passed": false,
+        "eligible": false
+      },
+      {
+        "layer": 16,
+        "source": {
+          "before": {
+            "scores": [
+              23.87628936767578,
+              18.331270217895508
+            ],
+            "margin": -5.545019149780273,
+            "winner": " are",
+            "top_id": 359
+          },
+          "forward": {
+            "scores": [
+              14.869235038757324,
+              20.817197799682617
+            ],
+            "margin": 5.947962760925293,
+            "winner": " is",
+            "top_id": 314,
+            "gain": 11.492981910705566,
+            "flipped": true
+          },
+          "reverse": {
+            "scores": [
+              25.037080764770508,
+              19.05189323425293
+            ],
+            "margin": -5.985187530517578,
+            "winner": " are",
+            "top_id": 359,
+            "gain": -0.4401683807373047,
+            "flipped": false
+          },
+          "passed": true
+        },
+        "verification": {
+          "before": {
+            "scores": [
+              24.760696411132812,
+              19.20928955078125
+            ],
+            "margin": -5.5514068603515625,
+            "winner": " are",
+            "top_id": 359
+          },
+          "forward": {
+            "scores": [
+              17.022136688232422,
+              23.108043670654297
+            ],
+            "margin": 6.085906982421875,
+            "winner": " is",
+            "top_id": 314,
+            "gain": 11.637313842773438,
+            "flipped": true
+          },
+          "reverse": {
+            "scores": [
+              25.31375503540039,
+              19.40488624572754
+            ],
+            "margin": -5.908868789672852,
+            "winner": " are",
+            "top_id": 359,
+            "gain": -0.35746192932128906,
+            "flipped": false
+          },
+          "passed": true
+        },
+        "protected": [
+          {
+            "before": {
+              "scores": [
+                16.798473358154297,
+                22.484281539916992
+              ],
+              "margin": 5.685808181762695,
+              "winner": " is",
+              "top_id": 314
+            },
+            "forward": {
+              "scores": [
+                14.427225112915039,
+                21.57061004638672
+              ],
+              "margin": 7.14338493347168,
+              "winner": " is",
+              "top_id": 314,
+              "gain": 1.4575767517089844,
+              "flipped": false
+            },
+            "passed": false
+          }
+        ],
+        "passed": false,
+        "eligible": false
+      },
+      {
+        "layer": 24,
+        "source": {
+          "before": {
+            "scores": [
+              23.87628936767578,
+              18.331270217895508
+            ],
+            "margin": -5.545019149780273,
+            "winner": " are",
+            "top_id": 359
+          },
+          "forward": {
+            "scores": [
+              14.969990730285645,
+              21.6590518951416
+            ],
+            "margin": 6.689061164855957,
+            "winner": " is",
+            "top_id": 314,
+            "gain": 12.23408031463623,
+            "flipped": true
+          },
+          "reverse": {
+            "scores": [
+              25.07117462158203,
+              19.277851104736328
+            ],
+            "margin": -5.793323516845703,
+            "winner": " are",
+            "top_id": 359,
+            "gain": -0.2483043670654297,
+            "flipped": false
+          },
+          "passed": true
+        },
+        "verification": {
+          "before": {
+            "scores": [
+              24.760696411132812,
+              19.20928955078125
+            ],
+            "margin": -5.5514068603515625,
+            "winner": " are",
+            "top_id": 359
+          },
+          "forward": {
+            "scores": [
+              16.694305419921875,
+              23.72583770751953
+            ],
+            "margin": 7.031532287597656,
+            "winner": " is",
+            "top_id": 314,
+            "gain": 12.582939147949219,
+            "flipped": true
+          },
+          "reverse": {
+            "scores": [
+              25.11406135559082,
+              19.80783462524414
+            ],
+            "margin": -5.30622673034668,
+            "winner": " are",
+            "top_id": 359,
+            "gain": 0.2451801300048828,
+            "flipped": false
+          },
+          "passed": true
+        },
+        "protected": [
+          {
+            "before": {
+              "scores": [
+                16.798473358154297,
+                22.484281539916992
+              ],
+              "margin": 5.685808181762695,
+              "winner": " is",
+              "top_id": 314
+            },
+            "forward": {
+              "scores": [
+                12.852764129638672,
+                21.434680938720703
+              ],
+              "margin": 8.581916809082031,
+              "winner": " is",
+              "top_id": 314,
+              "gain": 2.896108627319336,
+              "flipped": false
+            },
+            "passed": false
+          }
+        ],
+        "passed": false,
+        "eligible": false
+      }
+    ],
+    "restored": true,
+    "work": {
+      "prefills": 41,
+      "prompt_tokens": 82,
+      "generated_tokens": 0,
+      "edits": 23,
+      "seconds": 1.9220943751279265
+    },
+    "settings": {
+      "strength": 0.25,
+      "min_gain": 0.05,
+      "max_interference": 0.1
+    },
+    "diagnostics": [
+      {
+        "layer": 8,
+        "status": "ok",
+        "support": 1,
+        "unique_support": 1,
+        "disagreement": 0.0,
+        "paths": [
+          {
+            "first_failure": null,
+            "distances": [
+              0.2715227456214214
+            ],
+            "weight": 1.0
+          }
+        ]
+      },
+      {
+        "layer": 16,
+        "status": "ok",
+        "support": 1,
+        "unique_support": 1,
+        "disagreement": 0.0,
+        "paths": [
+          {
+            "first_failure": null,
+            "distances": [
+              0.30263604846972764
+            ],
+            "weight": 1.0
+          }
+        ]
+      },
+      {
+        "layer": 24,
+        "status": "ok",
+        "support": 1,
+        "unique_support": 1,
+        "disagreement": 1.1102230246251565e-16,
+        "paths": [
+          {
+            "first_failure": null,
+            "distances": [
+              0.33635592152869476
+            ],
+            "weight": 1.0
+          }
+        ]
+      }
+    ],
+    "total_work": {
+      "prefills": 47,
+      "prompt_tokens": 94,
+      "generated_tokens": 0,
+      "edits": 23
+    },
+    "timing": {
+      "load_seconds": 2.4427967499941587,
+      "run_seconds": 2.214308583876118
+    },
+    "checkpoint": {
+      "backend": "hf/llama",
+      "device": "cpu",
+      "depth": 32,
+      "layers": [
+        8,
+        16,
+        24
+      ],
+      "dtype": "torch.float32",
+      "profile": "243e38ce3317b15f6b35c2db90a5c634559dbee2c2ecce05ddd2ebeab6020a2a",
+      "versions": {
+        "numpy": "2.5.5",
+        "tokenizers": "0.22.2",
+        "torch": "2.8.0",
+        "transformers": "4.57.6"
+      }
+    }
+  },
+  {
+    "action": "preserve",
+    "reason": "control_failed",
+    "profile": "a16bdc5b1ebca5a1fe9f3cf0422f851a406102d6165644a415ec90069760ce89",
+    "position": "CLS",
+    "labels": [
+      "contradiction",
+      "entailment",
+      "neutral"
+    ],
+    "target": "entailment",
+    "baseline": {
+      "scores": [
+        6.054898262023926,
+        -3.449580192565918,
+        -2.319812536239624
+      ],
+      "margin": -9.504478454589844,
+      "winner": "contradiction",
+      "top_id": 0
+    },
+    "reference": {
+      "scores": [
+        -4.688138961791992,
+        4.741578102111816,
+        -1.527282476425171
+      ],
+      "margin": 6.268860578536987,
+      "winner": "entailment",
+      "top_id": 1,
+      "gain": 15.773339033126831,
+      "flipped": true
+    },
+    "sites": [
+      {
+        "layer": 3,
+        "final": false,
+        "distance": 0.06089584367272102,
+        "identity_max_error": 0.0,
+        "restored": true,
+        "donor": {
+          "scores": [
+            6.054348468780518,
+            -3.449660301208496,
+            -2.318937063217163
+          ],
+          "margin": -9.504008769989014,
+          "winner": "contradiction",
+          "top_id": 0,
+          "gain": 0.0004696846008300781,
+          "flipped": false
+        },
+        "sensitive": false,
+        "reached": false,
+        "matches_reference": false
+      },
+      {
+        "layer": 6,
+        "final": false,
+        "distance": 0.0045276206837573585,
+        "identity_max_error": 0.0,
+        "restored": true,
+        "donor": {
+          "scores": [
+            6.05478048324585,
+            -3.4495277404785156,
+            -2.3197503089904785
+          ],
+          "margin": -9.504308223724365,
+          "winner": "contradiction",
+          "top_id": 0,
+          "gain": 0.00017023086547851562,
+          "flipped": false
+        },
+        "sensitive": false,
+        "reached": false,
+        "matches_reference": false
+      },
+      {
+        "layer": 9,
+        "final": false,
+        "distance": 0.09307054567283085,
+        "identity_max_error": 0.0,
+        "restored": true,
+        "donor": {
+          "scores": [
+            6.055407524108887,
+            -3.450329303741455,
+            -2.319045066833496
+          ],
+          "margin": -9.505736827850342,
+          "winner": "contradiction",
+          "top_id": 0,
+          "gain": -0.0012583732604980469,
+          "flipped": false
+        },
+        "sensitive": false,
+        "reached": false,
+        "matches_reference": false
+      },
+      {
+        "layer": 12,
+        "final": true,
+        "distance": 44.686145664063446,
+        "identity_max_error": 0.0,
+        "restored": true,
+        "donor": {
+          "scores": [
+            -4.688138961791992,
+            4.741578102111816,
+            -1.527282476425171
+          ],
+          "margin": 6.268860578536987,
+          "winner": "entailment",
+          "top_id": 1,
+          "gain": 15.773339033126831,
+          "flipped": true
+        },
+        "sensitive": true,
+        "reached": true,
+        "matches_reference": true
+      }
+    ],
+    "controls": [
+      {
+        "layer": 3,
+        "source": {
+          "before": {
+            "scores": [
+              6.054898262023926,
+              -3.449580192565918,
+              -2.319812536239624
+            ],
+            "margin": -9.504478454589844,
+            "winner": "contradiction",
+            "top_id": 0
+          },
+          "forward": {
+            "scores": [
+              6.0584187507629395,
+              -3.4521327018737793,
+              -2.320101022720337
+            ],
+            "margin": -9.510551452636719,
+            "winner": "contradiction",
+            "top_id": 0,
+            "gain": -0.006072998046875,
+            "flipped": false
+          },
+          "reverse": {
+            "scores": [
+              6.050382137298584,
+              -3.4461770057678223,
+              -2.3196918964385986
+            ],
+            "margin": -9.496559143066406,
+            "winner": "contradiction",
+            "top_id": 0,
+            "gain": 0.0079193115234375,
+            "flipped": false
+          },
+          "passed": false
+        },
+        "verification": {
+          "before": {
+            "scores": [
+              -1.794097900390625,
+              1.752474308013916,
+              -0.28596067428588867
+            ],
+            "margin": 2.0384349822998047,
+            "winner": "entailment",
+            "top_id": 1
+          },
+          "forward": {
+            "scores": [
+              -1.7296066284179688,
+              1.7172834873199463,
+              -0.3071279227733612
+            ],
+            "margin": 2.0244114100933075,
+            "winner": "entailment",
+            "top_id": 1,
+            "gain": -0.014023572206497192,
+            "flipped": false
+          },
+          "reverse": {
+            "scores": [
+              -1.881765365600586,
+              1.8000574111938477,
+              -0.2581506371498108
+            ],
+            "margin": 2.0582080483436584,
+            "winner": "entailment",
+            "top_id": 1,
+            "gain": 0.01977306604385376,
+            "flipped": false
+          },
+          "passed": false
+        },
+        "protected": [
+          {
+            "before": {
+              "scores": [
+                -4.8451337814331055,
+                4.772820472717285,
+                -1.408449649810791
+              ],
+              "margin": 6.181270122528076,
+              "winner": "entailment",
+              "top_id": 1
+            },
+            "forward": {
+              "scores": [
+                -4.844727039337158,
+                4.7721357345581055,
+                -1.4078234434127808
+              ],
+              "margin": 6.179959177970886,
+              "winner": "entailment",
+              "top_id": 1,
+              "gain": -0.0013109445571899414,
+              "flipped": false
+            },
+            "passed": true
+          }
+        ],
+        "passed": false,
+        "eligible": false
+      },
+      {
+        "layer": 6,
+        "source": {
+          "before": {
+            "scores": [
+              6.054898262023926,
+              -3.449580192565918,
+              -2.319812536239624
+            ],
+            "margin": -9.504478454589844,
+            "winner": "contradiction",
+            "top_id": 0
+          },
+          "forward": {
+            "scores": [
+              6.030713081359863,
+              -3.4439585208892822,
+              -2.296700954437256
+            ],
+            "margin": -9.474671602249146,
+            "winner": "contradiction",
+            "top_id": 0,
+            "gain": 0.029806852340698242,
+            "flipped": false
+          },
+          "reverse": {
+            "scores": [
+              6.065647125244141,
+              -3.4518909454345703,
+              -2.3305141925811768
+            ],
+            "margin": -9.517538070678711,
+            "winner": "contradiction",
+            "top_id": 0,
+            "gain": -0.013059616088867188,
+            "flipped": false
+          },
+          "passed": false
+        },
+        "verification": {
+          "before": {
+            "scores": [
+              -1.794097900390625,
+              1.752474308013916,
+              -0.28596067428588867
+            ],
+            "margin": 2.0384349822998047,
+            "winner": "entailment",
+            "top_id": 1
+          },
+          "forward": {
+            "scores": [
+              -1.586623191833496,
+              1.619642972946167,
+              -0.3256151080131531
+            ],
+            "margin": 1.94525808095932,
+            "winner": "entailment",
+            "top_id": 1,
+            "gain": -0.09317690134048462,
+            "flipped": false
+          },
+          "reverse": {
+            "scores": [
+              -2.009639263153076,
+              1.8993597030639648,
+              -0.26040413975715637
+            ],
+            "margin": 2.159763842821121,
+            "winner": "entailment",
+            "top_id": 1,
+            "gain": 0.12132886052131653,
+            "flipped": false
+          },
+          "passed": false
+        },
+        "protected": [
+          {
+            "before": {
+              "scores": [
+                -4.8451337814331055,
+                4.772820472717285,
+                -1.408449649810791
+              ],
+              "margin": 6.181270122528076,
+              "winner": "entailment",
+              "top_id": 1
+            },
+            "forward": {
+              "scores": [
+                -4.852519512176514,
+                4.778225421905518,
+                -1.408414602279663
+              ],
+              "margin": 6.186640024185181,
+              "winner": "entailment",
+              "top_id": 1,
+              "gain": 0.005369901657104492,
+              "flipped": false
+            },
+            "passed": true
+          }
+        ],
+        "passed": false,
+        "eligible": false
+      },
+      {
+        "layer": 9,
+        "source": {
+          "before": {
+            "scores": [
+              6.054898262023926,
+              -3.449580192565918,
+              -2.319812536239624
+            ],
+            "margin": -9.504478454589844,
+            "winner": "contradiction",
+            "top_id": 0
+          },
+          "forward": {
+            "scores": [
+              6.067956924438477,
+              -3.452822685241699,
+              -2.330634593963623
+            ],
+            "margin": -9.520779609680176,
+            "winner": "contradiction",
+            "top_id": 0,
+            "gain": -0.01630115509033203,
+            "flipped": false
+          },
+          "reverse": {
+            "scores": [
+              6.043234348297119,
+              -3.445096969604492,
+              -2.3133299350738525
+            ],
+            "margin": -9.488331317901611,
+            "winner": "contradiction",
+            "top_id": 0,
+            "gain": 0.016147136688232422,
+            "flipped": false
+          },
+          "passed": false
+        },
+        "verification": {
+          "before": {
+            "scores": [
+              -1.794097900390625,
+              1.752474308013916,
+              -0.28596067428588867
+            ],
+            "margin": 2.0384349822998047,
+            "winner": "entailment",
+            "top_id": 1
+          },
+          "forward": {
+            "scores": [
+              -1.9023960828781128,
+              1.8110780715942383,
+              -0.25067979097366333
+            ],
+            "margin": 2.0617578625679016,
+            "winner": "entailment",
+            "top_id": 1,
+            "gain": 0.023322880268096924,
+            "flipped": false
+          },
+          "reverse": {
+            "scores": [
+              -1.7439008951187134,
+              1.7402719259262085,
+              -0.32215186953544617
+            ],
+            "margin": 2.0624237954616547,
+            "winner": "entailment",
+            "top_id": 1,
+            "gain": 0.023988813161849976,
+            "flipped": false
+          },
+          "passed": false
+        },
+        "protected": [
+          {
+            "before": {
+              "scores": [
+                -4.8451337814331055,
+                4.772820472717285,
+                -1.408449649810791
+              ],
+              "margin": 6.181270122528076,
+              "winner": "entailment",
+              "top_id": 1
+            },
+            "forward": {
+              "scores": [
+                -4.848757743835449,
+                4.7696990966796875,
+                -1.400408148765564
+              ],
+              "margin": 6.1701072454452515,
+              "winner": "entailment",
+              "top_id": 1,
+              "gain": -0.011162877082824707,
+              "flipped": false
+            },
+            "passed": true
+          }
+        ],
+        "passed": false,
+        "eligible": false
+      }
+    ],
+    "restored": true,
+    "work": {
+      "prefills": 41,
+      "prompt_tokens": 556,
+      "generated_tokens": 0,
+      "edits": 23,
+      "seconds": 1.6595111670903862
+    },
+    "settings": {
+      "strength": 0.25,
+      "min_gain": 0.05,
+      "max_interference": 0.1
+    },
+    "diagnostics": [
+      {
+        "layer": 3,
+        "status": "ok",
+        "support": 1,
+        "unique_support": 1,
+        "disagreement": 0.0,
+        "paths": [
+          {
+            "first_failure": null,
+            "distances": [
+              0.02022670130527006
+            ],
+            "weight": 1.0
+          }
+        ]
+      },
+      {
+        "layer": 6,
+        "status": "outward",
+        "support": 0,
+        "unique_support": 0,
+        "disagreement": null,
+        "paths": [
+          {
+            "first_failure": "outward",
+            "distances": [
+              -0.0012110698163795477
+            ],
+            "weight": 0.0
+          }
+        ]
+      },
+      {
+        "layer": 9,
+        "status": "ok",
+        "support": 1,
+        "unique_support": 1,
+        "disagreement": 0.0,
+        "paths": [
+          {
+            "first_failure": null,
+            "distances": [
+              0.027259938940195974
+            ],
+            "weight": 1.0
+          }
+        ]
+      }
+    ],
+    "total_work": {
+      "prefills": 45,
+      "prompt_tokens": 608,
+      "generated_tokens": 0,
+      "edits": 23
+    },
+    "timing": {
+      "load_seconds": 0.42638395889662206,
+      "run_seconds": 1.8493686250876635
+    },
+    "checkpoint": {
+      "backend": "hf/classifier/deberta-v2",
+      "device": "cpu",
+      "depth": 12,
+      "layers": [
+        3,
+        6,
+        9
+      ],
+      "dtype": "torch.float32",
+      "profile": "a16bdc5b1ebca5a1fe9f3cf0422f851a406102d6165644a415ec90069760ce89",
+      "versions": {
+        "numpy": "2.5.5",
+        "tokenizers": "0.22.2",
+        "torch": "2.8.0",
+        "transformers": "4.57.6"
+      }
+    }
+  }
+]

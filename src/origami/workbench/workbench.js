@@ -61,11 +61,11 @@ const sessions = new Map();
 const sessionKey = (preset = $("preset").value) => [tab, live, model, preset].join("/");
 const presets = new Map();
 function saveView() {
-  if (tab === "calibrate" || tab === "proof" || tab === "tickets" || !input) return;
+  if (tab === "sensitivity" || tab === "calibrate" || tab === "proof" || tab === "tickets" || !input) return;
   presets.set(tab + "/" + live, $("preset").value);
   sessions.set(sessionKey(), { input, result, depth, step });
 }
-const tabs = ["tickets", "lab", "calibrate", "reader", "proof"];
+const tabs = ["tickets", "lab", "sensitivity", "calibrate", "reader", "proof"];
 function setup(preset) {
   for (let key of tabs) selected(key, key === tab);
   stopSweep();
@@ -73,12 +73,14 @@ function setup(preset) {
   const lab = tab === "lab",
     proof = tab === "proof",
     tickets = tab === "tickets";
-  $("workspace").hidden = $("controls").hidden = proof || tickets || tab === "calibrate";
+  $("workspace").hidden = $("controls").hidden = proof || tickets || tab === "calibrate" || tab === "sensitivity";
+  $("receiverPanel").hidden=tab !== "sensitivity";
   $("calPanel").hidden = tab !== "calibrate";
   $("refunds").hidden = !tickets;
   $("evidence").hidden = !proof;
   text("title", $(tab).textContent.trim());
   document.title = $(tab).textContent.trim() + " · ORIGAMI Workbench";
+  if (tab === "sensitivity") return openReceiver();
   if (tab === "calibrate") return openCalibration();
   if (tickets) {
     text("subtitle", "Does the model follow the facts or the order of the options?");
@@ -669,6 +671,7 @@ $("copy").onclick = async () => {
 $("guide").onclick = () => dialog();
 $("close").onclick = () => $("modal").close();
 $("save").onclick = () => {
+  if (tab === "sensitivity") return exportReceiver();
   if (tab === "calibrate") return exportCalibration();
   let a = el("a");
   a.href = URL.createObjectURL(
@@ -789,7 +792,7 @@ $("form").onsubmit = (e) => {
   if (live) request(false);
   else mode(true);
 };
-$("unload").onclick = () => tab === "calibrate" ? calRequest("unload") : request(true);
+$("unload").onclick = () => tab === "sensitivity" ? rxRequest(true) : tab === "calibrate" ? calRequest("unload") : request(true);
 $("revisit").onclick = () => {
   tab = "lab";
   live = false;
@@ -806,6 +809,7 @@ $("theme").onclick = () => {
   $("theme").setAttribute("aria-label", next);
 };
 /*CALIBRATION*/
+/*RECEIVER*/
 text(
   "version",
   "ORIGAMI " +

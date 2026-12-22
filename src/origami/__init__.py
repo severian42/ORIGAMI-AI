@@ -241,7 +241,7 @@ def train(
 
 from .integrated import Model, Trainer, Policy, Report, Memory, paired, recommend
 
-__version__ = "1.2.1"
+__version__ = "1.3.0"
 
 
 def predict(path, x, **kwargs):
@@ -365,3 +365,9 @@ __all__ += [
     "auto_plan", "DeltaAnchor", "selectivity_loss", "fit_bridge",
     "check_cache", "SalienceQuantizer", "xray",
 ]
+
+from .portable.classifier import from_classifier, ClassifierSession
+from .portable.sensitivity import SensitivityReport
+from .portable.inverse import ReconstructionError
+
+__all__ += ["from_classifier", "ClassifierSession", "SensitivityReport", "ReconstructionError"]

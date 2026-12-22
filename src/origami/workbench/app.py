@@ -9,10 +9,11 @@ import secrets
 from time import perf_counter
 import webbrowser
 from .calibrate import SAMPLE, prepare
+from . import sensitivity
 from .recipes import EXAMPLES, MODELS, run
 
 
-def page(token="", custom=False, backend="auto"):
+def page(token="", custom=False, backend="auto", classifier=False):
     from origami import __version__
 
     from ..portable.discovery import alias_backend, installed_backends
@@ -31,6 +32,9 @@ def page(token="", custom=False, backend="auto"):
         records=json.loads(asset("examples.json")),
         refunds=json.loads(asset("refunds.json")),
         sample=SAMPLE,
+        classifier=classifier,
+        receivers=json.loads(asset("receivers.json")),
+        receiverTasks=[sensitivity.DECODER, sensitivity.CLASSIFIER],
         calibration=json.loads(asset("calibration.json")),
         preserve=json.loads(asset("preserve.json")),
         token=token,
@@ -44,7 +48,9 @@ def page(token="", custom=False, backend="auto"):
         .replace("/*STYLE*/", asset("workbench.css"))
         .replace(
             "/*SCRIPT*/",
-            asset("workbench.js").replace("/*CALIBRATION*/", asset("calibration.js")),
+            asset("workbench.js")
+            .replace("/*CALIBRATION*/", asset("calibration.js"))
+            .replace("/*RECEIVER*/", asset("receiver.js")),
         )
         .replace(
             "WORKBENCH_DATA", json.dumps(data, allow_nan=False).replace("<", "\\u003c")
@@ -52,12 +58,15 @@ def page(token="", custom=False, backend="auto"):
     )
 
 
-def validate(data, custom, cached=()):
+def validate(data, custom, cached=(), classifier=None):
     if type(data) != dict or set(data) != {"model", "inputs"}:
         raise ValueError("Expected model and inputs")
     name, inputs = data["model"], data["inputs"]
     if not isinstance(name, str) or not (
-        name in MODELS or name in cached or (name == "custom" and custom)
+        (name == "classifier" and classifier)
+        or name in MODELS
+        or name in cached
+        or (name == "custom" and custom)
     ):
         raise ValueError("Choose an available local model")
     if type(inputs) != dict:
@@ -73,7 +82,11 @@ def validate(data, custom, cached=()):
         ):
             raise ValueError(f"Use nonempty plain text up to {n} characters")
 
-    if set(inputs) == {"calibration"}:
+    if set(inputs) == {"receiver"}:
+        sensitivity.prepare(inputs["receiver"], name == "classifier")
+    elif name == "classifier":
+        raise ValueError("The classifier is available only in Receiver lab")
+    elif set(inputs) == {"calibration"}:
         prepare(inputs["calibration"])
     elif set(inputs) == {"prompt", "pairs"}:
         check(inputs["prompt"], 512)
@@ -99,7 +112,8 @@ def validate(data, custom, cached=()):
 
 
 class Engine:
-    def __init__(self, custom=None, backend="auto"):
+    def __init__(self, custom=None, backend="auto", classifier=None):
+        self.classifier = classifier
         self.custom = custom
         self.backend = backend
         self.cached = {}
@@ -132,7 +146,7 @@ class Engine:
     def execute(self, payload):
         from origami import autonomous
 
-        name, inputs = validate(payload, self.custom, self.cached)
+        name, inputs = validate(payload, self.custom, self.cached, self.classifier)
         started = perf_counter()
         loading = self.name != name
         if loading:
@@ -141,24 +155,35 @@ class Engine:
                 name,
                 (self.custom, self.backend) if name == "custom" else (name, "auto"),
             )
-            self.bot = autonomous(
-                path,
-                download=False,
-                **({"backend": backend} if backend != "auto" else {}),
-            )
+            if name == "classifier":
+                from origami import from_classifier
+
+                self.bot = from_classifier(self.classifier)
+            else:
+                self.bot = autonomous(
+                    path,
+                    download=False,
+                    **({"backend": backend} if backend != "auto" else {}),
+                )
             self.name = name
         ready = perf_counter()
         try:
-            result = run(self.bot, inputs)
+            session = self.bot if name == "classifier" else self.bot.session
+            if "receiver" in inputs:
+                result = sensitivity.run(
+                    session, inputs["receiver"], name == "classifier"
+                )
+            else:
+                result = run(self.bot, inputs)
         except Exception:
-            if "calibration" in inputs:
+            if "calibration" in inputs or "receiver" in inputs:
                 self.close()
             raise
         result["timing"] = dict(
             load_seconds=ready - started if loading else 0.0,
             run_seconds=perf_counter() - ready,
         )
-        info = self.bot.session.info
+        info = session.info
         result["checkpoint"] = {
             k: info[k]
             for k in ("backend", "device", "depth", "layers", "dtype", "profile")
@@ -168,13 +193,13 @@ class Engine:
 
 
 class Workbench(ThreadingHTTPServer):
-    def __init__(self, port=0, custom=None, backend="auto"):
-        self.engine = Engine(custom, backend)
+    def __init__(self, port=0, custom=None, backend="auto", classifier=None):
+        self.engine = Engine(custom, backend, classifier)
         # Speculative browser connections must never block a live request.
         # Run all checkpoint operations on the same thread, including release.
         self.worker = ThreadPoolExecutor(max_workers=1)
         self.token = secrets.token_urlsafe(32)
-        self.html = page(self.token, bool(custom), backend).encode()
+        self.html = page(self.token, bool(custom), backend, bool(classifier)).encode()
         super().__init__(("127.0.0.1", port), Handler)
         self.origin = "http://127.0.0.1:" + str(self.server_port)
 
@@ -255,6 +280,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200, result)
         except ImportError as exc:
             extra = "apple" if "apple extra" in str(exc) else "hf"
+            if isinstance(data, dict) and data.get("model") == "classifier":
+                extra = "classifier"
             msg = f"Backend unavailable. Install the {extra} extra in this environment and restart the server. See Quick guide."
         except (FileNotFoundError, OSError):
             msg = "Local weights unavailable. Use origami model info with your folder or alias. See Quick guide."
@@ -298,7 +325,16 @@ def main(argv=None):
         default="auto",
         help="Select the backend for --model only",
     )
+    p.add_argument(
+        "--classifier", help="Add a local HF sequence classifier folder to Receiver lab"
+    )
     args = p.parse_args(argv)
+    if args.classifier:
+        from pathlib import Path
+
+        if not Path(args.classifier).expanduser().is_dir():
+            p.error("Provide a trusted local sequence classifier folder")
+        args.classifier = str(Path(args.classifier).expanduser().resolve())
     if args.backend != "auto" and not args.model:
         p.error("--backend requires a custom --model folder")
     if not 0 <= args.port < 65536:
@@ -317,7 +353,7 @@ def main(argv=None):
             p.error(str(exc))
         return 0
     try:
-        with Workbench(args.port, args.model, args.backend) as server:
+        with Workbench(args.port, args.model, args.backend, args.classifier) as server:
             print(f"ORIGAMI Workbench  {server.origin}/  ·  Ctrl+C to stop", flush=True)
             if not args.no_browser:
                 webbrowser.open(server.origin + "/")

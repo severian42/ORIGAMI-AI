@@ -185,6 +185,9 @@ class Session:
         ) != (self.profile, self.layers, self.width):
             raise ValueError("Transformation belongs to another checkpoint or runtime")
 
+    def _valid_input(self, x):
+        return isinstance(x, str)
+
     def _ids(self, text, extra=0):
         if not isinstance(text, str) or not text.strip() or len(text) > 32768:
             raise ValueError("Supply plain nonempty text up to 32768 characters")
@@ -255,7 +258,7 @@ class Session:
         if (
             not isinstance(texts, (tuple, list))
             or not 1 <= len(texts) <= 256
-            or not all(isinstance(x, str) for x in texts)
+            or not all(self._valid_input(x) for x in texts)
             or type(pooled) is not bool
         ):
             raise ValueError("Supply 1–256 texts and a Boolean pooling flag")
@@ -285,7 +288,7 @@ class Session:
                 or any(
                     type(r) not in (tuple, list)
                     or len(r) != 2
-                    or not all(isinstance(s, str) for s in r)
+                    or not all(self._valid_input(s) for s in r)
                     or r[0] == r[1]
                     for r in rows
                 )
@@ -334,7 +337,7 @@ class Session:
         if (
             type(candidates) not in (list, tuple)
             or not 2 <= len(candidates) <= 64
-            or not all(isinstance(s, str) for s in candidates)
+            or not all(self._valid_input(s) for s in candidates)
             or len(set(candidates)) != len(candidates)
         ):
             raise ValueError("Supply 2–64 distinct candidate strings")
@@ -371,7 +374,7 @@ class Session:
             if (
                 not isinstance(item, (tuple, list))
                 or len(item) != 2
-                or not isinstance(item[0], str)
+                or not self._valid_input(item[0])
             ):
                 raise ValueError("Each reference needs a source and a path")
             name, path = item
@@ -417,7 +420,7 @@ class Session:
         if (
             type(candidates) not in (list, tuple)
             or not 2 <= len(candidates) <= 64
-            or not all(isinstance(s, str) for s in candidates)
+            or not all(self._valid_input(s) for s in candidates)
             or len(set(candidates)) != len(candidates)
         ):
             raise ValueError("Supply 2–64 distinct candidate strings")
@@ -496,6 +499,38 @@ class Session:
                     edit = k, delta * min(1.0, strength / length)
         _, _, tokens = self._run(ids, edit, max_new_tokens)
         return self._backend.decode(tokens)
+
+    @_serial
+    def sensitivity(
+        self,
+        source,
+        donor,
+        *,
+        target,
+        choices=None,
+        relation=None,
+        strength=0.25,
+        verify_on=None,
+        protect=(),
+        min_gain=0.05,
+        max_interference=0.1,
+    ):
+        """Probe a donor, then optionally check a direction on separate inputs. No persistent edits."""
+        from .sensitivity import sensitivity
+
+        return sensitivity(
+            self,
+            source,
+            donor,
+            target=target,
+            choices=choices,
+            relation=relation,
+            strength=strength,
+            verify_on=verify_on,
+            protect=protect,
+            min_gain=min_gain,
+            max_interference=max_interference,
+        )
 
     @_serial
     def score_choices(self, prompt, choices=(" Yes", " No")):

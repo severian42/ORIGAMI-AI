@@ -1,3 +1,10 @@
+# 1.3.0 · Test the receiver first
+
+- Probe real donor states, unchanged writes and clean replay at individual blocks on HF and MLX decoders. Test a learned direction against its reverse, a verification input and protected examples.
+- Open supported local single-label HF sequence classifiers with from_classifier and the optional classifier extra.
+- Inspect failed inverse paths by layer and reject incompatible transforms in the low-level solver.
+- Explore Receiver lab with two recorded models, editable live tasks, generated Python and private JSON export. No existing inference defaults change.
+
 # 1.2.1 · Check the answers you actually deliver
 
 - Apply review limits during selection, confirmation and prediction. Distinguish tie resolutions, corrections, lost answers and new errors.

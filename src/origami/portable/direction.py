@@ -86,6 +86,12 @@ class Transform:
     def vectors(self):
         return np.frombuffer(self.payload, dtype="<f4").reshape(3, self.width)
 
+    def require_compatible(self, profile, layers, width):
+        """Check the checkpoint and activation interface before reading a vector."""
+        if (self.profile, self.layers, self.width) != (profile, layers, width):
+            raise ValueError("Transformation belongs to another checkpoint or runtime")
+        return self
+
     def reverse(self):
         from dataclasses import replace
 

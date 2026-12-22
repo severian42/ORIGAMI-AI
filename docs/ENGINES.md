@@ -27,3 +27,7 @@ The [older comparison API](API.md) also offers two independent slots, complement
 ## Guided decisions in 1.2.1
 
 [Guided calibration](CALIBRATION.md) checks the served decision alongside raw choices. An opt-in evaluation batch compares the original, the guided policy and a forced cutoff without selecting on evaluation labels. See `tests/test_calibration.py` for rejection, overlap, gate and read-count checks. This workflow covers two single-token completions only. Exact guards do not cover paraphrases or guarantee task accuracy.
+
+## Receiver sensitivity and controllability in 1.3
+
+[Receiver lab](SENSITIVITY.md) tests individual token substitutions before learning and can check one learned direction in both signs. On the bundled SmolLM2-360M grammar example, all donor placements changed the verb. The forward edit changed the held-out verb but exceeded the protected margin limit. In the DeBERTa-v3-base NLI example, the final donor reproduced the other prediction while earlier placements did not clear the gain threshold. Both recordings preserve the original. They demonstrate local tests and conservative refusals. The source data, measured scores, absolute layer numbers and environment metadata are included in [the two reports](../src/origami/workbench/receivers.json). These examples do not estimate an accuracy advantage.

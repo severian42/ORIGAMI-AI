@@ -9,6 +9,7 @@
   <a href="https://pypi.org/project/origami-local/"><strong>PyPI</strong></a> ·
   <a href="docs/START.md">Installation</a> ·
   <a href="#use-your-own-model">PyTorch &amp; MLX</a> ·
+  <a href="docs/SENSITIVITY.md">Receiver lab</a> ·
   <a href="#should-i-use-this-edit">Calibrate</a> ·
   <a href="docs/USE_CASES.md">Recipes</a> ·
   <a href="docs/PANEL.md">Benchmarks</a>
@@ -25,7 +26,9 @@ python -m pip install --upgrade origami-local
 origami ui
 ~~~
 
-**New in 1.2** · Open [Calibrate](#should-i-use-this-edit) to compare an edit that helped with one that would have made things worse. Both examples work offline. Run `origami --version` to check your install.
+**New in 1.3** · [Receiver lab](docs/SENSITIVITY.md) asks whether the model can use a signal before you spend time learning to steer it. Open the SmolLM2 replay. Watch the verb change, then see why the guard still says **Preserve**. Switch to DeBERTa to see what happens when earlier layers barely respond.
+
+**Calibrate** · Open [Calibrate](#should-i-use-this-edit) to compare an edit that helped with one that would have made things worse. Both examples work offline. Run `origami --version` to check your install.
 
 The **Workbench** opens in your browser. The included recordings run locally without a GPU, model download, API key or Git clone.
 

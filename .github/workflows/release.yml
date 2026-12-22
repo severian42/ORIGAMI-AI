@@ -33,7 +33,7 @@ jobs:
       - run: python -m twine check --strict dist/*
       - run: python -m pip install dist/*.whl
       - run: origami evidence --help && origami intrinsic demo
-      - run: python -m pytest -q tests/test_agent.py tests/test_acceptance.py tests/test_workbench.py tests/test_calibration.py tests/test_portable.py tests/test_benchmark.py tests/test_panel.py tests/test_panel_integrity.py
+      - run: python -m pytest -q tests/test_agent.py tests/test_acceptance.py tests/test_workbench.py tests/test_sensitivity.py tests/test_calibration.py tests/test_portable.py tests/test_benchmark.py tests/test_panel.py tests/test_panel_integrity.py
       - run: python examples/benchmark/verify_panel.py --archive
       - name: Run optional dependency regressions
         run: |

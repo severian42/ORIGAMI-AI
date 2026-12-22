@@ -1,5 +1,7 @@
 # ORIGAMI · Relational intelligence for pretrained language models
 
+**Receiver lab** · Run `origami ui` for two recorded model probes. Bring a local decoder or install `origami-local[classifier]` and run `origami ui --classifier /path/to/folder`. [See the guide](https://github.com/severian42/ORIGAMI-AI/blob/main/docs/SENSITIVITY.md).
+
 **ORIGAMI is a lightweight relational intelligence framework for pretrained language models.** Measure, learn, reconstruct and manipulate relationships inside a model’s representations while its weights stay frozen.
 
 [GitHub](https://github.com/severian42/ORIGAMI-AI) · [Installation guide](https://github.com/severian42/ORIGAMI-AI/blob/main/docs/START.md) · [First notebook](https://github.com/severian42/ORIGAMI-AI/blob/main/examples/portable/First_steps.ipynb) · [Benchmarks](https://github.com/severian42/ORIGAMI-AI/blob/main/docs/PANEL.md)

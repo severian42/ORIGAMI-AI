@@ -14,6 +14,7 @@
   <nav aria-label="Workbench">
     <button id="tickets"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Refund test</button>
     <button id="lab"><svg class="icon" aria-hidden="true"><use href="#i-pulse"/></svg> Direction lab</button>
+    <button id="sensitivity"><svg class="icon" aria-hidden="true"><use href="#i-signal"/></svg> Receiver lab</button>
     <button id="calibrate"><svg class="icon" aria-hidden="true"><use href="#i-signal"/></svg> Calibrate</button>
     <button id="reader"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg> Passage reader</button>
     <button id="proof"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg> Evidence</button>
@@ -57,6 +58,26 @@
   </details>
   <p id="lessonTicket"></p>
 </section>
+</div>
+<div id="receiverPanel" hidden>
+<section>
+<div class="row"><h2>Test the connection</h2><select id="rxMode" aria-label="Receiver example or live model"></select></div>
+<p class="calHelp" id="rxHint"></p>
+<div id="rxInputs"></div>
+<details id="rxAdvanced"><summary>Direction &amp; safeguards</summary>
+<p class="calHelp">Optional second test. Learn from separate pairs, try the reverse, then check a new input and protected examples. Each input must be distinct.</p>
+<label><input type="checkbox" id="rxLearn"> Test a learned direction too</label>
+<label for="rxPlan">Training pairs, verification and protected inputs · JSON</label>
+<textarea id="rxPlan" rows="9" spellcheck="false"></textarea>
+<div class="rxSettings">
+<label>Strength<input type="number" id="rxStrength" min=".000001" max=".8" step="any"></label>
+<label>Max drift<input type="number" id="rxDrift" min="0" step="any"></label>
+</div></details>
+<div id="rxButtons" class="row"><button id="rxRun" class="primary">Run receiver test</button><button id="rxCode">View Python</button></div>
+<p id="rxStatus" role="status"></p>
+<p class="calHelp">This is a temporary experiment. The donor supplies information you might never have in production. JSON exports include your examples.</p>
+</section>
+<section id="rxReport" aria-label="Receiver measurements" tabindex="-1"></section>
 </div>
 <div id="calPanel" hidden>
 <section>
@@ -128,6 +149,8 @@
 <h3>Passage reader</h3><p>Select a policy in the table to see its exact quote. All four policies use the same unedited generation. Try Boat color, then Missing evidence. The reader starts a fresh generation with no steering. Preserve means a reader kept the draft. Even unanimous readers can pick the wrong subject. An exact quote can still answer the wrong question.</p>
 <h3>Try the refund test</h3>
 <p>Swap two options on the same support ticket. The first answer is the model’s original pick. The final answer also takes other option orders, a temporary edit and any review into account. Open the decision details to compare them. These are recorded decisions on two models. No checkout or customer data is needed.</p>
+<h3>Receiver lab</h3>
+<p>Swap one donor vector at a time. Each row measures the remaining layers’ response. The top result describes the whole panel, including any checked safeguards. A change can still be wrong. Run <code>origami ui --classifier /path/to/folder</code> to add a local sequence classifier.</p>
 <h3>Calibrate a decision</h3>
 <p>Start with the two recorded Qwen runs. Pick Live to edit the examples. Find local models checks the Hugging Face and LM Studio caches without opening any weights. Select only trusted checkpoints. Compare one pair of single-token answers, with leading spaces where needed. Give the search and confirmation steps different cases with both answers. If either fails, the new case uses the original scores. A passing check is limited to your examples. Exports contain your inputs.</p>
 <h3>Bring your own checkpoint</h3>

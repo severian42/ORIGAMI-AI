@@ -5,6 +5,7 @@ from hashlib import sha256
 import json, inspect
 import numpy as np
 from ..integrated.runtime import digest
+from .sensitivity import Replacement
 
 HF_FAMILIES = ("llama", "qwen2", "qwen3", "mistral")
 ALIASES = {
@@ -275,6 +276,12 @@ class TorchDecoder:
                     )
                 if edit is None or idx != edit[0]:
                     return None
+                if isinstance(edit[1], Replacement):
+                    changed = h.clone()
+                    changed[0, -1] = torch.as_tensor(
+                        edit[1].value, device=h.device, dtype=h.dtype
+                    )
+                    return (changed, *out[1:]) if isinstance(out, tuple) else changed
                 old = h[:, -1:, :].float()
                 delta = torch.as_tensor(edit[1], device=h.device, dtype=torch.float32)
                 new = old + old.norm(dim=-1, keepdim=True) * delta
@@ -446,6 +453,10 @@ class AppleDecoder:
                         )
                     )
                 if first and edit is not None and i == edit[0]:
+                    if isinstance(edit[1], Replacement):
+                        value = mx.array(edit[1].value, dtype=h.dtype).reshape(1, 1, -1)
+                        h = mx.concatenate([h[:, :-1], value], axis=1)
+                        continue
                     x = h[:, -1:].astype(mx.float32)
                     length = mx.sqrt(mx.sum(x * x, axis=-1, keepdims=True) + 1e-12)
                     z = x + length * mx.array(edit[1], dtype=mx.float32)
