@@ -31,6 +31,11 @@ function validateEvolution(d) {
   check([cfg.min_accuracy,cfg.min_pairs,cfg.frontier,cfg.support??0.5,cfg.min_class_recall??0].every(x=>Number.isFinite(x)&&x>=0&&x<=1));
   check([[cfg.steps,1,256],[cfg.batch,1,32],[cfg.rank,1,64],[cfg.depth,1,16],[cfg.tokens,2,512],[cfg.seed,0,4294967295],[cfg.candidates,0,8]].every(([x,lo,hi])=>count(x)&&x>=lo&&x<=hi));
   check([[cfg.lr,1e-7,.01],[cfg.max_relative,1e-8,.25],[cfg.max_drift,0,1],[cfg.max_ppl,1,1e5],[cfg.max_z,0,20],[cfg.counterfactual??0,0,2]].every(([x,lo,hi])=>Number.isFinite(x)&&x>=lo&&x<=hi));
+  const mode = cfg.rehearsal===undefined?"legacy":cfg.rehearsal;
+  check(["legacy","uniform","paired","adaptive"].includes(mode));
+  check(cfg.project===undefined || typeof cfg.project==="boolean");
+  check((cfg.step_projection===undefined || typeof cfg.step_projection==="boolean") && !(cfg.project && cfg.step_projection));
+  if(mode!=="legacy")check(cfg.batch>=4 && cfg.batch%2===0 && d.work.updates===cfg.steps*cfg.rounds);
   let previous=d.baseline,total=0;
   d.rounds.forEach((r,i)=>{
     check(r.round===i+1 && typeof r.promoted==="boolean" && reasons(r.reasons));
@@ -38,6 +43,29 @@ function validateEvolution(d) {
     check(count(s.archive) && s.archive<=d.questions && count(s.frontier) && s.frontier<=s.archive && count(s.counts.generated) && (s.counts.generated>=d.questions || (d.settings.candidates===0 && s.counts.generated===0)) && Object.values(s.counts).every(count));
     check((s.counts.recovered||0)+(s.counts.greedy_correct||0)<=d.questions);
     total+=s.counts.generated;
+    const a=r.training?.rehearsal;
+    check((mode!=="legacy")===(a!==undefined));
+    if(mode!=="legacy"){
+      const n=a.archive_rows,u=a.distinct_rows,p=a.peak_reuse;
+      const limit=Math.min(a.eligible_pairs, Math.floor(cfg.batch/4))*cfg.steps;
+      check(["inferred","declared"].includes(a.pairing));
+      check([n,u,p,a.lesson_rows,a.retry_rows,a.eligible_pairs,a.returned_pairs,a.weak_pairs,a.observed_pairs].every(count));
+      check(2*a.eligible_pairs<=s.archive && n+a.lesson_rows===cfg.batch*cfg.steps && n%2===0 && n<=2*Math.floor(cfg.batch/4)*cfg.steps);
+      check(a.retry_rows<=Math.min(n,s.frontier*p) && u<=Math.min(n,s.archive) && p<=Math.min(n,cfg.steps) && n<=u*p && (!n || p+u-1<=n));
+      if(mode==="uniform")check(n===2*Math.min(Math.floor(s.archive/2),Math.floor(cfg.batch/4))*cfg.steps && !a.returned_pairs);
+      else check(u%2===0 && u<=2*a.eligible_pairs && n/2+a.returned_pairs===limit && (mode==="adaptive" || !a.returned_pairs));
+      check(a.weak_pairs<=a.observed_pairs && a.observed_pairs===(mode==="adaptive"?cfg.steps*cfg.batch/2:0));
+    }
+    if(cfg.step_projection && "training" in r){
+      const p=r.training.projection;
+      check(count(p.contractions) && p.contractions<=cfg.steps && Number.isFinite(p.peak) && p.peak>=0);
+      check((p.peak>cfg.max_relative)===Boolean(p.contractions) && Number.isFinite(r.relative) && r.relative>=0 && r.relative<=Math.min(cfg.max_relative,p.peak));
+    }else check(r.training?.projection===undefined);
+    if(cfg.project && "training" in r){
+      const raw=r.proposed_relative, expected=raw>cfg.max_relative ? 0.99*cfg.max_relative:raw;
+      check(Number.isFinite(raw) && raw>=0 && Number.isFinite(r.relative) && r.relative>=0 && Math.abs(expected-r.relative)<=1e-4*Math.max(expected,r.relative));
+    }else check(!("proposed_relative" in r));
+    if(r.promoted && "relative" in r)check(Number.isFinite(r.relative) && r.relative>=0 && r.relative<=cfg.max_relative);
     check(s.counts.generated<=cfg.candidates*d.questions && r.promoted===!r.reasons.length);
     scores(r.candidate,true);
     scores(r.retained,true);
@@ -151,6 +179,25 @@ function showEvolution(){
   }));
   text("evoAction",((c.rescued||0)?c.rescued+" admitted by refreshed reference · ":"")+c.generated+" attempts · "+((c.prism||0)+(c.ppl||0))+" filtered by geometry or probability · "+(r.promoted?"Promoted":"Rolled back · "+r.reasons.join(" · ")));
   if(!d.settings.candidates)text("evoAction",d.settings.steps+" updates · "+(Number.isFinite(r.training_seconds)?r.training_seconds.toFixed(1):"—")+" s training · "+(r.promoted?"Promoted":"Rolled back · "+r.reasons.join(" · ")));
+  const a=r.training?.rehearsal, raw=r.proposed_relative;
+  const step=r.training?.projection;
+  $("evoPractice").hidden=!a && raw===undefined && !step;
+  text("evoMixTitle",a?"What went into training? · "+d.settings.rehearsal:"Update size");
+  $("evoMix").hidden=!a;
+  $("evoSources").replaceChildren();
+  text("evoExposure","");
+  if(a){
+    $("evoMix").firstElementChild.style.width=100*a.lesson_rows/(a.lesson_rows+a.archive_rows)+"%";
+    $("evoSources").append(el("span",a.lesson_rows+" lesson rows"),el("span",a.archive_rows+" verified practice rows"));
+    const mode=d.settings.rehearsal;
+    const info=mode==="uniform"?"Uniform row sampling.":a.eligible_pairs?
+      a.eligible_pairs+" complete pairs ("+a.pairing+").":"No complete verified pairs. Used only teaching examples.";
+    const adaptive=mode==="adaptive"?" "+a.returned_pairs+" pair slots returned to lessons. "+a.weak_pairs+" of "+a.observed_pairs+" training pair observations had a tie or reversal at the answer fork.":"";
+    text("evoExposure",info+" "+a.distinct_rows+" distinct practice prompts, "+a.retry_rows+" retry rows, at most "+a.peak_reuse+" uses of one practice prompt."+adaptive);
+  }
+  const rate=x=>(100*x).toFixed(3)+"%";
+  text("evoContraction",raw===undefined?"":"Relative update before validation · "+rate(raw)+(raw>d.settings.max_relative?" contracted to "+rate(r.relative):" within budget")+" · limit "+rate(d.settings.max_relative));
+  if(step)text("evoContraction",step.contractions+" of "+d.settings.steps+" steps contracted · peak proposal "+rate(step.peak)+" · evaluated "+rate(r.relative)+" · limit "+rate(d.settings.max_relative));
   const key=$("evoView").value, stats=key==="forced"||key==="audit"?d[key]:r[key], t=stats.target,keys=Object.keys(stats),old=keys.filter(k=>k!=="target");
   const sum=field=>old.reduce((a,k)=>a+stats[k][field],0);
   text("evoContext",({audit:d.forced?"The On column counts prompts routed to the adapter. Lost counts previously correct answers that broke.":"New test examples, scored after training.",forced:"Same test prompts. The same adapter is active for every request. Compare lost answers with the final audit.",candidate:"Proposed weights in round "+r.round+". These examples influenced promotion.",retained:"Weights kept after round "+r.round+". These examples influenced promotion."})[key]);

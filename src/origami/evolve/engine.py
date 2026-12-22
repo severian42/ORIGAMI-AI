@@ -16,6 +16,7 @@ from ..learning.generative import (
     divergence,
 )
 from ..portable.backend import TorchDecoder
+from .rehearsal import Rehearsal, check_inputs
 from .traces import Prism, repeated
 from .scope import Scope, fit_scope
 
@@ -48,7 +49,27 @@ class EvolveConfig:
     counterfactual: float = 0.0
     min_class_recall: float = 0.0
 
+    rehearsal: str = "legacy"
+    project: bool = False
+    step_projection: bool = False
+
     def __post_init__(self):
+        if type(self.step_projection) is not bool or (
+            self.project and self.step_projection
+        ):
+            raise ValueError("Choose either round or step projection")
+        if type(self.project) is not bool or self.rehearsal not in (
+            "legacy",
+            "uniform",
+            "paired",
+            "adaptive",
+        ):
+            raise ValueError("Check rehearsal and project settings")
+        if self.rehearsal != "legacy" and (
+            type(self.batch) != int or self.batch < 4 or self.batch % 2
+        ):
+            raise ValueError("Use an even rehearsal batch of at least four")
+
         if type(self.selective) is not bool or (self.selective and not self.scoped):
             raise ValueError("Selective routing requires scoped=True")
         if (
@@ -400,24 +421,40 @@ class Evolve(Scope, ResponseOps):
         hard = [r for r, b in archive.values() if b]
         easy = [r for r, b in archive.values() if not b]
         pool = hard + easy
+        sampler = None
+        if cfg.rehearsal != "legacy":
+            sampler = Rehearsal(
+                cfg,
+                archive,
+                lessons,
+                self._discovery_pairs,
+                random.Random(rng.getrandbits(64)),
+            )
         stats = []
+        peak = 0.0
+        contractions = 0
         for step in range(cfg.steps):
-            # Both policies use the same sampling rule. Later archives may diverge.
-            size = cfg.batch
-            batch = []
-            if lessons:
-                # Always rehearse both sides of the task, even if self-search
-                # recovers only one action. Keep the total batch size fixed.
-                width = len(lessons[0])
-                draws = max(1, size // (2 * width)) if pool else size // width
-                batch = [row for unit in rng.choices(lessons, k=draws) for row in unit]
-                size -= len(batch)
-            if size:
-                if not easy or not hard:
-                    batch += rng.choices(pool, k=size)
-                else:
-                    n = round(size * cfg.frontier)
-                    batch += rng.choices(hard, k=n) + rng.choices(easy, k=size - n)
+            if sampler:
+                batch, draws = sampler.draw()
+            else:
+                # Both policies use the same sampling rule. Later archives may diverge.
+                size = cfg.batch
+                batch = []
+                if lessons:
+                    # Always rehearse both sides of the task, even if self-search
+                    # recovers only one action. Keep the total batch size fixed.
+                    width = len(lessons[0])
+                    draws = max(1, size // (2 * width)) if pool else size // width
+                    batch = [
+                        row for unit in rng.choices(lessons, k=draws) for row in unit
+                    ]
+                    size -= len(batch)
+                if size:
+                    if not easy or not hard:
+                        batch += rng.choices(pool, k=size)
+                    else:
+                        n = round(size * cfg.frontier)
+                        batch += rng.choices(hard, k=n) + rng.choices(easy, k=size - n)
             j = rng.randrange(len(pairs))
             old, labels = self._forward(pairs[j])
             ref = teacher[j].to(self.device)
@@ -429,6 +466,8 @@ class Evolve(Scope, ResponseOps):
             _, pos, u, v = divergence(pairs[j])[0]
             interaction = paired_drift(old, ref, pos, u, v)
             logits, y = self._forward(batch)
+            if sampler:
+                sampler.observe(logits, batch, interaction.item())
             ce = F.cross_entropy(logits.flatten(0, 1), y.flatten())
             rehearsal = F.cross_entropy(old.flatten(0, 1), labels.flatten())
             paired_loss = ce.new_zeros(())
@@ -455,9 +494,24 @@ class Evolve(Scope, ResponseOps):
             if any(p.grad is None for p in self.fold.params.values()):
                 raise RuntimeError("Disconnected adapter")
             opt.step()
+            if cfg.step_projection:
+                # Project before the next gradient, retaining AdamW moments.
+                raw = self.fold.relative()
+                peak = max(peak, raw)
+                if raw > cfg.max_relative:
+                    self.fold.contract(0.99 * cfg.max_relative / raw)
+                    contractions += 1
+                    if self.fold.relative() > cfg.max_relative:
+                        raise FloatingPointError("Could not enforce step projection")
             self.work["updates"] += 1
             stats.append([ce.item(), kl.item(), interaction.item(), paired_loss.item()])
         return dict(
+            **({"rehearsal": sampler.report()} if sampler else {}),
+            **(
+                {"projection": dict(peak=peak, contractions=contractions)}
+                if cfg.step_projection
+                else {}
+            ),
             counterfactual=float(np.mean(stats, axis=0)[3]),
             ce=float(np.mean(stats, axis=0)[0]),
             kl=float(np.mean(stats, axis=0)[1]),
@@ -512,12 +566,14 @@ class Evolve(Scope, ResponseOps):
         unsupported=None,
         reject_calibration=None,
         unsupported_test=None,
+        discovery_pairs=None,
     ):
         """Check prompt overlap, token lengths and pair encodings without a forward pass.
 
         This checks input shape only. No evaluation scores enter training or selection.
         """
         self._require("ready")
+        check_inputs(self.config, lessons, questions, discovery_pairs)
         seen = set()
         self._prompts(questions, seen)
         if scaffold:
@@ -576,6 +632,7 @@ class Evolve(Scope, ResponseOps):
         unsupported=None,
         reject_calibration=None,
         progress=None,
+        discovery_pairs=None,
     ):
         """Search for externally verified completions. Train only on accepted responses and anchors."""
         self._require("ready")
@@ -585,6 +642,10 @@ class Evolve(Scope, ResponseOps):
             raise ValueError("progress must be callable")
         if self.config.counterfactual:
             self._check_pairs(lessons, validation)
+        check_inputs(self.config, lessons, questions, discovery_pairs)
+        self._discovery_pairs = (
+            tuple(discovery_pairs) if discovery_pairs is not None else None
+        )
         self._phase = "fitting"
         initial = self.fold.snapshot()
         try:
@@ -654,7 +715,7 @@ class Evolve(Scope, ResponseOps):
             ]
             if unpaired:
                 self._report["lesson_examples"] = len(seed_rows)
-            if cfg.counterfactual:
+            if cfg.counterfactual or cfg.rehearsal != "legacy":
                 for pair in pairs_for_training:
                     divergence(pair)
             for row in lessons:
@@ -752,6 +813,11 @@ class Evolve(Scope, ResponseOps):
                 t = perf_counter()
                 training = self._learn(archive, pairs, teacher, rng, pairs_for_training)
                 relative = self.fold.relative()
+                if cfg.project:
+                    report["proposed_relative"] = relative
+                    if relative > cfg.max_relative:
+                        self.fold.contract(0.99 * cfg.max_relative / relative)
+                        relative = self.fold.relative()
                 report.update(
                     training=training,
                     relative=relative,

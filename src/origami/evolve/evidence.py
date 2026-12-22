@@ -35,9 +35,11 @@ def records_for(tests, base, final, forced, flags):
                     prompt=q["prompt"],
                     expected=y,
                     pair=q.get("pair"),
-                    class_id=classes.setdefault(y, len(classes) + 1)
-                    if name == "target"
-                    else None,
+                    class_id=(
+                        classes.setdefault(y, len(classes) + 1)
+                        if name == "target"
+                        else None
+                    ),
                     original=b,
                     deployed=a,
                     forced=f,
@@ -186,6 +188,84 @@ def _validate(d):
         )
         check(c.get("recovered", 0) + c.get("greedy_correct", 0) <= d["questions"])
         total += c["generated"]
+        train = r.get("training", {})
+        check(("rehearsal" in train) == (cfg.rehearsal != "legacy"))
+        if cfg.rehearsal != "legacy":
+            a = train["rehearsal"]
+            numbers(
+                a,
+                "eligible_pairs",
+                "lesson_rows",
+                "archive_rows",
+                "distinct_rows",
+                "peak_reuse",
+                "retry_rows",
+                "returned_pairs",
+                "weak_pairs",
+                "observed_pairs",
+            )
+            n, unique, peak = a["archive_rows"], a["distinct_rows"], a["peak_reuse"]
+            check(
+                a["pairing"] in ("declared", "inferred")
+                and 2 * a["eligible_pairs"] <= s["archive"]
+            )
+            check(
+                n + a["lesson_rows"] == cfg.batch * cfg.steps
+                and n % 2 == 0
+                and n <= 2 * (cfg.batch // 4) * cfg.steps
+            )
+            check(a["retry_rows"] <= min(n, s["frontier"] * peak))
+            check(
+                unique <= min(n, s["archive"])
+                and peak <= min(n, cfg.steps)
+                and n <= unique * peak
+            )
+            check(not n or peak + unique - 1 <= n)
+            limit = min(a["eligible_pairs"], cfg.batch // 4) * cfg.steps
+            if cfg.rehearsal == "uniform":
+                check(
+                    n == 2 * min(s["archive"] // 2, cfg.batch // 4) * cfg.steps
+                    and not a["returned_pairs"]
+                )
+            else:
+                check(
+                    unique % 2 == 0
+                    and unique <= 2 * a["eligible_pairs"]
+                    and n // 2 + a["returned_pairs"] == limit
+                )
+                check(cfg.rehearsal == "adaptive" or a["returned_pairs"] == 0)
+            check(
+                a["weak_pairs"]
+                <= a["observed_pairs"]
+                == (cfg.steps * (cfg.batch // 2) if cfg.rehearsal == "adaptive" else 0)
+            )
+        if cfg.step_projection and "training" in r:
+            p = train["projection"]
+            numbers(p, "contractions")
+            check(
+                p["contractions"] <= cfg.steps and finite(p["peak"]) and p["peak"] >= 0
+            )
+            check((p["peak"] > cfg.max_relative) == bool(p["contractions"]))
+            check(
+                finite(r["relative"])
+                and 0 <= r["relative"] <= min(cfg.max_relative, p["peak"])
+            )
+        else:
+            check("projection" not in train)
+        if cfg.project and "training" in r:
+            raw = r["proposed_relative"]
+            check(
+                finite(raw)
+                and raw >= 0
+                and finite(r["relative"])
+                and r["relative"] >= 0
+            )
+            expected = 0.99 * cfg.max_relative if raw > cfg.max_relative else raw
+            check(math.isclose(expected, r["relative"], rel_tol=1e-4))
+        else:
+            check("proposed_relative" not in r)
+        if r["promoted"] and "relative" in r:
+            check(finite(r["relative"]) and 0 <= r["relative"] <= cfg.max_relative)
         scores(r["candidate"], d["baseline"])
         scores(r["retained"], d["baseline"])
         if r["promoted"]:
@@ -200,6 +280,8 @@ def _validate(d):
         total == d["work"]["candidates"]
         and d["work"]["updates"] <= cfg.rounds * cfg.steps
     )
+    if cfg.rehearsal != "legacy":
+        check(d["work"]["updates"] == cfg.rounds * cfg.steps)
     audit = d["audit"]
     scores(audit)
     check(

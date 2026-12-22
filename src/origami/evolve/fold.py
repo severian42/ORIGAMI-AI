@@ -145,6 +145,14 @@ class Fold:
             raise FloatingPointError("Invalid relative step")
         return 2 * math.sqrt(sq) / self.norm
 
+    @torch.no_grad()
+    def contract(self, factor):
+        """Contract the effective update by scaling only B before validation."""
+        if not 0 < factor <= 1:
+            raise ValueError("Expected contraction")
+        for block in self.blocks.values():
+            block.B.mul_(factor)
+
     def identifier(self):
         return digest(self.snapshot(), self.meta)
 

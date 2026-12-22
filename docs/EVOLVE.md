@@ -1,5 +1,7 @@
 # Evolve · Practice, check, keep or roll back
 
+[Adaptive rehearsal](REHEARSAL.md) keeps both sides of a verified contrast together. It is optional and requires paired lessons. You can separately constrain adapter size after each optimizer step with `--step-projection`.
+
 [Add unsupported examples, paired training, per-class thresholds and private prediction replay](REVIEW.md).
 
 A tiny language model needs to turn an incident into a short action. It must react to the current severity, even when the previous severity is different. The same model still has to copy ticket numbers, complete Python functions and answer older questions.

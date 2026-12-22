@@ -19,6 +19,22 @@ from ..portable.backend import resolve_hf
 
 
 def summary(report):
+    for rnd in report["rounds"]:
+        a = rnd.get("training", {}).get("rehearsal")
+        if a:
+            print(
+                f"Round {rnd['round']} · {report['settings']['rehearsal']} · {a['eligible_pairs']} complete verified pairs · {a['lesson_rows']} lesson rows · {a['archive_rows']} archive rows ({a['distinct_rows']} distinct, peak {a['peak_reuse']} uses per row)"
+            )
+        proj = rnd.get("training", {}).get("projection")
+        if proj:
+            print(
+                f"Round {rnd['round']} · contracted {proj['contractions']} steps · peak proposal {proj['peak']:.3%} · evaluated {rnd['relative']:.3%}"
+            )
+        if rnd.get("proposed_relative", 0) > report["settings"]["max_relative"]:
+            print(
+                f"Round {rnd['round']} · contracted update {rnd['proposed_relative']:.3%} → {rnd['relative']:.3%} before validation"
+            )
+
     for name in ("audit", "forced"):
         if name not in report:
             continue
@@ -54,6 +70,18 @@ def summary(report):
 
 def runner(args):
     data = read_json(args.lesson) if args.lesson else starter()
+    if args.rehearsal is not None:
+        data["settings"]["rehearsal"] = args.rehearsal
+    if args.project is not None:
+        data["settings"]["project"] = args.project
+    if args.project:
+        data["settings"]["step_projection"] = False
+    if args.step_projection is not None:
+        data["settings"]["step_projection"] = args.step_projection
+        if args.step_projection:
+            data["settings"]["project"] = False
+    if args.lr is not None:
+        data["settings"]["lr"] = args.lr
     counts = validate(data)
     print("Lesson", json.dumps(counts), flush=True)
     if not args.check and args.out.exists():
@@ -78,7 +106,9 @@ def runner(args):
             )
         print(status, flush=True)
 
+    ids = [row.get("pair") for row in data["discover"]]
     job = dict(
+        discovery_pairs=ids if all(ids) else None,
         unsupported=outside.get("train"),
         reject_calibration=outside.get("calibration"),
         questions=[r["prompt"] for r in data["discover"]],
@@ -107,6 +137,7 @@ def runner(args):
             unsupported=job["unsupported"],
             reject_calibration=job["reject_calibration"],
             unsupported_test=outside.get("test"),
+            discovery_pairs=job["discovery_pairs"],
         )
         if args.check:
             print("Input and token checks passed. No training or scoring performed.")
@@ -211,6 +242,29 @@ def parser():
     )
     data.add_argument("--min-class-recall", type=float, default=0.0)
     train.add_argument("--lesson", type=Path)
+    train.add_argument(
+        "--rehearsal",
+        choices=["legacy", "uniform", "paired", "adaptive"],
+        help="Choose how verified discoveries share a batch with paired lessons",
+    )
+    train.add_argument(
+        "--lr",
+        type=float,
+        help="Override lesson learning rate for a controlled comparison",
+    )
+    bounds = train.add_mutually_exclusive_group()
+    bounds.add_argument(
+        "--step-projection",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Constrain the effective LoRA update after every optimizer step",
+    )
+    bounds.add_argument(
+        "--project",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Contract oversized LoRA proposals before all validation checks",
+    )
     train.add_argument(
         "--predictions",
         action="store_true",

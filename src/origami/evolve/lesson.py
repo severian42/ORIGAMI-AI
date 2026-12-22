@@ -108,6 +108,11 @@ def validate(lesson):
     ):
         raise ValueError("Expected a complete Evolve lesson. Try origami evolve init")
     cfg = EvolveConfig(**lesson["settings"])
+    if cfg.rehearsal != "legacy" and (
+        not isinstance(lesson["lessons"], list)
+        or any(not isinstance(r, dict) or "pair" not in r for r in lesson["lessons"])
+    ):
+        raise ValueError("Rehearsal requires paired lessons")
     if cfg.batch % 2:
         raise ValueError("Use an even batch for teaching examples")
     seen = set()

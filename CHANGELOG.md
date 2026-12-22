@@ -1,3 +1,9 @@
+# 1.9.0 · Adaptive relational rehearsal
+
+- Opt in with `--rehearsal adaptive`. Use complete verified discovery pairs, limit exposure and return practice slots to trusted lessons as support falls or protected responses drift. Compare with uniform and fixed paired sampling. Existing configurations retain their original behavior.
+- Use `--project` independently to contract oversized LoRA proposals before validation. Alternatively, `--step-projection` constrains each optimizer step and records peak proposals and contractions. Use `--lr` for matched comparisons. The acceptance criteria are unchanged.
+- Inspect exposure and proposed versus evaluated update sizes in CLI and Workbench. See [rehearsal](docs/REHEARSAL.md) for limits and reproducible controls.
+
 # 1.8.0 · Evolve with selective review
 
 - [Train a review decision](docs/REVIEW.md) with nearby unsupported requests. Audit false activation, target recall and old skills separately.

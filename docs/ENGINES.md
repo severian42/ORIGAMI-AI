@@ -1,5 +1,7 @@
 # Release status by engine
 
+**Evolve · 1.9** — [Adaptive rehearsal](REHEARSAL.md) supports complete verified contrasts, round-local feedback from answer margins and anchors, and an independent LoRA size constraint. Inspect training exposure in Workbench. These experimental controls do not guarantee retention outside the audit.
+
 All portable operations work without the original calibration files. The table separates callable behavior from evidence of utility.
 
 | Engine | Public operation | Boundary |
