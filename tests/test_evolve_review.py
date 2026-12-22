@@ -150,7 +150,7 @@ def test_real_gradient_and_bound_report(tmp_path, monkeypatch):
 def test_selective_roundtrip_and_abstention(tmp_path):
     from test_evolve import make_model
     from origami.evolve.scope import fit_scope
-    import torch
+    torch = pytest.importorskip("torch")
 
     path, cfg = make_model(tmp_path)
     cfg = replace(cfg, scoped=True, selective=True)
