@@ -15,6 +15,7 @@
 - [Paired rehearsal](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/REHEARSAL.md) — requires paired teaching examples. Use `legacy` for independent labels. Choose at most one projection mode.
 - [Selective review](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/REVIEW.md) — set aside separate unsupported examples. Use `decide` to surface the reason for review.
 - [Portable inference](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/PORTABLE.md) — use `origami.from_pretrained` with `hf` or `mlx` for reversible edits. Its `generate` takes a single string. Evolve takes a list of prompts.
+- [Shelf Finder](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/examples/shelf_finder/README.md) — use `session.layers` to discover valid depths and `session.states(texts, layer=session.layers[0], pooled=True)` for a matrix of shape `(len(texts), session.width)`. The defaults use the middle measured block and final token.
 - [Engine status](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/ENGINES.md) — supported tasks, experimental features and alternative training paths.
 
 ## Integration rules

@@ -1,0 +1,25 @@
+id,title,shelf,use,example
+C01,Grommet press,A1,Reinforce holes in fabric with metal eyelets.,Put rings along a banner to hang it.
+C02,Sewing machine,A2,Sew seams and hems on clothing.,Stitch two pieces of cloth together.
+C03,Fabric shaver,A3,Remove lint and pills from knitwear.,Get the fuzzy balls off a sweater.
+C04,Steam iron,A4,Press garments to remove creases.,Smooth wrinkles out of a shirt.
+C05,Yarn winder,A5,Wind loose wool into tidy cakes.,Turn a skein into a ball for knitting.
+C06,Laminator,B1,Seal printed sheets inside clear plastic.,Protect a paper sign from water.
+C07,Comb binder,B2,Join stacks of pages into booklets.,Make a manual with a plastic spine.
+C08,Paper trimmer,B3,Cut straight edges on photos and card stock.,Trim a printed sheet to size.
+C09,Circle punch,B4,Cut identical round shapes from paper.,Make little disks for a garland.
+C10,Label printer,B5,Print adhesive text strips.,Make sticky name tags for storage boxes.
+C11,Flatbed scanner,C1,Digitize printed photos and drawings.,Save old paper pictures as files.
+C12,Slide viewer,C2,Inspect film transparencies under magnification.,Look at a mounted slide without a screen.
+C13,Photo light box,C3,Provide even lighting for product photography.,Take shadow free pictures of small objects.
+C14,Tripod,C4,Hold a camera steady.,Keep a phone still while recording video.
+C15,Audio recorder,C5,Capture speech and sound as digital files.,Tape an interview or a music rehearsal.
+C16,Projector,D1,Show movies or slides on a wall.,Display a laptop screen for a large audience.
+C17,Portable PA,D2,Amplify voices for live events.,Help a speaker be heard by a crowd.
+C18,Whiteboard,D3,Write and erase notes during meetings.,Draw diagrams with dry erase markers.
+C19,Folding easel,D4,Support a canvas or a poster for display.,Stand a painting upright at an exhibition.
+C20,Hand truck,D5,Transport heavy boxes using two wheels.,Roll stacked crates from a van.
+C21,Postal scale,E1,Weigh parcels for shipping.,Check how heavy a package is before mailing.
+C22,Measuring tape,E2,Measure distances and dimensions.,Find the width of a room or a doorway.
+C23,Stud finder,E3,Locate supports behind drywall.,Find hidden wood framing inside a wall.
+C24,Spirit level,E4,Check horizontal and vertical alignment.,See whether a shelf is tilted.

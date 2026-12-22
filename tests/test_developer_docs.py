@@ -83,3 +83,13 @@ def test_protected_panels_and_compiler(tmp_path, monkeypatch, capsys):
     assert capsys.readouterr().out.splitlines() == [
         "compiled coin", "compiled key", "abstain None"
     ]
+
+
+def test_shelf_finder_offline():
+    import subprocess
+
+    subprocess.run(
+        [sys.executable, "-m", "unittest", "-v", "test_shelf"],
+        cwd=ROOT / "examples" / "shelf_finder",
+        check=True,
+    )

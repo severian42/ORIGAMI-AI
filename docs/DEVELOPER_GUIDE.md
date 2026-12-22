@@ -280,6 +280,38 @@ After a pass, call `respond` with `"runs/review"` and a prompt such as `"Alert 9
 
 ## Work without training
 
+### Read a batch of hidden states
+
+A visitor asks for a way to film with both hands free. Your inventory calls that a tripod. You can compare representations of these texts without generating an answer.
+
+Use the model from [setup](#set-up), or substitute a dense local folder. `session.layers` gives the measured block numbers immediately. Pick from that tuple each time you change models.
+
+~~~python
+from origami import from_pretrained
+
+texts = [
+    "I need both hands free while filming myself.",
+    "A tripod holds a camera steady.",
+    "A yarn winder makes balls of yarn.",
+]
+with from_pretrained("smollm2-135m", backend="hf", device="cpu") as session:
+    print(session.layers, session.width)
+    depth = session.layers[0]
+    vectors = session.states(texts, layer=depth, pooled=True)
+    print(vectors.shape)
+    assert vectors.shape == (len(texts), session.width)
+~~~
+
+For SmolLM2-135M, expect `(7, 15, 22) 576` and `(3, 576)`. Row 0 is the request, row 1 the tripod and row 2 the yarn winder. Asking for layer 8 on this model raises `ValueError`. Other models expose different depths.
+
+- `session.states(texts)` selects the middle measured block and the final token of each text. This is useful for studying what the model sees immediately before a completion.
+- `pooled=True` normalizes each token vector and then averages the vectors for each text. The resulting mean may have length below one. Normalize it again for cosine similarity. Compare query and catalog vectors using the same model, depth and pooling.
+- The rows follow input order, including repeated strings. A batch here groups requests in one API call. The session still reads each distinct text. Keep the returned arrays if you want to reuse them.
+
+[Run Shelf Finder](../examples/shelf_finder/README.md) to see how to choose a layer on development requests, combine vector and text scores and route weak matches to staff. The example uses frozen representations and a small search policy. No model weights change.
+
+### Try a reversible edit
+
 **Frozen inference.** Try a reversible edit using the model you already cached. The Evolve install includes the needed PyTorch backend. For inference alone, install `origami-local[hf]`. On Apple Silicon, install `origami-local[apple]` in a separate environment and use `backend="mlx"` with a supported checkpoint.
 
 ~~~python

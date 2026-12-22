@@ -288,3 +288,26 @@ def test_aliases_share_token_evidence_and_live_probes_must_be_new():
     with pytest.warns(UserWarning, match="Repeated reference"):
         t = m.reconstruct("A", r, also=[(" A", r)])
     assert r.unique_examples == 1 and t.unique_support == (1, 1, 1)
+
+
+def test_batch_state_docs_discover_layers_and_pooling():
+    class DistinctStates(Receiver):
+        def run(self, ids, depths, edit, steps):
+            h, z, tokens = super().run(ids, depths, edit, steps)
+            for layer, states in h.items():
+                states[0] *= layer
+                states[1] *= -layer
+            return h, z, tokens
+
+    with Session(DistinctStates()) as session:
+        assert session.layers == (2, 4, 6)
+        assert session.work["prefills"] == 0
+        texts = ["B", "A", "B"]
+        last = session.states(texts)
+        assert last.shape == (len(texts), session.width)
+        assert session.work["prefills"] == 2
+        np.testing.assert_array_equal(last, 4 * np.eye(4)[[1, 0, 1]])
+        pooled = session.states(texts, layer=session.layers[0], pooled=True)
+        np.testing.assert_array_equal(pooled, -2 * np.eye(4)[[1, 0, 1]])
+        with pytest.raises(ValueError, match="measured block"):
+            session.states(texts, layer=3)

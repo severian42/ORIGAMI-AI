@@ -21,6 +21,10 @@ HF accepts dense Llama, Qwen2, Qwen3 and Mistral causal decoders with standard s
 
 `origami.from_pretrained(name, backend="auto", device="auto", download=False, revision=None, max_weight_gb=24)` returns a context manager. With both backends installed, SmolLM2 aliases default to HF. With only the Apple extra, compatible local SmolLM2 folders and aliases use MLX automatically. Explicit backend requests take precedence. HF prefers CUDA then MPS then CPU. Force `device="cpu"` for compatibility. Use a pinned revision for an explicitly downloaded HF ID. Loading hashes local files. Budget for this full read on each open. Choose a smaller checkpoint if it fails the weight check. The limit is an estimate and excludes transient memory. The session caps total length at the smaller of the configured context and 4096 tokens, with up to 256 generated tokens.
 
+## Read representations from a batch
+
+Inspect `session.layers` for the available depths and `session.width` for the row size. Calling `session.states(texts)` returns the final token at the middle measured depth for each input. See [the runnable batch example](DEVELOPER_GUIDE.md#read-a-batch-of-hidden-states), [pooling details](API.md#choosing-a-layer-and-pooling) and [Shelf Finder](../examples/shelf_finder/README.md) for a searchable inventory.
+
 ## Reconstruct before choosing
 
 ~~~python

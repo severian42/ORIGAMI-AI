@@ -1,10 +1,10 @@
-# Seven ways to use a relationship
+# Eight ways to use a relationship
 
 [Back to ORIGAMI](../README.md) · [Install](START.md) · [Supported checkpoints](PORTABLE.md)
 
-[Roleplaying](#5-switch-the-narrator) · [Coding assistant](#6-propose-an-api-migration) · [Interoperability](#7-can-one-model-read-anothers-representations) · [Full training notebook](BENCHMARKS.md)
+[Shelf Finder](#8-search-a-lending-library) · [Roleplaying](#5-switch-the-narrator) · [Coding assistant](#6-propose-an-api-migration) · [Interoperability](#7-can-one-model-read-anothers-representations) · [Full training notebook](BENCHMARKS.md)
 
-The seven recipes use invented data and real model runs. They make no calls to payment, deployment or monitoring systems. Substitute your own cases before drawing conclusions about your application.
+The eight recipes use invented data and real model runs. They make no calls to payment, deployment or monitoring systems. Substitute your own cases before drawing conclusions about your application.
 
 **Just looking?** Run `python -m pip install origami-local` and then `origami ui` from any folder. Choose **Refund test**. To share the replay, export it with `origami ui --export demo.html`. That file contains bundled examples only.
 
@@ -178,6 +178,16 @@ Install both extras together with `python -m pip install 'origami-local[hf,apple
 On SmolLM2-135M → SmolLM2-360M, the paired map recovered **32/32** held-out states on PyTorch, MLX and both mixed directions. The native classifier also scored 32/32. All shuffled fits were rejected. These are the same eight held-out services in every run. A string lookup would solve these explicit templates. The question here is whether the target classifier can use the transferred vectors.
 
 Each service appears in four states. The test changes service names while keeping the templates and labels fixed. A second run deliberately mismatches training pairs within each service. A rejected map returns no prediction. A passing map establishes transfer to a fixed classifier on this synthetic task. It does not make the two models’ layers interchangeable.
+
+## 8. Search a lending library
+
+A visitor describes a job in their own words. Can a small frozen model help the desk find a tool when the title never appears in the request? [Shelf Finder](../examples/shelf_finder/README.md) ships a CSV catalog, a model-free fallback and an evaluator. It uses the PyTorch CPU backend with SmolLM2-135M. Its setup is independent of the shell variables above.
+
+~~~sh
+python examples/shelf_finder/shelf.py --model smollm2-135m --download --brief "My cardigan is covered in tiny bobbles"
+~~~
+
+The combined method suggested a fabric shaver first. In the synthetic evaluation it found the right item for 11 of 24 indirect requests compared with three using text alone. Test unfamiliar requests and count false suggestions before relying on it.
 
 ## Ready for public data?
 

@@ -167,7 +167,7 @@ Supply 1–1,024 raw prompt strings as a list or tuple, even for one prompt. The
 | Session method | Result |
 |---|---|
 | `measure(first, second)` | Dictionary of `layers`, `last` and `pooled` cosine similarities |
-| `states(texts, layer=..., pooled=...)` | Copy of the representation matrix, one row per text |
+| [`states(texts, *, layer=None, pooled=False)`](#choosing-a-layer-and-pooling) | One row per text. Inspect `session.layers` before selecting a depth |
 | `learn(pairs, protect=...)` | A model-bound `Transform` from ordered before/after strings. Save with `direction.save(path)`, reload with `Transform.load(path)` |
 | `rank(source, candidates, relation=...)` | Ranking with `order`, `answer` and `reason`. A small gap can yield no answer |
 | `reconstruct(source, relation, also=...)` and `match(target, candidates)` | Build a target before seeing candidates, then rank them. Inconsistent paths may raise `ReconstructionError` |
@@ -177,6 +177,26 @@ Supply 1–1,024 raw prompt strings as a list or tuple, even for one prompt. The
 | `generate(prompt, ...)` | One text string. Optionally supply a relation, reconstructed target or plan. Edits are transient |
 
 [Runnable example](DEVELOPER_GUIDE.md#work-without-training) · [Exact session signatures](SYMBOLS.md#session-methods) · [Evaluation suites](ACCEPTANCE.md)
+
+### Choosing a layer and pooling
+
+`session.states(texts, *, layer=None, pooled=False) -> numpy.ndarray` returns a copy of shape `(len(texts), session.width)` in input order. For a standard portable decoder, use `session.layers` or `session.info["layers"]` to discover the three supported block numbers without running a prompt. `measure(a, b)["layers"]` reports the same depths after reading two texts.
+
+| Argument | Contract |
+|---|---|
+| `texts` | List or tuple of 1–256 nonempty strings. Each must fit the model's session limit. At most 16,384 total tokens across distinct strings per call. Duplicates retain their positions in the result. |
+| `layer` | A member of `session.layers`. The default `None` selects `session.layers[1]`. Numbers refer to outputs after that many blocks. Invalid depths raise `ValueError`. |
+| `pooled` | `False` returns the last token's state. `True` averages token states after individual L2 normalization, including any special tokens encoded by the backend. The mean is not necessarily unit length. |
+
+With a session open and a list of strings called `texts`, read the first available block.
+
+~~~python
+depth = session.layers[0]
+matrix = session.states(texts, layer=depth, pooled=True)
+assert matrix.shape == (len(texts), session.width)
+~~~
+
+Use `session.profile` to guard against mixing checkpoints or runtimes and store the layer and pooling choice separately. Each call reads the texts again. [Runnable batch example](DEVELOPER_GUIDE.md#read-a-batch-of-hidden-states) · [Shelf Finder](../examples/shelf_finder/README.md)
 
 ## Compiler
 

@@ -34,6 +34,7 @@ A model that always pages you gets 50% accuracy and **zero complete pairs**. You
 | See a successful run and a rejected one without downloading weights | [Offline demo](#try-it-without-a-model) |
 | Train, inspect and load a verified adapter | [First run](#train-your-first-adapter) · [Python](#use-it-in-python) |
 | Replace the lesson, verifier or protection checks | [Custom data](#bring-your-own-data) · [Developer guide](docs/DEVELOPER_GUIDE.md) |
+| Search a catalog by describing a job | [Shelf Finder](#find-a-tool-without-knowing-its-name) |
 | Inspect or steer a frozen model, or track a relationship without a model | [Inference and Compiler examples](docs/DEVELOPER_GUIDE.md#work-without-training) |
 
 ## Try it without a model
@@ -167,6 +168,22 @@ origami evolve run --model smollm2-135m --lesson reviews.json --out origami-runs
 </details>
 
 **Before using real data**, replace the bundled protection examples with behavior your users rely on. The [developer guide](docs/DEVELOPER_GUIDE.md) shows how to do that, add a custom verifier and [send unsupported requests to review](docs/DEVELOPER_GUIDE.md#serve-or-request-review).
+
+## Find a tool without knowing its name
+
+A visitor walks into a lending library. “I need both hands free while filming myself.” The inventory says **Tripod**. Can the model connect those two descriptions?
+
+**[Shelf Finder](examples/shelf_finder/README.md)** reads a CSV catalog and suggests up to three shelf locations. It uses ORIGAMI to read a frozen model's hidden states and combines them with text search. No adapter training required.
+
+From the [repository root](docs/START.md#scripts-and-notebooks), try this with the Evolve install above. Omit `--download` for a cached model.
+
+~~~sh
+python examples/shelf_finder/shelf.py --model smollm2-135m --download --brief "I need both hands free while filming myself"
+~~~
+
+The first result in our run was **C4 · Tripod**. On 48 supported synthetic requests the combined search found the right item in **32 shortlists**, compared with **23** using text alone. It also made suggestions for 6 of 24 requests the library couldn't fulfill, including a tripod for someone who needed a camera. Staff make the final call.
+
+[Try your own inventory](examples/shelf_finder/README.md#bring-your-own-inventory) · [Read the vectors in Python](docs/DEVELOPER_GUIDE.md#read-a-batch-of-hidden-states) · [Check the results and costs](examples/shelf_finder/README.md#what-worked)
 
 ## Why use Evolve?
 

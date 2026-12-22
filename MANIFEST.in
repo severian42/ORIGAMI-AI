@@ -4,6 +4,9 @@ recursive-include src/origami/auditing *.html
 include LICENSE NOTICE.md AGENTS.md CONTRIBUTING.md SECURITY.md CHANGELOG.md
 recursive-include docs *.md *.svg
 recursive-include examples *.py *.json *.jsonl *.ipynb
+include examples/shelf_finder/README.md examples/shelf_finder/PLAN.md
+include examples/shelf_finder/catalog.csv examples/shelf_finder/dev.csv examples/shelf_finder/holdout.csv
+prune examples/shelf_finder/runs
 recursive-include tests *.py
 recursive-include benchmarks *.py *.json
 recursive-include tools *.py

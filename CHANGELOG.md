@@ -6,6 +6,8 @@
 
 ## Documentation added after publication
 
+- Try [Shelf Finder](examples/shelf_finder/README.md) with a lending inventory and compare frozen-model search with TF-IDF. The [batch guide](docs/DEVELOPER_GUIDE.md#read-a-batch-of-hidden-states) shows how to discover measured layers and choose pooling.
+
 - Follow the [developer guide](docs/DEVELOPER_GUIDE.md) to build a custom Evolve workflow, inspect a frozen model or use the Compiler. The [API reference](docs/API.md) includes a generated [signature index](docs/SYMBOLS.md) and the [coding assistant guide](llms.txt) points to the same examples.
 
 # 1.8.0 · Evolve with selective review

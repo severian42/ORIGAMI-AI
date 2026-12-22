@@ -1,0 +1,73 @@
+expected,request,kind
+C01,Could we borrow something to fit grommets to canvas?,direct
+C02,There is a seam to fix on my skirt,direct
+C03,Looking to shave fuzz from a wool coat,direct
+C04,Iron a tablecloth before dinner,direct
+C05,Can I wind my knitting wool with a gadget?,direct
+C06,I want to laminate my flashcards,direct
+C07,Join a pile of pages with a comb binding,direct
+C08,Need a clean straight cut through this card,direct
+C09,Can I punch round holes in some invitations?,direct
+C10,I need labels for the file drawers,direct
+C11,Want to scan an old document,direct
+C12,Can I view one small slide at a time?,direct
+C13,Need soft light for photos of earrings,direct
+C14,Do you lend tripods?,direct
+C15,I need an audio recording of a conversation,direct
+C16,How can I project my presentation from my laptop?,direct
+C17,Looking for amplification for our announcements,direct
+C18,Do you have an erasable drawing board?,direct
+C19,Want to display a painting on a stand,direct
+C20,Looking for a wheeled cart for boxes,direct
+C21,Can I check the weight of this envelope?,direct
+C22,What could measure the length of my desk?,direct
+C23,Detect a timber stud through plaster,direct
+C24,How do I tell whether the table is horizontal?,direct
+C01,The cord keeps tearing through the flag at the corners,indirect
+C02,The lining has come apart in my jacket,indirect
+C03,My cardigan is covered in tiny bobbles,indirect
+C04,My blouse got all crumpled in my suitcase,indirect
+C05,How can I turn these hanks into center pull balls?,indirect
+C06,Juice keeps ruining my recipe cards. I want to wipe them down.,indirect
+C07,We have twenty loose worksheets and want a single flip book,indirect
+C08,How can I take a thin strip off each wedding invitation?,indirect
+C09,I want to make perfectly circular confetti,indirect
+C10,How can I mark each jar with the spice inside?,indirect
+C11,Grandma wants to email her childhood portraits from the album,indirect
+C12,How can I look through this box of Kodachromes one by one?,indirect
+C13,I sell pottery and want glare free images for my website,indirect
+C14,I need both hands free while filming myself,indirect
+C15,I want to save the sound of birds on my walk,indirect
+C16,We want a backyard cinema night,indirect
+C17,People in the back row can't hear the presenter,indirect
+C18,Our team wants to sketch plans and rub them out,indirect
+C19,Is there a way to prop up my framed artwork?,indirect
+C20,I can't carry these cartons one by one to the elevator,indirect
+C21,How many grams is this padded mailer?,indirect
+C22,Will this wardrobe fit through the opening? I need numbers.,indirect
+C23,Where does the wooden framing run beneath this plasterboard?,indirect
+C24,My picture looks crooked. How can I make sure?,indirect
+-,Can I borrow a lawn mower?,outside
+-,What time do you close on Saturday?,outside
+-,Where can I take a dance class?,outside
+-,I want a bike rack,outside
+-,I need a backpack for camping,outside
+-,Does anyone know a good pizza place?,outside
+-,I need to polish silverware,outside
+-,Can you fix my bicycle chain?,outside
+-,What is your annual membership fee?,outside
+-,Could I borrow a chess set?,outside
+-,I am looking for a raincoat,outside
+-,I need a printer for a full page report,near
+-,I want to shred old paper records,near
+-,How can I waterproof my shoes?,near
+-,Can I borrow a camera to make a movie?,near
+-,Do you lend meeting rooms?,near
+-,I need a knitting pattern,near
+-,Looking for a ladder to reach the top shelf,near
+-,How can I strip paint from a wall?,near
+-,I need a saw to cut wood,near
+-,Can I borrow a laptop?,near
+-,I need tape to seal a package,near
+-,I want to rent a moving van,near
+-,I need a drying rack for clothes,near
