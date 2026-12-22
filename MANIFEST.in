@@ -1,4 +1,4 @@
-include README.md PYPI.md
+include README.md PYPI.md llms.txt
 recursive-include src/origami/evolve *.json
 recursive-include src/origami/auditing *.html
 include LICENSE NOTICE.md AGENTS.md CONTRIBUTING.md SECURITY.md CHANGELOG.md

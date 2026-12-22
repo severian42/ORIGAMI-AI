@@ -1,5 +1,7 @@
 # Get started with ORIGAMI
 
+[Developer guide](DEVELOPER_GUIDE.md) · [API reference](API.md) · [Python signatures](SYMBOLS.md)
+
 **[Train your first skill](LESSONS.md)** · Install `python -m pip install -U "origami-local[evolve]"` for local adapter training, Hugging Face datasets and offline reports. No checkout needed. For a recording only, start below.
 
 [PyPI package](https://pypi.org/project/origami-local/) · [Live model](#use-a-pretrained-model) · [Local weights](#already-have-weights) · [Examples](#scripts-and-notebooks) · [Troubleshooting](#troubleshooting)

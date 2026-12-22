@@ -1,0 +1,329 @@
+# The ORIGAMI developer guide
+
+**For ORIGAMI 1.9.0** · [API contracts](API.md) · [Exact Python signatures](SYMBOLS.md) · [Quickstart](../README.md#train-your-first-adapter) · [Coding assistant context](../llms.txt)
+
+Start with a decision your application needs to make. What should change the answer? What should leave it alone? Who checks the result?
+
+For a build bot, the **current** test result determines the queue. The previous result can be a distraction. For a different question, “Did the build recover?”, both results matter. Write down the question before teaching the relationship.
+
+| Your goal | Start with | What persists |
+|---|---|---|
+| Teach short, checkable responses with a frozen base | [Evolve](#train-from-python) | One audit report and, on a pass, a removable adapter with its routing state |
+| Inspect a hidden-state change or try a reversible edit | [Portable inference](#work-without-training) | A transform only if you save it |
+| Resolve a supported relation between named items | [Compiler](#compile-a-relationship) | A reusable profile, no language model required for the example |
+| Change all weights or train a two-choice model | [Generative training](GENERATION.md) · [Two-choice training](LEARNING.md) | A separate training workflow with different checkpoints and gates |
+
+**Follow one path.** For a working adapter, go through [setup](#set-up), [lesson design](#design-the-lesson), [training](#train-from-python), [audit](#read-the-audit) and [serving](#serve-or-request-review). For a frozen model, jump to [inference](#work-without-training).
+
+## Set up
+
+Use a clean Python 3.11 or 3.12 environment. [Activation commands for macOS, Linux and Windows](START.md#install-and-open-the-workbench). These examples run from an empty directory with the PyPI package.
+
+~~~sh
+python -m pip install "origami-local[evolve]==1.9.0"
+origami --version
+origami evolve run --model smollm2-135m --download --check
+~~~
+
+The last command caches the dense SmolLM2-135M checkpoint and checks the starter lesson without training. For offline use, replace `smollm2-135m` everywhere with your local folder containing the tokenizer, config and safetensors. Omit `--download`. Python Evolve uses local files or a cached ID. A pinned Hub revision is easiest to reuse through its exact local snapshot directory.
+
+Evolve uses dense PyTorch causal decoders with Llama, Mistral, Qwen2 or Qwen3 layouts. Choose `auto`, `cpu`, `mps` or `cuda`. The 4 GB default guard estimates weight storage alone. Allow extra memory for activations, reference distributions and optimizer state. GGUF, MLX checkpoints, adapter-only folders and remote chat endpoints cannot train here. For Apple MLX inference, use [the portable path](#work-without-training).
+
+## Design the lesson
+
+**For your first integration, use the bundled lesson unchanged.** Save it to inspect the exact JSON structure.
+
+~~~sh
+origami evolve init lesson.json
+origami evolve run --model smollm2-135m --lesson lesson.json --check
+~~~
+
+The question below is a raw completion prompt. Evolve does not add a chat template. Put the assistant prefix in the prompt when the model expects one. Include the leading space in the training answer if the tokenizer needs it. Allow enough tokens for the stop as well.
+
+~~~json
+[
+  {"prompt":"Build 41\nPrevious: PASS\nCurrent: PASS\nQueue:", "answer":" ready", "pair":"41"},
+  {"prompt":"Build 41\nPrevious: PASS\nCurrent: FAIL\nQueue:", "answer":" investigate", "pair":"41"}
+]
+~~~
+
+The two rows form one contrast. Give them one ID and keep them together. Use distinct IDs for different events. If real examples have no meaningful opposite, use the independent-row path. Inventing pairs changes the learning problem.
+
+| Part of the lesson | Who can use it? | Example for a build bot |
+|---|---|---|
+| `discover` | The model sees prompts. The verifier may see answers. | Logs to practice on |
+| `lessons` | Supervised updates and the verifier | A small set of reviewed examples |
+| `calibration` | The answer filter | Separate examples of valid completions |
+| `anchors` | Protection loss and routing | Existing ticket-copying pairs |
+| `validation` | Keep or roll back each round | Queue labels plus named old tasks |
+| `test` | One final audit of the chosen branch | Fresh builds and fresh examples of those same old tasks |
+| Optional `unsupported` | Learn, calibrate and audit a refusal boundary separately | Cancelled builds, malformed events or unrelated requests |
+
+The [README builds a complete paired lesson](../README.md#bring-your-own-data) from 128 rows. To import your own file, use `from_source`. For an iterable, a DataFrame converted to records or a Hugging Face Dataset, use `prepare`. You can also assemble the roles yourself to preserve official splits.
+
+### Import your own rows
+
+Suppose `tickets.csv` has columns `message` and `team`. Each row is a complete support request and one human-reviewed destination. Use at least 48 distinct prompts. For plain CSV or JSONL, no network access is needed.
+
+~~~python
+from origami.evolve import from_source, save_lesson, validate
+
+tickets = from_source(
+    "tickets.csv", prompt="message", answer="team",
+    template="Request: {text}\nTeam:", limit=128, seed=42,
+)
+print(validate(tickets))
+save_lesson(tickets, "tickets.json")
+~~~
+
+The importer takes the first `limit` rows and shuffles groups. It sets `min_pairs=0` for these independent labels. Keep the default `legacy` sampling for this case. With a real two-row `case_id` column, pass `pair="case_id"`, then set `tickets["settings"]["rehearsal"] = "adaptive"` before saving. Never split one pair at the limit.
+
+For a serious trial, separate customers, issue threads and near-duplicates **before** assigning roles. The importer checks duplicate prompts and keeps pairs intact. It cannot identify every paraphrase. Reserve a second source or later time window to test transfer. Never build a retry prefix from audit answers.
+
+### Protect your own behavior
+
+The default anchors cover synthetic tasks. Replace them with skills you can already measure on your model. The following standalone example adds a copying check to the starter. In a real project, replace the generator with verified examples from the application.
+
+~~~python
+from origami.evolve import starter, save_lesson, validate
+
+def ticket_pairs(start, count):
+    return [
+        {"prompt": f"Copy.\nTicket: 7\nID: 7\nTicket: {n}\nID:",
+         "answer": f" {n}", "pair": f"copy-{i}"}
+        for i in range(start, start + count)
+        for n in (2 * i, 2 * i + 1)
+    ]
+
+protection = starter()
+protection["anchors"].extend(ticket_pairs(100, 6))
+protection["validation"]["copy_id"] = ticket_pairs(200, 8)
+protection["test"]["copy_id"] = ticket_pairs(300, 16)
+print(validate(protection))
+save_lesson(protection, "protection.json")
+~~~
+
+Pass `protect=protection` to `prepare` or `from_source`, or use `--protect protection.json` with `origami evolve prepare`. It takes the anchors and non-target panels. Edit or remove the bundled examples that are irrelevant to your product. Keep at least one protected group. Each must have a correct base answer on validation and audit. A model that already fails everything has no demonstrated skill to preserve.
+
+### Pick a training recipe
+
+| Experiment | Change in `lesson["settings"]` | Question it answers |
+|---|---|---|
+| Supervised baseline | `candidates=0` | Are the teaching examples alone enough? |
+| Independent examples | `rehearsal="legacy"` | Do verified attempts help with single answers? |
+| Paired control | `rehearsal="uniform"` | Does limiting duplication suffice? |
+| Keep opposites together | `rehearsal="paired"` | Do complete pairs help? |
+| Prioritize weaker pairs | `rehearsal="adaptive"` | Is the model failing one side or drifting on anchors? |
+| Constrain update size | `project=True` **or** `step_projection=True` | Should the bound apply before validation or after every step? |
+
+Keep settings and workload comparable when attributing a gain. Search, projection and evaluation cost time. Record generated candidates and elapsed time alongside gradient updates. `policy` sets the old-skill loss independently. `counterfactual` is an optional extra loss. The [API table](API.md#configuration) distinguishes Python defaults from lesson presets.
+
+## Train from Python
+
+Save the following as `train_skill.py`. It runs as written with the cached model. You can also [download the example](../examples/generative/custom_evolve.py) with command-line arguments. This uses the same split and verification conventions as the CLI. The CLI additionally builds the standalone Workbench page.
+
+~~~python
+from pathlib import Path
+
+from origami import Evolve, EvolveConfig
+from origami.evolve import starter, validate
+
+
+def exact_verifier(lesson):
+    # Discovery and teaching answers only. Never consult validation or test labels.
+    keys = {
+        row["prompt"]: row["answer"].strip()
+        for role in ("discover", "lessons")
+        for row in lesson[role]
+    }
+    return lambda prompt, text: keys.get(prompt) == text
+
+
+def train_skill(model, lesson, out, *, verify=None, device="auto", progress=None):
+    validate(lesson)
+    cfg = EvolveConfig(**lesson["settings"])
+    dest = Path(out)
+    if dest.exists():
+        raise FileExistsError(f"Choose a new output directory: {dest}")
+    questions = [row["prompt"] for row in lesson["discover"]]
+    ids = [row.get("pair") for row in lesson["discover"]]
+    outside = lesson.get("unsupported", {})
+    inputs = dict(
+        questions=questions,
+        discovery_pairs=ids if all(ids) else None,
+        anchors=lesson["anchors"],
+        lessons=lesson["lessons"],
+        calibration=lesson["calibration"],
+        validation=lesson["validation"],
+        scaffold=lesson.get("scaffold", ""),
+        unsupported=outside.get("train"),
+        reject_calibration=outside.get("calibration"),
+    )
+    with Evolve(model, config=cfg, device=device) as session:
+        session.preflight(**inputs, tests=lesson["test"], unsupported_test=outside.get("test"))
+        dest.mkdir(mode=0o700, parents=True)
+        checker = exact_verifier(lesson) if verify is None else verify
+        session.fit(**inputs, verify=checker, progress=progress)
+        report = session.audit(lesson["test"], unsupported=outside.get("test"))
+        session.save_report(dest / "report.json")
+        if report["accepted"]:
+            session.export(dest / "skill.safetensors")
+        return report
+
+if __name__ == "__main__":
+    data = starter()
+    data["settings"].update(rehearsal="adaptive", step_projection=True)
+    report = train_skill("smollm2-135m", data, "runs/alerts")
+    print(report["accepted"], report["reasons"], report["audit"]["target"])
+~~~
+
+~~~sh
+python train_skill.py
+~~~
+
+Use a fresh directory each time. Pass `json.loads(Path("tickets.json").read_text(encoding="utf-8"))` as the lesson to run your own workflow. If you prefer the CLI, use the same prepared file with `origami evolve run --lesson tickets.json --model smollm2-135m --out runs/tickets`.
+
+### Bring a verifier
+
+The default lookup uses just discovery and teaching labels. A custom checker can instead call a trusted parser or a local reference implementation. Here a build policy derives the correct label from one field. Run it from the same folder as `train_skill.py` and the README's `builds.json`. This is an alternative integration of the same example.
+
+~~~python
+import json
+from pathlib import Path
+from train_skill import train_skill
+
+def check_build(prompt, completion):
+    current = [s for s in prompt.splitlines() if s.startswith("Current: ")]
+    expected = {"Current: PASS": "ready", "Current: FAIL": "investigate"}
+    return len(current) == 1 and expected.get(current[0]) == completion
+
+def observe(event):
+    if event["stage"] == "validation":
+        print(event["round"], event["promoted"], event["reasons"])
+
+builds = json.loads(Path("builds.json").read_text(encoding="utf-8"))
+report = train_skill("smollm2-135m", builds, "runs/builds",
+                     verify=check_build, progress=observe)
+print(report["accepted"], report["reasons"])
+~~~
+
+Return a Python `bool`. The verifier checks **teaching answers too**. It may see repeated attempts. Keep it deterministic and side-effect free. Never execute generated code in the trainer. A verifier accepting multiple equivalent answers affects practice only. Built-in validation and audit still compare stripped text to the specified answer. Use canonical output formats or an additional independent evaluator for richer tasks.
+
+## Read the audit
+
+This works with only the base install. Set `run` to a completed CLI or Python run. A structurally valid report can describe a **rejection**.
+
+~~~python
+import json
+from pathlib import Path
+from origami.evolve import validate_report
+
+run = Path("runs/alerts")
+result = json.loads((run / "report.json").read_text(encoding="utf-8"))
+config = validate_report(result)
+print("Export", result["accepted"], result["reasons"])
+for name, scores in result["audit"].items():
+    print(name, scores["initial"], "->", scores["correct"], "lost", scores["lost"])
+    if "forced" in result:
+        print("Always on would lose", result["forced"][name]["lost"])
+for step in result["rounds"]:
+    exposure = step.get("training", {}).get("rehearsal", {})
+    print(step["round"], step["promoted"], exposure.get("archive_rows"))
+~~~
+
+- `correct` counts all right answers. `both` requires both members of a pair. `lost` counts previously right answers now wrong, even if other answers improved.
+- `archive_rows=0` means no discovered examples entered that round's training batches. A gain may come entirely from teaching examples.
+- If `forced` loses old answers while `audit` preserves them, routing is protecting the application. Merging the adapter into all requests would discard that protection.
+- Keep the old deployment if the audit fails. Diagnose on validation, freeze the next recipe, then use fresh audit examples. Changing the threshold after seeing test outcomes invalidates that test.
+
+For individual errors, add `--predictions` to a CLI run. In Python, use `records=True` on the **original** audit call and then `session.save_predictions(path)` before closing. Keep the JSONL private. Open the CLI run's `index.html` locally and import its matching file. [Review and replay](REVIEW.md)
+
+## Serve or request review
+
+A passing run produces two bound files. Keep the model snapshot, adapter and report together. The loader checks consistency. Only accept artifacts from sources you trust. Run this after the Python example. A missing or rejected skill leaves the existing application path in charge.
+
+~~~python
+import json
+from pathlib import Path
+from origami.evolve import load_verified, validate_report
+
+def respond(model, run, prompts):
+    path = Path(run) / "report.json"
+    fold = path.with_name("skill.safetensors")
+    if not path.is_file():
+        return ["review"] * len(prompts)
+    report = json.loads(path.read_text(encoding="utf-8"))
+    cfg = validate_report(report)
+    if not report["accepted"] or not fold.is_file():
+        return ["review"] * len(prompts)
+    with load_verified(model, fold, path) as skill:
+        if cfg.selective:
+            return [r["answer"] if r["action"] == "answer" else "review"
+                    for r in skill.decide(prompts)]
+        active = skill.route(prompts)
+        answers = skill.generate(prompts)
+        return [a if on and a else "review" for on, a in zip(active, answers, strict=True)]
+
+print(respond("smollm2-135m", "runs/alerts", ["Alert 92 on mail.\nSeverity: HIGH\nAction:"]))
+~~~
+
+This example chooses human review on bypass. Ordinary scoped `generate` can instead return the original answer. `None` can also mean generation exhausted its stop budget. In a service, load once per worker at startup, serialize use of the session, reject mismatches, and keep a known-good fallback. Validate output against the application's schema before acting on it. A learned route can misclassify an unfamiliar prompt.
+
+**Want the model to decline similar-looking requests?** The review preset adds separate unsupported examples. It uses `candidates=0`, so this example is supervised. Open the generated JSON to see the three negative panels.
+
+~~~sh
+origami evolve init --review --counterfactual 0.5 review.json
+origami evolve run --model smollm2-135m --lesson review.json --out runs/review
+~~~
+
+After a pass, call `respond` with `"runs/review"` and a prompt such as `"Alert 981 on mail.\nPrevious severity: HIGH\nSeverity: UNKNOWN\nAction:"`. For the decision reason, use `skill.decide(prompts)` inside the session. Keep deterministic constraints outside the model.
+
+## Work without training
+
+**Frozen inference.** Try a reversible edit using the model you already cached. The Evolve install includes the needed PyTorch backend. For inference alone, install `origami-local[hf]`. On Apple Silicon, install `origami-local[apple]` in a separate environment and use `backend="mlx"` with a supported checkpoint.
+
+~~~python
+from origami import from_pretrained
+
+with from_pretrained("smollm2-135m", backend="hf") as session:
+    direction = session.learn([
+        ("The lamp is red.", "The lamp is blue."),
+        ("The bench is red.", "The bench is blue."),
+    ])
+    prompt = "The color of the red bicycle is"
+    probe = session.audit(prompt, direction, strength=0.25)
+    print(probe["baseline"], probe["intervention"], probe["restored"])
+    print(session.generate(prompt, max_new_tokens=4))
+    print(session.generate(prompt, relation=direction, strength=0.25, max_new_tokens=4))
+~~~
+
+The first two fields are top next tokens. In our SmolLM2-135M check both were “red” and restoration passed. An edit can leave the winning token unchanged. `restored` compares unedited logits before and after the probe. Neither a changed token nor a successful restoration proves the edit helped. Before applying it broadly, check [separate targets and protected prompts](CALIBRATION.md) and [receiver sensitivity](SENSITIVITY.md).
+
+### Compile a relationship
+
+The base install can follow some changes of ownership without loading model weights. Here the people and choices stay fixed while the event changes.
+
+~~~python
+from origami import Compiler
+
+reader = Compiler.load()
+for event in ["traded belongings", "stayed put", "glorpified belongings"]:
+    text = f"June has the key. Miles has the coin. Miles and June {event}. What does June hold now?"
+    decision = reader.answer(text, ["key", "coin"])
+    print(decision["route"], decision["answer"])
+~~~
+
+Expect `compiled coin`, `compiled key` and `abstain None`. The bundled profile supports constrained wording. Preserve abstentions. See [the Compiler API](API.md#compiler) to fit a separate profile.
+
+## When something goes wrong
+
+| Symptom | Check next |
+|---|---|
+| Import fails or the CLI reports an older version | Run `python -m pip show origami-local` and `origami --version` in the same environment. |
+| Duplicate prompt, pair error or token overflow | Inspect all roles and the scaffold. Keep two different answers per pair, include the stop budget and rerun `--check`. |
+| No correct baseline for a protected task | Measure that task on the original model, including its answer format. Use a meaningful test of a skill it actually has. |
+| No validation gain or protected regression | Inspect per-round scores, compare supervised-only practice on validation and check the protection set. Keep failed audits. |
+| Review or empty output | Inspect `decide` on selective models and verify the stop rule and output length. |
+| Fold mismatch or blocked export | Use the exact base and untouched files from one passing run. Never edit an audit to make it load. |
+
+[API contracts](API.md) · [Signature index](SYMBOLS.md) · [More task examples](USE_CASES.md) · [Engine status and limits](ENGINES.md)

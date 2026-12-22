@@ -4,6 +4,10 @@
 - Use `--project` independently to contract oversized LoRA proposals before validation. Alternatively, `--step-projection` constrains each optimizer step and records peak proposals and contractions. Use `--lr` for matched comparisons. The acceptance criteria are unchanged.
 - Inspect exposure and proposed versus evaluated update sizes in CLI and Workbench. See [rehearsal](docs/REHEARSAL.md) for limits and reproducible controls.
 
+## Documentation added after publication
+
+- Follow the [developer guide](docs/DEVELOPER_GUIDE.md) to build a custom Evolve workflow, inspect a frozen model or use the Compiler. The [API reference](docs/API.md) includes a generated [signature index](docs/SYMBOLS.md) and the [coding assistant guide](llms.txt) points to the same examples.
+
 # 1.8.0 · Evolve with selective review
 
 - [Train a review decision](docs/REVIEW.md) with nearby unsupported requests. Audit false activation, target recall and old skills separately.

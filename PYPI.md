@@ -1,5 +1,7 @@
 # ORIGAMI Evolve
 
+[Developer guide](https://github.com/severian42/ORIGAMI-AI/blob/main/docs/DEVELOPER_GUIDE.md) · [API reference](https://github.com/severian42/ORIGAMI-AI/blob/main/docs/API.md) · [Python integration](https://github.com/severian42/ORIGAMI-AI/blob/main/examples/generative/custom_evolve.py)
+
 **Teach your local language model a skill. See what it forgot.**
 
 ORIGAMI is a relational intelligence library for pretrained language models. Evolve is its local training loop. Give it a task, a way to check answers and examples of skills to preserve. It practices, learns a removable LoRA adapter and compares it with the original model before allowing export.

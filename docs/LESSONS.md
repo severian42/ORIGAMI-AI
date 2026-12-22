@@ -42,9 +42,9 @@ This is a starter split of one source. No stratification, semantic deduplication
 | `validation` | A `target` list and named old-skill lists used to keep or reverse each round. |
 | `test` | Disjoint final examples for the same skills. A failing check blocks export. |
 | `scaffold` | Optional worked text prefix on retries. Never put test prompts here. |
-| `settings` | [EvolveConfig](../src/origami/evolve/engine.py) fields. The starter uses the invariant option. Imported datasets default to replay. |
+| `settings` | [EvolveConfig](API.md#configuration) fields. The starter uses the invariant option. Imported datasets default to replay. |
 
-The CLI checks exact stripped text. Include leading spaces where the tokenizer expects them. The default prepared lesson uses 16 generated tokens and a newline stop. For longer answers edit `settings.tokens` and use `settings.stop` of `eos` for multiple lines. Responses must fit including the stop. For free-form text, use the [Python verifier interface](EVOLVE.md#bring-a-real-task) and a scoring procedure that fits the task.
+The CLI checks exact stripped text. Include leading spaces where the tokenizer expects them. The default prepared lesson uses 16 generated tokens and a newline stop. For longer answers edit `settings.tokens` and use `settings.stop` of `eos` for multiple lines. Responses must fit including the stop. For free-form text, use the [Python verifier interface](DEVELOPER_GUIDE.md#bring-a-verifier) and a scoring procedure that fits the task.
 
 **Choose what must survive.** Start with `origami evolve init protection.json`. Replace its anchors and the non-target lists in validation and test. Then supply `--protect protection.json` during preparation. Otherwise you are checking only the synthetic capabilities supplied with the package. Each protected group needs at least one correct original answer. Include both nearby tasks that share vocabulary and unrelated tasks. Count lost answers and force the adapter on to test how much work routing is doing.
 
@@ -88,7 +88,7 @@ A routed decision is an estimate of task membership. It may apply the wrong skil
 
 ## Check the official validation split
 
-The 21-row check from the training split is a gate. For a separate check, train the sentiment recipe above. From a [matching checkout](https://github.com/severian42/ORIGAMI-AI/tree/v1.8.0), run the following once.
+The 21-row check from the training split is a gate. For a separate check, train the sentiment recipe above. From a [matching checkout](https://github.com/severian42/ORIGAMI-AI/tree/v1.9.0), run the following once.
 
 ~~~sh
 python examples/generative/evaluate_sst2.py --model smollm2-135m --lesson reviews.json --run origami-runs/reviews --download-validation

@@ -1,5 +1,7 @@
 # Evolve · Practice, check, keep or roll back
 
+[Developer guide](DEVELOPER_GUIDE.md) · [API reference](API.md) · [Python signatures](SYMBOLS.md)
+
 [Adaptive rehearsal](REHEARSAL.md) keeps both sides of a verified contrast together. It is optional and requires paired lessons. You can separately constrain adapter size after each optimizer step with `--step-projection`.
 
 [Add unsupported examples, paired training, per-class thresholds and private prediction replay](REVIEW.md).
@@ -91,7 +93,7 @@ The first attempt is greedy. An optional second attempt includes worked examples
 
 The geometric filter pools assistant states excluding the stop, normalizes each vector and fits a centered subspace on two thirds of the reference rows. It estimates residual mean and spread on the rest. The cutoff of 4.5 standard deviations is a heuristic. Re-reading these fixed examples after a promotion avoids comparing a changed model with stale coordinates. A recorded rescue means the original filter would have rejected this same completion. It does not establish a causal gain in test accuracy.
 
-The final four blocks receive rank-8 updates $2BA$ on query, value, attention output, gate and down projections. The base stays frozen. When both types exist, practice favors cases recovered on retries. The paired lesson option reserves half of a batch of eight for labeled examples when the archive is nonempty, otherwise all eight. Each step also rehearses an old pair. Both policies use target cross-entropy, 0.1 times old answer cross-entropy and 0.4 times teacher-to-student KL. The invariant policy adds a receiver-specific penalty.
+The final four blocks receive rank-8 updates $2BA$ on query, value, attention output, gate and down projections. The base stays frozen. In the default legacy sampler, practice favors cases recovered on retries. With this sampler the paired lesson option reserves half of a batch of eight for labeled examples when the archive is nonempty, otherwise all eight. Each step also rehearses an old pair. Both policies use target cross-entropy, 0.1 times old answer cross-entropy and 0.4 times teacher-to-student KL. The invariant policy adds a receiver-specific penalty.
 
 At the first position where two old answers differ, let $a,b$ be the changes in the same logit difference $z_u-z_v$ on the two prompts relative to the frozen base. The extra loss is
 

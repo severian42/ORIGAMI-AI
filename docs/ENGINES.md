@@ -1,5 +1,7 @@
 # Release status by engine
 
+[Developer guide](DEVELOPER_GUIDE.md) · [API reference](API.md) · [Python signatures](SYMBOLS.md)
+
 **Evolve · 1.9** — [Adaptive rehearsal](REHEARSAL.md) supports complete verified contrasts, round-local feedback from answer margins and anchors, and an independent LoRA size constraint. Inspect training exposure in Workbench. These experimental controls do not guarantee retention outside the audit.
 
 All portable operations work without the original calibration files. The table separates callable behavior from evidence of utility.
@@ -30,7 +32,7 @@ All portable operations work without the original calibration files. The table s
 
 The portable examples are engineering checks on invented prompts. On one local run all five listed checkpoints ranked the requested color change first. The endpoint solver returned the matching candidate on two and rejected three. Three models qualified under the margin-only criterion. None qualified under the default token criterion. The route example likewise selected preservation on all five. Explicitly rewording the route question produced the requested first token twice each for SmolLM2 and LFM3. Single-token scoring misses multi-token continuations. These tiny cases provide no estimate of broader performance.
 
-The [older comparison API](API.md) also offers two independent slots, complementary questions and abstention with specific local calibration files. In prior controlled work a direct scalar comparison was competitive or better. A change at one slot could affect unrelated responses. Explicitly excluding unused inputs mitigates that specific path. Ordinary generation, direct text comparisons and unedited controls remain essential.
+The [older comparison API](RC1.md) also offers two independent slots, complementary questions and abstention with specific local calibration files. In prior controlled work a direct scalar comparison was competitive or better. A change at one slot could affect unrelated responses. Explicitly excluding unused inputs mitigates that specific path. Ordinary generation, direct text comparisons and unedited controls remain essential.
 
 ## Guided decisions in 1.2.1
 

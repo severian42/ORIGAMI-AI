@@ -6,6 +6,10 @@ The public repository starts at v1.0.0. Earlier internal 2.x experiments are his
 
 Use short-lived branches and reviewed pull requests into main. Require the package and full regression workflows before merging. Use synthetic fixtures in CI. For live changes record the backend, actual work, clean replay, failure cases and whether attribution was established. Put user-facing changes in CHANGELOG.md. Avoid breaking the exported Python API or evidence schema within v1. Increment the major version or provide a compatibility reader for incompatible changes.
 
+## Check the developer docs
+
+With the current checkout installed in a clean Python 3.12 environment, run `python tools/api_index.py --check`. After an intentional API change regenerate with `python tools/api_index.py`. Keep the [guide](DEVELOPER_GUIDE.md), [API contracts](API.md), [assistant context](../llms.txt) and [integration example](../examples/generative/custom_evolve.py) aligned. Run `python -m pytest -q tests/test_developer_docs.py` and exercise the model examples from a directory outside the checkout.
+
 ## Publishing updates
 
 1. The public distribution is [origami-local](https://pypi.org/project/origami-local/), imported as `origami`. Keep the [install guide](START.md), README, project links and `PYPI.md` aligned. PyPI displays the metadata bundled in a release. A GitHub documentation change alone leaves the current PyPI listing unchanged.

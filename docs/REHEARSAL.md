@@ -6,7 +6,7 @@ In Evolve 1.9, a verified discovery can earn its place by arriving with its oppo
 
 ## Start with a controlled run
 
-From a checkout, install with `python -m pip install ".[evolve]"`. Use a dense local decoder, or add `--download` and substitute `smollm2-135m`. These flags work with the bundled incident task.
+Install with `python -m pip install "origami-local[evolve]"`. Use a dense local decoder, or add `--download` and substitute `smollm2-135m`. These flags work with the bundled incident task.
 
 ~~~sh
 origami evolve run --model ./model --rehearsal adaptive --project --out practice --predictions
@@ -15,7 +15,7 @@ origami evolve run --model ./model --rehearsal uniform --project --out control -
 
 Read each `index.html` locally. In **From attempts to a new skill**, choose a round. Compare lesson rows, practice rows, eligible pairs and peak uses of one practice prompt. Look for a branch that improves both sides together. Under **Force adapter on**, inspect how many old answers were saved by bypassing the adapter. Exit 2 means the audit blocked export. A report can exist without a deployable skill. The optional predictions file contains private text.
 
-For the Python API, see the [runnable example](../examples/generative/rehearsal.py). You can also read a report with just the base package.
+For the Python API, see the [runnable example](../examples/generative/rehearsal.py). From a checkout you can read a report with just the base package.
 
 ~~~sh
 python examples/generative/rehearsal.py --report practice/report.json

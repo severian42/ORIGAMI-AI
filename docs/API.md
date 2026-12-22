@@ -1,40 +1,203 @@
-# RC1 calibrated comparison API
+# ORIGAMI Python API
 
-**Learn and verify a removable adapter** with [Evolve, EvolveConfig and load_verified](EVOLVE.md). For full-weight training, see [the invariant repair policy](INVARIANTS.md).
+**v1.9.0** · [Complete integration](DEVELOPER_GUIDE.md#train-from-python) · [All public exports and call signatures](SYMBOLS.md) · [CLI](#cli) · [RC1 compatibility](RC1.md)
 
-Compatibility guide for existing installations only. The comparison engines require the original local calibration files. Set ORIGAMI_PROFILE_DIR to that directory. The files are excluded from this distribution. Use the [portable API](PORTABLE.md) for new sessions. The standalone joint fitter and synthetic demo remain available to everyone.
+Install `origami-local`. Import `origami`. The base package provides NumPy tools, local lesson utilities, report validation, the bundled Compiler reader and the offline Workbench. Add `[evolve]` for Evolve training and serving, `[hf]` or `[apple]` for [portable inference](#frozen-inference), or `[compiler]` for [Compiler fitting](#compiler).
 
-## Capture and store
+~~~python
+from origami import Evolve, EvolveConfig
+from origami.evolve import (
+    starter, review_lesson, prepare, from_source, validate, save_lesson,
+    numeric_answer, validate_report, load_verified,
+)
+~~~
 
-Use a local model directory or a supported alias. The dense checkpoint is resolved under the local Hugging Face cache, and the 8-bit one in LM Studio. A profile matches the SHA-256 of the concatenated hex digests of config.json, tokenizer.json, then sorted model shards. Run `origami intrinsic profiles` to inspect availability. Variants with the same family name may be incompatible. The MLX guard checks active allocations against 24 GB at synchronization points. This is not an OS memory reservation.
+| Need | Reference |
+|---|---|
+| Bring examples or a dataset | [Lesson functions](#lessons) · [JSON layout](#lesson-schema) |
+| Control learning and risk | [All configuration fields](#configuration) · [Training calls](#training-session) |
+| Check the deployment decision | [Report fields](#audit-report) · [Loader and inference](#deployment) |
+| Inspect or intervene without training | [Session methods](#frozen-inference) · [Runtime methods](SYMBOLS.md#runtime-methods) |
+| Find an unfamiliar name or older interface | [Export index with source links](SYMBOLS.md) · [Engine status](ENGINES.md) |
 
-`engine.measure(first, second)` returns a Measurement. Its first 15 features are matched cosines for five depths, each with mean direction, last lexical token and trailing newline. The next 12 compare neighboring depths symmetrically. The last eight measure overlap and relative set size of words, word bigrams, character triples and numbers. Plain spans have a 158-token limit. The frozen model reads through two thirds of its layers. Repeated calls incur encoder work.
+## Lessons
 
-For normalized training rating y, response coordinate j equals clip(16y − j, 0, 1) for j from 0 to 15. Fit ridge models on the 16 coordinates, pool adjacent violations and bound the estimated curve. Its mean times nine is the recovered score. Before constraints the average is algebraically scalar ridge at matched settings. The curve is not a calibrated confidence interval.
+[Source](../src/origami/evolve/lesson.py) · [Examples](DEVELOPER_GUIDE.md#design-the-lesson)
 
-`from origami.intrinsic import Profile` gives a CPU reader of stored features. Use `Profile("smol").recover(measurement.features)` with readings from that exact checkpoint. The caller must track provenance of raw features. Records carry a profile digest and cannot be mixed across profiles.
+| Call in `origami.evolve` | Returns and contract |
+|---|---|
+| `starter()` | Fresh alert lesson dictionary. Includes a retry prefix, teaching pairs and protected panels. |
+| `review_lesson(weight=0.0)` | Fresh selective alert lesson. `weight` sets the counterfactual loss. Starts with `candidates=0`. |
+| `prepare(records, *, prompt="prompt", answer="answer", pair=None, labels=None, template="{text}", limit=128, seed=42, protect=None)` | Lesson from an iterable of dictionaries. Selects up to `limit` rows, shuffles whole groups and assigns roles. Requires 48–1,024 selected rows. |
+| `from_source(source, *, download=False, split="train", subset=None, revision=None, **options)` | Passes rows to `prepare`. Local JSON array, JSONL, CSV, Parquet or saved Dataset directory. Use `hf://owner/name` with `download=True` for a Hub split. Hub and saved Dataset paths require `datasets`. |
+| `validate(lesson)` | Dictionary of role counts. Checks schema, settings, group structure and normalized prompt reuse. Raises on failure. Tokenizer checks happen in `preflight`. |
+| `save_lesson(lesson, path)` | Validates, creates a new UTF-8 JSON file and returns `None`. Existing paths are refused. Size limit 32 MB. |
+| `numeric_answer(text)` | `decimal.Decimal` or `None`. Accepts an entire number or an explicit final marker such as `#### 42`. Rejects ambiguous or malformed endings. |
 
-`RelationMemory().put("name", relation)` returns a new snapshot. Hold the previous value for rollback. Use `replace=True` to change an existing key. `without(name)` returns a snapshot with the record removed. Save using `memory.save(path)` and load with `RelationMemory.load(path)`. Save uses atomic installation, no overwrite by default, on a filesystem supporting hard links. A checksum detects accidental damage. Keep untrusted files out. Up to 4,096 records. Names use ASCII letters and digits followed optionally by letters, digits, dot, dash or underscore.
+`prompt`, `answer` and optional `pair` are distinct **source column names**. `template` must contain exactly one literal `{text}`. `labels` maps zero-based integer IDs or digit strings to text in order. `pair` names a column containing integer or string IDs. Each selected ID must occur twice. `protect` supplies `anchors` and non-target validation and test groups from another lesson. Without it, protection is synthetic. Keep official evaluation data separate.
 
-## Decide with feedback
+## Lesson schema
 
-`Question("a", "b")` means a greater than b. `Question("a", 3)` means a above 3 on the 0–9 scale. Integer cutoffs 1–8 are accepted. Use `Budget(attempts=3, min_gap=0.5, min_margin=1.0, check_text=True)` or a smaller budget. This limit covers decision emissions only. Measurement and diagnostics are separate.
+A row contains `prompt: str`, `answer: str` and optional `pair: str`. Text must be nonblank and at most 32,768 characters each. Pair IDs have 1–100 characters. Each named pair has two different stripped answers. The tokenizer must distinguish paired answers. Use the same rendering of prompts for training and inference. The answer may need leading whitespace.
 
-1. Resolve just the requested records. Missing inputs or scores within the gap yield need_evidence. Ties always require evidence.
-2. If enabled, read rounded text digits first. For a single address, B is a constant placeholder. No hidden edit occurs. Preserve an acceptable response.
-3. Otherwise reconstruct using the mixed writer for comparisons or local writer for a threshold. If needed and allowed, retry once with the alternate writer. No more than three paired attempts, including the text check. Disabling text leaves two possible attempts.
-4. A usable answer requires two opposite valid tokens, aligned signed margins and agreement with the direction of the stored scores. The latter is a deterministic guard. It never fills in a missing model answer. Exhaustion returns abstain. Each attempt, including failures, costs two reads.
+| JSON key | Type and limits for `validate` |
+|---|---|
+| `discover` | 1–1,024 rows. At training time pass prompt strings as `questions` and pair IDs separately. |
+| `lessons` | 1–256 verified rows. Use complete pairs for positive `min_pairs`, counterfactual training or non-legacy rehearsal. Lesson files require an even batch. |
+| `calibration` | 12–256 separate response rows used to fit trace filters. |
+| `anchors` | 12–256 old-skill rows in complete pairs. |
+| `validation` and `test` | Two dictionaries with the same keys, `target` plus 1–15 named protected groups. Each group has 1–1,024 rows. Use paired targets for a positive `min_pairs`. |
+| `settings` | Keyword arguments for `EvolveConfig`. Omitted arguments take constructor defaults. |
+| `scaffold` | Optional string prefix for retries, up to 32,768 characters. Include separators yourself. Keep all evaluation prompts out. |
+| `unsupported` | Required exactly when selective. Dictionary of disjoint raw prompt lists `train` and `calibration` (1–256 each) and `test` (1–1,024). Reserve the name `unsupported` for this use. |
 
-`decision.trace` contains words, signed margins, route and rejection reason. `work` counts padded encoder and reader positions, suffix positions within the reader and emissions. Do not add suffix to reader. `seconds` is local elapsed time. A verified comparison concerns stored estimates only. A wrong estimate can pass.
+## Configuration
 
-## Intervene and audit
+`EvolveConfig(**settings)` is a frozen dataclass. The following are **constructor defaults**, independent of the CLI's bundled lesson. The [generated signature](SYMBOLS.md#origamievolve) and [validation code](../src/origami/evolve/engine.py) define the exact options.
 
-`engine.vectors(a, b)` interpolates each site's neighboring numeric anchors independently. For a single record the second displacement is zero. Internally the write preserves the old residual length and changes direction by normalizing the sum of its unit direction and the displacement. Only the selected positions at layer 12/36 or 8/24 are changed. The reader's later layers produce unrestricted first tokens. `engine.verify(a, b)` costs 28 emissions and reports byte-level score equality for repeat and restore, margins and possible interference. Call `engine.inspect()` for the separate binary interface test.
+| Field | Default | Effect and allowed values |
+|---|---|---|
+| `rounds` | 3 | 1–12 discovery and update rounds |
+| `steps` | 16 | 1–256 optimizer steps per trained round |
+| `candidates` | 3 | 0–8 attempts per discovery prompt per round. Zero requires teaching data and disables search |
+| `tokens` | 32 | 2–512 generated tokens, including the stop |
+| `stop` | `"line"` | `"line"` for one line, `"eos"` for multiline completions |
+| `depth` | 4 | 1–16 final decoder blocks, within the model's depth |
+| `rank` | 8 | 1–64 LoRA rank |
+| `batch` | 8 | 1–32 target rows per step. Use even values with lessons, at least 4 for new rehearsal modes |
+| `seed` | 42 | Integer from 0 through 2³²−1. Hardware can still affect results |
+| `lr` | 0.0005 | AdamW learning rate, 1e-7 through 0.01 |
+| `rehearsal` | `"legacy"` | Retry-weighted draws. Alternatives `"uniform"`, `"paired"` and `"adaptive"` require paired teaching data |
+| `frontier` | 0.8 | Fraction favoring retry discoveries in legacy sampling, 0–1 |
+| `policy` | `"invariant"` | `"replay"` rehearses old answers and matches teacher distributions. Invariant adds a paired drift penalty |
+| `counterfactual` | 0.0 | 0–2 paired training weight. Positive values require teaching and evaluation pairs |
+| `refresh` | `True` | Refresh trace references during training |
+| `max_ppl` | 65.0 | Discovery perplexity limit, 1–100,000 |
+| `max_z` | 4.5 | Discovery residual cutoff, 0–20 |
+| `max_drift` | 0.2 | Maximum relative rise in reference perplexity at validation, 0–1 |
+| `max_relative` | 0.04 | Relative adapter norm limit, 1e-8 through 0.25 |
+| `project` | `False` | Contract oversized updates before round validation |
+| `step_projection` | `False` | Contract after each optimizer step. Mutually exclusive with `project` |
+| `scoped` | `False` | Learn a per-prompt switch. If disabled the retained adapter is always active |
+| `support` | 0.5 | Tighten the switch cutoff toward the lower positive score range, 0–1 |
+| `selective` | `False` | Learn an additional review boundary. Requires `scoped=True` and unsupported panels |
+| `max_false_activation` | 0.0 | Allowed fraction of unsupported prompts activating the adapter, from 0 inclusive to 1 exclusive. Positive only with selective mode |
+| `min_accuracy` | 0.8 | Target audit accuracy floor, 0–1 |
+| `min_pairs` | 0.7 | Fraction of target pairs with both correct, 0–1. Use zero for unpaired tasks |
+| `min_class_recall` | 0.0 | Lowest acceptable recall among observed target answer classes, 0–1 |
 
-For exploratory questions use `page = engine.capture(pair_a, pair_b)` followed by `engine.ask(page, "Is A greater than B?", mode="mixed")`. Pairs contain two strings each. Modes are local, mixed, text or off. The raw page uses normalized values in [0,1]. This path does not apply the structured policy. Each new question costs a new reader pass. Neither path retains a KV cache.
+**Preset differences.** `starter()` enables scope and uses 24 steps, 6 tokens and learning rate 0.001. `prepare` enables scope, uses replay, 24 steps, 16 tokens and 0.001, and disables the pair floor for unpaired data. `review_lesson()` uses scope, selective review, replay, 32 steps and supervised practice. Inspect `lesson["settings"]` or `report["settings"]` before comparing runs. [Rehearsal mechanics](REHEARSAL.md)
 
-## Recover from joint outcomes
+## Training session
 
-The binary task uses two Desk objects, each containing a request and two examples. See [example](../examples/v20/compare.py). Ask if the matching examples have the same index. The optional Evidence store addresses desks explicitly and keeps their source strings in memory.
+`Evolve(model, *, config=EvolveConfig(), device="auto", max_weight_gb=4)` opens a dense local PyTorch causal decoder from a folder or cached ID. Use a context manager for one job. `device` supports `auto`, `cpu`, `cuda` and `mps`. `max_weight_gb` is greater than 0 and at most 64. Total runtime memory may exceed that value. Prompts plus generation budget must fit the smaller of model context and 1,024 tokens.
 
-The public `fit_direction(train, labels, development, development_labels)` accepts arrays of shape (cases, 2 desks, 2 candidates, 15 cosines) and joint labels +1 for matching positions or −1 otherwise. Build each case from `engine.binary.measure(left, right)["cosines"]`. Keep training and development independent. Supply the returned direction via `engine.binary.compare(left, right, direction=d, mode="compact")`. Only relative sign is identifiable. Use `method="ridge"` or `method="single"` for controls. The CPU demo exercises this recovery with a planted synthetic relationship.
+**Lifecycle** · open → optional preflight → fit once → audit once → save report → export on acceptance → close. Load the adapter for inference in a separate session. [Exact signatures](SYMBOLS.md#evolve-methods) · [Runnable example](../examples/generative/custom_evolve.py)
+
+~~~text
+preflight(questions, validation, *, anchors, lessons, calibration, tests,
+          scaffold="", unsupported=None, reject_calibration=None,
+          unsupported_test=None, discovery_pairs=None) -> None
+
+fit(questions, validation, *, anchors, verify, scaffold="", calibration=None,
+    lessons=None, unsupported=None, reject_calibration=None, progress=None,
+    discovery_pairs=None) -> dict
+
+audit(tests, *, predictions=False, unsupported=None, records=False)
+    -> dict or (report, base_predictions, deployed_predictions)
+~~~
+
+- `questions` is a list or tuple of 1–1,024 distinct raw prompts. `discovery_pairs` is an aligned list or tuple of nonempty string IDs, each exactly twice, or `None`. Supply IDs explicitly for known contrasts. Pair-aware search without IDs uses a restricted inference heuristic.
+- `preflight` checks encoding, token budgets and overlap without scoring. Supply complete rows for lessons and calibration here. `fit` alone also supports omitted lessons for search-only training and uses anchors if calibration is omitted. The complete lesson format has stricter requirements.
+- `verify(prompt, completion) -> bool` receives the raw prompt and stripped text. It must accept every teaching answer. A candidate needs a passing verifier **and** the trace checks to enter practice. Built-in evaluation compares stripped answers exactly.
+- `progress(event)` receives `stage`, `round`, `elapsed` and cumulative `work`. Validation also includes `correct`, `n`, `promoted` and `reasons`. Callback errors propagate. On training failure discard the session.
+- For selective jobs pass negative training prompts to `unsupported` and calibration prompts to `reject_calibration` in preflight and fit. Pass the negative test list as `unsupported_test` in preflight, then as `unsupported` in audit.
+- `fit` returns an intermediate report. `audit` seals the job and scores disjoint examples once. `predictions=True` changes its return type to a triple with predictions by group. `records=True` separately retains private rows for `save_predictions`. Start a fresh job after an audit error.
+
+| Method | Result |
+|---|---|
+| `report()` | Deep copy of the current fitted or audited report |
+| `save_report(path)` | New JSON file, returns `Path`. Save **after audit** for deployment |
+| `save_predictions(path)` | Private JSONL, returns `Path`. Requires `audit(..., records=True)` |
+| `export(path)` | New safetensors file, returns `Path`. Requires an accepted, unchanged audited adapter |
+| `close()` | Releases session resources. Automatic on context exit |
+
+Use existing parent directories and new filenames on a filesystem supporting hard links. The Python example saves a report and any accepted adapter. The CLI also exports `index.html`.
+
+## Audit report
+
+`validate_report(data) -> EvolveConfig` takes a **parsed final report**, checks structural and numerical consistency and raises `ValueError` on inconsistent evidence. A valid report may have `accepted=False`. Always check the decision separately. [Validator](../src/origami/evolve/evidence.py) · [Read a real report](DEVELOPER_GUIDE.md#read-the-audit)
+
+| Key | Meaning |
+|---|---|
+| `schema`, `settings`, `parameters` | `origami.evolve.v1`, effective configuration and trainable parameter count |
+| `rounds[i].search` | Attempts, archive size and discoveries that needed retries. Archive size alone cannot tell you which rows were used |
+| `rounds[i].training.rehearsal` | When present, `eligible_pairs`, `lesson_rows`, `archive_rows`, `distinct_rows`, `peak_reuse` and `returned_pairs` describe actual sampling |
+| `rounds[i].training.projection` | With per-step projection, `peak` is the largest proposed relative norm and `contractions` counts rescalings. Round projection uses `rounds[i].proposed_relative`. `relative` is the evaluated size |
+| `rounds[i].candidate`, `retained`, `promoted`, `reasons` | Validation scores before and after the decision, whether the round was kept and why it rolled back |
+| `audit[group]` | Final deployed behavior compared with the base. Counts include `n`, `initial`, `correct`, `lost`, `gained`, `changed`, `pairs`, `both`, `initial_pairs` and `lost_pairs` |
+| `forced[group]`, `routed[group]` | With scope enabled, scores with the adapter always on and the number of requests routed to the adapter |
+| `classes`, `unsupported` | Per-target-label counts in first-occurrence order. Selective jobs also count unsupported activations, answers and forced answers |
+| `work`, `setup_seconds`, `fit_seconds`, `audit_seconds` | Updates, attempts, position counts and elapsed stage times. Positions are workload indicators |
+| `accepted`, `reasons`, `identifier` | Final export decision, any blocking reasons and the audited fold identifier |
+| `predictions_sha256` | Optional digest of the exact private JSONL bytes. The file includes prompts, expected answers and predictions |
+
+**Two separate decisions.** Validation requires a strict target gain over the retained branch, no drop in complete target pairs, no previously correct protected answer lost and acceptable update size and reference drift. A failed round restores the previous branch. Export requires at least one promoted round, strict target gain over the base on the final panel, the configured target and paired floors, a nonzero original baseline for each old skill and no losses on those skills. Class and unsupported activation limits apply when enabled. A passing run can still lose individual **target** answers or fail on other distributions.
+
+## Deployment
+
+~~~text
+load_verified(model, fold, report, *, device="auto", max_weight_gb=4) -> Evolve
+~~~
+
+Pass the original model folder or cached ID, a **file path** to `skill.safetensors` and a **file path** to `report.json`, in that order. Enter the returned session with `with`. The loader checks acceptance, report consistency, base compatibility and adapter integrity. Treat both files as trusted inputs. Checksums cannot establish authorship. The fold is specific to Evolve. Direct `mount` is a lower-level operation that bypasses the full report workflow.
+
+| Method | Return and behavior |
+|---|---|
+| `route(prompts)` | List of booleans. True activates the adapter. With scope disabled every entry is true. This says nothing about correctness |
+| `generate(prompts, *, original=False, fallback=False)` | List of strings or `None`, in order. Greedy generation. `original=True` bypasses the adapter. In ordinary scoped mode, bypass uses the base. In selective mode, bypass defaults to `None`. `fallback=True` permits base answers on bypass. An unfinished answer can also be `None` |
+| `decide(prompts)` | Selective mode only, after a passing audit or verified load. One dictionary per request with `action` (`answer` or `review`), `answer` (text or `None`), `routed` (bool) and `reason` (`answered`, `outside` or `no completion`) |
+
+Supply 1–1,024 raw prompt strings as a list or tuple, even for one prompt. The checkpoint and prompt format must match training. Keep unsupported traffic out of automatic dispatch. Inspect [the review example](REVIEW.md) for a real failure on unseen labels.
+
+## Frozen inference
+
+`origami.from_pretrained(model, *, backend="auto", device="auto", download=False, revision=None, max_weight_gb=24, autonomous=False)` normally returns a context-managed portable `Session`. This is a different interface from Evolve. Use `backend="hf"` for dense PyTorch or `"mlx"` with [supported Apple models](PORTABLE.md). For a context runtime, see `origami.autonomous` and [Runtime](AUTONOMOUS.md).
+
+| Session method | Result |
+|---|---|
+| `measure(first, second)` | Dictionary of `layers`, `last` and `pooled` cosine similarities |
+| `states(texts, layer=..., pooled=...)` | Copy of the representation matrix, one row per text |
+| `learn(pairs, protect=...)` | A model-bound `Transform` from ordered before/after strings. Save with `direction.save(path)`, reload with `Transform.load(path)` |
+| `rank(source, candidates, relation=...)` | Ranking with `order`, `answer` and `reason`. A small gap can yield no answer |
+| `reconstruct(source, relation, also=...)` and `match(target, candidates)` | Build a target before seeing candidates, then rank them. Inconsistent paths may raise `ReconstructionError` |
+| `audit(prompt, relation, strength=..., layer=...)` | Four next-token reads. Inspect `baseline`, `intervention`, `restored`, `repeatable` and `js_bits` |
+| `calibrate(pairs, checks, confirm=..., protected=...)` | A calibration decision from distinct probing, confirmation and protection prompts. [Calibration formats](CALIBRATION.md) |
+| `sensitivity(source, donor, target=..., ...)` | Receiver-specific probe and optional transfer checks. [Sensitivity examples](SENSITIVITY.md) |
+| `generate(prompt, ...)` | One text string. Optionally supply a relation, reconstructed target or plan. Edits are transient |
+
+[Runnable example](DEVELOPER_GUIDE.md#work-without-training) · [Exact session signatures](SYMBOLS.md#session-methods) · [Evaluation suites](ACCEPTANCE.md)
+
+## Compiler
+
+Import `Compiler` from `origami`. The bundled synthetic profile works on a constrained set of named-record tasks. [Try a complete example](DEVELOPER_GUIDE.md#compile-a-relationship) · [Method signatures](SYMBOLS.md#compiler-methods)
+
+- `Compiler.load(path=None)` returns a reader. Omit the path for the bundled profile. `reader.save(path)` creates a new JSON file.
+- `reader.compile(text, choices)` returns diagnostics including `status`, `candidate`, `focus`, `trace` and `scores`. Inspect failures before acting on a candidate.
+- `reader.answer(text, choices, mode="safe")` returns `answer`, `route`, `diagnostics` and `seconds`. Without a model, safe mode returns a supported answer or abstains. Keep `answer=None` as an explicit unresolved result.
+- `Compiler.fit(rows, ...)` needs PyTorch. Each row has `text`, `choices` and `answer` as a matching string or zero-based index. Optional `group` links aligned variations with identical ordered choices. Split by group and evaluate unseen wording separately.
+
+## CLI
+
+Run `origami evolve COMMAND --help` for flags. [All examples](DEVELOPER_GUIDE.md) · [Implementation](../src/origami/evolve/cli.py)
+
+| Command | Inputs and outputs |
+|---|---|
+| `demo` | Recorded pass and rejection. No training |
+| `init FILE` | Write an editable starter. Add `--review` for selective mode |
+| `prepare SOURCE --prompt COL --answer COL --out FILE` | Build a lesson. Optional `--pair`, `--protect`, `--labels`, `--template` or `--unsupported` |
+| `run --model MODEL --lesson FILE --check` | Load and check inputs without scoring. Omitting `--lesson` selects the bundled starter |
+| `run --model MODEL --lesson FILE --out NEW_DIR` | Train, audit, write report and HTML, and export on pass. `--predictions` adds private rows |
+| `compare DIR --model MODEL --text TEXT` | One JSON answer comparison using a verified fold. Omit `--text` to read standard input. Literal `\n` in `--text` becomes a newline |
+
+For `run`, exit 0 can mean a successful check or a passed run. Exit 1 indicates a runtime/input failure. Exit 2 can mean a completed rejection **or** a CLI syntax error. Check the report and stderr for that exact run. A missing adapter, malformed evidence or any loader error should leave the previous deployment in place.

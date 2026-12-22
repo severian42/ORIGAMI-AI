@@ -4,24 +4,22 @@
 </picture>
 
 <p align="center">
-  <a href="https://pypi.org/project/origami-local/"><strong>PyPI</strong></a> ·
-  <a href="#train-your-first-adapter">Quickstart</a> ·
-  <a href="#bring-your-own-data">Hugging Face datasets</a> ·
+  <a href="#train-your-first-adapter"><strong>Quickstart</strong></a> ·
+  <a href="#bring-your-own-data">Custom task</a> ·
+  <a href="docs/DEVELOPER_GUIDE.md"><strong>Developer guide</strong></a> ·
+  <a href="docs/API.md">API reference</a> ·
+  <a href="llms.txt">LLMs</a> ·
   <a href="examples/generative/Evolve.ipynb">Notebook</a> ·
-  <a href="docs/WORKBENCH.md">Workbench</a> ·
-  <a href="docs/FIELD_GUIDE.md">Inference &amp; steering</a> ·
-  <a href="docs/EVOLVE.md#what-happened">Results</a>
+  <a href="https://pypi.org/project/origami-local/">PyPI</a>
 </p>
 
 # ORIGAMI
 
-**A local training and relational intelligence library for pretrained language models.** Give your model a task, a way to check its answers and a few things it already does well. **Evolve** lets it practice, trains a removable LoRA adapter on verified answers, then checks whether the new skill cost you an old one.
+**Teach a local language model a new skill. Find out exactly which old answers it breaks.**
 
-**New in 1.9 · Don’t let one lucky retry run the lesson.** If a model only fixes “left” after a hint, it can practice “left” so often it forgets “right.” Evolve can now rehearse both sides together and show you exactly how often each source was used. Try `origami evolve run --model ./model --rehearsal adaptive --project --out practice`. [See the controls and limits](docs/REHEARSAL.md).
+ORIGAMI is a relational intelligence library for pretrained language models. Its training loop, **Evolve**, lets a model practice with a checker you trust, train a removable LoRA adapter and decide whether that adapter earned a place in your app. Your base checkpoint stays intact.
 
-**Give your model a review queue.** Show it requests that look familiar but belong elsewhere. Set an error budget, teach contrasting examples and inspect each changed answer locally. [Run the paired example and check the failure cases](docs/REVIEW.md). After installing the Evolve extra, try `origami evolve init --review alerts.json` and `origami evolve run --lesson alerts.json --model ./model --out trial --predictions`.
-
-Imagine a tiny model reading the on-call inbox.
+Suppose your on-call bot reads this alert. Change just one word.
 
 ~~~diff
   Alert 92 on mail.
@@ -29,11 +27,18 @@ Imagine a tiny model reading the on-call inbox.
 + Severity: LOW    →   log only
 ~~~
 
-One field changed. Did the answer change with it? Ask for the ticket number instead. Did your new adapter just teach the model to say `page now` to everything?
+A model that always pages you gets 50% accuracy and **zero complete pairs**. Your phone will know the difference. Evolve checks both answers together, then asks whether the bot can still do other things, like copy the ticket number.
 
-That's a real failure mode. One of our early runs scored **50% accuracy and solved zero complete pairs**. Evolve blocked the export.
+| What do you want to do? | Start here |
+|---|---|
+| See a successful run and a rejected one without downloading weights | [Offline demo](#try-it-without-a-model) |
+| Train, inspect and load a verified adapter | [First run](#train-your-first-adapter) · [Python](#use-it-in-python) |
+| Replace the lesson, verifier or protection checks | [Custom data](#bring-your-own-data) · [Developer guide](docs/DEVELOPER_GUIDE.md) |
+| Inspect or steer a frozen model, or track a relationship without a model | [Inference and Compiler examples](docs/DEVELOPER_GUIDE.md#work-without-training) |
 
 ## Try it without a model
+
+Use a [fresh Python 3.11 or 3.12 environment](docs/START.md#install-and-open-the-workbench). Install `origami-local`, import `origami`.
 
 ~~~sh
 python -m pip install -U origami-local
@@ -41,50 +46,127 @@ origami evolve demo
 origami ui
 ~~~
 
-Open **Training → Evolve**. Choose **Force adapter on**. Watch three previously correct answers break. Switch to **Inventory orders** to see an adapter lose to eight examples in the prompt. These are recorded runs. No weights, API keys or training required.
+Open **Training → Evolve**. In the recorded alert run, turn on **Force adapter on** to see three old answers break. Switch to **Inventory orders** to see why Evolve refused to export. Press Ctrl+C to stop the local server.
 
 ## Train your first adapter
 
-Use a fresh [Python 3.11 or 3.12 environment](docs/START.md). The wheel includes a complete synthetic lesson. No repo clone or notebook required.
+**1. Install and check your model.** The package includes the alert lesson. No clone, account or API key needed for this example.
 
 ~~~sh
 python -m pip install -U "origami-local[evolve]"
-origami evolve run --model smollm2-135m --download --out origami-runs/alerts
+origami evolve run --model smollm2-135m --download --check
 ~~~
 
-This downloads [SmolLM2-135M](https://huggingface.co/HuggingFaceTB/SmolLM2-135M) and runs locally. It never contacts a pager. Already have a dense Hugging Face checkpoint? Replace `smollm2-135m --download` with its folder path. Add `--check` to check the model, tokenizer and lesson before training.
+This downloads [SmolLM2-135M](https://huggingface.co/HuggingFaceTB/SmolLM2-135M) once and checks the lesson and tokenizer without training. Already have a compatible model? Use its directory in place of `smollm2-135m` throughout and omit `--download`.
 
-**Open `origami-runs/alerts/index.html`** in your browser. You get a local Workbench with your own results, even if the audit rejected the adapter. On a pass, try a new input in the same environment.
+**2. Let it practice.** Pick a new output folder. This run uses the v1.9 options for paired practice and a size check after each optimizer step.
+
+~~~sh
+origami evolve run --model smollm2-135m --rehearsal adaptive --step-projection --out origami-runs/alerts
+~~~
+
+The model tries answers, checks them against the lesson and practices verified opposites together. If a retry only fixed “HIGH,” Evolve can fill that practice slot with a trusted pair while it waits for “LOW.” Rounds that fail validation roll back. [How adaptive rehearsal works](docs/REHEARSAL.md)
+
+**3. Open `origami-runs/alerts/index.html`.** Check complete pairs, lost answers and how often each practice prompt was reused. Turn on **Force adapter on** to see how much protection comes from bypassing the adapter.
+
+| End of run | What to do |
+|---|---|
+| **Export passed** | Keep `report.json` and `skill.safetensors` together. Try the same base model below. |
+| **Export blocked** | Read `reasons` in `report.json`. Keep using the base. A blocked run has no adapter. |
+| **No report** | Check the terminal error, run `--check` and choose a fresh output path. |
 
 ~~~sh
 origami evolve compare origami-runs/alerts --model smollm2-135m --text "Alert 92 on mail.\nSeverity: HIGH\nAction:"
 ~~~
 
-On one Mac, the before and after looked like this.
+`original` is the frozen answer. `deployed` is the answer your app would get. `routed` says whether the adapter was selected. A missing completion appears as `null`.
 
-~~~json
-{"routed": true, "original": "1", "deployed": "page now"}
+## Use it in Python
+
+After a pass, load the verified pair of files once and send a batch of raw prompts. Use a cached model ID or the same local folder as training.
+
+~~~python
+from pathlib import Path
+from origami.evolve import load_verified
+
+run = Path("origami-runs/alerts")
+prompts = [f"Alert 92 on mail.\nSeverity: {level}\nAction:" for level in ("HIGH", "LOW")]
+with load_verified("smollm2-135m", run / "skill.safetensors", run / "report.json") as model:
+    print(model.route(prompts))                     # True selects the adapter
+    print(model.generate(prompts, original=True))   # bypass it
+    print(model.generate(prompts))                  # None means review this result
 ~~~
 
-The original weights stay frozen. The adapter and prompt switch live in `skill.safetensors`. A blocked audit exits with code 2 and leaves a report without an adapter. Use a new folder for each run.
+Want the entire training loop in your application? [Copy the Python integration](docs/DEVELOPER_GUIDE.md#train-from-python) or [open the standalone script](examples/generative/custom_evolve.py). The [API reference](docs/API.md) covers settings, callbacks, return values and failure cases.
 
 ## Bring your own data
 
-For short answers that can be checked exactly, start with a CSV, JSONL, JSON array, Parquet file or a saved Hugging Face Dataset. This example expects columns called `question` and `response`. Use at least 48 distinct prompts.
+**Try a second skill with no dataset download.** A CI bot should send a failed build for investigation even if the last build passed. Save this as `make_builds.py`. The source contains 64 builds with two possible outcomes each.
 
-~~~sh
-origami evolve prepare support.jsonl --prompt question --answer response --out lesson.json
-origami evolve run --model ./my-model --lesson lesson.json --check
+~~~python
+from origami.evolve import prepare, save_lesson, validate
+
+rows = []
+for build in range(64):
+    previous = "PASS" if build % 2 else "FAIL"
+    for current, queue in [("PASS", " ready"), ("FAIL", " investigate")]:
+        rows.append({
+            "build": build,
+            "log": f"Build {build}\nPrevious: {previous}\nCurrent: {current}\nQueue:",
+            "queue": queue,
+        })
+
+lesson = prepare(rows, prompt="log", answer="queue", pair="build")
+lesson["settings"].update(rehearsal="adaptive", step_projection=True)
+print(validate(lesson))
+save_lesson(lesson, "builds.json")
 ~~~
 
-Or pull 128 examples from the [SST-2 training split](https://huggingface.co/datasets/stanfordnlp/sst2) and teach the model to label reviews.
-
 ~~~sh
-origami evolve prepare hf://stanfordnlp/sst2 --download --prompt sentence --answer label --labels negative positive --template "Review: {text}\nSentiment:" --out reviews.json
-origami evolve run --model smollm2-135m --download --lesson reviews.json --out origami-runs/reviews
+python make_builds.py
+origami evolve run --model smollm2-135m --lesson builds.json --check
+origami evolve run --model smollm2-135m --lesson builds.json --out origami-runs/builds
 ~~~
 
-**Inspect the generated lesson before you train.** The bundled protection examples check arithmetic, code, capitals and ticket copying. Replace them with your own must-keep behavior. Add `--pair case_id` for genuine two-row contrasts. Without pair IDs the target is scored one answer at a time. [Data preparation, custom checks and split rules →](docs/LESSONS.md)
+After a pass, try a build outside the training set.
+
+~~~sh
+origami evolve compare origami-runs/builds --model smollm2-135m --text "Build 94\nPrevious: PASS\nCurrent: FAIL\nQueue:"
+~~~
+
+On one SmolLM2-135M run, the deployed answer was `investigate`. The adapter got **10/10 complete test pairs**. With routing it preserved 114/114 previously correct answers. Forced on everywhere, it lost 16. This is a synthetic wiring check. A real CI system should use the build status directly.
+
+<details>
+<summary><strong>Use a CSV or JSONL file instead</strong></summary>
+
+Supply at least 48 distinct prompts. This example assumes `question`, `response` and `case_id` columns. Each ID joins exactly two prompts with different correct answers.
+
+~~~sh
+origami evolve prepare support.jsonl --prompt question --answer response --pair case_id --out support.json
+origami evolve run --model smollm2-135m --lesson support.json --rehearsal adaptive --check
+origami evolve run --model smollm2-135m --lesson support.json --rehearsal adaptive --out origami-runs/support
+~~~
+
+For independent rows, omit both `--pair case_id` and `--rehearsal adaptive`. Keep the [official evaluation split and your own protected skills](docs/DEVELOPER_GUIDE.md#design-the-lesson) separate.
+
+</details>
+
+<details>
+<summary><strong>Use a Hugging Face dataset</strong></summary>
+
+This streams from the SST-2 training split and selects 128 examples. Each label is an integer. Supply label names in ID order. These independent reviews use individual scoring.
+
+~~~sh
+origami evolve prepare hf://stanfordnlp/sst2 --download --split train --prompt sentence --answer label --labels negative positive --template "Review: {text}\nSentiment:" --out reviews.json
+origami evolve run --model smollm2-135m --lesson reviews.json --check
+origami evolve run --model smollm2-135m --lesson reviews.json --out origami-runs/reviews
+~~~
+
+[How to score the official validation split](docs/LESSONS.md#check-the-official-validation-split)
+
+</details>
+
+**Before using real data**, replace the bundled protection examples with behavior your users rely on. The [developer guide](docs/DEVELOPER_GUIDE.md) shows how to do that, add a custom verifier and [send unsupported requests to review](docs/DEVELOPER_GUIDE.md#serve-or-request-review).
 
 ## Why use Evolve?
 
@@ -113,21 +195,6 @@ The relational part tracks how answers respond to a change in the input. The geo
 These runs used **SmolLM2-135M**. On alerts, ordinary replay plus the same search tied our extra relational penalty. We have evidence for the workflow and its checks. Universal forgetting prevention and a special advantage from the penalty remain open.
 
 [Study and controls](docs/EVOLVE.md#what-happened) · [SST-2 reproduction](docs/LESSONS.md#check-the-official-validation-split) · [Full-weight preservation](docs/INVARIANTS.md) · [Raw aggregate counts](benchmarks/evolve.json)
-
-## Use it in Python
-
-~~~python
-from origami.evolve import load_verified
-
-folder = "origami-runs/alerts"
-with load_verified("smollm2-135m", f"{folder}/skill.safetensors",
-                   f"{folder}/report.json") as model:
-    prompts = ["Alert 92 on mail.\nSeverity: LOW\nAction:"]
-    print(model.route(prompts))
-    print(model.generate(prompts))
-~~~
-
-Use [Evolve.fit](docs/EVOLVE.md#bring-a-real-task) with a trusted checker for tasks where several answers can be right. The [walkthrough notebook](examples/generative/Evolve.ipynb) shows practice, rollback, audit and deployment.
 
 ## Which models work?
 

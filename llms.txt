@@ -1,0 +1,22 @@
+# ORIGAMI
+
+> Local relational intelligence for pretrained language models. Package `origami-local`, Python import and CLI `origami`. Examples target 1.9.0. Match the user's installed version and checkpoint before generating code.
+
+## Read first
+
+- [Developer guide](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/DEVELOPER_GUIDE.md) — install, prepare data, customize verification, audit and serve.
+- [API contracts](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/API.md) — inputs, limits, defaults, reports, errors and return types.
+- [Python signatures](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/SYMBOLS.md) — both export lists and selected session methods.
+- [Local Python integration](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/examples/generative/custom_evolve.py) — adapt the train_skill example. It is a repository example, not a package import.
+
+## Choose an interface
+
+- [Evolve](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/EVOLVE.md) — install `origami-local[evolve]`. Use `from origami import Evolve, EvolveConfig` and `from origami.evolve import load_verified, validate_report`.
+- [Paired rehearsal](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/REHEARSAL.md) — requires paired teaching examples. Use `legacy` for independent labels. Choose at most one projection mode.
+- [Selective review](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/REVIEW.md) — set aside separate unsupported examples. Use `decide` to surface the reason for review.
+- [Portable inference](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/PORTABLE.md) — use `origami.from_pretrained` with `hf` or `mlx` for reversible edits. Its `generate` takes a single string. Evolve takes a list of prompts.
+- [Engine status](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/ENGINES.md) — supported tasks, experimental features and alternative training paths.
+
+## Integration rules
+
+Keep data local by default. Use separate teaching, validation and test prompts. A verifier must return a Python bool using only permitted training information. Verify teachers as well as attempts. Never execute generated code as a verifier. Use a fresh output directory and one final audit. Check `report["accepted"]` before export. Keep the base on failure. Load trusted matching artifacts via `load_verified`. A router decision is not a correctness score. Preserve refusals, distinguish routed from forced results and keep private prediction files out of source control.
