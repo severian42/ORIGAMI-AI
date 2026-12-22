@@ -1,6 +1,6 @@
 # ORIGAMI Python API
 
-**v2.0.0** · [Complete integration](DEVELOPER_GUIDE.md#train-from-python) · [All public exports and call signatures](SYMBOLS.md) · [CLI](#cli) · [RC1 compatibility](RC1.md)
+**v2.0.1** · [Complete integration](DEVELOPER_GUIDE.md#train-from-python) · [All public exports and call signatures](SYMBOLS.md) · [CLI](#cli) · [RC1 compatibility](RC1.md)
 
 Install `origami-local`. Import `origami`. The base package provides NumPy tools, local lesson utilities, report validation, the bundled Compiler reader and the offline Workbench. Add `[evolve]` for Evolve training and serving, `[hf]` or `[apple]` for [portable inference](#frozen-inference), or `[compiler]` for [Compiler fitting](#compiler).
 

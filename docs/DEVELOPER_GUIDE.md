@@ -1,6 +1,6 @@
 # The ORIGAMI developer guide
 
-**For ORIGAMI 2.0.0** · [API contracts](API.md) · [Exact Python signatures](SYMBOLS.md) · [Quickstart](../README.md#train-your-first-adapter) · [Coding assistant context](../llms.txt)
+**For ORIGAMI 2.0.1** · [API contracts](API.md) · [Exact Python signatures](SYMBOLS.md) · [Quickstart](../README.md#train-your-first-adapter) · [Coding assistant context](../llms.txt)
 
 Start with a decision your application needs to make. What should change the answer? What should leave it alone? Who checks the result?
 
@@ -26,7 +26,7 @@ When working from source, install from the repository root with `python -m pip i
 Use a clean Python 3.11 or 3.12 environment. [Activation commands for macOS, Linux and Windows](START.md#install-and-open-the-workbench). These examples run from an empty directory with the PyPI package.
 
 ~~~sh
-python -m pip install "origami-local[evolve]==2.0.0"
+python -m pip install "origami-local[evolve]==2.0.1"
 origami --version
 origami evolve run --model smollm2-135m --download --check
 ~~~

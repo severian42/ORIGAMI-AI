@@ -1,3 +1,9 @@
+# 2.0.1 · Visual developer guide
+
+- Walk through paired learning, reversible model edits, review decisions and release checks with runnable examples on GitHub and PyPI.
+- Show the training rounds, a decision trace and gains alongside regressions on the same requests. The GitHub guide includes phone layouts.
+- Documentation and packaging only. Model behavior and public APIs are unchanged.
+
 # 2.0.0 · Adaptive Relational Evidence Integration
 
 - Add [EvidenceSession and EvidenceIntegrator](docs/INTEGRATION.md) for calibrated local classification, abstention and inspection of Evolve and frozen-state decisions. Opt-in. The controller requires separate labeled calibration examples.

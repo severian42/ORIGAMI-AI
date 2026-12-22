@@ -1,6 +1,6 @@
 # ORIGAMI
 
-> Local relational intelligence for pretrained language models. Package `origami-local`, Python import and CLI `origami`. Examples target 2.0.0. Match the user's installed version and checkpoint before generating code.
+> Local relational intelligence for pretrained language models. Package `origami-local`, Python import and CLI `origami`. Examples target 2.0.1. Match the user's installed version and checkpoint before generating code.
 
 ## Read first
 

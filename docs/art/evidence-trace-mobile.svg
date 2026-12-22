@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 516" width="390" height="516" role="img" aria-labelledby="title desc">
+<title id="title">Inside one review decision</title>
+<desc id="desc">The adapter suggested page now. The classifier at layer 15 picked review. Calibration had selected the frozen policy, so the app receives no answer.</desc>
+<rect x="0" y="0" width="390" height="516" rx="22" fill="#111931" stroke="none"/>
+<text x="20" y="36" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#72efd1">EVIDENCE SESSION  /  TRACE</text>
+<g transform="translate(320 20)"><path fill="#bcb3ff" d="M0 0h50L36 36 22 23 8 28Z"/><path fill="#fff" opacity=".58" d="M0 0h50L22 15Z"/><path fill="#000637" opacity=".52" d="M8 28L50 0 22 23Z"/></g>
+<text x="20" y="78" font-family="Helvetica Neue,Arial,sans-serif" font-size="28" font-weight="600" text-anchor="start" fill="#fbf8ee">Severity: UNKNOWN</text>
+<path d="M195 96V114H101V140" fill="none" stroke="#41527b" stroke-width="2" stroke-linecap="round"/>
+<rect x="18" y="140" width="166" height="139" rx="13" fill="#19264b" stroke="#ffc477"/>
+<text x="101" y="170" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace" font-size="15" font-weight="700" text-anchor="middle" fill="#ffc477">01  EVOLVE</text>
+<text x="101" y="205" font-family="Helvetica Neue,Arial,sans-serif" font-size="24" font-weight="700" text-anchor="middle" fill="#fbf8ee">page now</text>
+<text x="101" y="239" font-family="Helvetica Neue,Arial,sans-serif" font-size="16" font-weight="500" text-anchor="middle" fill="#bcc9eb">Adapter</text>
+<text x="101" y="260" font-family="Helvetica Neue,Arial,sans-serif" font-size="16" font-weight="500" text-anchor="middle" fill="#bcc9eb">suggestion</text>
+<path d="M101 279v25H195" fill="none" stroke="#ffc477" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 7"/>
+<path d="M195 96V114H289V140" fill="none" stroke="#41527b" stroke-width="2" stroke-linecap="round"/>
+<rect x="206" y="140" width="166" height="139" rx="13" fill="#19264b" stroke="#72efd1"/>
+<text x="289" y="170" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace" font-size="15" font-weight="700" text-anchor="middle" fill="#72efd1">02  FROZEN</text>
+<text x="289" y="205" font-family="Helvetica Neue,Arial,sans-serif" font-size="24" font-weight="700" text-anchor="middle" fill="#fbf8ee">review</text>
+<text x="289" y="239" font-family="Helvetica Neue,Arial,sans-serif" font-size="16" font-weight="500" text-anchor="middle" fill="#bcc9eb">Classifier</text>
+<text x="289" y="260" font-family="Helvetica Neue,Arial,sans-serif" font-size="16" font-weight="500" text-anchor="middle" fill="#bcc9eb">at layer 15</text>
+<path d="M289 279v25H195" fill="none" stroke="#72efd1" stroke-width="2" stroke-linecap="round"/>
+<circle cx="195" cy="96" r="5" fill="#bcb3ff" stroke="none" stroke-width="1"/>
+<circle cx="195" cy="304" r="5" fill="#72efd1" stroke="none" stroke-width="1"/>
+<path d="M195 304v23" fill="none" stroke="#72efd1" stroke-width="2" stroke-linecap="round"/>
+<rect x="20" y="327" width="350" height="50" rx="10" fill="#28315a" stroke="none"/>
+<text x="195" y="358" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace" font-size="15" font-weight="700" text-anchor="middle" fill="#bcb3ff">SELECTED POLICY  /  FROZEN</text>
+<path d="M195 377v26" fill="none" stroke="#72efd1" stroke-width="2" stroke-linecap="round"/>
+<rect x="20" y="402" width="350" height="92" rx="13" fill="#72efd1" stroke="none"/>
+<text x="195" y="442" font-family="Helvetica Neue,Arial,sans-serif" font-size="26" font-weight="700" text-anchor="middle" fill="#111931">Send to review</text>
+<text x="195" y="472" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace" font-size="16" font-weight="700" text-anchor="middle" fill="#111931">answer = None</text>
+</svg>
