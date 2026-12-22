@@ -1,5 +1,7 @@
 # Get started with ORIGAMI
 
+**[Predictive preservation](PRESERVATION.md)** · Open Training → Before an update to replay a forecast and see whether the repair worked.
+
 **[Full generative fine-tuning](GENERATION.md)** · Try Training → Free generation, then use the art extra for local training.
 
 **[Adaptive Relational Training](LEARNING.md)** · Run the Training replay with the base install. From this checkout install `python -m pip install ".[art]"` to train a local decoder.

@@ -1,3 +1,9 @@
+# 1.6.0 · Predictive Relational Preservation
+
+- Preview an AdamW proposal in a separate copy, forecast threatened greedy answers and test a bounded correction before the live model changes. Enable with `Preservation()` and a separate `protect` set.
+- Inspect forecasts, alternative updates and independent losses in **Training → Before an update**. The existing unguarded workflow remains the default.
+- Reproduce [the paired study](docs/PRESERVATION.md). Watched responses survived while some unseen arithmetic answers still changed.
+
 # 1.5.0 · Generative fine-tuning
 
 - Train all weights on complete responses in a separate PyTorch decoder. Score greedy continuations and compare decisions across counterfactual prompts.

@@ -95,6 +95,10 @@ function openTraining() {
   $("genScores").hidden = $("genTrail").hidden = !generative;
   selected("learnReset", learnData === DATA.training);
   selected("genReset", learnData === DATA.generation);
+  selected("preserveReset", learnData === DATA.preservation);
+  $("preservePanel").hidden = !learnData.preservation;
+  if (generative && learnData.preservation)
+    openPreservation(learnData.preservation);
   if (generative) return openGeneration();
   showTraining(learnData);
 }
@@ -280,6 +284,11 @@ $("learnFile").onchange = async (e) => {
   try {
     if (file.size > 8_000_000) throw Error("Too large");
     const obj = JSON.parse(await file.text());
+    if (
+      obj.schema !== "origami.generation.v1" &&
+      obj.preservation !== undefined
+    )
+      throw Error("Bad report");
     const d =
       obj.schema === "origami.generation.v1"
         ? validateGeneration(obj)
@@ -339,6 +348,8 @@ function validateGeneration(d) {
         check(v.n === d.baseline[k].n && v.initial === d.baseline[k].initial);
     }
   }
+  if (d.preservation !== undefined)
+    validatePreservation(d.preservation, d.settings.steps, check);
   stats(d.baseline, true);
   if (d.audit) stats(d.audit, false);
   let last = 0;
@@ -371,7 +382,9 @@ function openGeneration() {
     "learnSource",
     (sample
       ? "Recorded · SmolLM2-135M · Shift and inventory commands · Seed 42"
-      : "Local report · User-supplied scores") +
+      : d === DATA.preservation
+        ? "Recorded · SmolLM2-135M · Predictive protection · Seed 42"
+        : "Local report · User-supplied scores") +
       " · " +
       d.settings.strategy +
       " · " +
@@ -381,7 +394,7 @@ function openGeneration() {
   text(
     "cost",
     d.settings.steps +
-      " full training steps · " +
+       " proposed training steps · " +
       d.trials.length +
       " checks · No live model calls",
   );
@@ -483,6 +496,201 @@ function genHistory() {
 $("genSet").onchange = genHistory;
 $("genReset").onclick = () => {
   learnData = DATA.generation;
+  text("learnStatus", "");
+  openTraining();
+};
+const stageNames = {
+  full: "Full step",
+  half: "Half step",
+  repair: "Repaired step",
+  preview: "Partial step",
+  skip: "No change",
+};
+function validatePreservation(pre, n, check) {
+  check(
+    pre &&
+      ["observe", "predictive", "backtrack", "oracle", "reverse"].includes(
+        pre.policy,
+      ) &&
+      Array.isArray(pre.steps) &&
+      n === pre.steps.length &&
+      n > 0 &&
+      n <= 10000,
+  );
+  const groups = Object.entries(pre.coverage);
+  check(
+    groups.length >= 1 &&
+      groups.length <= 128 &&
+      groups.every(
+        ([k, v]) =>
+          k.length > 0 &&
+          k.length <= 80 &&
+          Array.isArray(v) &&
+          v.length === 2 &&
+          v.every(Number.isInteger) &&
+          v[0] > 0 &&
+          v[0] <= v[1] &&
+          v[1] <= 128,
+      ),
+  );
+  const width = groups.reduce((a, [k, v]) => a + v[0], 0);
+  check(
+    width <= 128 &&
+      Number.isFinite(pre.preview) &&
+      pre.preview > 0 &&
+      pre.preview < 1,
+  );
+  check(Array.isArray(pre.paths) && pre.paths.length === width);
+  for (const [name, index] of pre.paths)
+    check(typeof name === "string" && Object.hasOwn(pre.coverage, name) &&
+      Number.isInteger(index) && index > 0 && index <= pre.coverage[name][1]);
+  for (const [name, [n]] of groups) {
+    const ids = pre.paths.filter(([k]) => name === k).map(([, i]) => i);
+    check(ids.length === n && new Set(ids).size === n);
+  }
+  for (const r of pre.steps) {
+    check(typeof r.action === "string" && Object.hasOwn(stageNames, r.action));
+    for (const k of ["current", "forecast", "preview", "full", "alternative"])
+      check(
+        Array.isArray(r[k]) &&
+          r[k].length === width &&
+          r[k].every(Number.isFinite),
+      );
+  }
+}
+function openPreservation(pre) {
+  const box = $("preserveStep"),
+    path = $("preservePath");
+  box.replaceChildren();
+  path.replaceChildren();
+  const strip = $("preserveStrip");
+  strip.replaceChildren();
+  let hits = 0,
+    missed = 0,
+    falseAlarm = 0,
+    damaged = 0;
+  const distinct = new Set();
+  for (const [name, row] of pre.paths)
+    path.add(new Option(name + " · row " + row, path.length));
+  for (const [i, r] of pre.steps.entries()) {
+    box.add(new Option("Step " + (i + 1) + " · " + stageNames[r.action], i));
+    let risk = false;
+    for (let j = 0; j < r.full.length; j++) {
+      if (r.current[j] <= 0) continue;
+      if (r.full[j] <= 0) {
+        distinct.add(j);
+        risk = true;
+        damaged++;
+        if (r.forecast[j] <= 0) hits++;
+        else missed++;
+      } else if (r.forecast[j] <= 0) falseAlarm++;
+    }
+    if (pre.steps.length <= 96) {
+      const b = btn(String(i + 1), () => {
+        box.selectedIndex = i;
+        showPreservation(true);
+      });
+      b.title = "Step " + (i + 1) + " · " + stageNames[r.action];
+      b.className = risk ? "learnDown" : "";
+      strip.append(b);
+    }
+  }
+  text(
+    "preserveSummary",
+    path.length +
+      " protected paths · " +
+      hits +
+      " of " +
+      damaged +
+      " threats predicted across " +
+      distinct.size +
+      " distinct prompts · " +
+      falseAlarm +
+      " false alarms · " +
+      missed +
+      " misses. Coral marks a threat in the full proposal.",
+  );
+  box.selectedIndex = Math.max(
+    0,
+    pre.steps.findIndex(
+      (r) => r.action === "repair" || r.full.some((m) => m <= 0),
+    ),
+  );
+  showPreservation(true);
+}
+function showPreservation(auto) {
+  const pre = learnData.preservation,
+    i = $("preserveStep").selectedIndex,
+    r = pre.steps[i],
+    path = $("preservePath");
+  if (auto) path.selectedIndex = r.full.indexOf(Math.min(...r.full));
+  const j = path.selectedIndex,
+    plot = $("preservePlot");
+  Array.from($("preserveStrip").children).forEach((b, k) =>
+    b.setAttribute("aria-pressed", i === k),
+  );
+  const result = {
+    skip: r.current,
+    full: r.full,
+    preview: r.preview,
+    half: r.alternative,
+    repair: r.alternative,
+  }[r.action][j];
+  const items = [
+    ["Before", r.current[j]],
+    [pct(pre.preview) + " preview", r.preview[j]],
+    ["Forecast", r.forecast[j]],
+    ["Full check", r.full[j]],
+    ["Committed", result],
+  ];
+  const span = Math.max(0.00001, ...items.map(([, x]) => Math.abs(x)));
+  text("preserveAction", stageNames[r.action] + " · " + pre.policy);
+  plot.replaceChildren(
+    ...items.map(([label, val]) => {
+      const row = el("div"),
+        axis = el("div"),
+        bar = el("span");
+      bar.style.width = (Math.abs(val) / span) * 50 + "%";
+      bar.style[val > 0 ? "left" : "right"] = "50%";
+      bar.className = val > 0 ? "pos" : "neg";
+      axis.append(bar);
+      row.append(
+        el("span", label),
+        axis,
+        el("code", (val > 0 ? "+" : "") + val.toFixed(4)),
+      );
+      return row;
+    }),
+  );
+  const forecast = r.forecast[j] <= 0,
+    flip = r.full[j] <= 0;
+  const message =
+    r.current[j] <= 0
+      ? "Already outside the protected margin."
+      : forecast === flip
+        ? flip
+          ? "The warning was correct."
+          : "The forecast correctly predicted a positive lead."
+        : forecast
+          ? "False alarm. The full step stayed positive."
+          : "Missed by the forecast. The full check caught the threat.";
+  text(
+    "preserveReason",
+    message +
+      " " +
+      (result <= 0
+        ? "This token path was not preserved."
+        : "The committed answer path stayed positive.") +
+      (learnData.audit && Object.entries(learnData.audit).some(
+        ([name, result]) => name !== "target" && result.lost > 0)
+        ? " Verified export blocked. The selected checkpoint lost an answer on the separate audit."
+        : " Check the selected checkpoint and audit before exporting."),
+  );
+}
+$("preserveStep").onchange = () => showPreservation(true);
+$("preservePath").onchange = () => showPreservation(false);
+$("preserveReset").onclick = () => {
+  learnData = DATA.preservation;
   text("learnStatus", "");
   openTraining();
 };

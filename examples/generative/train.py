@@ -1,6 +1,6 @@
 """Fit a local decoder. Save only if the independent release criteria pass."""
 
-from origami.learning import GenerativeTrainer, GenerationSettings
+from origami.learning import GenerativeTrainer, GenerationSettings, Preservation
 from pathlib import Path
 import argparse, json
 from cases import training, tests
@@ -26,6 +26,12 @@ def main():
     p.add_argument("--tokens", type=int)
     p.add_argument("--stop", choices=["line", "eos"])
     p.add_argument("--max-length", type=int, default=256)
+    p.add_argument(
+        "--preserve",
+        choices=["predictive", "backtrack", "oracle"],
+        help="Check a separate set of protected answers before each weight update",
+    )
+    p.add_argument("--seed", type=int, default=42)
     args = p.parse_args()
     if args.data:
         data = json.loads(args.data.read_text(encoding="utf-8"))
@@ -38,7 +44,21 @@ def main():
     else:
         train, monitor, replay = training()
         test = tests()
+    options = {}
+    if args.preserve:
+        if args.data:
+            if not data.get("protect"):
+                p.error("Supply a separate protect map with --preserve")
+            old = data["protect"]
+        else:
+            from preserve_cases import protection, independent
+
+            old = protection()
+            for name, rows in independent().items():
+                test[name] += rows
+        options = dict(preservation=Preservation(policy=args.preserve), protect=old)
     cfg = GenerationSettings(
+        seed=args.seed,
         strategy=args.strategy,
         lr=args.lr,
         steps=args.steps,
@@ -51,7 +71,7 @@ def main():
     )
     args.output.mkdir()
     with GenerativeTrainer(args.model, device=args.device) as trainer:
-        fit = trainer.fit(train, monitor, replay=replay, settings=cfg)
+        fit = trainer.fit(train, monitor, replay=replay, settings=cfg, **options)
         print(fit["parameters"], "trainable parameters, selected step", fit["selected"])
         scores = trainer.audit(test)
         trainer.save_report(args.output / "run.json")
@@ -66,6 +86,13 @@ def main():
                 v["lost"],
                 "gained",
                 v["gained"],
+            )
+        if args.preserve:
+            from collections import Counter
+
+            print(
+                "Decisions",
+                dict(Counter(r["action"] for r in fit["preservation"]["steps"])),
             )
         passed = trainer.acceptance()
         if not passed["passed"]:

@@ -489,3 +489,16 @@ dialog h3 {color:var(--mint);font-size:16px;margin-bottom:5px}
 @media(max-width:1110px){#trainingPanel{grid-template-columns:1fr}nav .icon{display:none}}
 @media(max-width:760px){nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 4px;height:82px}nav button{white-space:normal;font-size:12px;padding:1px}#learnNumbers{grid-template-columns:1fr 1fr}#learnNumbers div{padding:9px}}
 #trainingPanel button[aria-pressed=true]{background:var(--wash);border-color:var(--mint);color:var(--mint)}
+#preservePanel{grid-column:1/-1}
+#preserveStrip{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0 20px}
+#preserveStrip button{min-width:27px;flex:1;font-size:12px;padding:6px 3px;font-variant-numeric:tabular-nums}
+#preservePlot{display:grid;gap:9px;margin:16px 0}
+#preservePlot>div{display:grid;grid-template-columns:125px 1fr 88px;align-items:center;gap:10px}
+#preservePlot>div>div{position:relative;background:var(--inset);height:16px;border-radius:4px}
+#preservePlot>div>div:after{content:"";position:absolute;left:50%;height:100%;width:1px;background:var(--dim)}
+#preservePlot>div>div span{position:absolute;top:2px;bottom:2px;border-radius:3px}
+#preservePlot .pos{background:var(--mint)}
+#preservePlot .neg{background:var(--a)}
+#preservePlot code{text-align:right;font-size:13px}
+#preserveReason{color:var(--soft)}
+@media(max-width:620px){#preservePlot>div{grid-template-columns:92px 1fr 66px;font-size:12px;gap:6px}#preserveStrip button{min-width:32px}#preservePlot code{font-size:11px}}

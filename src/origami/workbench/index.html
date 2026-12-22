@@ -65,11 +65,21 @@
   <div class="row"><h2>What survived the next lesson?</h2><div class="row">
     <button id="learnReset">Two choices</button>
     <button id="genReset">Free generation</button>
+    <button id="preserveReset">Before an update</button>
     <button id="learnImport" class="primary">Open report</button>
     <input type="file" hidden id="learnFile" accept=".json,application/json">
   </div></div>
   <p class="calHelp" id="learnSource"></p><p role="status" id="learnStatus"></p>
   <div id="learnNumbers"></div>
+</section>
+<section id="preservePanel" hidden>
+  <div class="row"><h2>Before the weights change</h2><select id="preserveStep" aria-label="Proposed update"></select></div>
+  <p class="calHelp" id="preserveSummary"></p>
+  <div id="preserveStrip" aria-label="Update history"></div>
+  <div class="row"><strong id="preserveAction"></strong><select id="preservePath" aria-label="Protected answer"></select></div>
+  <div id="preservePlot"></div>
+  <p id="preserveReason" aria-live="polite"></p>
+  <p class="calHelp">The bars show the smallest lead over a competing token in one answer. Zero or less flags a risk. The forecast uses a partial step in a separate copy. The full check measures the actual proposal in that copy. A repair adjusts the output weights before the live update.</p>
 </section>
 <section id="learnScores">
   <div class="row"><h2>Skill history</h2><select id="learnSet" aria-label="Scoring data"></select></div>

@@ -4,6 +4,7 @@ All portable operations work without the original calibration files. The table s
 
 | Engine | Public operation | Boundary |
 |---|---|---|
+| Predictive preservation | [Preservation, protect and the pre-update replay](PRESERVATION.md) | Experimental PyTorch option. Verified watched greedy paths on two SmolLM2 sizes. Extra memory and forward passes. Still lost some unseen answers. |
 | Generative training | [GenerativeTrainer.fit, audit, acceptance, save_verified](GENERATION.md) | All-parameter PyTorch updates. Tested on short synthetic commands and bounded completions. A finite set of probes cannot certify general retention. |
 | Adaptive Relational Training | [AdaptiveTrainer.fit_task, protect, audit, save_pretrained](LEARNING.md) | Dense PyTorch decoders, binary decisions, final MLP. Protected examples are finite. Existing inference and MLX training paths are unchanged. |
 | Multitask training | benchmark.train_panel, compile_panel, score_panel | [Fine-tune separate 360M copies and freeze each receiver](PANEL.md). All layers update. |

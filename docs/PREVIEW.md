@@ -1,4 +1,4 @@
-# Developer guide · 1.5.0
+# Developer guide · 1.6.0
 
 **A good first issue to investigate** is a change that helps one input and breaks another. Bring two or three paired examples, a separate probe and a case where you need the current behavior preserved. Compare ordinary generation, a simpler prompt change and the intervention. Record failures as well as successes.
 
@@ -10,6 +10,7 @@
 | Diagnose label flips or veto a harmful change | [Sweep and selection](PORTABLE.md) · [Receiver checks](RECEIVER.md) · [Predictive control](PREDICTIVE.md) |
 | Compare an answer with its source | [One generation, four readers](READOUT.md) |
 | Fit a reader on a frozen model or fine-tune a separate copy | [Frozen compiler](PANEL.md#skip-the-fine-tunes) · [Seven-task notebook](../examples/benchmark/Multitask.ipynb) |
+| Test a proposed training update before applying it | [Predictive preservation](PRESERVATION.md) |
 | Review release checks or optional workflows | [Contributor checks](RELEASE.md) · [Engine status](ENGINES.md) |
 
 The inference tools leave model weights frozen. The optional training notebook updates separate copies of the model. Your program supplies prompts, examples, source passages and task-specific validation. Direction learning uses paired examples. The reader includes prefit coefficients. The chat runtime can retain state across turns. Use independent sessions or raw session generation for isolated jobs. The portable generator uses greedy decoding, a maximum of 256 new tokens and a total context cap of 4,096 tokens or the checkpoint limit if smaller. Supply the model's intended prompt format for raw completions.

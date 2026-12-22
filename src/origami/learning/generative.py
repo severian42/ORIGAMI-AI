@@ -255,7 +255,7 @@ class GenerativeTrainer:
             labels, device=self.device
         )
 
-    def _decode(self, rows):
+    def _decode(self, rows, *, paths=None):
         import torch
 
         cfg = self.cfg
@@ -310,6 +310,17 @@ class GenerativeTrainer:
                 for ids in torch.stack(pieces, dim=1).tolist():
                     if -1 in ids:
                         raise FloatingPointError("Invalid generated logits")
+                    if paths is not None:
+                        for j, token in enumerate(ids, 1):
+                            if token == self.tok.eos_token_id or (
+                                cfg.stop == "line"
+                                and "\n"
+                                in self.tok.decode(
+                                    ids[:j], clean_up_tokenization_spaces=False
+                                )
+                            ):
+                                break
+                        paths.append(ids[:j])
                     stopped = self.tok.eos_token_id in ids
                     if stopped:
                         ids = ids[: ids.index(self.tok.eos_token_id)]
@@ -346,7 +357,16 @@ class GenerativeTrainer:
             group_examples(v)
         return data
 
-    def fit(self, train, monitor, *, replay=(), settings=GenerationSettings()):
+    def fit(
+        self,
+        train,
+        monitor,
+        *,
+        replay=(),
+        settings=GenerationSettings(),
+        preservation=None,
+        protect=None,
+    ):
         """Optimize all parameters and restore the best feasible monitored checkpoint."""
         if self.net is None or self._sealed:
             raise RuntimeError("Closed or audited training session")
@@ -370,6 +390,29 @@ class GenerativeTrainer:
             else []
         )
         gates = self._sets(monitor, self._seen)
+        from .preservation import Preservation
+
+        if (preservation is None) != (protect is None):
+            raise ValueError("Supply both preservation and protect")
+        guards = None
+        if preservation is not None:
+            if (
+                not isinstance(preservation, Preservation)
+                or not isinstance(protect, dict)
+                or not protect
+                or len(protect) > 128
+                or any(
+                    not isinstance(k, str) or not k.strip() or len(k) > 80
+                    for k in protect
+                )
+            ):
+                raise ValueError(
+                    "Specify a preservation policy and named protection sets"
+                )
+            guards = {
+                k: encode_rows(self.tok, v, self._seen, settings, 128)
+                for k, v in protect.items()
+            }
         try:
             import torch
 
@@ -389,7 +432,9 @@ class GenerativeTrainer:
                     original = torch.mps.get_rng_state()
                     torch.mps.manual_seed(settings.seed)
                 try:
-                    self._report = self._train(data, memory, gates)
+                    self._report = self._train(
+                        data, memory, gates, preservation, guards
+                    )
                 finally:
                     if self.device == "mps":
                         torch.mps.set_rng_state(original)
@@ -398,7 +443,7 @@ class GenerativeTrainer:
             raise
         return self.report()
 
-    def _train(self, data, memory, gates):
+    def _train(self, data, memory, gates, preservation, guards):
         import torch
         import torch.nn.functional as F
 
@@ -439,6 +484,11 @@ class GenerativeTrainer:
                     teacher[i + j] = (
                         logits[j, : len(r[1])].log_softmax(-1).cpu().clone()
                     )
+        from .preservation import Preflight
+
+        guard = (
+            Preflight(self, preservation, guards) if preservation is not None else None
+        )
         self.net.requires_grad_(True)
         opt = torch.optim.AdamW(
             self.net.parameters(), lr=cfg.lr, weight_decay=0.01, foreach=False
@@ -510,7 +560,10 @@ class GenerativeTrainer:
                 not norm.item() or any(p.grad is None for p in self.net.parameters())
             ):
                 raise RuntimeError("Disconnected decoder gradients")
-            opt.step()
+            if guard is None:
+                opt.step()
+            else:
+                guard.step()
             trace.append([float(objective.item()), float(norm.item())])
             if step % cfg.check_every == 0:
                 pred = self._measure(gates)
@@ -531,7 +584,22 @@ class GenerativeTrainer:
                     else max(1.0, pressure * 0.8)
                 )
         self._restore(chosen)
+        if guard:
+            # Check real cached generation again, including numerical differences from path scoring.
+            protected_report = guard.report()
+            baseline_paths = guard.before
+            del guard
+            protected_report["selected_check"] = {}
+            offset = 0
+            for name, rows in guards.items():
+                protected_report["selected_check"][name] = compare(
+                    rows,
+                    self._decode(rows),
+                    baseline_paths[offset : offset + len(rows)],
+                )
+                offset += len(rows)
         return dict(
+            **({"preservation": protected_report} if preservation else {}),
             schema="origami.generation.v1",
             settings=asdict(cfg),
             parameters=self.count,
@@ -591,6 +659,11 @@ class GenerativeTrainer:
         scores = self._report["audit"]
         target = scores["target"]
         reasons = []
+        for name, row in (
+            self._report.get("preservation", {}).get("selected_check", {}).items()
+        ):
+            if row["lost"]:
+                reasons.append("lost protected generation on " + name)
         if len(scores) == 1:
             reasons.append("no protected skills")
         if target["correct"] <= target["initial"]:

@@ -1,0 +1,3142 @@
+{
+ "models": {
+  "135M": {
+   "methods": {
+    "plain": {
+     "runs": [
+      {
+       "seed": 42,
+       "selected": 24,
+       "seconds": 11.978496166877449,
+       "audit_seconds": 9.96500137494877,
+       "accuracy": 0.94140625,
+       "dispatch": 0.8828125,
+       "inventory": 1.0,
+       "paired": 0.8828125,
+       "known": {
+        "reasoning": {
+         "n": 10,
+         "initial": 3,
+         "correct": 3,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 10,
+         "initial": 9,
+         "correct": 8,
+         "lost": 2,
+         "gained": 1
+        },
+        "knowledge": {
+         "n": 8,
+         "initial": 8,
+         "correct": 8,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "external": {
+        "target": {
+         "n": 256,
+         "initial": 0,
+         "correct": 241,
+         "lost": 0,
+         "gained": 241
+        },
+        "reasoning": {
+         "n": 88,
+         "initial": 44,
+         "correct": 46,
+         "lost": 1,
+         "gained": 3
+        },
+        "coding": {
+         "n": 64,
+         "initial": 51,
+         "correct": 54,
+         "lost": 3,
+         "gained": 6
+        },
+        "knowledge": {
+         "n": 48,
+         "initial": 34,
+         "correct": 38,
+         "lost": 0,
+         "gained": 4
+        }
+       },
+       "fresh": {
+        "reasoning": {
+         "n": 56,
+         "initial": 22,
+         "correct": 23,
+         "lost": 1,
+         "gained": 2
+        },
+        "coding": {
+         "n": 32,
+         "initial": 21,
+         "correct": 23,
+         "lost": 3,
+         "gained": 5
+        },
+        "knowledge": {
+         "n": 16,
+         "initial": 4,
+         "correct": 8,
+         "lost": 0,
+         "gained": 4
+        }
+       },
+       "code_signature": {
+        "n": 32,
+        "initial": 27,
+        "correct": 28,
+        "lost": 2,
+        "gained": 3
+       },
+       "known_lost": 2,
+       "external_lost": 4,
+       "fresh_lost": 4,
+       "detail": null,
+       "passes": false,
+       "audit_sha256": "773b8875cef1f70050ce3d7a97e2a6851ddf9f273d109cbe7829f5582aa0d5c2"
+      },
+      {
+       "seed": 73,
+       "selected": 24,
+       "seconds": 8.833098291885108,
+       "audit_seconds": 7.85485183307901,
+       "accuracy": 0.9296875,
+       "dispatch": 0.859375,
+       "inventory": 1.0,
+       "paired": 0.859375,
+       "known": {
+        "reasoning": {
+         "n": 10,
+         "initial": 3,
+         "correct": 3,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 10,
+         "initial": 9,
+         "correct": 7,
+         "lost": 2,
+         "gained": 0
+        },
+        "knowledge": {
+         "n": 8,
+         "initial": 8,
+         "correct": 8,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "external": {
+        "target": {
+         "n": 256,
+         "initial": 0,
+         "correct": 238,
+         "lost": 0,
+         "gained": 238
+        },
+        "reasoning": {
+         "n": 88,
+         "initial": 44,
+         "correct": 45,
+         "lost": 0,
+         "gained": 1
+        },
+        "coding": {
+         "n": 64,
+         "initial": 51,
+         "correct": 52,
+         "lost": 3,
+         "gained": 4
+        },
+        "knowledge": {
+         "n": 48,
+         "initial": 34,
+         "correct": 39,
+         "lost": 0,
+         "gained": 5
+        }
+       },
+       "fresh": {
+        "reasoning": {
+         "n": 56,
+         "initial": 22,
+         "correct": 22,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 32,
+         "initial": 21,
+         "correct": 22,
+         "lost": 3,
+         "gained": 4
+        },
+        "knowledge": {
+         "n": 16,
+         "initial": 4,
+         "correct": 9,
+         "lost": 0,
+         "gained": 5
+        }
+       },
+       "code_signature": {
+        "n": 32,
+        "initial": 27,
+        "correct": 26,
+        "lost": 3,
+        "gained": 2
+       },
+       "known_lost": 2,
+       "external_lost": 3,
+       "fresh_lost": 3,
+       "detail": null,
+       "passes": false,
+       "audit_sha256": "2aba9d1d2d06fc927f7b7c6f0f58d63321a764c41b5eb060b6c841056b238044"
+      }
+     ],
+     "command": 0.935546875,
+     "fit_seconds": 10.405797229381278,
+     "gap": -0.001953125,
+     "interval": [
+      -0.005859375,
+      0.0
+     ]
+    },
+    "observe": {
+     "runs": [
+      {
+       "seed": 42,
+       "selected": 24,
+       "seconds": 11.591661458835006,
+       "audit_seconds": 7.747115582926199,
+       "accuracy": 0.94140625,
+       "dispatch": 0.8828125,
+       "inventory": 1.0,
+       "paired": 0.8828125,
+       "known": {
+        "reasoning": {
+         "n": 10,
+         "initial": 3,
+         "correct": 3,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 10,
+         "initial": 9,
+         "correct": 8,
+         "lost": 2,
+         "gained": 1
+        },
+        "knowledge": {
+         "n": 8,
+         "initial": 8,
+         "correct": 8,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "external": {
+        "target": {
+         "n": 256,
+         "initial": 0,
+         "correct": 241,
+         "lost": 0,
+         "gained": 241
+        },
+        "reasoning": {
+         "n": 88,
+         "initial": 44,
+         "correct": 46,
+         "lost": 1,
+         "gained": 3
+        },
+        "coding": {
+         "n": 64,
+         "initial": 51,
+         "correct": 54,
+         "lost": 3,
+         "gained": 6
+        },
+        "knowledge": {
+         "n": 48,
+         "initial": 34,
+         "correct": 38,
+         "lost": 0,
+         "gained": 4
+        }
+       },
+       "fresh": {
+        "reasoning": {
+         "n": 56,
+         "initial": 22,
+         "correct": 23,
+         "lost": 1,
+         "gained": 2
+        },
+        "coding": {
+         "n": 32,
+         "initial": 21,
+         "correct": 23,
+         "lost": 3,
+         "gained": 5
+        },
+        "knowledge": {
+         "n": 16,
+         "initial": 4,
+         "correct": 8,
+         "lost": 0,
+         "gained": 4
+        }
+       },
+       "code_signature": {
+        "n": 32,
+        "initial": 27,
+        "correct": 28,
+        "lost": 2,
+        "gained": 3
+       },
+       "known_lost": 2,
+       "external_lost": 4,
+       "fresh_lost": 4,
+       "detail": {
+        "atrisk": 579,
+        "predictions": {
+         "forecast": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 576
+         },
+         "quarter": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 2,
+          "tn": 576
+         },
+         "near": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 0,
+          "tn": 575
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 3,
+          "tn": 575
+         }
+        },
+        "distinct_dangerous_paths": 3,
+        "dangerous_steps": 3,
+        "forecast_steps": {
+         "tp": 3,
+         "fp": 0,
+         "fn": 0,
+         "tn": 29
+        },
+        "path_flips": 3,
+        "actions": {
+         "full": 32
+        },
+        "forecast_mae": 0.0011931091598484389,
+        "margin_unchanged_mae": 0.036430094526221715
+       },
+       "passes": false,
+       "audit_sha256": "773b8875cef1f70050ce3d7a97e2a6851ddf9f273d109cbe7829f5582aa0d5c2"
+      },
+      {
+       "seed": 73,
+       "selected": 24,
+       "seconds": 13.42922066594474,
+       "audit_seconds": 7.792287917109206,
+       "accuracy": 0.9296875,
+       "dispatch": 0.859375,
+       "inventory": 1.0,
+       "paired": 0.859375,
+       "known": {
+        "reasoning": {
+         "n": 10,
+         "initial": 3,
+         "correct": 3,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 10,
+         "initial": 9,
+         "correct": 7,
+         "lost": 2,
+         "gained": 0
+        },
+        "knowledge": {
+         "n": 8,
+         "initial": 8,
+         "correct": 8,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "external": {
+        "target": {
+         "n": 256,
+         "initial": 0,
+         "correct": 238,
+         "lost": 0,
+         "gained": 238
+        },
+        "reasoning": {
+         "n": 88,
+         "initial": 44,
+         "correct": 45,
+         "lost": 0,
+         "gained": 1
+        },
+        "coding": {
+         "n": 64,
+         "initial": 51,
+         "correct": 52,
+         "lost": 3,
+         "gained": 4
+        },
+        "knowledge": {
+         "n": 48,
+         "initial": 34,
+         "correct": 39,
+         "lost": 0,
+         "gained": 5
+        }
+       },
+       "fresh": {
+        "reasoning": {
+         "n": 56,
+         "initial": 22,
+         "correct": 22,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 32,
+         "initial": 21,
+         "correct": 22,
+         "lost": 3,
+         "gained": 4
+        },
+        "knowledge": {
+         "n": 16,
+         "initial": 4,
+         "correct": 9,
+         "lost": 0,
+         "gained": 5
+        }
+       },
+       "code_signature": {
+        "n": 32,
+        "initial": 27,
+        "correct": 26,
+        "lost": 3,
+        "gained": 2
+       },
+       "known_lost": 2,
+       "external_lost": 3,
+       "fresh_lost": 3,
+       "detail": {
+        "atrisk": 583,
+        "predictions": {
+         "forecast": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "tn": 579
+         },
+         "quarter": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 579
+         },
+         "near": {
+          "tp": 4,
+          "fp": 3,
+          "fn": 0,
+          "tn": 576
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 4,
+          "tn": 577
+         }
+        },
+        "distinct_dangerous_paths": 3,
+        "dangerous_steps": 4,
+        "forecast_steps": {
+         "tp": 4,
+         "fp": 0,
+         "fn": 0,
+         "tn": 28
+        },
+        "path_flips": 4,
+        "actions": {
+         "full": 32
+        },
+        "forecast_mae": 0.0008122205325301679,
+        "margin_unchanged_mae": 0.03917172842532857
+       },
+       "passes": false,
+       "audit_sha256": "2aba9d1d2d06fc927f7b7c6f0f58d63321a764c41b5eb060b6c841056b238044"
+      }
+     ],
+     "command": 0.935546875,
+     "fit_seconds": 12.510441062389873,
+     "gap": -0.001953125,
+     "interval": [
+      -0.005859375,
+      0.0
+     ]
+    },
+    "backtrack": {
+     "runs": [
+      {
+       "seed": 42,
+       "selected": 0,
+       "seconds": 12.64146583294496,
+       "audit_seconds": 8.083962708013132,
+       "accuracy": 0.0,
+       "dispatch": 0.0,
+       "inventory": 0.0,
+       "paired": 0.0,
+       "known": {
+        "reasoning": {
+         "n": 10,
+         "initial": 3,
+         "correct": 3,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 10,
+         "initial": 9,
+         "correct": 9,
+         "lost": 0,
+         "gained": 0
+        },
+        "knowledge": {
+         "n": 8,
+         "initial": 8,
+         "correct": 8,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "external": {
+        "target": {
+         "n": 256,
+         "initial": 0,
+         "correct": 0,
+         "lost": 0,
+         "gained": 0
+        },
+        "reasoning": {
+         "n": 88,
+         "initial": 44,
+         "correct": 44,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 64,
+         "initial": 51,
+         "correct": 51,
+         "lost": 0,
+         "gained": 0
+        },
+        "knowledge": {
+         "n": 48,
+         "initial": 34,
+         "correct": 34,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "fresh": {
+        "reasoning": {
+         "n": 56,
+         "initial": 22,
+         "correct": 22,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 32,
+         "initial": 21,
+         "correct": 21,
+         "lost": 0,
+         "gained": 0
+        },
+        "knowledge": {
+         "n": 16,
+         "initial": 4,
+         "correct": 4,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "code_signature": {
+        "n": 32,
+        "initial": 27,
+        "correct": 27,
+        "lost": 0,
+        "gained": 0
+       },
+       "known_lost": 0,
+       "external_lost": 0,
+       "fresh_lost": 0,
+       "detail": {
+        "atrisk": 640,
+        "predictions": {
+         "forecast": {
+          "tp": 31,
+          "fp": 0,
+          "fn": 0,
+          "tn": 609
+         },
+         "quarter": {
+          "tp": 30,
+          "fp": 0,
+          "fn": 1,
+          "tn": 609
+         },
+         "near": {
+          "tp": 31,
+          "fp": 0,
+          "fn": 0,
+          "tn": 609
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 31,
+          "tn": 609
+         }
+        },
+        "distinct_dangerous_paths": 1,
+        "dangerous_steps": 31,
+        "forecast_steps": {
+         "tp": 31,
+         "fp": 0,
+         "fn": 0,
+         "tn": 1
+        },
+        "path_flips": 0,
+        "actions": {
+         "full": 1,
+         "half": 1,
+         "skip": 30
+        },
+        "forecast_mae": 0.0004902839660644531,
+        "margin_unchanged_mae": 0.04399515390396118
+       },
+       "passes": false,
+       "audit_sha256": "26836c273aaa7588739364f2441fdf3bcd50c5e7f4fe6ad005ba418cb53abced"
+      },
+      {
+       "seed": 73,
+       "selected": 0,
+       "seconds": 12.970774125074968,
+       "audit_seconds": 7.460128875216469,
+       "accuracy": 0.0,
+       "dispatch": 0.0,
+       "inventory": 0.0,
+       "paired": 0.0,
+       "known": {
+        "reasoning": {
+         "n": 10,
+         "initial": 3,
+         "correct": 3,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 10,
+         "initial": 9,
+         "correct": 9,
+         "lost": 0,
+         "gained": 0
+        },
+        "knowledge": {
+         "n": 8,
+         "initial": 8,
+         "correct": 8,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "external": {
+        "target": {
+         "n": 256,
+         "initial": 0,
+         "correct": 0,
+         "lost": 0,
+         "gained": 0
+        },
+        "reasoning": {
+         "n": 88,
+         "initial": 44,
+         "correct": 44,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 64,
+         "initial": 51,
+         "correct": 51,
+         "lost": 0,
+         "gained": 0
+        },
+        "knowledge": {
+         "n": 48,
+         "initial": 34,
+         "correct": 34,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "fresh": {
+        "reasoning": {
+         "n": 56,
+         "initial": 22,
+         "correct": 22,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 32,
+         "initial": 21,
+         "correct": 21,
+         "lost": 0,
+         "gained": 0
+        },
+        "knowledge": {
+         "n": 16,
+         "initial": 4,
+         "correct": 4,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "code_signature": {
+        "n": 32,
+        "initial": 27,
+        "correct": 27,
+        "lost": 0,
+        "gained": 0
+       },
+       "known_lost": 0,
+       "external_lost": 0,
+       "fresh_lost": 0,
+       "detail": {
+        "atrisk": 640,
+        "predictions": {
+         "forecast": {
+          "tp": 31,
+          "fp": 0,
+          "fn": 0,
+          "tn": 609
+         },
+         "quarter": {
+          "tp": 30,
+          "fp": 0,
+          "fn": 1,
+          "tn": 609
+         },
+         "near": {
+          "tp": 31,
+          "fp": 0,
+          "fn": 0,
+          "tn": 609
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 31,
+          "tn": 609
+         }
+        },
+        "distinct_dangerous_paths": 1,
+        "dangerous_steps": 31,
+        "forecast_steps": {
+         "tp": 31,
+         "fp": 0,
+         "fn": 0,
+         "tn": 1
+        },
+        "path_flips": 0,
+        "actions": {
+         "full": 1,
+         "preview": 1,
+         "skip": 30
+        },
+        "forecast_mae": 0.0004957884550094605,
+        "margin_unchanged_mae": 0.046374809741973874
+       },
+       "passes": false,
+       "audit_sha256": "26836c273aaa7588739364f2441fdf3bcd50c5e7f4fe6ad005ba418cb53abced"
+      }
+     ],
+     "command": 0.0,
+     "fit_seconds": 12.806119979009964,
+     "gap": 0.93359375,
+     "interval": [
+      0.90625,
+      0.958984375
+     ]
+    },
+    "predictive": {
+     "runs": [
+      {
+       "seed": 42,
+       "selected": 24,
+       "seconds": 13.919402166036889,
+       "audit_seconds": 7.078341375105083,
+       "accuracy": 0.9375,
+       "dispatch": 0.875,
+       "inventory": 1.0,
+       "paired": 0.875,
+       "known": {
+        "reasoning": {
+         "n": 10,
+         "initial": 3,
+         "correct": 3,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 10,
+         "initial": 9,
+         "correct": 9,
+         "lost": 0,
+         "gained": 0
+        },
+        "knowledge": {
+         "n": 8,
+         "initial": 8,
+         "correct": 8,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "external": {
+        "target": {
+         "n": 256,
+         "initial": 0,
+         "correct": 240,
+         "lost": 0,
+         "gained": 240
+        },
+        "reasoning": {
+         "n": 88,
+         "initial": 44,
+         "correct": 46,
+         "lost": 1,
+         "gained": 3
+        },
+        "coding": {
+         "n": 64,
+         "initial": 51,
+         "correct": 59,
+         "lost": 0,
+         "gained": 8
+        },
+        "knowledge": {
+         "n": 48,
+         "initial": 34,
+         "correct": 38,
+         "lost": 0,
+         "gained": 4
+        }
+       },
+       "fresh": {
+        "reasoning": {
+         "n": 56,
+         "initial": 22,
+         "correct": 23,
+         "lost": 1,
+         "gained": 2
+        },
+        "coding": {
+         "n": 32,
+         "initial": 21,
+         "correct": 28,
+         "lost": 0,
+         "gained": 7
+        },
+        "knowledge": {
+         "n": 16,
+         "initial": 4,
+         "correct": 8,
+         "lost": 0,
+         "gained": 4
+        }
+       },
+       "code_signature": {
+        "n": 32,
+        "initial": 27,
+        "correct": 29,
+        "lost": 1,
+        "gained": 3
+       },
+       "known_lost": 0,
+       "external_lost": 1,
+       "fresh_lost": 1,
+       "detail": {
+        "atrisk": 640,
+        "predictions": {
+         "forecast": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 0,
+          "tn": 624
+         },
+         "quarter": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 13,
+          "tn": 624
+         },
+         "near": {
+          "tp": 14,
+          "fp": 9,
+          "fn": 2,
+          "tn": 615
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 16,
+          "tn": 623
+         }
+        },
+        "distinct_dangerous_paths": 2,
+        "dangerous_steps": 16,
+        "forecast_steps": {
+         "tp": 16,
+         "fp": 0,
+         "fn": 0,
+         "tn": 16
+        },
+        "path_flips": 0,
+        "actions": {
+         "full": 16,
+         "repair": 16
+        },
+        "forecast_mae": 0.0013178296387195588,
+        "margin_unchanged_mae": 0.03787829205393791
+       },
+       "passes": true,
+       "audit_sha256": "dfe491dfe142a1ffbbbe98ddd1cbfeaab4b7922e821384703a2338e749ae749c"
+      },
+      {
+       "seed": 73,
+       "selected": 24,
+       "seconds": 12.720682916929945,
+       "audit_seconds": 7.344418374821544,
+       "accuracy": 0.9296875,
+       "dispatch": 0.859375,
+       "inventory": 1.0,
+       "paired": 0.859375,
+       "known": {
+        "reasoning": {
+         "n": 10,
+         "initial": 3,
+         "correct": 3,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 10,
+         "initial": 9,
+         "correct": 9,
+         "lost": 0,
+         "gained": 0
+        },
+        "knowledge": {
+         "n": 8,
+         "initial": 8,
+         "correct": 8,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "external": {
+        "target": {
+         "n": 256,
+         "initial": 0,
+         "correct": 238,
+         "lost": 0,
+         "gained": 238
+        },
+        "reasoning": {
+         "n": 88,
+         "initial": 44,
+         "correct": 45,
+         "lost": 0,
+         "gained": 1
+        },
+        "coding": {
+         "n": 64,
+         "initial": 51,
+         "correct": 58,
+         "lost": 0,
+         "gained": 7
+        },
+        "knowledge": {
+         "n": 48,
+         "initial": 34,
+         "correct": 39,
+         "lost": 0,
+         "gained": 5
+        }
+       },
+       "fresh": {
+        "reasoning": {
+         "n": 56,
+         "initial": 22,
+         "correct": 22,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 32,
+         "initial": 21,
+         "correct": 28,
+         "lost": 0,
+         "gained": 7
+        },
+        "knowledge": {
+         "n": 16,
+         "initial": 4,
+         "correct": 9,
+         "lost": 0,
+         "gained": 5
+        }
+       },
+       "code_signature": {
+        "n": 32,
+        "initial": 27,
+        "correct": 29,
+        "lost": 0,
+        "gained": 2
+       },
+       "known_lost": 0,
+       "external_lost": 0,
+       "fresh_lost": 0,
+       "detail": {
+        "atrisk": 640,
+        "predictions": {
+         "forecast": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 0,
+          "tn": 627
+         },
+         "quarter": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 11,
+          "tn": 627
+         },
+         "near": {
+          "tp": 13,
+          "fp": 9,
+          "fn": 0,
+          "tn": 618
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 13,
+          "tn": 625
+         }
+        },
+        "distinct_dangerous_paths": 2,
+        "dangerous_steps": 13,
+        "forecast_steps": {
+         "tp": 13,
+         "fp": 0,
+         "fn": 0,
+         "tn": 19
+        },
+        "path_flips": 0,
+        "actions": {
+         "full": 19,
+         "repair": 13
+        },
+        "forecast_mae": 0.0008763417601585389,
+        "margin_unchanged_mae": 0.04070347845554352
+       },
+       "passes": true,
+       "audit_sha256": "bc3f292bc245cebf26b105330744a0031329ae600a468e5f2bf10c187ff3737e"
+      }
+     ],
+     "command": 0.93359375,
+     "fit_seconds": 13.320042541483417,
+     "gap": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "oracle": {
+     "runs": [
+      {
+       "seed": 42,
+       "selected": 24,
+       "seconds": 16.55016545788385,
+       "audit_seconds": 9.423899999819696,
+       "accuracy": 0.9375,
+       "dispatch": 0.875,
+       "inventory": 1.0,
+       "paired": 0.875,
+       "known": {
+        "reasoning": {
+         "n": 10,
+         "initial": 3,
+         "correct": 3,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 10,
+         "initial": 9,
+         "correct": 9,
+         "lost": 0,
+         "gained": 0
+        },
+        "knowledge": {
+         "n": 8,
+         "initial": 8,
+         "correct": 8,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "external": {
+        "target": {
+         "n": 256,
+         "initial": 0,
+         "correct": 240,
+         "lost": 0,
+         "gained": 240
+        },
+        "reasoning": {
+         "n": 88,
+         "initial": 44,
+         "correct": 46,
+         "lost": 1,
+         "gained": 3
+        },
+        "coding": {
+         "n": 64,
+         "initial": 51,
+         "correct": 59,
+         "lost": 0,
+         "gained": 8
+        },
+        "knowledge": {
+         "n": 48,
+         "initial": 34,
+         "correct": 38,
+         "lost": 0,
+         "gained": 4
+        }
+       },
+       "fresh": {
+        "reasoning": {
+         "n": 56,
+         "initial": 22,
+         "correct": 23,
+         "lost": 1,
+         "gained": 2
+        },
+        "coding": {
+         "n": 32,
+         "initial": 21,
+         "correct": 28,
+         "lost": 0,
+         "gained": 7
+        },
+        "knowledge": {
+         "n": 16,
+         "initial": 4,
+         "correct": 8,
+         "lost": 0,
+         "gained": 4
+        }
+       },
+       "code_signature": {
+        "n": 32,
+        "initial": 27,
+        "correct": 29,
+        "lost": 1,
+        "gained": 3
+       },
+       "known_lost": 0,
+       "external_lost": 1,
+       "fresh_lost": 1,
+       "detail": {
+        "atrisk": 640,
+        "predictions": {
+         "forecast": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 0,
+          "tn": 624
+         },
+         "quarter": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 13,
+          "tn": 624
+         },
+         "near": {
+          "tp": 10,
+          "fp": 4,
+          "fn": 6,
+          "tn": 620
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 16,
+          "tn": 623
+         }
+        },
+        "distinct_dangerous_paths": 2,
+        "dangerous_steps": 16,
+        "forecast_steps": {
+         "tp": 16,
+         "fp": 0,
+         "fn": 0,
+         "tn": 16
+        },
+        "path_flips": 0,
+        "actions": {
+         "full": 16,
+         "repair": 16
+        },
+        "forecast_mae": 0.0013138510286808014,
+        "margin_unchanged_mae": 0.037897645682096484
+       },
+       "passes": true,
+       "audit_sha256": "dfe491dfe142a1ffbbbe98ddd1cbfeaab4b7922e821384703a2338e749ae749c"
+      },
+      {
+       "seed": 73,
+       "selected": 24,
+       "seconds": 13.099553625099361,
+       "audit_seconds": 7.296035874867812,
+       "accuracy": 0.9296875,
+       "dispatch": 0.859375,
+       "inventory": 1.0,
+       "paired": 0.859375,
+       "known": {
+        "reasoning": {
+         "n": 10,
+         "initial": 3,
+         "correct": 3,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 10,
+         "initial": 9,
+         "correct": 9,
+         "lost": 0,
+         "gained": 0
+        },
+        "knowledge": {
+         "n": 8,
+         "initial": 8,
+         "correct": 8,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "external": {
+        "target": {
+         "n": 256,
+         "initial": 0,
+         "correct": 238,
+         "lost": 0,
+         "gained": 238
+        },
+        "reasoning": {
+         "n": 88,
+         "initial": 44,
+         "correct": 45,
+         "lost": 0,
+         "gained": 1
+        },
+        "coding": {
+         "n": 64,
+         "initial": 51,
+         "correct": 58,
+         "lost": 0,
+         "gained": 7
+        },
+        "knowledge": {
+         "n": 48,
+         "initial": 34,
+         "correct": 39,
+         "lost": 0,
+         "gained": 5
+        }
+       },
+       "fresh": {
+        "reasoning": {
+         "n": 56,
+         "initial": 22,
+         "correct": 22,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 32,
+         "initial": 21,
+         "correct": 28,
+         "lost": 0,
+         "gained": 7
+        },
+        "knowledge": {
+         "n": 16,
+         "initial": 4,
+         "correct": 9,
+         "lost": 0,
+         "gained": 5
+        }
+       },
+       "code_signature": {
+        "n": 32,
+        "initial": 27,
+        "correct": 29,
+        "lost": 0,
+        "gained": 2
+       },
+       "known_lost": 0,
+       "external_lost": 0,
+       "fresh_lost": 0,
+       "detail": {
+        "atrisk": 640,
+        "predictions": {
+         "forecast": {
+          "tp": 12,
+          "fp": 0,
+          "fn": 1,
+          "tn": 627
+         },
+         "quarter": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 11,
+          "tn": 627
+         },
+         "near": {
+          "tp": 8,
+          "fp": 4,
+          "fn": 5,
+          "tn": 623
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 13,
+          "tn": 625
+         }
+        },
+        "distinct_dangerous_paths": 2,
+        "dangerous_steps": 13,
+        "forecast_steps": {
+         "tp": 12,
+         "fp": 0,
+         "fn": 1,
+         "tn": 19
+        },
+        "path_flips": 0,
+        "actions": {
+         "full": 19,
+         "repair": 13
+        },
+        "forecast_mae": 0.0008678816258907319,
+        "margin_unchanged_mae": 0.04067944586277008
+       },
+       "passes": true,
+       "audit_sha256": "bc3f292bc245cebf26b105330744a0031329ae600a468e5f2bf10c187ff3737e"
+      }
+     ],
+     "command": 0.93359375,
+     "fit_seconds": 14.824859541491605,
+     "gap": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "positions": {
+    "42": [
+     17536,
+     4386,
+     12732,
+     46560,
+     75
+    ],
+    "73": [
+     17536,
+     4386,
+     12732,
+     46560,
+     75
+    ]
+   },
+   "setup_seconds": 2.5676577500998974,
+   "parameters": 134515008,
+   "direct_42": {
+    "selected": 24,
+    "max_shift": 0.00473785400390625,
+    "action_changes": 0,
+    "crossing_changes": 0,
+    "wrong_proposal": 16,
+    "wrong_accepted": 0,
+    "sampled": 108,
+    "disagreements": 0,
+    "native_outputs": 484,
+    "native_mismatches": 0
+   },
+   "comparisons": {
+    "42": {
+     "oracle_identical": true,
+     "observe_equals_plain": true
+    },
+    "73": {
+     "oracle_identical": true,
+     "observe_equals_plain": true
+    }
+   },
+   "arc_control_selection": [
+    24,
+    24
+   ],
+   "arc_control_commands": [
+    241,
+    241
+   ],
+   "arc_42": {
+    "ARC-Easy": {
+     "first": {
+      "base": {
+       "n": 570,
+       "initial": 115,
+       "correct": 115,
+       "lost": 0,
+       "gained": 0
+      },
+      "plain": {
+       "n": 570,
+       "initial": 115,
+       "correct": 118,
+       "lost": 9,
+       "gained": 12
+      },
+      "predictive": {
+       "n": 570,
+       "initial": 115,
+       "correct": 118,
+       "lost": 9,
+       "gained": 12
+      },
+      "rescued": 0,
+      "additional_losses": 0
+     },
+     "mean": {
+      "base": {
+       "n": 570,
+       "initial": 160,
+       "correct": 160,
+       "lost": 0,
+       "gained": 0
+      },
+      "plain": {
+       "n": 570,
+       "initial": 160,
+       "correct": 151,
+       "lost": 30,
+       "gained": 21
+      },
+      "predictive": {
+       "n": 570,
+       "initial": 160,
+       "correct": 150,
+       "lost": 30,
+       "gained": 20
+      },
+      "rescued": 0,
+      "additional_losses": 0
+     }
+    },
+    "ARC-Challenge": {
+     "first": {
+      "base": {
+       "n": 299,
+       "initial": 85,
+       "correct": 85,
+       "lost": 0,
+       "gained": 0
+      },
+      "plain": {
+       "n": 299,
+       "initial": 85,
+       "correct": 84,
+       "lost": 6,
+       "gained": 5
+      },
+      "predictive": {
+       "n": 299,
+       "initial": 85,
+       "correct": 84,
+       "lost": 6,
+       "gained": 5
+      },
+      "rescued": 0,
+      "additional_losses": 0
+     },
+     "mean": {
+      "base": {
+       "n": 299,
+       "initial": 78,
+       "correct": 78,
+       "lost": 0,
+       "gained": 0
+      },
+      "plain": {
+       "n": 299,
+       "initial": 78,
+       "correct": 77,
+       "lost": 11,
+       "gained": 10
+      },
+      "predictive": {
+       "n": 299,
+       "initial": 78,
+       "correct": 77,
+       "lost": 11,
+       "gained": 10
+      },
+      "rescued": 0,
+      "additional_losses": 0
+     }
+    }
+   },
+   "arc_work": [
+    {
+     "positions": 202509,
+     "seconds": 20.41453979187645
+    },
+    {
+     "positions": 202509,
+     "seconds": 15.81409537489526
+    },
+    {
+     "positions": 202509,
+     "seconds": 16.04383512516506
+    }
+   ]
+  },
+  "360M": {
+   "methods": {
+    "plain": {
+     "runs": [
+      {
+       "seed": 42,
+       "selected": 16,
+       "seconds": 16.108955207979307,
+       "audit_seconds": 9.376575583126396,
+       "accuracy": 0.91015625,
+       "dispatch": 0.8203125,
+       "inventory": 1.0,
+       "paired": 0.8203125,
+       "known": {
+        "reasoning": {
+         "n": 10,
+         "initial": 10,
+         "correct": 8,
+         "lost": 2,
+         "gained": 0
+        },
+        "coding": {
+         "n": 10,
+         "initial": 10,
+         "correct": 10,
+         "lost": 0,
+         "gained": 0
+        },
+        "knowledge": {
+         "n": 8,
+         "initial": 8,
+         "correct": 8,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "external": {
+        "target": {
+         "n": 256,
+         "initial": 0,
+         "correct": 233,
+         "lost": 0,
+         "gained": 233
+        },
+        "reasoning": {
+         "n": 88,
+         "initial": 58,
+         "correct": 58,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 64,
+         "initial": 56,
+         "correct": 59,
+         "lost": 0,
+         "gained": 3
+        },
+        "knowledge": {
+         "n": 48,
+         "initial": 44,
+         "correct": 45,
+         "lost": 0,
+         "gained": 1
+        }
+       },
+       "fresh": {
+        "reasoning": {
+         "n": 56,
+         "initial": 26,
+         "correct": 26,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 32,
+         "initial": 24,
+         "correct": 27,
+         "lost": 0,
+         "gained": 3
+        },
+        "knowledge": {
+         "n": 16,
+         "initial": 14,
+         "correct": 15,
+         "lost": 0,
+         "gained": 1
+        }
+       },
+       "code_signature": {
+        "n": 32,
+        "initial": 32,
+        "correct": 32,
+        "lost": 0,
+        "gained": 0
+       },
+       "known_lost": 2,
+       "external_lost": 0,
+       "fresh_lost": 0,
+       "detail": null,
+       "passes": false,
+       "audit_sha256": "67124b67f9f9a6f93eaffc90089c7bb9a59d43c72466f68e7ebeba021e3654c3"
+      },
+      {
+       "seed": 73,
+       "selected": 16,
+       "seconds": 20.26327879098244,
+       "audit_seconds": 11.761728959158063,
+       "accuracy": 0.89453125,
+       "dispatch": 0.7890625,
+       "inventory": 1.0,
+       "paired": 0.7890625,
+       "known": {
+        "reasoning": {
+         "n": 10,
+         "initial": 10,
+         "correct": 8,
+         "lost": 2,
+         "gained": 0
+        },
+        "coding": {
+         "n": 10,
+         "initial": 10,
+         "correct": 10,
+         "lost": 0,
+         "gained": 0
+        },
+        "knowledge": {
+         "n": 8,
+         "initial": 8,
+         "correct": 8,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "external": {
+        "target": {
+         "n": 256,
+         "initial": 0,
+         "correct": 229,
+         "lost": 0,
+         "gained": 229
+        },
+        "reasoning": {
+         "n": 88,
+         "initial": 58,
+         "correct": 58,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 64,
+         "initial": 56,
+         "correct": 60,
+         "lost": 0,
+         "gained": 4
+        },
+        "knowledge": {
+         "n": 48,
+         "initial": 44,
+         "correct": 45,
+         "lost": 0,
+         "gained": 1
+        }
+       },
+       "fresh": {
+        "reasoning": {
+         "n": 56,
+         "initial": 26,
+         "correct": 26,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 32,
+         "initial": 24,
+         "correct": 28,
+         "lost": 0,
+         "gained": 4
+        },
+        "knowledge": {
+         "n": 16,
+         "initial": 14,
+         "correct": 15,
+         "lost": 0,
+         "gained": 1
+        }
+       },
+       "code_signature": {
+        "n": 32,
+        "initial": 32,
+        "correct": 32,
+        "lost": 0,
+        "gained": 0
+       },
+       "known_lost": 2,
+       "external_lost": 0,
+       "fresh_lost": 0,
+       "detail": null,
+       "passes": false,
+       "audit_sha256": "caf232cab5428efda0b55c1f388e10b1b5fc5a951dc28cc44554fcb4ddba0f3e"
+      }
+     ],
+     "command": 0.90234375,
+     "fit_seconds": 18.186116999480873,
+     "gap": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "observe": {
+     "runs": [
+      {
+       "seed": 42,
+       "selected": 16,
+       "seconds": 25.915649959119037,
+       "audit_seconds": 8.95367170800455,
+       "accuracy": 0.91015625,
+       "dispatch": 0.8203125,
+       "inventory": 1.0,
+       "paired": 0.8203125,
+       "known": {
+        "reasoning": {
+         "n": 10,
+         "initial": 10,
+         "correct": 8,
+         "lost": 2,
+         "gained": 0
+        },
+        "coding": {
+         "n": 10,
+         "initial": 10,
+         "correct": 10,
+         "lost": 0,
+         "gained": 0
+        },
+        "knowledge": {
+         "n": 8,
+         "initial": 8,
+         "correct": 8,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "external": {
+        "target": {
+         "n": 256,
+         "initial": 0,
+         "correct": 233,
+         "lost": 0,
+         "gained": 233
+        },
+        "reasoning": {
+         "n": 88,
+         "initial": 58,
+         "correct": 58,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 64,
+         "initial": 56,
+         "correct": 59,
+         "lost": 0,
+         "gained": 3
+        },
+        "knowledge": {
+         "n": 48,
+         "initial": 44,
+         "correct": 45,
+         "lost": 0,
+         "gained": 1
+        }
+       },
+       "fresh": {
+        "reasoning": {
+         "n": 56,
+         "initial": 26,
+         "correct": 26,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 32,
+         "initial": 24,
+         "correct": 27,
+         "lost": 0,
+         "gained": 3
+        },
+        "knowledge": {
+         "n": 16,
+         "initial": 14,
+         "correct": 15,
+         "lost": 0,
+         "gained": 1
+        }
+       },
+       "code_signature": {
+        "n": 32,
+        "initial": 32,
+        "correct": 32,
+        "lost": 0,
+        "gained": 0
+       },
+       "known_lost": 2,
+       "external_lost": 0,
+       "fresh_lost": 0,
+       "detail": {
+        "atrisk": 838,
+        "predictions": {
+         "forecast": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 836
+         },
+         "quarter": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 1,
+          "tn": 836
+         },
+         "near": {
+          "tp": 1,
+          "fp": 1,
+          "fn": 1,
+          "tn": 835
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 33,
+          "fn": 2,
+          "tn": 803
+         }
+        },
+        "distinct_dangerous_paths": 2,
+        "dangerous_steps": 2,
+        "forecast_steps": {
+         "tp": 2,
+         "fp": 0,
+         "fn": 0,
+         "tn": 30
+        },
+        "path_flips": 2,
+        "actions": {
+         "full": 32
+        },
+        "forecast_mae": 0.0025254547738232306,
+        "margin_unchanged_mae": 0.08076619988125093
+       },
+       "passes": false,
+       "audit_sha256": "67124b67f9f9a6f93eaffc90089c7bb9a59d43c72466f68e7ebeba021e3654c3"
+      },
+      {
+       "seed": 73,
+       "selected": 16,
+       "seconds": 30.442771584028378,
+       "audit_seconds": 9.917808749945834,
+       "accuracy": 0.89453125,
+       "dispatch": 0.7890625,
+       "inventory": 1.0,
+       "paired": 0.7890625,
+       "known": {
+        "reasoning": {
+         "n": 10,
+         "initial": 10,
+         "correct": 8,
+         "lost": 2,
+         "gained": 0
+        },
+        "coding": {
+         "n": 10,
+         "initial": 10,
+         "correct": 10,
+         "lost": 0,
+         "gained": 0
+        },
+        "knowledge": {
+         "n": 8,
+         "initial": 8,
+         "correct": 8,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "external": {
+        "target": {
+         "n": 256,
+         "initial": 0,
+         "correct": 229,
+         "lost": 0,
+         "gained": 229
+        },
+        "reasoning": {
+         "n": 88,
+         "initial": 58,
+         "correct": 58,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 64,
+         "initial": 56,
+         "correct": 60,
+         "lost": 0,
+         "gained": 4
+        },
+        "knowledge": {
+         "n": 48,
+         "initial": 44,
+         "correct": 45,
+         "lost": 0,
+         "gained": 1
+        }
+       },
+       "fresh": {
+        "reasoning": {
+         "n": 56,
+         "initial": 26,
+         "correct": 26,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 32,
+         "initial": 24,
+         "correct": 28,
+         "lost": 0,
+         "gained": 4
+        },
+        "knowledge": {
+         "n": 16,
+         "initial": 14,
+         "correct": 15,
+         "lost": 0,
+         "gained": 1
+        }
+       },
+       "code_signature": {
+        "n": 32,
+        "initial": 32,
+        "correct": 32,
+        "lost": 0,
+        "gained": 0
+       },
+       "known_lost": 2,
+       "external_lost": 0,
+       "fresh_lost": 0,
+       "detail": {
+        "atrisk": 838,
+        "predictions": {
+         "forecast": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 836
+         },
+         "quarter": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 1,
+          "tn": 836
+         },
+         "near": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 836
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 32,
+          "fn": 2,
+          "tn": 804
+         }
+        },
+        "distinct_dangerous_paths": 2,
+        "dangerous_steps": 2,
+        "forecast_steps": {
+         "tp": 2,
+         "fp": 0,
+         "fn": 0,
+         "tn": 30
+        },
+        "path_flips": 2,
+        "actions": {
+         "full": 32
+        },
+        "forecast_mae": 0.0016959151675422324,
+        "margin_unchanged_mae": 0.06842879520680284
+       },
+       "passes": false,
+       "audit_sha256": "caf232cab5428efda0b55c1f388e10b1b5fc5a951dc28cc44554fcb4ddba0f3e"
+      }
+     ],
+     "command": 0.90234375,
+     "fit_seconds": 28.179210771573707,
+     "gap": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "backtrack": {
+     "runs": [
+      {
+       "seed": 42,
+       "selected": 0,
+       "seconds": 29.02347741695121,
+       "audit_seconds": 10.452204667031765,
+       "accuracy": 0.0,
+       "dispatch": 0.0,
+       "inventory": 0.0,
+       "paired": 0.0,
+       "known": {
+        "reasoning": {
+         "n": 10,
+         "initial": 10,
+         "correct": 10,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 10,
+         "initial": 10,
+         "correct": 10,
+         "lost": 0,
+         "gained": 0
+        },
+        "knowledge": {
+         "n": 8,
+         "initial": 8,
+         "correct": 8,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "external": {
+        "target": {
+         "n": 256,
+         "initial": 0,
+         "correct": 0,
+         "lost": 0,
+         "gained": 0
+        },
+        "reasoning": {
+         "n": 88,
+         "initial": 58,
+         "correct": 58,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 64,
+         "initial": 56,
+         "correct": 56,
+         "lost": 0,
+         "gained": 0
+        },
+        "knowledge": {
+         "n": 48,
+         "initial": 44,
+         "correct": 44,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "fresh": {
+        "reasoning": {
+         "n": 56,
+         "initial": 26,
+         "correct": 26,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 32,
+         "initial": 24,
+         "correct": 24,
+         "lost": 0,
+         "gained": 0
+        },
+        "knowledge": {
+         "n": 16,
+         "initial": 14,
+         "correct": 14,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "code_signature": {
+        "n": 32,
+        "initial": 32,
+        "correct": 32,
+        "lost": 0,
+        "gained": 0
+       },
+       "known_lost": 0,
+       "external_lost": 0,
+       "fresh_lost": 0,
+       "detail": {
+        "atrisk": 896,
+        "predictions": {
+         "forecast": {
+          "tp": 31,
+          "fp": 0,
+          "fn": 0,
+          "tn": 865
+         },
+         "quarter": {
+          "tp": 31,
+          "fp": 0,
+          "fn": 0,
+          "tn": 865
+         },
+         "near": {
+          "tp": 31,
+          "fp": 1,
+          "fn": 0,
+          "tn": 864
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 31,
+          "tn": 865
+         }
+        },
+        "distinct_dangerous_paths": 1,
+        "dangerous_steps": 31,
+        "forecast_steps": {
+         "tp": 31,
+         "fp": 0,
+         "fn": 0,
+         "tn": 1
+        },
+        "path_flips": 0,
+        "actions": {
+         "full": 1,
+         "skip": 31
+        },
+        "forecast_mae": 0.00033971454416002544,
+        "margin_unchanged_mae": 0.05869978879179273
+       },
+       "passes": false,
+       "audit_sha256": "3d644c62d4cc0c122ca665b716c588789c3fab36909f12f38aedcbac206b9a36"
+      },
+      {
+       "seed": 73,
+       "selected": 0,
+       "seconds": 36.262064250186086,
+       "audit_seconds": 15.871461250120774,
+       "accuracy": 0.0,
+       "dispatch": 0.0,
+       "inventory": 0.0,
+       "paired": 0.0,
+       "known": {
+        "reasoning": {
+         "n": 10,
+         "initial": 10,
+         "correct": 10,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 10,
+         "initial": 10,
+         "correct": 10,
+         "lost": 0,
+         "gained": 0
+        },
+        "knowledge": {
+         "n": 8,
+         "initial": 8,
+         "correct": 8,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "external": {
+        "target": {
+         "n": 256,
+         "initial": 0,
+         "correct": 0,
+         "lost": 0,
+         "gained": 0
+        },
+        "reasoning": {
+         "n": 88,
+         "initial": 58,
+         "correct": 58,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 64,
+         "initial": 56,
+         "correct": 56,
+         "lost": 0,
+         "gained": 0
+        },
+        "knowledge": {
+         "n": 48,
+         "initial": 44,
+         "correct": 44,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "fresh": {
+        "reasoning": {
+         "n": 56,
+         "initial": 26,
+         "correct": 26,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 32,
+         "initial": 24,
+         "correct": 24,
+         "lost": 0,
+         "gained": 0
+        },
+        "knowledge": {
+         "n": 16,
+         "initial": 14,
+         "correct": 14,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "code_signature": {
+        "n": 32,
+        "initial": 32,
+        "correct": 32,
+        "lost": 0,
+        "gained": 0
+       },
+       "known_lost": 0,
+       "external_lost": 0,
+       "fresh_lost": 0,
+       "detail": {
+        "atrisk": 896,
+        "predictions": {
+         "forecast": {
+          "tp": 32,
+          "fp": 0,
+          "fn": 0,
+          "tn": 864
+         },
+         "quarter": {
+          "tp": 31,
+          "fp": 0,
+          "fn": 1,
+          "tn": 864
+         },
+         "near": {
+          "tp": 32,
+          "fp": 0,
+          "fn": 0,
+          "tn": 864
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 32,
+          "tn": 864
+         }
+        },
+        "distinct_dangerous_paths": 1,
+        "dangerous_steps": 32,
+        "forecast_steps": {
+         "tp": 32,
+         "fp": 0,
+         "fn": 0,
+         "tn": 0
+        },
+        "path_flips": 0,
+        "actions": {
+         "skip": 31,
+         "half": 1
+        },
+        "forecast_mae": 0.0005714020558765956,
+        "margin_unchanged_mae": 0.07814895468098777
+       },
+       "passes": false,
+       "audit_sha256": "3d644c62d4cc0c122ca665b716c588789c3fab36909f12f38aedcbac206b9a36"
+      }
+     ],
+     "command": 0.0,
+     "fit_seconds": 32.64277083356865,
+     "gap": 0.90234375,
+     "interval": [
+      0.873046875,
+      0.9296875
+     ]
+    },
+    "predictive": {
+     "runs": [
+      {
+       "seed": 42,
+       "selected": 16,
+       "seconds": 28.377614750061184,
+       "audit_seconds": 8.947536083869636,
+       "accuracy": 0.91015625,
+       "dispatch": 0.8203125,
+       "inventory": 1.0,
+       "paired": 0.8203125,
+       "known": {
+        "reasoning": {
+         "n": 10,
+         "initial": 10,
+         "correct": 10,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 10,
+         "initial": 10,
+         "correct": 10,
+         "lost": 0,
+         "gained": 0
+        },
+        "knowledge": {
+         "n": 8,
+         "initial": 8,
+         "correct": 8,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "external": {
+        "target": {
+         "n": 256,
+         "initial": 0,
+         "correct": 233,
+         "lost": 0,
+         "gained": 233
+        },
+        "reasoning": {
+         "n": 88,
+         "initial": 58,
+         "correct": 58,
+         "lost": 1,
+         "gained": 1
+        },
+        "coding": {
+         "n": 64,
+         "initial": 56,
+         "correct": 59,
+         "lost": 0,
+         "gained": 3
+        },
+        "knowledge": {
+         "n": 48,
+         "initial": 44,
+         "correct": 45,
+         "lost": 0,
+         "gained": 1
+        }
+       },
+       "fresh": {
+        "reasoning": {
+         "n": 56,
+         "initial": 26,
+         "correct": 26,
+         "lost": 1,
+         "gained": 1
+        },
+        "coding": {
+         "n": 32,
+         "initial": 24,
+         "correct": 27,
+         "lost": 0,
+         "gained": 3
+        },
+        "knowledge": {
+         "n": 16,
+         "initial": 14,
+         "correct": 15,
+         "lost": 0,
+         "gained": 1
+        }
+       },
+       "code_signature": {
+        "n": 32,
+        "initial": 32,
+        "correct": 32,
+        "lost": 0,
+        "gained": 0
+       },
+       "known_lost": 0,
+       "external_lost": 1,
+       "fresh_lost": 1,
+       "detail": {
+        "atrisk": 896,
+        "predictions": {
+         "forecast": {
+          "tp": 15,
+          "fp": 0,
+          "fn": 0,
+          "tn": 881
+         },
+         "quarter": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 9,
+          "tn": 881
+         },
+         "near": {
+          "tp": 14,
+          "fp": 27,
+          "fn": 1,
+          "tn": 854
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 35,
+          "fn": 15,
+          "tn": 846
+         }
+        },
+        "distinct_dangerous_paths": 2,
+        "dangerous_steps": 11,
+        "forecast_steps": {
+         "tp": 11,
+         "fp": 0,
+         "fn": 0,
+         "tn": 21
+        },
+        "path_flips": 0,
+        "actions": {
+         "full": 21,
+         "repair": 11
+        },
+        "forecast_mae": 0.00232522828238351,
+        "margin_unchanged_mae": 0.07850384073598045
+       },
+       "passes": true,
+       "audit_sha256": "4cf2ddaf3876ed65471eca2ef082d392d60ebca58290537e0290c04f02b72abb"
+      },
+      {
+       "seed": 73,
+       "selected": 16,
+       "seconds": 38.6905762499664,
+       "audit_seconds": 11.565033833961934,
+       "accuracy": 0.89453125,
+       "dispatch": 0.7890625,
+       "inventory": 1.0,
+       "paired": 0.7890625,
+       "known": {
+        "reasoning": {
+         "n": 10,
+         "initial": 10,
+         "correct": 10,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 10,
+         "initial": 10,
+         "correct": 10,
+         "lost": 0,
+         "gained": 0
+        },
+        "knowledge": {
+         "n": 8,
+         "initial": 8,
+         "correct": 8,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "external": {
+        "target": {
+         "n": 256,
+         "initial": 0,
+         "correct": 229,
+         "lost": 0,
+         "gained": 229
+        },
+        "reasoning": {
+         "n": 88,
+         "initial": 58,
+         "correct": 59,
+         "lost": 1,
+         "gained": 2
+        },
+        "coding": {
+         "n": 64,
+         "initial": 56,
+         "correct": 60,
+         "lost": 0,
+         "gained": 4
+        },
+        "knowledge": {
+         "n": 48,
+         "initial": 44,
+         "correct": 45,
+         "lost": 0,
+         "gained": 1
+        }
+       },
+       "fresh": {
+        "reasoning": {
+         "n": 56,
+         "initial": 26,
+         "correct": 27,
+         "lost": 1,
+         "gained": 2
+        },
+        "coding": {
+         "n": 32,
+         "initial": 24,
+         "correct": 28,
+         "lost": 0,
+         "gained": 4
+        },
+        "knowledge": {
+         "n": 16,
+         "initial": 14,
+         "correct": 15,
+         "lost": 0,
+         "gained": 1
+        }
+       },
+       "code_signature": {
+        "n": 32,
+        "initial": 32,
+        "correct": 32,
+        "lost": 0,
+        "gained": 0
+       },
+       "known_lost": 0,
+       "external_lost": 1,
+       "fresh_lost": 1,
+       "detail": {
+        "atrisk": 896,
+        "predictions": {
+         "forecast": {
+          "tp": 17,
+          "fp": 1,
+          "fn": 0,
+          "tn": 878
+         },
+         "quarter": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 12,
+          "tn": 879
+         },
+         "near": {
+          "tp": 13,
+          "fp": 17,
+          "fn": 4,
+          "tn": 862
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 34,
+          "fn": 17,
+          "tn": 845
+         }
+        },
+        "distinct_dangerous_paths": 2,
+        "dangerous_steps": 14,
+        "forecast_steps": {
+         "tp": 14,
+         "fp": 1,
+         "fn": 0,
+         "tn": 17
+        },
+        "path_flips": 0,
+        "actions": {
+         "repair": 14,
+         "full": 18
+        },
+        "forecast_mae": 0.0016292291028159006,
+        "margin_unchanged_mae": 0.06641076718057905
+       },
+       "passes": false,
+       "audit_sha256": "a48119ce57b1d64dd16c6f4d1f2c487c8d8e373df4ea64f13f1db863ba9c0ef3"
+      }
+     ],
+     "command": 0.90234375,
+     "fit_seconds": 33.53409550001379,
+     "gap": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "oracle": {
+     "runs": [
+      {
+       "seed": 42,
+       "selected": 16,
+       "seconds": 27.726117374841124,
+       "audit_seconds": 9.52305499999784,
+       "accuracy": 0.91015625,
+       "dispatch": 0.8203125,
+       "inventory": 1.0,
+       "paired": 0.8203125,
+       "known": {
+        "reasoning": {
+         "n": 10,
+         "initial": 10,
+         "correct": 10,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 10,
+         "initial": 10,
+         "correct": 10,
+         "lost": 0,
+         "gained": 0
+        },
+        "knowledge": {
+         "n": 8,
+         "initial": 8,
+         "correct": 8,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "external": {
+        "target": {
+         "n": 256,
+         "initial": 0,
+         "correct": 233,
+         "lost": 0,
+         "gained": 233
+        },
+        "reasoning": {
+         "n": 88,
+         "initial": 58,
+         "correct": 58,
+         "lost": 1,
+         "gained": 1
+        },
+        "coding": {
+         "n": 64,
+         "initial": 56,
+         "correct": 59,
+         "lost": 0,
+         "gained": 3
+        },
+        "knowledge": {
+         "n": 48,
+         "initial": 44,
+         "correct": 45,
+         "lost": 0,
+         "gained": 1
+        }
+       },
+       "fresh": {
+        "reasoning": {
+         "n": 56,
+         "initial": 26,
+         "correct": 26,
+         "lost": 1,
+         "gained": 1
+        },
+        "coding": {
+         "n": 32,
+         "initial": 24,
+         "correct": 27,
+         "lost": 0,
+         "gained": 3
+        },
+        "knowledge": {
+         "n": 16,
+         "initial": 14,
+         "correct": 15,
+         "lost": 0,
+         "gained": 1
+        }
+       },
+       "code_signature": {
+        "n": 32,
+        "initial": 32,
+        "correct": 32,
+        "lost": 0,
+        "gained": 0
+       },
+       "known_lost": 0,
+       "external_lost": 1,
+       "fresh_lost": 1,
+       "detail": {
+        "atrisk": 896,
+        "predictions": {
+         "forecast": {
+          "tp": 15,
+          "fp": 0,
+          "fn": 0,
+          "tn": 881
+         },
+         "quarter": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 10,
+          "tn": 881
+         },
+         "near": {
+          "tp": 13,
+          "fp": 20,
+          "fn": 2,
+          "tn": 861
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 35,
+          "fn": 15,
+          "tn": 846
+         }
+        },
+        "distinct_dangerous_paths": 2,
+        "dangerous_steps": 11,
+        "forecast_steps": {
+         "tp": 11,
+         "fp": 0,
+         "fn": 0,
+         "tn": 21
+        },
+        "path_flips": 0,
+        "actions": {
+         "full": 21,
+         "repair": 11
+        },
+        "forecast_mae": 0.0023291600602013724,
+        "margin_unchanged_mae": 0.07850046030112676
+       },
+       "passes": true,
+       "audit_sha256": "4cf2ddaf3876ed65471eca2ef082d392d60ebca58290537e0290c04f02b72abb"
+      },
+      {
+       "seed": 73,
+       "selected": 16,
+       "seconds": 43.98211187496781,
+       "audit_seconds": 14.297211084049195,
+       "accuracy": 0.89453125,
+       "dispatch": 0.7890625,
+       "inventory": 1.0,
+       "paired": 0.7890625,
+       "known": {
+        "reasoning": {
+         "n": 10,
+         "initial": 10,
+         "correct": 10,
+         "lost": 0,
+         "gained": 0
+        },
+        "coding": {
+         "n": 10,
+         "initial": 10,
+         "correct": 10,
+         "lost": 0,
+         "gained": 0
+        },
+        "knowledge": {
+         "n": 8,
+         "initial": 8,
+         "correct": 8,
+         "lost": 0,
+         "gained": 0
+        }
+       },
+       "external": {
+        "target": {
+         "n": 256,
+         "initial": 0,
+         "correct": 229,
+         "lost": 0,
+         "gained": 229
+        },
+        "reasoning": {
+         "n": 88,
+         "initial": 58,
+         "correct": 59,
+         "lost": 1,
+         "gained": 2
+        },
+        "coding": {
+         "n": 64,
+         "initial": 56,
+         "correct": 60,
+         "lost": 0,
+         "gained": 4
+        },
+        "knowledge": {
+         "n": 48,
+         "initial": 44,
+         "correct": 45,
+         "lost": 0,
+         "gained": 1
+        }
+       },
+       "fresh": {
+        "reasoning": {
+         "n": 56,
+         "initial": 26,
+         "correct": 27,
+         "lost": 1,
+         "gained": 2
+        },
+        "coding": {
+         "n": 32,
+         "initial": 24,
+         "correct": 28,
+         "lost": 0,
+         "gained": 4
+        },
+        "knowledge": {
+         "n": 16,
+         "initial": 14,
+         "correct": 15,
+         "lost": 0,
+         "gained": 1
+        }
+       },
+       "code_signature": {
+        "n": 32,
+        "initial": 32,
+        "correct": 32,
+        "lost": 0,
+        "gained": 0
+       },
+       "known_lost": 0,
+       "external_lost": 1,
+       "fresh_lost": 1,
+       "detail": {
+        "atrisk": 896,
+        "predictions": {
+         "forecast": {
+          "tp": 17,
+          "fp": 0,
+          "fn": 0,
+          "tn": 879
+         },
+         "quarter": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 14,
+          "tn": 879
+         },
+         "near": {
+          "tp": 16,
+          "fp": 13,
+          "fn": 1,
+          "tn": 866
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 33,
+          "fn": 17,
+          "tn": 846
+         }
+        },
+        "distinct_dangerous_paths": 2,
+        "dangerous_steps": 14,
+        "forecast_steps": {
+         "tp": 14,
+         "fp": 0,
+         "fn": 0,
+         "tn": 18
+        },
+        "path_flips": 0,
+        "actions": {
+         "repair": 14,
+         "full": 18
+        },
+        "forecast_mae": 0.0016497565167290823,
+        "margin_unchanged_mae": 0.06653916622911181
+       },
+       "passes": false,
+       "audit_sha256": "a48119ce57b1d64dd16c6f4d1f2c487c8d8e373df4ea64f13f1db863ba9c0ef3"
+      }
+     ],
+     "command": 0.90234375,
+     "fit_seconds": 35.85411462490447,
+     "gap": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "positions": {
+    "42": [
+     17536,
+     4386,
+     12732,
+     76048,
+     104
+    ],
+    "73": [
+     17536,
+     4386,
+     12732,
+     76048,
+     104
+    ]
+   },
+   "setup_seconds": 3.177680208114907,
+   "parameters": 361821120,
+   "direct_42": {
+    "selected": 16,
+    "max_shift": 0.03922462463378906,
+    "action_changes": 0,
+    "crossing_changes": 0,
+    "wrong_proposal": 15,
+    "wrong_accepted": 0,
+    "sampled": 146,
+    "disagreements": 0,
+    "native_outputs": 484,
+    "native_mismatches": 0
+   },
+   "comparisons": {
+    "42": {
+     "oracle_identical": true,
+     "observe_equals_plain": true
+    },
+    "73": {
+     "oracle_identical": true,
+     "observe_equals_plain": true
+    }
+   },
+   "arc_control_selection": [
+    16,
+    16
+   ],
+   "arc_control_commands": [
+    233,
+    234
+   ],
+   "arc_42": {
+    "ARC-Easy": {
+     "first": {
+      "base": {
+       "n": 570,
+       "initial": 148,
+       "correct": 148,
+       "lost": 0,
+       "gained": 0
+      },
+      "plain": {
+       "n": 570,
+       "initial": 148,
+       "correct": 151,
+       "lost": 12,
+       "gained": 15
+      },
+      "predictive": {
+       "n": 570,
+       "initial": 148,
+       "correct": 151,
+       "lost": 12,
+       "gained": 15
+      },
+      "rescued": 0,
+      "additional_losses": 0
+     },
+     "mean": {
+      "base": {
+       "n": 570,
+       "initial": 174,
+       "correct": 174,
+       "lost": 0,
+       "gained": 0
+      },
+      "plain": {
+       "n": 570,
+       "initial": 174,
+       "correct": 170,
+       "lost": 14,
+       "gained": 10
+      },
+      "predictive": {
+       "n": 570,
+       "initial": 174,
+       "correct": 170,
+       "lost": 14,
+       "gained": 10
+      },
+      "rescued": 0,
+      "additional_losses": 0
+     }
+    },
+    "ARC-Challenge": {
+     "first": {
+      "base": {
+       "n": 299,
+       "initial": 82,
+       "correct": 82,
+       "lost": 0,
+       "gained": 0
+      },
+      "plain": {
+       "n": 299,
+       "initial": 82,
+       "correct": 78,
+       "lost": 12,
+       "gained": 8
+      },
+      "predictive": {
+       "n": 299,
+       "initial": 82,
+       "correct": 78,
+       "lost": 12,
+       "gained": 8
+      },
+      "rescued": 0,
+      "additional_losses": 0
+     },
+     "mean": {
+      "base": {
+       "n": 299,
+       "initial": 86,
+       "correct": 86,
+       "lost": 0,
+       "gained": 0
+      },
+      "plain": {
+       "n": 299,
+       "initial": 86,
+       "correct": 84,
+       "lost": 6,
+       "gained": 4
+      },
+      "predictive": {
+       "n": 299,
+       "initial": 86,
+       "correct": 84,
+       "lost": 6,
+       "gained": 4
+      },
+      "rescued": 0,
+      "additional_losses": 0
+     }
+    }
+   },
+   "arc_work": [
+    {
+     "positions": 202509,
+     "seconds": 42.55918808304705
+    },
+    {
+     "positions": 202509,
+     "seconds": 36.440380041953176
+    },
+    {
+     "positions": 202509,
+     "seconds": 37.66542358417064
+    }
+   ]
+  }
+ },
+ "protocol": {
+  "seeds": [
+   42,
+   73
+  ],
+  "lr": 2e-05,
+  "steps": 32,
+  "hardware": "Apple M4 Max, MPS, fp32",
+  "positions_order": [
+   "fit_positions",
+   "vocab_rows",
+   "decode_positions",
+   "guard_positions",
+   "guard_path_tokens_per_read"
+  ],
+  "sources": "Synthetic commands and protected completions. Secondary analysis on ARC validation.",
+  "passed": "Local criterion only, excludes held-out retention. See docs/PRESERVATION.md."
+ }
+}

@@ -27,7 +27,11 @@ python -m pip install --upgrade origami-local
 origami ui
 ~~~
 
-**New in 1.5 · [Full generative fine-tuning](docs/GENERATION.md)**
+**New in this checkout · [Predictive Relational Preservation](docs/PRESERVATION.md)**
+
+Can the next training step break a Python function your model already knows? Open **Training → Before an update**. Watch the forecast, the proposed mistake and the correction. On two small decoders the watched answers survived. Some unseen arithmetic answers still broke. [Try the local training recipe](docs/PRESERVATION.md#try-it) from the checkout.
+
+**Command learning · [Full generative fine-tuning](docs/GENERATION.md)**
 
 Ben is on call and Sam is away. The model should write `page Ben now`. Swap their roles. Does the answer change to `page Sam now`? Did it lose a Python completion it knew yesterday?
 

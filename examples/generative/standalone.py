@@ -19,9 +19,17 @@ def check(directory, reference, device, output):
     )
     tok = AutoTokenizer.from_pretrained(directory, local_files_only=True)
     doc = json.loads(reference.read_text())
-    expected = doc["final_text"]
+    expected = doc["final_text"] if "final_text" in doc else doc["final"]
     budget = doc["settings"]["tokens"]
     panels = tests()
+    if "preservation" in doc:
+        from preserve_cases import independent, protection
+
+        for name, rows in independent().items():
+            panels[name] += rows
+        for name, rows in protection().items():
+            panels["protected_" + name] = rows
+            expected["protected_" + name] = doc["old_after"][name]
     batches = defaultdict(list)
     for k, rows in panels.items():
         for i, row in enumerate(rows):
@@ -69,11 +77,11 @@ def check(directory, reference, device, output):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("study", type=Path)
-    p.add_argument("arm", choices=["relational", "distill"])
+    p.add_argument("arm", choices=["relational", "distill", "predictive"])
     p.add_argument("--device", default="cpu")
     args = p.parse_args()
     check(
-        args.study / args.arm,
+        args.study / ("standalone" if args.arm == "predictive" else args.arm),
         args.study / f"42-{args.arm}.json",
         args.device,
         args.study / (args.arm + "-native.json"),

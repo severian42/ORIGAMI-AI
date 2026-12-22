@@ -1,5 +1,7 @@
 # ORIGAMI · Relational intelligence for pretrained language models
 
+**Predictive preservation** · Try **Training → Before an update** offline. The optional PyTorch trainer can check proposed weight updates against watched answers and attempt a repair before applying them. Unseen answers can still change.
+
 **Full generative training** · Install `origami-local[art]` and use `GenerativeTrainer` for full-weight fine-tuning, generated-answer checks and gated export. Try **Training → Free generation** offline. [Read the experiment](https://github.com/severian42/ORIGAMI-AI/blob/main/docs/GENERATION.md).
 
 **Adaptive Relational Training** · Open **Training** in the Workbench to replay four sequential lessons. Install `origami-local[art]` for local two-choice training and separate weight exports. [See the API, controls and limitations](https://github.com/severian42/ORIGAMI-AI/blob/main/docs/LEARNING.md).

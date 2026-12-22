@@ -2,6 +2,8 @@
 
 ## Training
 
+**Before an update** replays one [preservation run](PRESERVATION.md). Each button represents a proposed weight update. Coral marks a threat. Select a step and a watched row. Each bar shows the smallest lead of a required token over its strongest competitor along the answer. Left of zero means at least one token lost. Check the audit below for regressions beyond the watched prompts. The viewer reads local files and never runs training.
+
 **Free generation** shows a selected 135M training run. The model wrote commands with no answer choices. Compare the independent audit with the training monitors. **Both prompts right** counts pairs where switching the active person or requested quantity changed the answer correctly in both directions. **Old answers lost** counts gross regressions. Use **Open report** for your own aggregate JSON. See [the training guide](GENERATION.md). Switch back with **Two choices**.
 
 Open **Training** to follow four lessons on SmolLM2. Compare **Training monitors** with **Held-out audit**. In the final lesson, all six proposals failed the earlier-skill guard. Move the loss slider to see which recorded candidates could have passed. The slider leaves every weight and recorded score unchanged. **Open report** reads a local `save_report` file in this tab. **Replay SmolLM2** resets the view. [Train your own model](LEARNING.md).

@@ -16,3 +16,7 @@ __all__ = [
 from .generative import GenerationSettings, GenerativeTrainer
 
 __all__ += ["GenerationSettings", "GenerativeTrainer"]
+
+from .preservation import Preservation
+
+__all__ += ["Preservation"]

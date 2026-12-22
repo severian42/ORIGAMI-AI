@@ -4,6 +4,8 @@ A shift report names a primary and a backup. A support system needs a command it
 
 **Training → Free generation** in the Workbench shows one complete recorded run. Step 24 and step 32 both got all 48 new monitor prompts right. The later checkpoint broke an earlier answer. ORIGAMI kept step 24. The independent audit scored 241 of 256 commands correctly. All 82 previously correct short answers survived on that panel.
 
+For a separate pre-update check, see [Predictive Relational Preservation](PRESERVATION.md). The experiments below omit that option.
+
 ## Train locally
 
 Use a Python 3.11 or 3.12 environment from this checkout and an existing, dense Hugging Face decoder in safetensors format. Training reads local files and writes a separate model. Leave free RAM for the base weights, gradients, two AdamW moment buffers, checkpoint copies and activations. Start small.
