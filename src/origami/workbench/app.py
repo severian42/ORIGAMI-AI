@@ -33,6 +33,8 @@ def page(token="", custom=False, backend="auto", classifier=False):
         refunds=json.loads(asset("refunds.json")),
         sample=SAMPLE,
         classifier=classifier,
+        alerts=json.loads(asset("alerts.json")),
+        evolution=json.loads(asset("evolve.json")),
         preservation=json.loads(asset("preservation.json")),
         generation=json.loads(asset("generation.json")),
         training=json.loads(asset("training.json")),
@@ -53,7 +55,7 @@ def page(token="", custom=False, backend="auto", classifier=False):
             "/*SCRIPT*/",
             asset("workbench.js")
             .replace("/*CALIBRATION*/", asset("calibration.js"))
-            .replace("/*TRAINING*/", asset("training.js"))
+            .replace("/*TRAINING*/", asset("training.js") + "\n" + asset("evolve.js"))
             .replace("/*RECEIVER*/", asset("receiver.js")),
         )
         .replace(

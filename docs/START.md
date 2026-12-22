@@ -1,5 +1,7 @@
 # Get started with ORIGAMI
 
+**[Evolve](EVOLVE.md)** · Open Training → Evolve. Compare a passed and blocked adapter. Use `python -m pip install ".[art]"` from the checkout for the full local training example.
+
 **[Predictive preservation](PRESERVATION.md)** · Open Training → Before an update to replay a forecast and see whether the repair worked.
 
 **[Full generative fine-tuning](GENERATION.md)** · Try Training → Free generation, then use the art extra for local training.

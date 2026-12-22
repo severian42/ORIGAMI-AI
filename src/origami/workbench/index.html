@@ -63,6 +63,7 @@
 <div id="trainingPanel" hidden>
 <section class="learnIntro">
   <div class="row"><h2>What survived the next lesson?</h2><div class="row">
+    <button id="evoReset">Evolve</button>
     <button id="learnReset">Two choices</button>
     <button id="genReset">Free generation</button>
     <button id="preserveReset">Before an update</button>
@@ -71,6 +72,22 @@
   </div></div>
   <p class="calHelp" id="learnSource"></p><p role="status" id="learnStatus"></p>
   <div id="learnNumbers"></div>
+</section>
+<section id="evoTimeline" hidden>
+  <div class="row"><h2>From attempts to a new skill</h2><select id="evoStep" aria-label="Evolve round"></select></div>
+  <div class="row"><label for="evoExample">Run</label><select id="evoExample"></select></div>
+  <p class="calHelp" id="evoDescription"></p>
+  <div id="evoBars"></div>
+  <p id="evoAction" aria-live="polite"></p>
+  <div class="learnScroll" id="evoRounds"></div>
+  <p class="calHelp">Candidate and kept scores come from validation. A rejected update leaves verified examples available for the next round.</p>
+</section>
+<section id="evoAudit" hidden>
+  <div class="row"><h2>Did the change travel?</h2><select id="evoView" aria-label="Evolve readout"></select></div>
+  <p id="evoContext" class="calHelp"></p>
+  <div class="learnScroll" id="evoMatrix"></div>
+  <p id="evoRelease" aria-live="polite"></p>
+  <p class="calHelp">A fold stores the adapter weights and any prompt switch. The base weights stay frozen. Open a local Evolve report here to inspect your own results. This view never starts training.</p>
 </section>
 <section id="preservePanel" hidden>
   <div class="row"><h2>Before the weights change</h2><select id="preserveStep" aria-label="Proposed update"></select></div>

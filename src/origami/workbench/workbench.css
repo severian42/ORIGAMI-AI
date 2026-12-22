@@ -502,3 +502,12 @@ dialog h3 {color:var(--mint);font-size:16px;margin-bottom:5px}
 #preservePlot code{text-align:right;font-size:13px}
 #preserveReason{color:var(--soft)}
 @media(max-width:620px){#preservePlot>div{grid-template-columns:92px 1fr 66px;font-size:12px;gap:6px}#preserveStrip button{min-width:32px}#preservePlot code{font-size:11px}}
+#evoBars{display:grid;gap:16px;margin:22px 0}
+#evoBars>div{display:grid;grid-template-columns:155px 1fr 72px;align-items:center;gap:9px;font-size:13px}
+#evoBars>div>div{height:12px;border-radius:6px;background:var(--inset)}
+#evoBars>div>div span{display:block;height:100%;border-radius:6px;background:var(--b)}
+#evoBars>div:last-child>div span{background:var(--mint)}
+#evoBars strong{text-align:right;font-variant-numeric:tabular-nums}
+#evoAction,#evoRelease{font-size:13px;padding:12px;border-radius:10px;line-height:1.55}
+#evoAction{background:var(--inset)}
+@media(max-width:600px){#evoBars>div{grid-template-columns:95px 1fr 58px;font-size:12px}}

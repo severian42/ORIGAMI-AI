@@ -4,6 +4,8 @@ All portable operations work without the original calibration files. The table s
 
 | Engine | Public operation | Boundary |
 |---|---|---|
+| Evolve | [fit, audit, export, load_verified](EVOLVE.md) | Local dense PyTorch decoders. Verifier, task examples and protected prompts required. External switch can account for preservation. |
+| Invariant preservation | [Preservation("invariant")](INVARIANTS.md) | Experimental. Protected watched paths in four runs. Lost other answers in all four. |
 | Predictive preservation | [Preservation, protect and the pre-update replay](PRESERVATION.md) | Experimental PyTorch option. Verified watched greedy paths on two SmolLM2 sizes. Extra memory and forward passes. Still lost some unseen answers. |
 | Generative training | [GenerativeTrainer.fit, audit, acceptance, save_verified](GENERATION.md) | All-parameter PyTorch updates. Tested on short synthetic commands and bounded completions. A finite set of probes cannot certify general retention. |
 | Adaptive Relational Training | [AdaptiveTrainer.fit_task, protect, audit, save_pretrained](LEARNING.md) | Dense PyTorch decoders, binary decisions, final MLP. Protected examples are finite. Existing inference and MLX training paths are unchanged. |

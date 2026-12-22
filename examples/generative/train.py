@@ -28,7 +28,7 @@ def main():
     p.add_argument("--max-length", type=int, default=256)
     p.add_argument(
         "--preserve",
-        choices=["predictive", "backtrack", "oracle"],
+        choices=["predictive", "backtrack", "oracle", "invariant"],
         help="Check a separate set of protected answers before each weight update",
     )
     p.add_argument("--seed", type=int, default=42)
@@ -50,6 +50,10 @@ def main():
             if not data.get("protect"):
                 p.error("Supply a separate protect map with --preserve")
             old = data["protect"]
+        elif args.preserve == "invariant":
+            from invariant_cases import watched, audit
+
+            old, test = watched(), audit()
         else:
             from preserve_cases import protection, independent
 

@@ -1,5 +1,7 @@
 # RC1 calibrated comparison API
 
+**Learn and verify a removable adapter** with [Evolve, EvolveConfig and load_verified](EVOLVE.md). For full-weight training, see [the invariant repair policy](INVARIANTS.md).
+
 Compatibility guide for existing installations only. The comparison engines require the original local calibration files. Set ORIGAMI_PROFILE_DIR to that directory. The files are excluded from this distribution. Use the [portable API](PORTABLE.md) for new sessions. The standalone joint fitter and synthetic demo remain available to everyone.
 
 ## Capture and store

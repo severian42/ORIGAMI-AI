@@ -2,6 +2,10 @@
 
 ## Training
 
+**Evolve** opens a recorded 135M incident policy. Switch between the passed alert run and blocked inventory run. **Candidate validation** shows what the proposed update could do. **Kept validation** shows the retained model after the decision. Changing rounds only affects those two views and the attempt counts. **Final audit** uses separate prompts. **Force adapter on** asks what the same weights would have done without the switch. Lost counts previously correct responses that broke, even when the total rose.
+
+Use **Open report** with [your own Evolve report](EVOLVE.md). The page reads aggregates locally. It cannot validate the provenance of an imported file, train a decoder or load an adapter. The Python loader checks the recorded decision and binds the weights to their report.
+
 **Before an update** replays one [preservation run](PRESERVATION.md). Each button represents a proposed weight update. Coral marks a threat. Select a step and a watched row. Each bar shows the smallest lead of a required token over its strongest competitor along the answer. Left of zero means at least one token lost. Check the audit below for regressions beyond the watched prompts. The viewer reads local files and never runs training.
 
 **Free generation** shows a selected 135M training run. The model wrote commands with no answer choices. Compare the independent audit with the training monitors. **Both prompts right** counts pairs where switching the active person or requested quantity changed the answer correctly in both directions. **Old answers lost** counts gross regressions. Use **Open report** for your own aggregate JSON. See [the training guide](GENERATION.md). Switch back with **Two choices**.

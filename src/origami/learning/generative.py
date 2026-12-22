@@ -173,56 +173,8 @@ def rank(stats, limit):
     )
 
 
-class GenerativeTrainer:
-    """Own one local model and a recoverable initial state. Each fit starts at base."""
-
-    def __init__(self, model, *, device="auto", max_weight_gb=4):
-        import torch
-
-        start = perf_counter()
-        self.device = select_device(torch, device)
-        backend = TorchDecoder(model, "cpu", False, None, int(max_weight_gb * 1e9))
-        self.tok = backend.tokenizer
-        if self.tok.eos_token_id is None:
-            raise ValueError("Require EOS token")
-        self.profile = backend.fingerprint
-        self.context = backend.context
-        self.net = backend.model
-        self.count = sum(p.numel() for p in self.net.parameters())
-        self._base = self._snapshot()
-        self.net.to(self.device)
-        self.setup = perf_counter() - start
-        self._report = None
-        self._sealed = False
-
-    def restart(self):
-        """Discard a complete trial, including its report. Always return to the original decoder."""
-        if self.net is None:
-            raise RuntimeError("Closed training session")
-        self._restore(self._base)
-        self._sealed = False
-        self._report = None
-        self._seen = set()
-
-    def _snapshot(self):
-        return {
-            k: v.detach().to("cpu", copy=True) for k, v in self.net.state_dict().items()
-        }
-
-    def _restore(self, state):
-        self.net.load_state_dict(state, strict=True)
-        self.net.eval().requires_grad_(False)
-        self.net.zero_grad(set_to_none=True)
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *_):
-        self.close()
-
-    def close(self):
-        self.net = self._base = None
-        self._seen = set()
+class ResponseOps:
+    """Shared prompt encoding, response projection and cached decoding."""
 
     def _forward(self, rows):
         import torch
@@ -255,7 +207,7 @@ class GenerativeTrainer:
             labels, device=self.device
         )
 
-    def _decode(self, rows, *, paths=None):
+    def _decode(self, rows, *, paths=None, sample=None):
         import torch
 
         cfg = self.cfg
@@ -299,7 +251,9 @@ class GenerativeTrainer:
                         else out.last_hidden_state[at]
                     )
                     pieces.append(
-                        logits.argmax(1).masked_fill(~torch.isfinite(logits).all(1), -1)
+                        (
+                            logits.argmax(1) if sample is None else sample(logits)
+                        ).masked_fill(~torch.isfinite(logits).all(1), -1)
                     )
                     inputs = pieces[-1][:, None]
                     mask = torch.cat([mask, torch.ones_like(inputs)], dim=1)
@@ -356,6 +310,58 @@ class GenerativeTrainer:
         for v in data.values():
             group_examples(v)
         return data
+
+
+class GenerativeTrainer(ResponseOps):
+    """Own one local model and a recoverable initial state. Each fit starts at base."""
+
+    def __init__(self, model, *, device="auto", max_weight_gb=4):
+        import torch
+
+        start = perf_counter()
+        self.device = select_device(torch, device)
+        backend = TorchDecoder(model, "cpu", False, None, int(max_weight_gb * 1e9))
+        self.tok = backend.tokenizer
+        if self.tok.eos_token_id is None:
+            raise ValueError("Require EOS token")
+        self.profile = backend.fingerprint
+        self.context = backend.context
+        self.net = backend.model
+        self.count = sum(p.numel() for p in self.net.parameters())
+        self._base = self._snapshot()
+        self.net.to(self.device)
+        self.setup = perf_counter() - start
+        self._report = None
+        self._sealed = False
+
+    def restart(self):
+        """Discard a complete trial, including its report. Always return to the original decoder."""
+        if self.net is None:
+            raise RuntimeError("Closed training session")
+        self._restore(self._base)
+        self._sealed = False
+        self._report = None
+        self._seen = set()
+
+    def _snapshot(self):
+        return {
+            k: v.detach().to("cpu", copy=True) for k, v in self.net.state_dict().items()
+        }
+
+    def _restore(self, state):
+        self.net.load_state_dict(state, strict=True)
+        self.net.eval().requires_grad_(False)
+        self.net.zero_grad(set_to_none=True)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.close()
+
+    def close(self):
+        self.net = self._base = None
+        self._seen = set()
 
     def fit(
         self,

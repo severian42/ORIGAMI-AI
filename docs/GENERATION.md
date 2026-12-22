@@ -1,5 +1,7 @@
 # Full generative fine-tuning
 
+For removable updates try [Evolve](EVOLVE.md). For a constrained full-weight update see [Relational Invariant Preservation](INVARIANTS.md).
+
 A shift report names a primary and a backup. A support system needs a command it can parse. Can a small model write the right command, switch people when their roles switch and still solve its old tasks?
 
 **Training → Free generation** in the Workbench shows one complete recorded run. Step 24 and step 32 both got all 48 new monitor prompts right. The later checkpoint broke an earlier answer. ORIGAMI kept step 24. The independent audit scored 241 of 256 commands correctly. All 82 previously correct short answers survived on that panel.

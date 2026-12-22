@@ -1,3 +1,10 @@
+# 1.7.0 · Relational Invariant Preservation
+
+- Try [Evolve](docs/EVOLVE.md) in Training. Replay a successful incident policy and a rejected inventory adapter. Check what changes with the same adapter forced on.
+- Search for verified completions, teach pairs, rehearse old tasks and reverse a bad round. Run a separate audit before exporting a complete fold. Reload with `origami.evolve.load_verified`.
+- Opt into [relational invariant protection](docs/INVARIANTS.md) during full-weight generative training. Use related examples requiring different outputs to constrain a proposed repair. Unseen losses remain possible.
+- The new training paths use optional PyTorch dependencies. Existing inference and training defaults are unchanged.
+
 # 1.6.0 · Predictive Relational Preservation
 
 - Preview an AdamW proposal in a separate copy, forecast threatened greedy answers and test a bounded correction before the live model changes. Enable with `Preservation()` and a separate `protect` set.

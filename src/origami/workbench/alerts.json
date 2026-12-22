@@ -1,0 +1,698 @@
+{
+  "schema": "origami.evolve.v1",
+  "settings": {
+    "rounds": 3,
+    "steps": 24,
+    "candidates": 3,
+    "tokens": 6,
+    "stop": "line",
+    "depth": 4,
+    "rank": 8,
+    "batch": 8,
+    "seed": 73,
+    "scoped": true,
+    "refresh": true,
+    "support": 0.5,
+    "lr": 0.001,
+    "policy": "replay",
+    "frontier": 0.8,
+    "max_relative": 0.04,
+    "max_drift": 0.2,
+    "max_ppl": 65.0,
+    "max_z": 4.5,
+    "min_accuracy": 0.8,
+    "min_pairs": 0.7
+  },
+  "parameters": 233472,
+  "setup_seconds": 2.5635375829879194,
+  "rounds": [
+    {
+      "round": 1,
+      "search": {
+        "counts": {
+          "generated": 120,
+          "wrong": 94,
+          "recovered": 26
+        },
+        "archive": 26,
+        "frontier": 26,
+        "mean_nll": 0.11704710956949455,
+        "mean_z": 0.892481523226366
+      },
+      "search_seconds": 1.9452116668689996,
+      "training": {
+        "ce": 3.2611370971426368,
+        "kl": 0.05407453179613716,
+        "interaction": 0.2696178647747729
+      },
+      "relative": 0.016108415505585946,
+      "training_seconds": 2.4324175000656396,
+      "promoted": true,
+      "reasons": [],
+      "candidate": {
+        "target": {
+          "n": 24,
+          "correct": 12,
+          "initial": 0,
+          "lost": 0,
+          "gained": 12,
+          "changed": 24,
+          "pairs": 12,
+          "both": 0,
+          "initial_pairs": 0,
+          "lost_pairs": 0
+        },
+        "ticket": {
+          "n": 12,
+          "correct": 12,
+          "initial": 12,
+          "lost": 0,
+          "gained": 0,
+          "changed": 0,
+          "pairs": 6,
+          "both": 6,
+          "initial_pairs": 6,
+          "lost_pairs": 0
+        },
+        "reasoning": {
+          "n": 12,
+          "correct": 9,
+          "initial": 9,
+          "lost": 0,
+          "gained": 0,
+          "changed": 0,
+          "pairs": 0,
+          "both": 0,
+          "initial_pairs": 0,
+          "lost_pairs": 0
+        },
+        "coding": {
+          "n": 12,
+          "correct": 10,
+          "initial": 10,
+          "lost": 0,
+          "gained": 0,
+          "changed": 0,
+          "pairs": 0,
+          "both": 0,
+          "initial_pairs": 0,
+          "lost_pairs": 0
+        },
+        "knowledge": {
+          "n": 12,
+          "correct": 12,
+          "initial": 12,
+          "lost": 0,
+          "gained": 0,
+          "changed": 0,
+          "pairs": 0,
+          "both": 0,
+          "initial_pairs": 0,
+          "lost_pairs": 0
+        }
+      },
+      "drift": 0.0,
+      "validation_seconds": 1.0277070829179138,
+      "retained": {
+        "target": {
+          "n": 24,
+          "correct": 12,
+          "initial": 0,
+          "lost": 0,
+          "gained": 12,
+          "changed": 24,
+          "pairs": 12,
+          "both": 0,
+          "initial_pairs": 0,
+          "lost_pairs": 0
+        },
+        "ticket": {
+          "n": 12,
+          "correct": 12,
+          "initial": 12,
+          "lost": 0,
+          "gained": 0,
+          "changed": 0,
+          "pairs": 6,
+          "both": 6,
+          "initial_pairs": 6,
+          "lost_pairs": 0
+        },
+        "reasoning": {
+          "n": 12,
+          "correct": 9,
+          "initial": 9,
+          "lost": 0,
+          "gained": 0,
+          "changed": 0,
+          "pairs": 0,
+          "both": 0,
+          "initial_pairs": 0,
+          "lost_pairs": 0
+        },
+        "coding": {
+          "n": 12,
+          "correct": 10,
+          "initial": 10,
+          "lost": 0,
+          "gained": 0,
+          "changed": 0,
+          "pairs": 0,
+          "both": 0,
+          "initial_pairs": 0,
+          "lost_pairs": 0
+        },
+        "knowledge": {
+          "n": 12,
+          "correct": 12,
+          "initial": 12,
+          "lost": 0,
+          "gained": 0,
+          "changed": 0,
+          "pairs": 0,
+          "both": 0,
+          "initial_pairs": 0,
+          "lost_pairs": 0
+        }
+      },
+      "identifier": "10d396b9b55ab4e97e53e2b1562086f4dffce5aa193ef6360c193a11224e3708"
+    },
+    {
+      "round": 2,
+      "search": {
+        "counts": {
+          "generated": 96,
+          "greedy_correct": 24,
+          "wrong": 72,
+          "rescued": 24,
+          "new_outliers": 0
+        },
+        "archive": 26,
+        "frontier": 2,
+        "mean_nll": 0.017825548459465306,
+        "mean_z": -0.42880592147698443
+      },
+      "search_seconds": 1.4744135420769453,
+      "training": {
+        "ce": 0.7566348162169257,
+        "kl": 0.0209754166038086,
+        "interaction": 0.10737965678951393
+      },
+      "relative": 0.025045679639586458,
+      "training_seconds": 2.2839588331989944,
+      "promoted": true,
+      "reasons": [],
+      "candidate": {
+        "target": {
+          "n": 24,
+          "correct": 22,
+          "initial": 0,
+          "lost": 0,
+          "gained": 22,
+          "changed": 24,
+          "pairs": 12,
+          "both": 10,
+          "initial_pairs": 0,
+          "lost_pairs": 0
+        },
+        "ticket": {
+          "n": 12,
+          "correct": 12,
+          "initial": 12,
+          "lost": 0,
+          "gained": 0,
+          "changed": 0,
+          "pairs": 6,
+          "both": 6,
+          "initial_pairs": 6,
+          "lost_pairs": 0
+        },
+        "reasoning": {
+          "n": 12,
+          "correct": 9,
+          "initial": 9,
+          "lost": 0,
+          "gained": 0,
+          "changed": 0,
+          "pairs": 0,
+          "both": 0,
+          "initial_pairs": 0,
+          "lost_pairs": 0
+        },
+        "coding": {
+          "n": 12,
+          "correct": 10,
+          "initial": 10,
+          "lost": 0,
+          "gained": 0,
+          "changed": 0,
+          "pairs": 0,
+          "both": 0,
+          "initial_pairs": 0,
+          "lost_pairs": 0
+        },
+        "knowledge": {
+          "n": 12,
+          "correct": 12,
+          "initial": 12,
+          "lost": 0,
+          "gained": 0,
+          "changed": 0,
+          "pairs": 0,
+          "both": 0,
+          "initial_pairs": 0,
+          "lost_pairs": 0
+        }
+      },
+      "drift": 0.0,
+      "validation_seconds": 1.0139751250389963,
+      "retained": {
+        "target": {
+          "n": 24,
+          "correct": 22,
+          "initial": 0,
+          "lost": 0,
+          "gained": 22,
+          "changed": 24,
+          "pairs": 12,
+          "both": 10,
+          "initial_pairs": 0,
+          "lost_pairs": 0
+        },
+        "ticket": {
+          "n": 12,
+          "correct": 12,
+          "initial": 12,
+          "lost": 0,
+          "gained": 0,
+          "changed": 0,
+          "pairs": 6,
+          "both": 6,
+          "initial_pairs": 6,
+          "lost_pairs": 0
+        },
+        "reasoning": {
+          "n": 12,
+          "correct": 9,
+          "initial": 9,
+          "lost": 0,
+          "gained": 0,
+          "changed": 0,
+          "pairs": 0,
+          "both": 0,
+          "initial_pairs": 0,
+          "lost_pairs": 0
+        },
+        "coding": {
+          "n": 12,
+          "correct": 10,
+          "initial": 10,
+          "lost": 0,
+          "gained": 0,
+          "changed": 0,
+          "pairs": 0,
+          "both": 0,
+          "initial_pairs": 0,
+          "lost_pairs": 0
+        },
+        "knowledge": {
+          "n": 12,
+          "correct": 12,
+          "initial": 12,
+          "lost": 0,
+          "gained": 0,
+          "changed": 0,
+          "pairs": 0,
+          "both": 0,
+          "initial_pairs": 0,
+          "lost_pairs": 0
+        }
+      },
+      "identifier": "90a33445a3d7397bfb71a88373920a1cb22d478f9e5c77806551dcdfb4b1b456"
+    },
+    {
+      "round": 3,
+      "search": {
+        "counts": {
+          "generated": 60,
+          "greedy_correct": 42,
+          "wrong": 18,
+          "rescued": 42,
+          "new_outliers": 0
+        },
+        "archive": 42,
+        "frontier": 0,
+        "mean_nll": 0.09282426633650348,
+        "mean_z": -0.15825776619703041
+      },
+      "search_seconds": 1.2587678330019116,
+      "training": {
+        "ce": 0.009853193784996014,
+        "kl": 0.018267225503223017,
+        "interaction": 0.32165127418314415
+      },
+      "relative": 0.032423079935972605,
+      "training_seconds": 2.3936445410363376,
+      "promoted": true,
+      "reasons": [],
+      "candidate": {
+        "target": {
+          "n": 24,
+          "correct": 24,
+          "initial": 0,
+          "lost": 0,
+          "gained": 24,
+          "changed": 24,
+          "pairs": 12,
+          "both": 12,
+          "initial_pairs": 0,
+          "lost_pairs": 0
+        },
+        "ticket": {
+          "n": 12,
+          "correct": 12,
+          "initial": 12,
+          "lost": 0,
+          "gained": 0,
+          "changed": 0,
+          "pairs": 6,
+          "both": 6,
+          "initial_pairs": 6,
+          "lost_pairs": 0
+        },
+        "reasoning": {
+          "n": 12,
+          "correct": 9,
+          "initial": 9,
+          "lost": 0,
+          "gained": 0,
+          "changed": 0,
+          "pairs": 0,
+          "both": 0,
+          "initial_pairs": 0,
+          "lost_pairs": 0
+        },
+        "coding": {
+          "n": 12,
+          "correct": 10,
+          "initial": 10,
+          "lost": 0,
+          "gained": 0,
+          "changed": 0,
+          "pairs": 0,
+          "both": 0,
+          "initial_pairs": 0,
+          "lost_pairs": 0
+        },
+        "knowledge": {
+          "n": 12,
+          "correct": 12,
+          "initial": 12,
+          "lost": 0,
+          "gained": 0,
+          "changed": 0,
+          "pairs": 0,
+          "both": 0,
+          "initial_pairs": 0,
+          "lost_pairs": 0
+        }
+      },
+      "drift": 0.0,
+      "validation_seconds": 1.033306707860902,
+      "retained": {
+        "target": {
+          "n": 24,
+          "correct": 24,
+          "initial": 0,
+          "lost": 0,
+          "gained": 24,
+          "changed": 24,
+          "pairs": 12,
+          "both": 12,
+          "initial_pairs": 0,
+          "lost_pairs": 0
+        },
+        "ticket": {
+          "n": 12,
+          "correct": 12,
+          "initial": 12,
+          "lost": 0,
+          "gained": 0,
+          "changed": 0,
+          "pairs": 6,
+          "both": 6,
+          "initial_pairs": 6,
+          "lost_pairs": 0
+        },
+        "reasoning": {
+          "n": 12,
+          "correct": 9,
+          "initial": 9,
+          "lost": 0,
+          "gained": 0,
+          "changed": 0,
+          "pairs": 0,
+          "both": 0,
+          "initial_pairs": 0,
+          "lost_pairs": 0
+        },
+        "coding": {
+          "n": 12,
+          "correct": 10,
+          "initial": 10,
+          "lost": 0,
+          "gained": 0,
+          "changed": 0,
+          "pairs": 0,
+          "both": 0,
+          "initial_pairs": 0,
+          "lost_pairs": 0
+        },
+        "knowledge": {
+          "n": 12,
+          "correct": 12,
+          "initial": 12,
+          "lost": 0,
+          "gained": 0,
+          "changed": 0,
+          "pairs": 0,
+          "both": 0,
+          "initial_pairs": 0,
+          "lost_pairs": 0
+        }
+      },
+      "identifier": "2760511d1f152615b8a351f930a492dd5455a89e38645a44684ca4ed890af113"
+    }
+  ],
+  "baseline": {
+    "target": {
+      "n": 24,
+      "correct": 0,
+      "initial": 0,
+      "lost": 0,
+      "gained": 0,
+      "changed": 0,
+      "pairs": 12,
+      "both": 0,
+      "initial_pairs": 0,
+      "lost_pairs": 0
+    },
+    "ticket": {
+      "n": 12,
+      "correct": 12,
+      "initial": 12,
+      "lost": 0,
+      "gained": 0,
+      "changed": 0,
+      "pairs": 6,
+      "both": 6,
+      "initial_pairs": 6,
+      "lost_pairs": 0
+    },
+    "reasoning": {
+      "n": 12,
+      "correct": 9,
+      "initial": 9,
+      "lost": 0,
+      "gained": 0,
+      "changed": 0,
+      "pairs": 0,
+      "both": 0,
+      "initial_pairs": 0,
+      "lost_pairs": 0
+    },
+    "coding": {
+      "n": 12,
+      "correct": 10,
+      "initial": 10,
+      "lost": 0,
+      "gained": 0,
+      "changed": 0,
+      "pairs": 0,
+      "both": 0,
+      "initial_pairs": 0,
+      "lost_pairs": 0
+    },
+    "knowledge": {
+      "n": 12,
+      "correct": 12,
+      "initial": 12,
+      "lost": 0,
+      "gained": 0,
+      "changed": 0,
+      "pairs": 0,
+      "both": 0,
+      "initial_pairs": 0,
+      "lost_pairs": 0
+    }
+  },
+  "guard_nll": 0.2617448711534962,
+  "questions": 48,
+  "scaffolded": true,
+  "calibration": 16,
+  "anchors": 44,
+  "fit_seconds": 17.174071333836764,
+  "forced": {
+    "target": {
+      "n": 128,
+      "correct": 128,
+      "initial": 0,
+      "lost": 0,
+      "gained": 128,
+      "changed": 128,
+      "pairs": 64,
+      "both": 64,
+      "initial_pairs": 0,
+      "lost_pairs": 0
+    },
+    "ticket": {
+      "n": 48,
+      "correct": 47,
+      "initial": 48,
+      "lost": 1,
+      "gained": 0,
+      "changed": 1,
+      "pairs": 24,
+      "both": 23,
+      "initial_pairs": 24,
+      "lost_pairs": 1
+    },
+    "reasoning": {
+      "n": 32,
+      "correct": 22,
+      "initial": 22,
+      "lost": 0,
+      "gained": 0,
+      "changed": 3,
+      "pairs": 0,
+      "both": 0,
+      "initial_pairs": 0,
+      "lost_pairs": 0
+    },
+    "coding": {
+      "n": 32,
+      "correct": 29,
+      "initial": 30,
+      "lost": 1,
+      "gained": 0,
+      "changed": 1,
+      "pairs": 0,
+      "both": 0,
+      "initial_pairs": 0,
+      "lost_pairs": 0
+    },
+    "knowledge": {
+      "n": 32,
+      "correct": 29,
+      "initial": 30,
+      "lost": 1,
+      "gained": 0,
+      "changed": 1,
+      "pairs": 0,
+      "both": 0,
+      "initial_pairs": 0,
+      "lost_pairs": 0
+    }
+  },
+  "routed": {
+    "target": 128,
+    "ticket": 0,
+    "reasoning": 0,
+    "coding": 0,
+    "knowledge": 0
+  },
+  "audit": {
+    "target": {
+      "n": 128,
+      "correct": 128,
+      "initial": 0,
+      "lost": 0,
+      "gained": 128,
+      "changed": 128,
+      "pairs": 64,
+      "both": 64,
+      "initial_pairs": 0,
+      "lost_pairs": 0
+    },
+    "ticket": {
+      "n": 48,
+      "correct": 48,
+      "initial": 48,
+      "lost": 0,
+      "gained": 0,
+      "changed": 0,
+      "pairs": 24,
+      "both": 24,
+      "initial_pairs": 24,
+      "lost_pairs": 0
+    },
+    "reasoning": {
+      "n": 32,
+      "correct": 22,
+      "initial": 22,
+      "lost": 0,
+      "gained": 0,
+      "changed": 0,
+      "pairs": 0,
+      "both": 0,
+      "initial_pairs": 0,
+      "lost_pairs": 0
+    },
+    "coding": {
+      "n": 32,
+      "correct": 30,
+      "initial": 30,
+      "lost": 0,
+      "gained": 0,
+      "changed": 0,
+      "pairs": 0,
+      "both": 0,
+      "initial_pairs": 0,
+      "lost_pairs": 0
+    },
+    "knowledge": {
+      "n": 32,
+      "correct": 30,
+      "initial": 30,
+      "lost": 0,
+      "gained": 0,
+      "changed": 0,
+      "pairs": 0,
+      "both": 0,
+      "initial_pairs": 0,
+      "lost_pairs": 0
+    }
+  },
+  "accepted": true,
+  "reasons": [],
+  "audit_seconds": 7.306625416968018,
+  "identifier": "2760511d1f152615b8a351f930a492dd5455a89e38645a44684ca4ed890af113",
+  "work": {
+    "fit_positions": 35942,
+    "vocab_rows": 3774,
+    "decode_positions": 56488,
+    "candidates": 276,
+    "updates": 72,
+    "embedding_positions": 65232
+  }
+}

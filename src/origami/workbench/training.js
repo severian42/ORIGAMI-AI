@@ -1,5 +1,5 @@
 // Reports are plain local data. Never evaluate uploaded content or send it to the server.
-let learnData = DATA.training;
+let learnData = DATA.alerts;
 const learnPP = (x) => (x > 0 ? "+" : "") + (100 * x).toFixed(1) + " pp";
 function validateLearning(d) {
   const check = (ok) => {
@@ -91,12 +91,16 @@ function openTraining() {
     "Follow a sequence of updates. Check where new learning costs an earlier skill.",
   );
   const generative = learnData.schema === "origami.generation.v1";
-  $("learnScores").hidden = $("learnTrail").hidden = generative;
+  const evolving=learnData.schema==="origami.evolve.v1";
+  $("evoTimeline").hidden=$("evoAudit").hidden=!evolving;
+  selected("evoReset", evolving);
+  $("learnScores").hidden = $("learnTrail").hidden = generative || evolving;
   $("genScores").hidden = $("genTrail").hidden = !generative;
   selected("learnReset", learnData === DATA.training);
   selected("genReset", learnData === DATA.generation);
   selected("preserveReset", learnData === DATA.preservation);
   $("preservePanel").hidden = !learnData.preservation;
+  if(evolving) return openEvolution();
   if (generative && learnData.preservation)
     openPreservation(learnData.preservation);
   if (generative) return openGeneration();
@@ -289,7 +293,7 @@ $("learnFile").onchange = async (e) => {
       obj.preservation !== undefined
     )
       throw Error("Bad report");
-    const d =
+    const d = obj.schema === "origami.evolve.v1" ? validateEvolution(obj) :
       obj.schema === "origami.generation.v1"
         ? validateGeneration(obj)
         : validateLearning(obj);
@@ -509,7 +513,7 @@ const stageNames = {
 function validatePreservation(pre, n, check) {
   check(
     pre &&
-      ["observe", "predictive", "backtrack", "oracle", "reverse"].includes(
+      ["observe", "predictive", "backtrack", "oracle", "reverse", "invariant", "distant"].includes(
         pre.policy,
       ) &&
       Array.isArray(pre.steps) &&

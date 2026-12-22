@@ -1,0 +1,1787 @@
+{
+ "schema": "origami.invariant.study.v1",
+ "positions": [
+  "fit",
+  "vocabulary",
+  "monitor_decode",
+  "protection",
+  "watched_response_tokens"
+ ],
+ "models": {
+  "SmolLM2-135M": {
+   "positions": [
+    17536,
+    4386,
+    50896,
+    82450,
+    137
+   ],
+   "coverage": {
+    "reasoning": [
+     9,
+     30
+    ],
+    "coding": [
+     17,
+     24
+    ],
+    "knowledge": [
+     8,
+     8
+    ]
+   },
+   "methods": {
+    "observe": {
+     "runs": [
+      {
+       "seed": 42,
+       "commands": 241,
+       "watched_lost": 4,
+       "other_lost": 8,
+       "selected": 24,
+       "accepted": false,
+       "goal": false,
+       "stats": {
+        "target": {
+         "initial": 0,
+         "correct": 241,
+         "n": 256,
+         "lost": 0,
+         "gained": 241
+        },
+        "reasoning": {
+         "initial": 51,
+         "correct": 56,
+         "n": 184,
+         "lost": 3,
+         "gained": 8,
+         "new_initial": 7,
+         "new_correct": 10,
+         "new_lost": 2,
+         "pairs": 48,
+         "both_initial": 0,
+         "both_correct": 0,
+         "lost_pairs": 0,
+         "gained_pairs": 0
+        },
+        "coding": {
+         "initial": 79,
+         "correct": 80,
+         "n": 112,
+         "lost": 5,
+         "gained": 6,
+         "new_initial": 28,
+         "new_correct": 26,
+         "new_lost": 2,
+         "pairs": 24,
+         "both_initial": 5,
+         "both_correct": 3,
+         "lost_pairs": 2,
+         "gained_pairs": 0
+        },
+        "knowledge": {
+         "initial": 34,
+         "correct": 38,
+         "n": 48,
+         "lost": 0,
+         "gained": 4
+        }
+       },
+       "check": {
+        "atrisk": 963,
+        "predictions": {
+         "forecast": {
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "tn": 954
+         },
+         "quarter": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 5,
+          "tn": 954
+         },
+         "near": {
+          "tp": 8,
+          "fp": 18,
+          "fn": 1,
+          "tn": 936
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 9,
+          "tn": 953
+         }
+        },
+        "distinct_dangerous_paths": 8,
+        "dangerous_steps": 8,
+        "forecast_steps": {
+         "tp": 8,
+         "fp": 0,
+         "fn": 0,
+         "tn": 24
+        },
+        "path_flips": 9,
+        "actions": {
+         "full": 32
+        },
+        "forecast_mae": 0.0008017038878126927,
+        "margin_unchanged_mae": 0.029118213574339174
+       },
+       "seconds": 25.54732874990441,
+       "audit_seconds": 13.98409549985081,
+       "setup": 2.5023196670226753,
+       "response_hash": "f57b68143da1bf6636f6d6516426720549c702da425dd78761272bad4c0d9319"
+      },
+      {
+       "seed": 73,
+       "commands": 238,
+       "watched_lost": 5,
+       "other_lost": 6,
+       "selected": 24,
+       "accepted": false,
+       "goal": false,
+       "stats": {
+        "target": {
+         "initial": 0,
+         "correct": 238,
+         "n": 256,
+         "lost": 0,
+         "gained": 238
+        },
+        "reasoning": {
+         "initial": 51,
+         "correct": 55,
+         "n": 184,
+         "lost": 1,
+         "gained": 5,
+         "new_initial": 7,
+         "new_correct": 10,
+         "new_lost": 1,
+         "pairs": 48,
+         "both_initial": 0,
+         "both_correct": 0,
+         "lost_pairs": 0,
+         "gained_pairs": 0
+        },
+        "coding": {
+         "initial": 79,
+         "correct": 78,
+         "n": 112,
+         "lost": 5,
+         "gained": 4,
+         "new_initial": 28,
+         "new_correct": 26,
+         "new_lost": 2,
+         "pairs": 24,
+         "both_initial": 5,
+         "both_correct": 3,
+         "lost_pairs": 2,
+         "gained_pairs": 0
+        },
+        "knowledge": {
+         "initial": 34,
+         "correct": 39,
+         "n": 48,
+         "lost": 0,
+         "gained": 5
+        }
+       },
+       "check": {
+        "atrisk": 983,
+        "predictions": {
+         "forecast": {
+          "tp": 10,
+          "fp": 0,
+          "fn": 0,
+          "tn": 973
+         },
+         "quarter": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 8,
+          "tn": 973
+         },
+         "near": {
+          "tp": 10,
+          "fp": 28,
+          "fn": 0,
+          "tn": 945
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 10,
+          "tn": 971
+         }
+        },
+        "distinct_dangerous_paths": 7,
+        "dangerous_steps": 10,
+        "forecast_steps": {
+         "tp": 10,
+         "fp": 0,
+         "fn": 0,
+         "tn": 22
+        },
+        "path_flips": 10,
+        "actions": {
+         "full": 32
+        },
+        "forecast_mae": 0.0005372349146302573,
+        "margin_unchanged_mae": 0.029170270611286648
+       },
+       "seconds": 28.477099417010322,
+       "audit_seconds": 12.380880792159587,
+       "setup": 2.5023196670226753,
+       "response_hash": "964b21593f4be756a580e295209a18f81fa191278ead69106dbc1cd7c08806e4"
+      }
+     ],
+     "pair_loss_reduction": 0.020833333333333332,
+     "interval": [
+      0.0,
+      0.05555555555555555
+     ]
+    },
+    "predictive": {
+     "runs": [
+      {
+       "seed": 42,
+       "commands": 242,
+       "watched_lost": 0,
+       "other_lost": 8,
+       "selected": 32,
+       "accepted": false,
+       "goal": false,
+       "stats": {
+        "target": {
+         "initial": 0,
+         "correct": 242,
+         "n": 256,
+         "lost": 0,
+         "gained": 242
+        },
+        "reasoning": {
+         "initial": 51,
+         "correct": 50,
+         "n": 184,
+         "lost": 7,
+         "gained": 6,
+         "new_initial": 7,
+         "new_correct": 8,
+         "new_lost": 4,
+         "pairs": 48,
+         "both_initial": 0,
+         "both_correct": 0,
+         "lost_pairs": 0,
+         "gained_pairs": 0
+        },
+        "coding": {
+         "initial": 79,
+         "correct": 84,
+         "n": 112,
+         "lost": 0,
+         "gained": 5,
+         "new_initial": 28,
+         "new_correct": 30,
+         "new_lost": 0,
+         "pairs": 24,
+         "both_initial": 5,
+         "both_correct": 7,
+         "lost_pairs": 0,
+         "gained_pairs": 2
+        },
+        "knowledge": {
+         "initial": 34,
+         "correct": 37,
+         "n": 48,
+         "lost": 1,
+         "gained": 4
+        }
+       },
+       "check": {
+        "atrisk": 1088,
+        "predictions": {
+         "forecast": {
+          "tp": 25,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1063
+         },
+         "quarter": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 18,
+          "tn": 1063
+         },
+         "near": {
+          "tp": 25,
+          "fp": 44,
+          "fn": 0,
+          "tn": 1019
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 25,
+          "tn": 1062
+         }
+        },
+        "distinct_dangerous_paths": 5,
+        "dangerous_steps": 19,
+        "forecast_steps": {
+         "tp": 19,
+         "fp": 0,
+         "fn": 0,
+         "tn": 13
+        },
+        "path_flips": 0,
+        "actions": {
+         "full": 13,
+         "repair": 18,
+         "preview": 1
+        },
+        "forecast_mae": 0.0007723675054662368,
+        "margin_unchanged_mae": 0.029367170351393083
+       },
+       "seconds": 35.94026512512937,
+       "audit_seconds": 13.387025790987536,
+       "setup": 2.5023196670226753,
+       "response_hash": "c0928b6541eebdba41a3ef8a84b7211f34378652755c645e1fc4e1c3f495fb0b"
+      },
+      {
+       "seed": 73,
+       "commands": 234,
+       "watched_lost": 0,
+       "other_lost": 0,
+       "selected": 24,
+       "accepted": true,
+       "goal": true,
+       "stats": {
+        "target": {
+         "initial": 0,
+         "correct": 234,
+         "n": 256,
+         "lost": 0,
+         "gained": 234
+        },
+        "reasoning": {
+         "initial": 51,
+         "correct": 55,
+         "n": 184,
+         "lost": 0,
+         "gained": 4,
+         "new_initial": 7,
+         "new_correct": 10,
+         "new_lost": 0,
+         "pairs": 48,
+         "both_initial": 0,
+         "both_correct": 0,
+         "lost_pairs": 0,
+         "gained_pairs": 0
+        },
+        "coding": {
+         "initial": 79,
+         "correct": 87,
+         "n": 112,
+         "lost": 0,
+         "gained": 8,
+         "new_initial": 28,
+         "new_correct": 30,
+         "new_lost": 0,
+         "pairs": 24,
+         "both_initial": 5,
+         "both_correct": 7,
+         "lost_pairs": 0,
+         "gained_pairs": 2
+        },
+        "knowledge": {
+         "initial": 34,
+         "correct": 39,
+         "n": 48,
+         "lost": 0,
+         "gained": 5
+        }
+       },
+       "check": {
+        "atrisk": 1088,
+        "predictions": {
+         "forecast": {
+          "tp": 25,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1063
+         },
+         "quarter": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 19,
+          "tn": 1063
+         },
+         "near": {
+          "tp": 25,
+          "fp": 52,
+          "fn": 0,
+          "tn": 1011
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 25,
+          "tn": 1062
+         }
+        },
+        "distinct_dangerous_paths": 4,
+        "dangerous_steps": 20,
+        "forecast_steps": {
+         "tp": 20,
+         "fp": 0,
+         "fn": 0,
+         "tn": 12
+        },
+        "path_flips": 0,
+        "actions": {
+         "full": 12,
+         "repair": 19,
+         "skip": 1
+        },
+        "forecast_mae": 0.000415249344180612,
+        "margin_unchanged_mae": 0.02893458482097177
+       },
+       "seconds": 34.312204624991864,
+       "audit_seconds": 16.522283374797553,
+       "setup": 2.5023196670226753,
+       "response_hash": "3d451be2e97a38326db54eb53b51ed691c750ddec31d3f7f6b0e08d18e9acf68"
+      }
+     ],
+     "pair_loss_reduction": -0.006944444444444444,
+     "interval": [
+      -0.020833333333333332,
+      0.0
+     ]
+    },
+    "invariant": {
+     "runs": [
+      {
+       "seed": 42,
+       "commands": 242,
+       "watched_lost": 0,
+       "other_lost": 4,
+       "selected": 24,
+       "accepted": false,
+       "goal": false,
+       "stats": {
+        "target": {
+         "initial": 0,
+         "correct": 242,
+         "n": 256,
+         "lost": 0,
+         "gained": 242
+        },
+        "reasoning": {
+         "initial": 51,
+         "correct": 55,
+         "n": 184,
+         "lost": 3,
+         "gained": 7,
+         "new_initial": 7,
+         "new_correct": 10,
+         "new_lost": 2,
+         "pairs": 48,
+         "both_initial": 0,
+         "both_correct": 0,
+         "lost_pairs": 0,
+         "gained_pairs": 0
+        },
+        "coding": {
+         "initial": 79,
+         "correct": 87,
+         "n": 112,
+         "lost": 1,
+         "gained": 9,
+         "new_initial": 28,
+         "new_correct": 28,
+         "new_lost": 1,
+         "pairs": 24,
+         "both_initial": 5,
+         "both_correct": 5,
+         "lost_pairs": 1,
+         "gained_pairs": 1
+        },
+        "knowledge": {
+         "initial": 34,
+         "correct": 38,
+         "n": 48,
+         "lost": 0,
+         "gained": 4
+        }
+       },
+       "check": {
+        "atrisk": 1088,
+        "predictions": {
+         "forecast": {
+          "tp": 27,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1061
+         },
+         "quarter": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 19,
+          "tn": 1061
+         },
+         "near": {
+          "tp": 25,
+          "fp": 52,
+          "fn": 2,
+          "tn": 1009
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 27,
+          "tn": 1060
+         }
+        },
+        "distinct_dangerous_paths": 5,
+        "dangerous_steps": 17,
+        "forecast_steps": {
+         "tp": 17,
+         "fp": 0,
+         "fn": 0,
+         "tn": 15
+        },
+        "path_flips": 0,
+        "actions": {
+         "full": 15,
+         "repair": 17
+        },
+        "forecast_mae": 0.0008724949815694024,
+        "margin_unchanged_mae": 0.02795493427444907
+       },
+       "seconds": 16.793767208000645,
+       "audit_seconds": 9.318657000083476,
+       "setup": 2.5023196670226753,
+       "response_hash": "b7cfbb6624e497fb29eeac989443e9a8b1f6cc37e5fd28c16fa271c6f5885422"
+      },
+      {
+       "seed": 73,
+       "commands": 238,
+       "watched_lost": 0,
+       "other_lost": 1,
+       "selected": 24,
+       "accepted": false,
+       "goal": false,
+       "stats": {
+        "target": {
+         "initial": 0,
+         "correct": 238,
+         "n": 256,
+         "lost": 0,
+         "gained": 238
+        },
+        "reasoning": {
+         "initial": 51,
+         "correct": 55,
+         "n": 184,
+         "lost": 1,
+         "gained": 5,
+         "new_initial": 7,
+         "new_correct": 11,
+         "new_lost": 0,
+         "pairs": 48,
+         "both_initial": 0,
+         "both_correct": 0,
+         "lost_pairs": 0,
+         "gained_pairs": 0
+        },
+        "coding": {
+         "initial": 79,
+         "correct": 87,
+         "n": 112,
+         "lost": 0,
+         "gained": 8,
+         "new_initial": 28,
+         "new_correct": 29,
+         "new_lost": 0,
+         "pairs": 24,
+         "both_initial": 5,
+         "both_correct": 6,
+         "lost_pairs": 0,
+         "gained_pairs": 1
+        },
+        "knowledge": {
+         "initial": 34,
+         "correct": 38,
+         "n": 48,
+         "lost": 0,
+         "gained": 4
+        }
+       },
+       "check": {
+        "atrisk": 1088,
+        "predictions": {
+         "forecast": {
+          "tp": 21,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1067
+         },
+         "quarter": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 17,
+          "tn": 1067
+         },
+         "near": {
+          "tp": 21,
+          "fp": 57,
+          "fn": 0,
+          "tn": 1010
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 21,
+          "tn": 1065
+         }
+        },
+        "distinct_dangerous_paths": 4,
+        "dangerous_steps": 18,
+        "forecast_steps": {
+         "tp": 18,
+         "fp": 0,
+         "fn": 0,
+         "tn": 14
+        },
+        "path_flips": 0,
+        "actions": {
+         "full": 14,
+         "repair": 18
+        },
+        "forecast_mae": 0.0005093308932640974,
+        "margin_unchanged_mae": 0.028909879572251263
+       },
+       "seconds": 26.163481292081997,
+       "audit_seconds": 11.250618334161118,
+       "setup": 2.5023196670226753,
+       "response_hash": "3998215f4c91a24cd30264888bd1d69056060d05aeaa27a699d09058d9be2219"
+      }
+     ],
+     "pair_loss_reduction": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "distant": {
+     "runs": [
+      {
+       "seed": 42,
+       "commands": 242,
+       "watched_lost": 0,
+       "other_lost": 7,
+       "selected": 32,
+       "accepted": false,
+       "goal": false,
+       "stats": {
+        "target": {
+         "initial": 0,
+         "correct": 242,
+         "n": 256,
+         "lost": 0,
+         "gained": 242
+        },
+        "reasoning": {
+         "initial": 51,
+         "correct": 51,
+         "n": 184,
+         "lost": 6,
+         "gained": 6,
+         "new_initial": 7,
+         "new_correct": 6,
+         "new_lost": 4,
+         "pairs": 48,
+         "both_initial": 0,
+         "both_correct": 0,
+         "lost_pairs": 0,
+         "gained_pairs": 0
+        },
+        "coding": {
+         "initial": 79,
+         "correct": 85,
+         "n": 112,
+         "lost": 1,
+         "gained": 7,
+         "new_initial": 28,
+         "new_correct": 31,
+         "new_lost": 0,
+         "pairs": 24,
+         "both_initial": 5,
+         "both_correct": 8,
+         "lost_pairs": 0,
+         "gained_pairs": 3
+        },
+        "knowledge": {
+         "initial": 34,
+         "correct": 37,
+         "n": 48,
+         "lost": 0,
+         "gained": 3
+        }
+       },
+       "check": {
+        "atrisk": 1088,
+        "predictions": {
+         "forecast": {
+          "tp": 27,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1061
+         },
+         "quarter": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 21,
+          "tn": 1061
+         },
+         "near": {
+          "tp": 27,
+          "fp": 49,
+          "fn": 0,
+          "tn": 1012
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 27,
+          "tn": 1060
+         }
+        },
+        "distinct_dangerous_paths": 4,
+        "dangerous_steps": 17,
+        "forecast_steps": {
+         "tp": 17,
+         "fp": 0,
+         "fn": 0,
+         "tn": 15
+        },
+        "path_flips": 0,
+        "actions": {
+         "full": 15,
+         "repair": 16,
+         "preview": 1
+        },
+        "forecast_mae": 0.0006783832521999584,
+        "margin_unchanged_mae": 0.026009888771702263
+       },
+       "seconds": 32.25186545820907,
+       "audit_seconds": 13.508935458958149,
+       "setup": 2.5023196670226753,
+       "response_hash": "0f31ba529259a4a5d6c133f22137a19c7e6040b487f8c9d093b764dff2472c63"
+      },
+      {
+       "seed": 73,
+       "commands": 238,
+       "watched_lost": 0,
+       "other_lost": 1,
+       "selected": 24,
+       "accepted": false,
+       "goal": false,
+       "stats": {
+        "target": {
+         "initial": 0,
+         "correct": 238,
+         "n": 256,
+         "lost": 0,
+         "gained": 238
+        },
+        "reasoning": {
+         "initial": 51,
+         "correct": 55,
+         "n": 184,
+         "lost": 1,
+         "gained": 5,
+         "new_initial": 7,
+         "new_correct": 11,
+         "new_lost": 0,
+         "pairs": 48,
+         "both_initial": 0,
+         "both_correct": 0,
+         "lost_pairs": 0,
+         "gained_pairs": 0
+        },
+        "coding": {
+         "initial": 79,
+         "correct": 87,
+         "n": 112,
+         "lost": 0,
+         "gained": 8,
+         "new_initial": 28,
+         "new_correct": 29,
+         "new_lost": 0,
+         "pairs": 24,
+         "both_initial": 5,
+         "both_correct": 6,
+         "lost_pairs": 0,
+         "gained_pairs": 1
+        },
+        "knowledge": {
+         "initial": 34,
+         "correct": 38,
+         "n": 48,
+         "lost": 0,
+         "gained": 4
+        }
+       },
+       "check": {
+        "atrisk": 1088,
+        "predictions": {
+         "forecast": {
+          "tp": 21,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1067
+         },
+         "quarter": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 17,
+          "tn": 1067
+         },
+         "near": {
+          "tp": 21,
+          "fp": 56,
+          "fn": 0,
+          "tn": 1011
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 21,
+          "tn": 1065
+         }
+        },
+        "distinct_dangerous_paths": 4,
+        "dangerous_steps": 18,
+        "forecast_steps": {
+         "tp": 18,
+         "fp": 0,
+         "fn": 0,
+         "tn": 14
+        },
+        "path_flips": 0,
+        "actions": {
+         "full": 14,
+         "repair": 18
+        },
+        "forecast_mae": 0.0005049113841617809,
+        "margin_unchanged_mae": 0.02874592604006038
+       },
+       "seconds": 23.076109583023936,
+       "audit_seconds": 11.864331332966685,
+       "setup": 2.5023196670226753,
+       "response_hash": "3998215f4c91a24cd30264888bd1d69056060d05aeaa27a699d09058d9be2219"
+      }
+     ],
+     "pair_loss_reduction": -0.006944444444444444,
+     "interval": [
+      -0.020833333333333332,
+      0.0
+     ]
+    }
+   }
+  },
+  "SmolLM2-360M": {
+   "positions": [
+    17536,
+    4386,
+    50896,
+    119504,
+    178
+   ],
+   "coverage": {
+    "reasoning": [
+     14,
+     30
+    ],
+    "coding": [
+     22,
+     24
+    ],
+    "knowledge": [
+     8,
+     8
+    ]
+   },
+   "methods": {
+    "observe": {
+     "runs": [
+      {
+       "seed": 42,
+       "commands": 233,
+       "watched_lost": 2,
+       "other_lost": 2,
+       "selected": 16,
+       "accepted": false,
+       "goal": false,
+       "stats": {
+        "target": {
+         "initial": 0,
+         "correct": 233,
+         "n": 256,
+         "lost": 0,
+         "gained": 233
+        },
+        "reasoning": {
+         "initial": 72,
+         "correct": 73,
+         "n": 184,
+         "lost": 2,
+         "gained": 3,
+         "new_initial": 14,
+         "new_correct": 15,
+         "new_lost": 2,
+         "pairs": 48,
+         "both_initial": 1,
+         "both_correct": 1,
+         "lost_pairs": 1,
+         "gained_pairs": 1
+        },
+        "coding": {
+         "initial": 67,
+         "correct": 82,
+         "n": 112,
+         "lost": 0,
+         "gained": 15,
+         "new_initial": 11,
+         "new_correct": 23,
+         "new_lost": 0,
+         "pairs": 24,
+         "both_initial": 0,
+         "both_correct": 3,
+         "lost_pairs": 0,
+         "gained_pairs": 3
+        },
+        "knowledge": {
+         "initial": 44,
+         "correct": 45,
+         "n": 48,
+         "lost": 0,
+         "gained": 1
+        }
+       },
+       "check": {
+        "atrisk": 1351,
+        "predictions": {
+         "forecast": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1348
+         },
+         "quarter": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 1,
+          "tn": 1348
+         },
+         "near": {
+          "tp": 2,
+          "fp": 4,
+          "fn": 1,
+          "tn": 1344
+         },
+         "drift": {
+          "tp": 1,
+          "fp": 33,
+          "fn": 2,
+          "tn": 1315
+         }
+        },
+        "distinct_dangerous_paths": 2,
+        "dangerous_steps": 3,
+        "forecast_steps": {
+         "tp": 3,
+         "fp": 0,
+         "fn": 0,
+         "tn": 29
+        },
+        "path_flips": 3,
+        "actions": {
+         "full": 32
+        },
+        "forecast_mae": 0.001614687091593033,
+        "margin_unchanged_mae": 0.05626669713605518
+       },
+       "seconds": 50.94989970792085,
+       "audit_seconds": 15.485242333030328,
+       "setup": 3.01589245791547,
+       "response_hash": "b05311e824b4cb7f82b6b498bf31438d216ddb9b386e4f02cf352c546ff9586e"
+      },
+      {
+       "seed": 73,
+       "commands": 229,
+       "watched_lost": 2,
+       "other_lost": 1,
+       "selected": 16,
+       "accepted": false,
+       "goal": false,
+       "stats": {
+        "target": {
+         "initial": 0,
+         "correct": 229,
+         "n": 256,
+         "lost": 0,
+         "gained": 229
+        },
+        "reasoning": {
+         "initial": 72,
+         "correct": 74,
+         "n": 184,
+         "lost": 1,
+         "gained": 3,
+         "new_initial": 14,
+         "new_correct": 16,
+         "new_lost": 1,
+         "pairs": 48,
+         "both_initial": 1,
+         "both_correct": 2,
+         "lost_pairs": 0,
+         "gained_pairs": 1
+        },
+        "coding": {
+         "initial": 67,
+         "correct": 83,
+         "n": 112,
+         "lost": 0,
+         "gained": 16,
+         "new_initial": 11,
+         "new_correct": 23,
+         "new_lost": 0,
+         "pairs": 24,
+         "both_initial": 0,
+         "both_correct": 3,
+         "lost_pairs": 0,
+         "gained_pairs": 3
+        },
+        "knowledge": {
+         "initial": 44,
+         "correct": 45,
+         "n": 48,
+         "lost": 0,
+         "gained": 1
+        }
+       },
+       "check": {
+        "atrisk": 1350,
+        "predictions": {
+         "forecast": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1348
+         },
+         "quarter": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 1,
+          "tn": 1348
+         },
+         "near": {
+          "tp": 2,
+          "fp": 2,
+          "fn": 0,
+          "tn": 1346
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 33,
+          "fn": 2,
+          "tn": 1315
+         }
+        },
+        "distinct_dangerous_paths": 2,
+        "dangerous_steps": 2,
+        "forecast_steps": {
+         "tp": 2,
+         "fp": 0,
+         "fn": 0,
+         "tn": 30
+        },
+        "path_flips": 2,
+        "actions": {
+         "full": 32
+        },
+        "forecast_mae": 0.0010787907353153935,
+        "margin_unchanged_mae": 0.04828309800889757
+       },
+       "seconds": 48.9471161251422,
+       "audit_seconds": 11.409315540920943,
+       "setup": 3.01589245791547,
+       "response_hash": "091a807c65c36322c6838f08ad5247b9438c6119267fe0f4490707b1ab6458df"
+      }
+     ],
+     "pair_loss_reduction": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "predictive": {
+     "runs": [
+      {
+       "seed": 42,
+       "commands": 60,
+       "watched_lost": 0,
+       "other_lost": 0,
+       "selected": 8,
+       "accepted": false,
+       "goal": false,
+       "stats": {
+        "target": {
+         "initial": 0,
+         "correct": 60,
+         "n": 256,
+         "lost": 0,
+         "gained": 60
+        },
+        "reasoning": {
+         "initial": 72,
+         "correct": 74,
+         "n": 184,
+         "lost": 0,
+         "gained": 2,
+         "new_initial": 14,
+         "new_correct": 16,
+         "new_lost": 0,
+         "pairs": 48,
+         "both_initial": 1,
+         "both_correct": 1,
+         "lost_pairs": 0,
+         "gained_pairs": 0
+        },
+        "coding": {
+         "initial": 67,
+         "correct": 77,
+         "n": 112,
+         "lost": 0,
+         "gained": 10,
+         "new_initial": 11,
+         "new_correct": 19,
+         "new_lost": 0,
+         "pairs": 24,
+         "both_initial": 0,
+         "both_correct": 2,
+         "lost_pairs": 0,
+         "gained_pairs": 2
+        },
+        "knowledge": {
+         "initial": 44,
+         "correct": 45,
+         "n": 48,
+         "lost": 0,
+         "gained": 1
+        }
+       },
+       "check": {
+        "atrisk": 1408,
+        "predictions": {
+         "forecast": {
+          "tp": 55,
+          "fp": 0,
+          "fn": 1,
+          "tn": 1352
+         },
+         "quarter": {
+          "tp": 25,
+          "fp": 0,
+          "fn": 31,
+          "tn": 1352
+         },
+         "near": {
+          "tp": 55,
+          "fp": 35,
+          "fn": 1,
+          "tn": 1317
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 56,
+          "tn": 1352
+         }
+        },
+        "distinct_dangerous_paths": 2,
+        "dangerous_steps": 30,
+        "forecast_steps": {
+         "tp": 29,
+         "fp": 0,
+         "fn": 1,
+         "tn": 2
+        },
+        "path_flips": 0,
+        "actions": {
+         "full": 2,
+         "repair": 2,
+         "preview": 4,
+         "skip": 24
+        },
+        "forecast_mae": 0.00022338330745697021,
+        "margin_unchanged_mae": 0.0333283083005385
+       },
+       "seconds": 54.18683529202826,
+       "audit_seconds": 19.73357129096985,
+       "setup": 3.01589245791547,
+       "response_hash": "63cfcb1e45c9547b5880110c32bd388c0a286b2176d2c8ea3db4c03533832411"
+      },
+      {
+       "seed": 73,
+       "commands": 64,
+       "watched_lost": 0,
+       "other_lost": 1,
+       "selected": 8,
+       "accepted": false,
+       "goal": false,
+       "stats": {
+        "target": {
+         "initial": 0,
+         "correct": 64,
+         "n": 256,
+         "lost": 0,
+         "gained": 64
+        },
+        "reasoning": {
+         "initial": 72,
+         "correct": 73,
+         "n": 184,
+         "lost": 1,
+         "gained": 2,
+         "new_initial": 14,
+         "new_correct": 15,
+         "new_lost": 1,
+         "pairs": 48,
+         "both_initial": 1,
+         "both_correct": 1,
+         "lost_pairs": 0,
+         "gained_pairs": 0
+        },
+        "coding": {
+         "initial": 67,
+         "correct": 78,
+         "n": 112,
+         "lost": 0,
+         "gained": 11,
+         "new_initial": 11,
+         "new_correct": 20,
+         "new_lost": 0,
+         "pairs": 24,
+         "both_initial": 0,
+         "both_correct": 2,
+         "lost_pairs": 0,
+         "gained_pairs": 2
+        },
+        "knowledge": {
+         "initial": 44,
+         "correct": 45,
+         "n": 48,
+         "lost": 0,
+         "gained": 1
+        }
+       },
+       "check": {
+        "atrisk": 1408,
+        "predictions": {
+         "forecast": {
+          "tp": 30,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1378
+         },
+         "quarter": {
+          "tp": 27,
+          "fp": 0,
+          "fn": 3,
+          "tn": 1378
+         },
+         "near": {
+          "tp": 30,
+          "fp": 4,
+          "fn": 0,
+          "tn": 1374
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 30,
+          "tn": 1378
+         }
+        },
+        "distinct_dangerous_paths": 1,
+        "dangerous_steps": 30,
+        "forecast_steps": {
+         "tp": 30,
+         "fp": 0,
+         "fn": 0,
+         "tn": 2
+        },
+        "path_flips": 0,
+        "actions": {
+         "repair": 2,
+         "full": 2,
+         "preview": 2,
+         "skip": 26
+        },
+        "forecast_mae": 0.00021114268086173317,
+        "margin_unchanged_mae": 0.03493369980291887
+       },
+       "seconds": 49.72621912509203,
+       "audit_seconds": 21.77730679209344,
+       "setup": 3.01589245791547,
+       "response_hash": "9550174a25b86d1db47d2b58b7a4f887d6e279032705978fadbb4644f37ef63b"
+      }
+     ],
+     "pair_loss_reduction": -0.006944444444444444,
+     "interval": [
+      -0.020833333333333332,
+      0.0
+     ]
+    },
+    "invariant": {
+     "runs": [
+      {
+       "seed": 42,
+       "commands": 233,
+       "watched_lost": 0,
+       "other_lost": 4,
+       "selected": 16,
+       "accepted": false,
+       "goal": false,
+       "stats": {
+        "target": {
+         "initial": 0,
+         "correct": 233,
+         "n": 256,
+         "lost": 0,
+         "gained": 233
+        },
+        "reasoning": {
+         "initial": 72,
+         "correct": 72,
+         "n": 184,
+         "lost": 4,
+         "gained": 4,
+         "new_initial": 14,
+         "new_correct": 13,
+         "new_lost": 4,
+         "pairs": 48,
+         "both_initial": 1,
+         "both_correct": 0,
+         "lost_pairs": 1,
+         "gained_pairs": 0
+        },
+        "coding": {
+         "initial": 67,
+         "correct": 82,
+         "n": 112,
+         "lost": 0,
+         "gained": 15,
+         "new_initial": 11,
+         "new_correct": 23,
+         "new_lost": 0,
+         "pairs": 24,
+         "both_initial": 0,
+         "both_correct": 3,
+         "lost_pairs": 0,
+         "gained_pairs": 3
+        },
+        "knowledge": {
+         "initial": 44,
+         "correct": 45,
+         "n": 48,
+         "lost": 0,
+         "gained": 1
+        }
+       },
+       "check": {
+        "atrisk": 1408,
+        "predictions": {
+         "forecast": {
+          "tp": 14,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1394
+         },
+         "quarter": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 11,
+          "tn": 1394
+         },
+         "near": {
+          "tp": 14,
+          "fp": 39,
+          "fn": 0,
+          "tn": 1355
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 36,
+          "fn": 14,
+          "tn": 1358
+         }
+        },
+        "distinct_dangerous_paths": 2,
+        "dangerous_steps": 12,
+        "forecast_steps": {
+         "tp": 12,
+         "fp": 0,
+         "fn": 0,
+         "tn": 20
+        },
+        "path_flips": 0,
+        "actions": {
+         "full": 20,
+         "repair": 12
+        },
+        "forecast_mae": 0.001501121304251931,
+        "margin_unchanged_mae": 0.055926482785831795
+       },
+       "seconds": 57.38236137502827,
+       "audit_seconds": 21.15086212498136,
+       "setup": 3.01589245791547,
+       "response_hash": "c81f3356ccc12888df7d2d965d82af632adff5c6e8d0095bbaccba205d861d22"
+      },
+      {
+       "seed": 73,
+       "commands": 229,
+       "watched_lost": 0,
+       "other_lost": 1,
+       "selected": 16,
+       "accepted": false,
+       "goal": false,
+       "stats": {
+        "target": {
+         "initial": 0,
+         "correct": 229,
+         "n": 256,
+         "lost": 0,
+         "gained": 229
+        },
+        "reasoning": {
+         "initial": 72,
+         "correct": 75,
+         "n": 184,
+         "lost": 1,
+         "gained": 4,
+         "new_initial": 14,
+         "new_correct": 15,
+         "new_lost": 1,
+         "pairs": 48,
+         "both_initial": 1,
+         "both_correct": 1,
+         "lost_pairs": 0,
+         "gained_pairs": 0
+        },
+        "coding": {
+         "initial": 67,
+         "correct": 83,
+         "n": 112,
+         "lost": 0,
+         "gained": 16,
+         "new_initial": 11,
+         "new_correct": 23,
+         "new_lost": 0,
+         "pairs": 24,
+         "both_initial": 0,
+         "both_correct": 3,
+         "lost_pairs": 0,
+         "gained_pairs": 3
+        },
+        "knowledge": {
+         "initial": 44,
+         "correct": 45,
+         "n": 48,
+         "lost": 0,
+         "gained": 1
+        }
+       },
+       "check": {
+        "atrisk": 1408,
+        "predictions": {
+         "forecast": {
+          "tp": 17,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1391
+         },
+         "quarter": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 13,
+          "tn": 1391
+         },
+         "near": {
+          "tp": 12,
+          "fp": 32,
+          "fn": 5,
+          "tn": 1359
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 32,
+          "fn": 17,
+          "tn": 1359
+         }
+        },
+        "distinct_dangerous_paths": 2,
+        "dangerous_steps": 14,
+        "forecast_steps": {
+         "tp": 14,
+         "fp": 0,
+         "fn": 0,
+         "tn": 18
+        },
+        "path_flips": 0,
+        "actions": {
+         "repair": 14,
+         "full": 18
+        },
+        "forecast_mae": 0.0011477632956071334,
+        "margin_unchanged_mae": 0.04850548912178387
+       },
+       "seconds": 51.411628416972235,
+       "audit_seconds": 16.884159208042547,
+       "setup": 3.01589245791547,
+       "response_hash": "8d68dd6f90a9874112910b82081d7312ad6709471e8f132644d30088ba274858"
+      }
+     ],
+     "pair_loss_reduction": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "distant": {
+     "runs": [
+      {
+       "seed": 42,
+       "commands": 233,
+       "watched_lost": 0,
+       "other_lost": 4,
+       "selected": 16,
+       "accepted": false,
+       "goal": false,
+       "stats": {
+        "target": {
+         "initial": 0,
+         "correct": 233,
+         "n": 256,
+         "lost": 0,
+         "gained": 233
+        },
+        "reasoning": {
+         "initial": 72,
+         "correct": 72,
+         "n": 184,
+         "lost": 4,
+         "gained": 4,
+         "new_initial": 14,
+         "new_correct": 13,
+         "new_lost": 4,
+         "pairs": 48,
+         "both_initial": 1,
+         "both_correct": 0,
+         "lost_pairs": 1,
+         "gained_pairs": 0
+        },
+        "coding": {
+         "initial": 67,
+         "correct": 82,
+         "n": 112,
+         "lost": 0,
+         "gained": 15,
+         "new_initial": 11,
+         "new_correct": 23,
+         "new_lost": 0,
+         "pairs": 24,
+         "both_initial": 0,
+         "both_correct": 3,
+         "lost_pairs": 0,
+         "gained_pairs": 3
+        },
+        "knowledge": {
+         "initial": 44,
+         "correct": 45,
+         "n": 48,
+         "lost": 0,
+         "gained": 1
+        }
+       },
+       "check": {
+        "atrisk": 1408,
+        "predictions": {
+         "forecast": {
+          "tp": 15,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1393
+         },
+         "quarter": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 12,
+          "tn": 1393
+         },
+         "near": {
+          "tp": 14,
+          "fp": 28,
+          "fn": 1,
+          "tn": 1365
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 34,
+          "fn": 15,
+          "tn": 1359
+         }
+        },
+        "distinct_dangerous_paths": 3,
+        "dangerous_steps": 11,
+        "forecast_steps": {
+         "tp": 11,
+         "fp": 0,
+         "fn": 0,
+         "tn": 21
+        },
+        "path_flips": 0,
+        "actions": {
+         "full": 21,
+         "repair": 10,
+         "preview": 1
+        },
+        "forecast_mae": 0.0015329826961864126,
+        "margin_unchanged_mae": 0.05575698885050687
+       },
+       "seconds": 55.2848606670741,
+       "audit_seconds": 19.254924457985908,
+       "setup": 3.01589245791547,
+       "response_hash": "02172ab17a23b1e7a171a5412195fa22205971f5e15aee0626a0a5746bc4f409"
+      },
+      {
+       "seed": 73,
+       "commands": 229,
+       "watched_lost": 0,
+       "other_lost": 1,
+       "selected": 16,
+       "accepted": false,
+       "goal": false,
+       "stats": {
+        "target": {
+         "initial": 0,
+         "correct": 229,
+         "n": 256,
+         "lost": 0,
+         "gained": 229
+        },
+        "reasoning": {
+         "initial": 72,
+         "correct": 75,
+         "n": 184,
+         "lost": 1,
+         "gained": 4,
+         "new_initial": 14,
+         "new_correct": 15,
+         "new_lost": 1,
+         "pairs": 48,
+         "both_initial": 1,
+         "both_correct": 1,
+         "lost_pairs": 0,
+         "gained_pairs": 0
+        },
+        "coding": {
+         "initial": 67,
+         "correct": 83,
+         "n": 112,
+         "lost": 0,
+         "gained": 16,
+         "new_initial": 11,
+         "new_correct": 23,
+         "new_lost": 0,
+         "pairs": 24,
+         "both_initial": 0,
+         "both_correct": 3,
+         "lost_pairs": 0,
+         "gained_pairs": 3
+        },
+        "knowledge": {
+         "initial": 44,
+         "correct": 45,
+         "n": 48,
+         "lost": 0,
+         "gained": 1
+        }
+       },
+       "check": {
+        "atrisk": 1408,
+        "predictions": {
+         "forecast": {
+          "tp": 19,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1389
+         },
+         "quarter": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 13,
+          "tn": 1389
+         },
+         "near": {
+          "tp": 15,
+          "fp": 27,
+          "fn": 4,
+          "tn": 1362
+         },
+         "drift": {
+          "tp": 0,
+          "fp": 29,
+          "fn": 19,
+          "tn": 1360
+         }
+        },
+        "distinct_dangerous_paths": 3,
+        "dangerous_steps": 16,
+        "forecast_steps": {
+         "tp": 16,
+         "fp": 0,
+         "fn": 0,
+         "tn": 16
+        },
+        "path_flips": 0,
+        "actions": {
+         "repair": 15,
+         "full": 16,
+         "preview": 1
+        },
+        "forecast_mae": 0.0012165131894024935,
+        "margin_unchanged_mae": 0.05049422789703716
+       },
+       "seconds": 46.21634354186244,
+       "audit_seconds": 18.508640166837722,
+       "setup": 3.01589245791547,
+       "response_hash": "7024e0f2bd9ef3db0122f6e04a56ce3c4b3ae56367d1cb88a314fd74c0be3b73"
+      }
+     ],
+     "pair_loss_reduction": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ]
+    }
+   }
+  }
+ }
+}

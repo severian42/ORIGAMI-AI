@@ -17,6 +17,8 @@ class Preservation:
     def __post_init__(self):
         if self.policy not in (
             "predictive",
+            "invariant",
+            "distant",
             "backtrack",
             "observe",
             "reverse",
@@ -250,6 +252,7 @@ class Preflight:
             raise FloatingPointError("Non-finite margin forecast")
         predicted = summarize(m, self.lengths)
         # Commit the forecast before querying the outcome of the full proposal.
+        self.contrasts = 0
         risk = np.flatnonzero(m <= 0.0)
         correction = None
         if len(risk):
@@ -259,13 +262,28 @@ class Preflight:
                 self.current[rows, self.target[rows]] - self.current[rows, rivals[rows]]
             )
             demand = np.maximum(0.05, now.cpu().numpy() * 0.4) - m[ix]
-            correction = inverse_head(
-                h[rows].cpu().numpy(),
-                self.target[rows].cpu().numpy(),
-                rivals[rows].cpu().numpy(),
-                demand,
-                self.cfg.max_repair,
-            )
+            if self.cfg.policy in ("invariant", "distant"):
+                from .invariant import local_system
+
+                system = local_system(
+                    h.cpu().numpy(),
+                    self.target.cpu().numpy(),
+                    rivals.cpu().numpy(),
+                    ix,
+                    demand,
+                    [k for k, _ in self.paths],
+                    self.lengths,
+                    placebo=self.cfg.policy == "distant",
+                )
+                self.contrasts = len(system[0]) - len(ix)
+            else:
+                system = (
+                    h[rows].cpu().numpy(),
+                    self.target[rows].cpu().numpy(),
+                    rivals[rows].cpu().numpy(),
+                    demand,
+                )
+            correction = inverse_head(*system, self.cfg.max_repair)
         return predicted, correction
 
     def step(self):
@@ -328,6 +346,7 @@ class Preflight:
             alternative=a.tolist(),
             action=action,
             repair_norm=repair_norm,
+            contrast_rows=self.contrasts,
             seconds=perf_counter() - start,
         )
         self.steps.append(record)

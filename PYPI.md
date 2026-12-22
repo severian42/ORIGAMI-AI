@@ -1,5 +1,7 @@
 # ORIGAMI · Relational intelligence for pretrained language models
 
+**Evolve** · Teach a local decoder with verified attempts and paired lessons. Check what broke on separate prompts before exporting an adapter. Compare the routed model with the same adapter forced on in **Training → Evolve**. Install `origami-local[art]` to train. [Walkthrough and records](https://github.com/severian42/ORIGAMI-AI/blob/main/docs/EVOLVE.md).
+
 **Predictive preservation** · Try **Training → Before an update** offline. The optional PyTorch trainer can check proposed weight updates against watched answers and attempt a repair before applying them. Unseen answers can still change.
 
 **Full generative training** · Install `origami-local[art]` and use `GenerativeTrainer` for full-weight fine-tuning, generated-answer checks and gated export. Try **Training → Free generation** offline. [Read the experiment](https://github.com/severian42/ORIGAMI-AI/blob/main/docs/GENERATION.md).

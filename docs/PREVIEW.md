@@ -1,4 +1,4 @@
-# Developer guide · 1.6.0
+# Developer guide · 1.7.0
 
 **A good first issue to investigate** is a change that helps one input and breaks another. Bring two or three paired examples, a separate probe and a case where you need the current behavior preserved. Compare ordinary generation, a simpler prompt change and the intervention. Record failures as well as successes.
 
@@ -10,6 +10,8 @@
 | Diagnose label flips or veto a harmful change | [Sweep and selection](PORTABLE.md) · [Receiver checks](RECEIVER.md) · [Predictive control](PREDICTIVE.md) |
 | Compare an answer with its source | [One generation, four readers](READOUT.md) |
 | Fit a reader on a frozen model or fine-tune a separate copy | [Frozen compiler](PANEL.md#skip-the-fine-tunes) · [Seven-task notebook](../examples/benchmark/Multitask.ipynb) |
+| Learn from verified attempts and compare a routed model with forced activation | [Evolve](EVOLVE.md) |
+| Constrain a receiver repair across related prompts | [Invariant preservation](INVARIANTS.md) |
 | Test a proposed training update before applying it | [Predictive preservation](PRESERVATION.md) |
 | Review release checks or optional workflows | [Contributor checks](RELEASE.md) · [Engine status](ENGINES.md) |
 

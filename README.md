@@ -9,6 +9,7 @@
   <a href="https://pypi.org/project/origami-local/"><strong>PyPI</strong></a> ·
   <a href="docs/START.md">Installation</a> ·
   <a href="#use-your-own-model">PyTorch &amp; MLX</a> ·
+  <a href="docs/EVOLVE.md">Evolve</a> ·
   <a href="docs/GENERATION.md">Train</a> ·
   <a href="docs/SENSITIVITY.md">Receiver lab</a> ·
   <a href="#should-i-use-this-edit">Calibrate</a> ·
@@ -17,6 +18,16 @@
 </p>
 
 **ORIGAMI is a lightweight relational intelligence framework for pretrained language models.** Measure how a model represents a relationship, learn a change from examples, reconstruct a missing representation and test a reversible edit while the weights stay frozen.
+
+## Teach a new trick. Catch the ones it forgot.
+
+**[ORIGAMI Evolve](docs/EVOLVE.md)** gives a local model a practice loop. Your application checks its answers. ORIGAMI trains a removable adapter on verified attempts, rolls back bad rounds and checks a separate set of prompts before saving. The original weights stay available.
+
+> **HIGH** → `page now` · **LOW** → `log only`
+>
+> Same incident. Change one field. Does the model actually change its answer?
+
+Open **Training → Evolve**. Replay one run where the tiny model solved all 64 incident pairs. Switch to **Force adapter on**. Three old answers break. Now pick **Inventory orders** to see a case where putting examples in the prompt beat training. Both recordings come from local SmolLM2-135M runs on synthetic tasks. [See both seeds, controls and costs.](docs/EVOLVE.md#what-happened)
 
 ## Try it without a model
 
@@ -27,7 +38,9 @@ python -m pip install --upgrade origami-local
 origami ui
 ~~~
 
-**New in this checkout · [Predictive Relational Preservation](docs/PRESERVATION.md)**
+**Developing from source?** Install `python -m pip install ".[art]"` from this checkout for the [local training walkthrough](docs/EVOLVE.md#run-a-complete-example). Use `python -m pip install .` for just the recorded Workbench. The published package can lag this checkout.
+
+**Full-weight protection · [Relational Invariant Preservation](docs/INVARIANTS.md)**
 
 Can the next training step break a Python function your model already knows? Open **Training → Before an update**. Watch the forecast, the proposed mistake and the correction. On two small decoders the watched answers survived. Some unseen arithmetic answers still broke. [Try the local training recipe](docs/PRESERVATION.md#try-it) from the checkout.
 
@@ -262,7 +275,7 @@ The notebook runs **Train → Compiler → Inference** in MLX or PyTorch. Option
   <img src="docs/art/methods.svg" width="100%" alt="Retrieval adds context to the prompt. LoRA learns a low-rank update. ORIGAMI can temporarily change an activation between frozen layers.">
 </picture>
 
-Use retrieval to bring in missing facts. Use LoRA to learn a persistent update. Use ORIGAMI to learn a relationship from pairs, reconstruct a missing representation or try a reversible change inside a model. All three can work together.
+Use retrieval to bring in missing facts. Evolve uses LoRA for a persistent, removable update. Use ORIGAMI to learn a relationship from pairs, reconstruct a missing representation or try a reversible change inside a model. All three can work together.
 
 The practical advantage is one workflow for learning a change, trying it on a new case, protecting other behavior and checking the result. A [full audit](docs/ACTIVATION_AUDIT.md) can replay a saved state in a clean run. You can also [train a separate task model](docs/RELEASE.md#compiler-inference-and-training) or [study interactions between signals](docs/GEOMETRY.md).
 

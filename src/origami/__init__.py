@@ -241,7 +241,7 @@ def train(
 
 from .integrated import Model, Trainer, Policy, Report, Memory, paired, recommend
 
-__version__ = "1.6.0"
+__version__ = "1.7.0"
 
 
 def predict(path, x, **kwargs):
@@ -371,3 +371,7 @@ from .portable.sensitivity import SensitivityReport
 from .portable.inverse import ReconstructionError
 
 __all__ += ["from_classifier", "ClassifierSession", "SensitivityReport", "ReconstructionError"]
+
+from .evolve import Evolve, EvolveConfig
+
+__all__ += ["Evolve", "EvolveConfig"]
