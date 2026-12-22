@@ -1,6 +1,6 @@
 # Guided intervention calibration
 
-Included in `origami-local` 1.2.1. Run `python -m pip install --upgrade origami-local` in your environment and restart `origami ui`. Choose **Calibrate** to try the included recordings. [Use a local model](START.md#use-a-pretrained-model) · [Try the Python example](../README.md#should-i-use-this-edit)
+Included in `origami-local` 1.2.1. Run `python -m pip install --upgrade origami-local` in your environment and restart `origami ui`. Choose **Calibrate** to try the included recordings. [Use a local model](START.md#use-a-pretrained-model) · [Try the Python example](FIELD_GUIDE.md#should-i-use-this-edit)
 
 ## A case where leaving the model alone is useful
 

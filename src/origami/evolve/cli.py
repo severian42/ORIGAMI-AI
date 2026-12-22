@@ -1,0 +1,273 @@
+"""Train a local Evolve adapter and inspect the actual deployment decision."""
+
+import argparse
+import json
+import sys
+from importlib.resources import files
+from pathlib import Path
+
+from . import Evolve, EvolveConfig, load_verified
+from .lesson import from_source, read_json, save_lesson, starter, validate
+from ..portable.backend import resolve_hf
+
+
+def summary(report):
+    for name in ("audit", "forced"):
+        if name not in report:
+            continue
+        scores = report[name]
+        target = scores["target"]
+        old = [v for k, v in scores.items() if k != "target"]
+        pairs = (
+            f"{target['both']}/{target['pairs']} pairs"
+            if target["pairs"]
+            else "no target pairs"
+        )
+        title = "Final audit" if name == "audit" else "Forced on"
+        print(
+            f"{title}    {target['correct']}/{target['n']} correct    {pairs}    "
+            f"{sum(x['lost'] for x in old)}/{sum(x['initial'] for x in old)} old answers lost"
+        )
+    print(
+        "Export passed"
+        if report["accepted"]
+        else "Export blocked — " + ", ".join(report["reasons"])
+    )
+
+
+def runner(args):
+    data = read_json(args.lesson) if args.lesson else starter()
+    counts = validate(data)
+    print("Lesson", json.dumps(counts), flush=True)
+    if not args.check and args.out.exists():
+        raise FileExistsError(f"Use a new output folder. Already exists at {args.out}")
+    root = resolve_hf(args.model, args.download, args.revision)
+    config = EvolveConfig(**data["settings"])
+    expected = {
+        r["prompt"]: r["answer"].strip()
+        for k in ("discover", "lessons")
+        for r in data[k]
+    }
+    job = dict(
+        questions=[r["prompt"] for r in data["discover"]],
+        lessons=data["lessons"],
+        verify=lambda p, x: expected[p] == x,
+        anchors=data["anchors"],
+        validation=data["validation"],
+        scaffold=data.get("scaffold", ""),
+        calibration=data["calibration"],
+    )
+    with Evolve(
+        root, config=config, device=args.device, max_weight_gb=args.max_weight_gb
+    ) as model:
+        print(
+            f"{model.device} · {model.fold.count:,} adapter parameters · up to {config.steps*config.rounds} updates",
+            flush=True,
+        )
+        model.preflight(
+            job["questions"],
+            job["validation"],
+            anchors=job["anchors"],
+            calibration=job["calibration"],
+            scaffold=job["scaffold"],
+            lessons=job["lessons"],
+            tests=data["test"],
+        )
+        if args.check:
+            print("Input and token checks passed. No training or scoring performed.")
+            return 0
+        args.out.mkdir(parents=True, mode=0o700)
+        print(
+            "Practicing with verified answers. Testing each round before promotion…",
+            flush=True,
+        )
+        result = model.fit(**job)
+        for r in result["rounds"]:
+            c = r["candidate"]["target"]
+            print(
+                f"Validation {r['round']}    {c['correct']}/{c['n']}    "
+                + (
+                    "kept"
+                    if r["promoted"]
+                    else "rolled back — " + ", ".join(r["reasons"])
+                ),
+                flush=True,
+            )
+        report = model.audit(data["test"])
+        model.save_report(args.out / "report.json")
+        summary(report)
+        from ..workbench.app import page
+
+        with (args.out / "index.html").open("x", encoding="utf8") as f:
+            f.write(page(evolve_report=report))
+        print("Open", args.out / "index.html")
+        if not report["accepted"]:
+            print("No adapter exported. Keep the original model.")
+            return 2
+        model.export(args.out / "skill.safetensors")
+        print("Verified adapter", args.out / "skill.safetensors")
+        return 0
+
+
+def parser():
+    p = argparse.ArgumentParser(
+        prog="origami evolve",
+        description="Practice with a local language model. Verify before exporting a small adapter.",
+    )
+    sub = p.add_subparsers(dest="command", required=True)
+    sub.add_parser("demo", help="Read two recorded outcomes offline, without a model")
+    init = sub.add_parser("init", help="Write the complete editable incident lesson")
+    init.add_argument("file", type=Path, nargs="?", default=Path("lesson.json"))
+    data = sub.add_parser(
+        "prepare",
+        help="Create a private lesson from JSON(L), CSV, Parquet, a saved Dataset or hf://owner/dataset",
+    )
+    data.add_argument("source")
+    data.add_argument("--out", type=Path, default=Path("lesson.json"))
+    data.add_argument("--prompt", default="prompt", help="Source text column")
+    data.add_argument("--answer", default="answer", help="Expected answer column")
+    data.add_argument("--pair", help="Optional genuine pair ID column")
+    data.add_argument(
+        "--labels", nargs="+", help="Text names of integer labels in ID order"
+    )
+    data.add_argument(
+        "--template",
+        default="{text}",
+        help=r"Format one prompt with {text}. Use \n for a line break",
+    )
+    data.add_argument(
+        "--protect",
+        type=Path,
+        help="Lesson containing your old-skill anchors, validation and test",
+    )
+    data.add_argument(
+        "--limit",
+        type=int,
+        default=128,
+        help="Take the first 48–1024 rows before splitting (default 128)",
+    )
+    data.add_argument("--seed", type=int, default=42)
+    data.add_argument("--split", default="train")
+    data.add_argument("--subset", help="Hub dataset configuration")
+    train = sub.add_parser(
+        "run", help="Train and audit the built-in lesson or your JSON"
+    )
+    train.add_argument("--lesson", type=Path)
+    train.add_argument("--out", type=Path, default=Path("origami-runs/first"))
+    train.add_argument(
+        "--check",
+        action="store_true",
+        help="Validate the inputs and tokenizer with the model, then stop",
+    )
+    compare = sub.add_parser(
+        "compare",
+        help="Compare original and deployed answers with a trusted local report and adapter",
+    )
+    compare.add_argument("folder", type=Path)
+    compare.add_argument(
+        "--text", help=r"One prompt. Use \n for a line break or omit to read stdin"
+    )
+    for cmd in (train, compare):
+        cmd.add_argument(
+            "--model",
+            required=True,
+            help="Local safetensors directory, alias or Hugging Face repo ID",
+        )
+        cmd.add_argument(
+            "--device", choices=["cpu", "cuda", "mps", "auto"], default="auto"
+        )
+        cmd.add_argument("--max-weight-gb", type=float, default=4)
+    for cmd in (train, compare, data):
+        cmd.add_argument(
+            "--download", action="store_true", help="Explicitly allow this Hub read"
+        )
+        cmd.add_argument("--revision", help="Hub commit, tag or branch")
+    return p
+
+
+def main(argv=None):
+    args = parser().parse_args(argv)
+    try:
+        if args.command == "demo":
+            for title, name in [
+                ("Incident alerts", "alerts"),
+                ("Inventory orders", "evolve"),
+            ]:
+                print(title, "· recorded SmolLM2-135M")
+                report = json.loads(
+                    files("origami.workbench")
+                    .joinpath(name + ".json")
+                    .read_text("utf8")
+                )
+                summary(report)
+            print("Open origami ui → Training → Evolve to inspect each decision.")
+        elif args.command == "init":
+            save_lesson(starter(), args.file)
+            print("Editable lesson", args.file)
+        elif args.command == "prepare":
+            if args.out.exists():
+                raise FileExistsError("Use a new output file")
+            opts = vars(args).copy()
+            for key in ["out", "command", "source"]:
+                opts.pop(key)
+            opts["template"] = args.template.replace("\\n", "\n")
+            opts["protect"] = read_json(args.protect) if args.protect else None
+            lesson = from_source(args.source, **opts)
+            save_lesson(lesson, args.out)
+            print("Private lesson", args.out, json.dumps(validate(lesson)))
+            if not args.pair:
+                print(
+                    "No pair column. Target pair checks are disabled. Individual answer checks remain active."
+                )
+            if not args.protect:
+                print(
+                    "Bundled synthetic protection examples. Replace these for your task."
+                )
+        elif args.command == "run":
+            return runner(args)
+        else:
+            d = args.folder
+            if not (d / "skill.safetensors").exists():
+                raise FileNotFoundError(
+                    "No exported adapter. Check the output folder and report decision"
+                )
+            text = (
+                args.text.replace("\\n", "\n")
+                if args.text is not None
+                else sys.stdin.read(32769)
+            )
+            root = resolve_hf(args.model, args.download, args.revision)
+            with load_verified(
+                root,
+                d / "skill.safetensors",
+                d / "report.json",
+                device=args.device,
+                max_weight_gb=args.max_weight_gb,
+            ) as m:
+                print(
+                    json.dumps(
+                        dict(
+                            routed=m.route([text])[0],
+                            original=m.generate([text], original=True)[0],
+                            deployed=m.generate([text])[0],
+                        ),
+                        ensure_ascii=False,
+                    )
+                )
+        return 0
+    except ImportError as exc:
+        print(
+            f"Install optional support with python -m pip install 'origami-local[evolve]' ({exc})",
+            file=sys.stderr,
+        )
+    except (
+        OSError,
+        KeyError,
+        ValueError,
+        TypeError,
+        RuntimeError,
+        MemoryError,
+        ArithmeticError,
+    ) as exc:
+        print(f"Evolve stopped. {exc}", file=sys.stderr)
+    return 1

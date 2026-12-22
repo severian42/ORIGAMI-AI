@@ -45,10 +45,12 @@ def parser():
         prog="origami",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         description="""Start here
+  origami evolve demo            See a verified skill and a blocked update
   origami ui                     Replay the local Workbench
   origami model info ./model     Inspect a frozen local checkpoint
 
 Command groups
+  origami evolve      Prepare data, train, audit and reuse a local adapter
   origami model       Load, probe and generate with a frozen LLM
   origami ui          Explore recorded or live experiments
   origami accept      Check task outcomes and protected behavior
@@ -258,6 +260,13 @@ def run(opts):
 
 
 def main(argv=None):
+    import sys
+    args = list(sys.argv[1:] if argv is None else argv)
+    if args and args[0] == "evolve":
+        from ..evolve.cli import main as evolve_main
+
+        return evolve_main(args[1:])
+    argv = args
     p = parser()
     try:
         result = run(vars(p.parse_args(argv)))

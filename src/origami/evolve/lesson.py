@@ -1,0 +1,275 @@
+"""Portable, reviewable short-answer lessons for Evolve. No downloads by default."""
+
+import copy
+import csv
+import json
+import random
+from importlib.resources import files
+from itertools import islice
+from pathlib import Path
+
+from ..learning.trainer import normalize
+from ..learning.generative import group_examples
+from .engine import EvolveConfig
+
+
+def starter():
+    """A complete synthetic incident lesson, including protected examples and test."""
+    return json.loads(files("origami.evolve").joinpath("alerts.json").read_text("utf8"))
+
+
+def read_json(path):
+    p = Path(path)
+    if p.stat().st_size > 32_000_000:
+        raise ValueError("Use a smaller lesson or prepare from JSONL")
+    return json.loads(p.read_text(encoding="utf8"))
+
+
+def save_lesson(lesson, path):
+    """Refuse to overwrite an existing file. Lesson contents include answers."""
+    validate(lesson)
+    raw = json.dumps(lesson, ensure_ascii=False, allow_nan=False, indent=2)
+    if len(raw.encode()) > 32_000_000:
+        raise ValueError("Reduce the number or length of rows")
+    with Path(path).open("x", encoding="utf8") as stream:
+        stream.write(raw + "\n")
+
+
+def validate(lesson):
+    """Validate split integrity before spending any compute on weights."""
+    required = {
+        "discover",
+        "calibration",
+        "lessons",
+        "anchors",
+        "validation",
+        "test",
+        "settings",
+    }
+    if (
+        not isinstance(lesson, dict)
+        or not required <= lesson.keys()
+        or lesson.keys() - required - {"scaffold"}
+    ):
+        raise ValueError("Expected a complete Evolve lesson. Try origami evolve init")
+    cfg = EvolveConfig(**lesson["settings"])
+    if cfg.batch % 2:
+        raise ValueError("Use an even batch for teaching examples")
+    seen = set()
+    counts = {}
+    scaffold = lesson.get("scaffold", "")
+    if not isinstance(scaffold, str) or len(scaffold) > 32768:
+        raise ValueError("Invalid demonstration prefix")
+    prefix = normalize(scaffold)
+
+    def check(key, rows, minimum, maximum, paired=False):
+        if not isinstance(rows, list) or not minimum <= len(rows) <= maximum:
+            raise ValueError(f"Use {minimum} to {maximum} rows for {key}")
+        counts[key] = len(rows)
+        examples = []
+        for i, row in enumerate(rows):
+            if not isinstance(row, dict) or row.keys() - {"prompt", "answer", "pair"}:
+                raise ValueError(f"Invalid record in {key}")
+            for name in ("prompt", "answer"):
+                text = row.get(name)
+                if not isinstance(text, str) or not text.strip() or len(text) > 32768:
+                    raise ValueError(f"Invalid {name} on {key} row {i+1}")
+            q = normalize(row["prompt"])
+            if q in seen or (key != "lessons" and q in prefix):
+                raise ValueError(f"Duplicate or overlapping prompt on {key} row {i+1}")
+            seen.add(q)
+            if cfg.stop == "line" and "\n" in row["answer"]:
+                raise ValueError(
+                    "Use stop=eos and enough tokens for multiline responses"
+                )
+            if "pair" in row and (
+                not isinstance(row["pair"], str)
+                or not row["pair"].strip()
+                or len(row["pair"]) > 100
+            ):
+                raise ValueError(f"Invalid pair identifier on {key} row {i+1}")
+            examples.append((None, None, row["answer"].strip(), row.get("pair")))
+        group_examples(examples, paired)
+
+    check("discover", lesson["discover"], 1, 1024)
+    check(
+        "lessons",
+        lesson["lessons"],
+        1,
+        256,
+        cfg.min_pairs > 0 or any("pair" in r for r in lesson["lessons"]),
+    )
+    check("calibration", lesson["calibration"], 12, 256)
+    check("anchors", lesson["anchors"], 12, 256, True)
+    for split in ("validation", "test"):
+        data = lesson[split]
+        if (
+            not isinstance(data, dict)
+            or "target" not in data
+            or not 2 <= len(data) <= 16
+        ):
+            raise ValueError(f"Use target and at least one protected skill in {split}")
+        for k, rows in data.items():
+            if not isinstance(k, str) or not k.strip() or len(k) > 80:
+                raise ValueError("Check skill names")
+            check(f"{split}.{k}", rows, 1, 1024, k == "target" and cfg.min_pairs > 0)
+    if lesson["validation"].keys() != lesson["test"].keys():
+        raise ValueError("Protect the same named skills in both panels")
+    return counts
+
+
+def prepare(
+    records,
+    *,
+    prompt="prompt",
+    answer="answer",
+    pair=None,
+    labels=None,
+    template="{text}",
+    limit=128,
+    seed=42,
+    protect=None,
+):
+    """Prepare a bounded, deterministic split of an iterable or HF Dataset.
+
+    This samples one source split. Keep official evaluation splits separate.
+    Pair IDs must identify real two-row contrasts. Without them, use ordinary
+    example-level gates and retain only the paired old-skill rehearsal.
+    """
+    if (
+        type(limit) != int
+        or not 48 <= limit <= 1024
+        or type(seed) != int
+        or not 0 <= seed < 2**32
+    ):
+        raise ValueError("Use a row limit between 48 and 1024 and an integer seed")
+    if (
+        not all(isinstance(k, str) and k for k in (prompt, answer))
+        or len({prompt, answer, pair}) != 3
+    ):
+        raise ValueError("Use distinct prompt, answer and optional pair columns")
+    if (
+        not isinstance(template, str)
+        or template.count("{text}") != 1
+        or len(template) > 2048
+    ):
+        raise ValueError("Use exactly one {text} in the template")
+    if labels is not None and (
+        not isinstance(labels, (list, tuple))
+        or not labels
+        or not all(isinstance(v, str) and v.strip() for v in labels)
+    ):
+        raise ValueError("Use a list of textual class labels in ID order")
+    groups = {}
+    for i, r in enumerate(islice(records, limit)):
+        if (
+            not isinstance(r, dict)
+            or prompt not in r
+            or answer not in r
+            or (pair is not None and pair not in r)
+        ):
+            raise ValueError(
+                f"Missing requested columns on row {i+1}. Set --prompt and --answer to your column names"
+            )
+        q, y = r[prompt], r[answer]
+        if labels is not None:
+            if type(y) is not int or not 0 <= y < len(labels):
+                raise ValueError(f"Unmapped integer label on row {i+1}")
+            y = labels[y]
+        if (
+            not isinstance(q, str)
+            or not q.strip()
+            or not isinstance(y, str)
+            or not y.strip()
+        ):
+            raise ValueError(
+                f"Expected text on row {i+1}. Map integer classes with --labels or transform rows in Python"
+            )
+        if len(q) > 32768 or len(y) > 32768:
+            raise ValueError("Oversized row")
+        row = dict(prompt=template.replace("{text}", q), answer=y)
+        if pair is not None:
+            if type(r[pair]) not in (int, str):
+                raise ValueError("Expected integer or text pair IDs")
+            row["pair"] = str(r[pair])
+        groups.setdefault(row.get("pair", i), []).append(row)
+    units = list(groups.values())
+    width = 2 if pair is not None else 1
+    if any(len(unit) != width for unit in units):
+        raise ValueError(
+            "Each pair must be complete within the selected rows. Adjust --limit or group the source first"
+        )
+    if len(units) * width < 48:
+        raise ValueError("Provide at least 48 unique examples")
+    random.Random(seed).shuffle(units)
+
+    def take(n):
+        return [row for _ in range(n) for row in units.pop()]
+
+    val = take(max(8 // width, len(units) // 6))
+    test = take(len(val) // width)
+    calibration = take(16 // width)
+    lessons = take(8 // width)
+    discover = take(len(units))
+    old = starter() if protect is None else copy.deepcopy(protect)
+    result = {
+        "discover": discover,
+        "calibration": calibration,
+        "lessons": lessons,
+        "anchors": old["anchors"],
+        "settings": dict(
+            scoped=True,
+            steps=24,
+            lr=0.001,
+            tokens=16,
+            policy="replay",
+            seed=seed,
+            min_pairs=0.7 if pair is not None else 0,
+        ),
+    }
+    for name, rows in (("validation", val), ("test", test)):
+        result[name] = dict(old[name], target=rows)
+    validate(result)
+    return result
+
+
+def from_source(
+    source, *, download=False, split="train", subset=None, revision=None, **options
+):
+    """Accept local JSON(L), CSV, Parquet, Arrow saved datasets, or a Hub ID."""
+    if str(source).startswith("hf://"):
+        if not download:
+            raise ValueError(
+                "Hub reads require --download. Use a local file for offline preparation"
+            )
+        from datasets import load_dataset
+
+        rows = load_dataset(
+            str(source)[5:], name=subset, split=split, revision=revision, streaming=True
+        )
+        return prepare(rows, **options)
+    if subset or revision or split != "train":
+        raise ValueError("Use --subset, --revision and --split with hf:// only")
+    path = Path(source)
+    if path.is_dir():
+        from datasets import load_from_disk, Dataset
+
+        rows = load_from_disk(str(path))
+        if not isinstance(rows, Dataset):
+            raise ValueError("Save one dataset split with Dataset.save_to_disk")
+        return prepare(rows, **options)
+    if not path.is_file():
+        raise FileNotFoundError("Use an existing path or hf://owner/dataset")
+    if path.suffix == ".json":
+        return prepare(read_json(path), **options)
+    if path.suffix == ".parquet":
+        import pyarrow.parquet as pq
+
+        batches = pq.ParquetFile(path).iter_batches(batch_size=128)
+        return prepare((r for batch in batches for r in batch.to_pylist()), **options)
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        if path.suffix == ".csv":
+            return prepare(csv.DictReader(f), **options)
+        if path.suffix == ".jsonl":
+            return prepare((json.loads(line) for line in f if line.strip()), **options)
+    raise ValueError("Expected .jsonl, .csv, .json or .parquet")

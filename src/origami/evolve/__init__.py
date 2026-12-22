@@ -49,3 +49,7 @@ def load_verified(model, fold, report, *, device="auto", max_weight_gb=4):
 
 
 __all__ += ["load_verified"]
+
+from .lesson import prepare, from_source, save_lesson, starter, validate
+
+__all__ += ["prepare", "from_source", "save_lesson", "starter", "validate"]

@@ -1,16 +1,6 @@
 # Get started with ORIGAMI
 
-**[Evolve](EVOLVE.md)** · Open Training → Evolve. Compare a passed and blocked adapter. Use `python -m pip install ".[art]"` from the checkout for the full local training example.
-
-**[Predictive preservation](PRESERVATION.md)** · Open Training → Before an update to replay a forecast and see whether the repair worked.
-
-**[Full generative fine-tuning](GENERATION.md)** · Try Training → Free generation, then use the art extra for local training.
-
-**[Adaptive Relational Training](LEARNING.md)** · Run the Training replay with the base install. From this checkout install `python -m pip install ".[art]"` to train a local decoder.
-
-[Receiver lab](SENSITIVITY.md) works offline with the base wheel. For live single-label encoders install `python -m pip install "origami-local[classifier]"`.
-
-**New in 1.2** · [Find your model, inspect candidate scores and test a reversible edit](CALIBRATION.md).
+**[Train your first skill](LESSONS.md)** · Install `python -m pip install -U "origami-local[evolve]"` for local adapter training, Hugging Face datasets and offline reports. No checkout needed. For a recording only, start below.
 
 [PyPI package](https://pypi.org/project/origami-local/) · [Live model](#use-a-pretrained-model) · [Local weights](#already-have-weights) · [Examples](#scripts-and-notebooks) · [Troubleshooting](#troubleshooting)
 
@@ -40,10 +30,12 @@ origami --version
 origami ui
 ~~~
 
-In the browser, open **Direction lab → Recorded → SmolLM3 → Color shift**. Try strength **0.5** at layers **27** and **9**. The same prompt gets two different top words. The recording includes the original scores and a clean replay. No model weights or API key needed. Press **Ctrl+C** in the terminal to stop the server.
+Open **Training → Evolve** to compare a passing and blocked adapter. For a reversible activation edit, open **Direction lab → Recorded → SmolLM3 → Color shift**. Try strength **0.5** at layers **27** and **9**. The same prompt gets two different top words. The recording includes the original scores and a clean replay. No model weights or API key needed. Press **Ctrl+C** in the terminal to stop the server.
 
 | I want to… | Run |
 |---|---|
+| Replay two training decisions | `origami evolve demo` |
+| Write an editable starter | `origami evolve init lesson.json` |
 | Confirm the installed version | `origami --version` |
 | Check that Python sees the same package | `python -c "import origami; print(origami.__version__)"` |
 | Try the synthetic recovery test | `origami intrinsic demo` · expect band 7 and 48/48 decisions |
@@ -100,7 +92,7 @@ with origami.from_pretrained("smollm2", backend=backend) as model:
     print(model.work)
 ~~~
 
-An answer of `None` means the model did not separate the choices. A winner is a proposal. Use a [task check](PORTABLE.md#check-a-proposal) before acting on it. Try a [reversible edit](../README.md#try-a-reversible-edit-in-python) next.
+An answer of `None` means the model did not separate the choices. A winner is a proposal. Use a [task check](PORTABLE.md#check-a-proposal) before acting on it. Try a [reversible edit](FIELD_GUIDE.md#try-a-reversible-edit-in-python) next.
 
 ## Already have weights?
 

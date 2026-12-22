@@ -10,6 +10,10 @@ def main(argv=None):
     import sys
 
     args = list(sys.argv[1:] if argv is None else argv)
+    if args and args[0] == "evolve":
+        from .evolve.cli import main as evolve_main
+
+        return evolve_main(args[1:])
     if args and args[0] == "accept":
         from .auditing.accept_cli import main as accept_main
         return accept_main(args[1:])

@@ -13,6 +13,15 @@ A tiny language model needs to turn an incident into a short action. It must rea
 | Audit | Fresh prompts, the original model, the routed model and optionally the same adapter always on | Permit or block export. No second attempt on these prompts in this session |
 | Deploy | A trusted local report, a matching base and a small tensor file | Use a prompt switch or explicitly request the original model |
 
+## First run from PyPI
+
+~~~sh
+python -m pip install -U "origami-local[evolve]"
+origami evolve run --model smollm2-135m --download --out origami-runs/alerts
+~~~
+
+Open `origami-runs/alerts/index.html` in a browser. This runs the paired lesson and checks new contexts. On a pass use `skill.safetensors` with the [installed CLI or Python loader](../README.md#use-it-in-python). To use your own data see [Prepare a lesson](LESSONS.md). The optional source workflow below names its adapter `alerts.safetensors` and includes a separate verification process.
+
 ## Run a complete example
 
 Use a fresh environment, this checkout and a local **dense** Hugging Face SmolLM2-135M base folder with tokenizer files and safetensors. No model download, hosted inference, real messages or execution of generated code is involved. Use a new output directory for each training run.

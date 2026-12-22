@@ -380,10 +380,9 @@ class Evolve(Scope, ResponseOps):
             if lessons:
                 # Always rehearse both sides of the task, even if self-search
                 # recovers only one action. Keep the total batch size fixed.
-                n_pairs = max(1, size // 4) if pool else size // 2
-                batch = [
-                    row for pair in rng.choices(lessons, k=n_pairs) for row in pair
-                ]
+                width = len(lessons[0])
+                draws = max(1, size // (2 * width)) if pool else size // width
+                batch = [row for unit in rng.choices(lessons, k=draws) for row in unit]
                 size -= len(batch)
             if size:
                 if not easy or not hard:
@@ -461,6 +460,46 @@ class Evolve(Scope, ResponseOps):
             out[k] = stats
         return out
 
+    def preflight(
+        self,
+        questions,
+        validation,
+        *,
+        anchors,
+        lessons,
+        calibration,
+        tests,
+        scaffold="",
+    ):
+        """Check prompt overlap, token lengths and pair encodings without a forward pass.
+
+        This checks input shape only. No evaluation scores enter training or selection.
+        """
+        self._require("ready")
+        seen = set()
+        self._prompts(questions, seen)
+        if scaffold:
+            self._prompts([scaffold + q for q in questions], seen)
+        for rows, paired in [
+            (lessons, self.config.min_pairs > 0),
+            (anchors, True),
+            (calibration, False),
+        ]:
+            encoded = encode_rows(self.tok, rows, seen, self.cfg, 256)
+            for g in group_examples(encoded, paired):
+                if len(g) == 2:
+                    divergence([encoded[i] for i in g])
+        if scaffold:
+            encode_rows(
+                self.tok,
+                [dict(r, prompt=scaffold + r["prompt"]) for r in calibration],
+                seen,
+                self.cfg,
+                256,
+            )
+        self._sets(validation, seen)
+        self._sets(tests, seen)
+
     def fit(
         self,
         questions,
@@ -515,15 +554,19 @@ class Evolve(Scope, ResponseOps):
             if cfg.batch < 2 or cfg.batch % 2:
                 raise ValueError("Use an even batch with paired lessons")
             seed_rows = encode_rows(self.tok, lessons, self._seen, self.cfg, 256)
+            unpaired = cfg.min_pairs == 0 and all(row[3] is None for row in seed_rows)
             pairs_for_training = [
-                [seed_rows[i] for i in g] for g in group_examples(seed_rows, True)
+                [seed_rows[i] for i in g]
+                for g in group_examples(seed_rows, not unpaired)
             ]
+            if unpaired:
+                self._report["lesson_examples"] = len(seed_rows)
             for row in lessons:
                 if verify(row["prompt"], row["answer"].strip()) is not True:
                     raise ValueError("Lesson rejected by verifier")
         if not cfg.candidates and not pairs_for_training:
             raise ValueError("Supply verified paired lessons for supervised-only mode")
-        self._report["lesson_pairs"] = len(pairs_for_training)
+        self._report["lesson_pairs"] = sum(len(g) == 2 for g in pairs_for_training)
         rows = encode_rows(self.tok, anchors, self._seen, self.cfg, 256)
         pairs = [[rows[i] for i in g] for g in group_examples(rows, True)]
         if len(pairs) < 6:

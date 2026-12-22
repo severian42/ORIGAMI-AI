@@ -5,12 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "origami-local"
 version = "1.7.0"
-description = "A lightweight relational intelligence framework for pretrained language models, with receiver-aware inference and optional training"
+description = "Local language model training and relational intelligence. Verify new skills, audit forgetting and deploy removable adapters with ORIGAMI Evolve."
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE", "NOTICE.md"]
 readme = "PYPI.md"
-keywords = ["interpretability", "activation-steering", "inference", "pytorch", "mlx"]
+keywords = ["evolve", "continual-learning", "self-training", "lora", "huggingface", "interpretability", "activation-steering", "inference", "pytorch", "mlx"]
 classifiers = [
  "Programming Language :: Python :: 3",
  "Intended Audience :: Developers",
@@ -20,6 +20,7 @@ classifiers = [
 dependencies = ["numpy>=1.24,<3"]
 
 [project.urls]
+Evolve = "https://github.com/severian42/ORIGAMI-AI/blob/main/docs/EVOLVE.md"
 Homepage = "https://github.com/severian42/ORIGAMI-AI"
 Documentation = "https://github.com/severian42/ORIGAMI-AI/blob/main/docs/START.md"
 Source = "https://github.com/severian42/ORIGAMI-AI"
@@ -27,6 +28,7 @@ Issues = "https://github.com/severian42/ORIGAMI-AI/issues"
 Changelog = "https://github.com/severian42/ORIGAMI-AI/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
+evolve = ["torch>=2.8,<2.10", "transformers>=4.57.3,<5", "safetensors>=0.4.5", "sentencepiece>=0.2,<1", "datasets>=4,<6"]
 hf = ["torch>=2.8,<3", "transformers>=4.57.3,<6", "safetensors>=0.4.5", "huggingface-hub>=0.34,<3"]
 art = ["torch>=2.8,<2.10", "transformers>=4.57.3,<5", "safetensors>=0.4.5", "sentencepiece>=0.2,<1"]
 classifier = ["torch>=2.8,<2.10", "transformers>=4.57.3,<5", "safetensors>=0.4.5", "sentencepiece>=0.2,<1"]
@@ -58,4 +60,5 @@ where = ["src"]
 "origami._v03" = ["LICENSE"]
 "origami.integrated" = ["LICENSE"]
 "origami.compiler" = ["default.json"]
+"origami.evolve" = ["*.json"]
 "origami.workbench" = ["*.html", "*.css", "*.js", "*.json"]

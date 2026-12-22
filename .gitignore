@@ -40,3 +40,8 @@ origami-runs/
 **/predictions.json
 **/transfer-predictions.json
 **/steering-trace.json
+
+# Generated local Evolve outputs and labels
+lesson.json
+private-answers.json
+private.json

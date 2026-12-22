@@ -1,80 +1,53 @@
-# ORIGAMI · Relational intelligence for pretrained language models
+# ORIGAMI Evolve
 
-**Evolve** · Teach a local decoder with verified attempts and paired lessons. Check what broke on separate prompts before exporting an adapter. Compare the routed model with the same adapter forced on in **Training → Evolve**. Install `origami-local[art]` to train. [Walkthrough and records](https://github.com/severian42/ORIGAMI-AI/blob/main/docs/EVOLVE.md).
+**Teach your local language model a skill. See what it forgot.**
 
-**Predictive preservation** · Try **Training → Before an update** offline. The optional PyTorch trainer can check proposed weight updates against watched answers and attempt a repair before applying them. Unseen answers can still change.
+ORIGAMI is a relational intelligence library for pretrained language models. Evolve is its local training loop. Give it a task, a way to check answers and examples of skills to preserve. It practices, learns a removable LoRA adapter and compares it with the original model before allowing export.
 
-**Full generative training** · Install `origami-local[art]` and use `GenerativeTrainer` for full-weight fine-tuning, generated-answer checks and gated export. Try **Training → Free generation** offline. [Read the experiment](https://github.com/severian42/ORIGAMI-AI/blob/main/docs/GENERATION.md).
+[GitHub](https://github.com/severian42/ORIGAMI-AI) · [Installation](https://github.com/severian42/ORIGAMI-AI/blob/v1.7.0/docs/START.md) · [Prepare a dataset](https://github.com/severian42/ORIGAMI-AI/blob/v1.7.0/docs/LESSONS.md) · [Notebook](https://github.com/severian42/ORIGAMI-AI/blob/v1.7.0/examples/generative/Evolve.ipynb)
 
-**Adaptive Relational Training** · Open **Training** in the Workbench to replay four sequential lessons. Install `origami-local[art]` for local two-choice training and separate weight exports. [See the API, controls and limitations](https://github.com/severian42/ORIGAMI-AI/blob/main/docs/LEARNING.md).
+## Two ways to start
 
-**Receiver lab** · Run `origami ui` for two recorded model probes. Bring a local decoder or install `origami-local[classifier]` and run `origami ui --classifier /path/to/folder`. [See the guide](https://github.com/severian42/ORIGAMI-AI/blob/main/docs/SENSITIVITY.md).
-
-**ORIGAMI is a lightweight relational intelligence framework for pretrained language models.** Measure, learn, reconstruct and manipulate relationships inside a model’s representations while its weights stay frozen.
-
-[GitHub](https://github.com/severian42/ORIGAMI-AI) · [Installation guide](https://github.com/severian42/ORIGAMI-AI/blob/main/docs/START.md) · [First notebook](https://github.com/severian42/ORIGAMI-AI/blob/main/examples/portable/First_steps.ipynb) · [Benchmarks](https://github.com/severian42/ORIGAMI-AI/blob/main/docs/PANEL.md)
-
-## Start without a model
-
-Use a Python 3.11 or 3.12 virtual environment. Run these commands from any folder.
+**See the decisions offline.** The base install needs NumPy. Try a passing adapter and one that failed its checks.
 
 ~~~sh
-python -m pip install --upgrade origami-local
+python -m pip install -U origami-local
+origami evolve demo
 origami ui
 ~~~
 
-In the browser, choose **Direction lab → Recorded → SmolLM3 → Color shift**. Set strength to **0.5**. At layer 27 the top word changes from *red* to *blue*. Switch to layer 9 and it stays *red*. You can replay this experiment without a GPU, checkpoint download or API key. Press **Ctrl+C** to stop the server.
+Choose **Training → Evolve → Force adapter on** to see which older answers break when the switch is disabled.
 
-Prefer the terminal? Run `origami intrinsic demo` to check the installation with a synthetic reconstruction task. Look for 48 correct decisions out of 48.
-
-## Use a live model
-
-Choose one backend. Each command installs the base package too.
-
-| Backend | Install |
-|---|---|
-| PyTorch and Hugging Face | `python -m pip install --upgrade "origami-local[hf]"` |
-| MLX on Apple Silicon | `python -m pip install --upgrade "origami-local[apple]"` |
-
-For a first measurement, the command below downloads SmolLM2-360M and compares two prompts across three layers. Use `--backend mlx` for the Apple extra.
+**Train your own adapter.** Use a fresh Python 3.11 or 3.12 environment. This command explicitly downloads the small SmolLM2-135M base and trains on a bundled synthetic incident lesson.
 
 ~~~sh
-origami model measure smollm2 "The server is online." "The server is offline." --backend hf --download
+python -m pip install -U "origami-local[evolve]"
+origami evolve run --model smollm2-135m --download --out origami-runs/alerts
 ~~~
 
-For an existing checkpoint, replace `smollm2` with its local directory and omit `--download`. [Supported checkpoints and formats](https://github.com/severian42/ORIGAMI-AI/blob/main/docs/PORTABLE.md)
-
-## New in 1.2 · Calibrate a reversible change
-
-In **Calibrate**, compare the recorded **Edit** and **Preserve** runs, or pick **Live · My model → Find local models**. Supply examples, independent checks and prompts to protect. Set review limits before searching. Expand **Evaluate a batch** to compare up to 64 fresh labeled cases with the original and a simple cutoff. Check which correct answers are lost or sent to review. A failed check keeps the original behavior. A successful check only covers your examples.
-
-Use `origami model discover` to find local candidates, `model.score_choices()` for two single-token completions, `model.calibrate()` for a guided search and `guide.evaluate()` for held-out decisions. [Python and Workbench walkthrough](https://github.com/severian42/ORIGAMI-AI/blob/main/docs/CALIBRATION.md)
-
-## Audit a model decision
-
-Run this after caching the model above. The installation name is `origami-local` and the Python import is `origami`. This example saves the audit in the current directory.
-
-~~~python
-import origami
-
-backend = "hf"  # Change to "mlx" for the Apple Silicon install.
-with origami.autonomous("smollm2", backend=backend) as model:
-    result = model.audit(
-        "Ticket 42. The refund was sent on Monday. Ticket 87 is still pending. "
-        "Has the money for ticket 42 been sent yet?",
-        ["Sent", "Pending"],
-    )
-    stages = result.inspect()
-    print(stages["order_winners"], stages["edited_native"], result.answer)
-    result.visualize("audit.html")
-    result.export_evidence("evidence")
-~~~
+Open `origami-runs/alerts/index.html` in a browser. A passing audit exports `skill.safetensors`. A blocked run exits with code 2 and saves the results without an adapter. On success try changing HIGH to LOW.
 
 ~~~sh
-origami evidence verify evidence
-origami evidence view evidence --html replay.html
+origami evolve compare origami-runs/alerts --model smollm2-135m --text "Alert 92 on mail.\nSeverity: HIGH\nAction:"
 ~~~
 
-Use fresh output paths. Full capture requires extra forward passes and parameter hashing. The HTML and raw evidence are sensitive. Ordinary `model.reflect` calls retain only a lightweight decision trace. The optional control experiment tests a specified target against competing labels and protected prompts. A passing mechanical check does not guarantee that the answer is correct.
+For an existing dense model, use its local safetensors folder as `--model` and omit `--download`. Add `--check` to validate the lesson and tokenizer before training. Use a fresh output path per run.
 
-The framework also includes portable inference, a separate relational compiler and optional training tools. See the [example scripts](https://github.com/severian42/ORIGAMI-AI/tree/main/examples/field) and [seven-task training notebook](https://github.com/severian42/ORIGAMI-AI/blob/main/examples/benchmark/Multitask.ipynb) in the repository. Training extras may require a separate dependency environment.
+## Bring your own examples
+
+~~~sh
+origami evolve prepare hf://stanfordnlp/sst2 --download --prompt sentence --answer label --labels negative positive --template "Review: {text}\nSentiment:" --out reviews.json
+origami evolve run --model smollm2-135m --download --lesson reviews.json --out origami-runs/reviews
+~~~
+
+Or use a local JSON array, JSONL, CSV, Parquet file or saved dataset. The starter importer expects at least 48 distinct short-answer prompts. Use `--pair` for real contrasts. Inspect the lesson and replace synthetic protection examples with skills you care about. For flexible answers use a [trusted Python verifier](https://github.com/severian42/ORIGAMI-AI/blob/v1.7.0/docs/EVOLVE.md#bring-a-real-task).
+
+## What Evolve checks
+
+The retained model supplies the next round of attempts. A verifier, geometric screening, protected rehearsal, rollback and a separate final audit bound this recursive self-improvement loop. The base stays frozen. Routing can preserve older behavior by bypassing the adapter.
+
+On a synthetic alert task with eight teaching examples, SmolLM2-135M solved 64 of 64 changed pairs on two seeds. On inventory orders, direct prompting won. On SST-2 validation the trained adapter got 669 of 872 correct, compared with 662 for eight-shot prompting, at extra training cost. A general advantage remains unproven.
+
+[Results and controls](https://github.com/severian42/ORIGAMI-AI/blob/v1.7.0/docs/EVOLVE.md#what-happened) · [SST-2 counts](https://github.com/severian42/ORIGAMI-AI/blob/v1.7.0/benchmarks/evolve-sst2.json)
+
+Evolve training supports compatible dense PyTorch Llama, Mistral, Qwen2 and Qwen3 decoder layouts. Use CPU, CUDA or Apple MPS. The local training studies used MPS. For frozen inference, activation steering and receiver analysis, see [PyTorch and MLX tools](https://github.com/severian42/ORIGAMI-AI/blob/v1.7.0/docs/FIELD_GUIDE.md). MLX training, GGUF and quantized training are outside this release.

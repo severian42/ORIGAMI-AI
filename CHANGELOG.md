@@ -1,4 +1,7 @@
-# 1.7.0 · Relational Invariant Preservation
+# 1.7.0 · Evolve and Relational Invariant Preservation
+
+- Run `origami evolve demo` or install `origami-local[evolve]` for end-to-end practice and verification. Prepare a private lesson from local data or a Hugging Face split, inspect the generated Workbench and compare a passing adapter with the frozen model. [Get started](docs/LESSONS.md).
+- Review the [SST-2 validation comparison](docs/LESSONS.md#check-the-official-validation-split). Search and verification cost extra.
 
 - Try [Evolve](docs/EVOLVE.md) in Training. Replay a successful incident policy and a rejected inventory adapter. Check what changes with the same adapter forced on.
 - Search for verified completions, teach pairs, rehearse old tasks and reverse a bad round. Run a separate audit before exporting a complete fold. Reload with `origami.evolve.load_verified`.

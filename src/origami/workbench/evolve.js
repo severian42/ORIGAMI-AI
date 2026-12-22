@@ -43,9 +43,9 @@ function openEvolution(){
   const d=learnData;
   text("subtitle","Evolve · Learn from verified attempts and keep the original model available.");
   const demo = d===DATA.alerts || d===DATA.evolution;
-  options("evoExample",{alerts:"Incident alerts · passed",evolution:"Inventory orders · blocked",...(!demo?{user:"Imported report"}:{})});
-  $("evoExample").value=d===DATA.alerts?"alerts":d===DATA.evolution?"evolution":"user";
-  text("evoDescription",d===DATA.alerts?"Page now or log only? Change the severity while keeping the incident fixed. This seed solved both sides. Another seed got half right and failed every pair. Try Force adapter on.":d===DATA.evolution?"Order what was requested, even if the stock level comes first. Eight examples in the prompt scored 94 of 128. The adapter fell short. See which round was rolled back.":(d.lesson_pairs||0)+" verified teaching pairs. Candidate generations are checked before entering the practice archive. The verifier and prompts come from your application.");
+  options("evoExample",{alerts:"Incident alerts · passed",evolution:"Inventory orders · blocked",...(DATA.localEvolution?{local:"Your training run"}:{}),...(!demo && d!==DATA.localEvolution?{user:"Imported report"}:{})});
+  $("evoExample").value=d===DATA.alerts?"alerts":d===DATA.evolution?"evolution":d===DATA.localEvolution?"local":"user";
+  text("evoDescription",d===DATA.alerts?"Page now or log only? Change the severity while keeping the incident fixed. This seed solved both sides. Another seed got half right and failed every pair. Try Force adapter on.":d===DATA.evolution?"Order what was requested, even if the stock level comes first. Eight examples in the prompt scored 94 of 128. The adapter fell short. See which round was rolled back.":(d.lesson_examples?d.lesson_examples+" teaching examples":(d.lesson_pairs||0)+" verified teaching pairs")+". Candidate generations are checked before entering the practice archive. The verifier and prompts come from your application.");
   text("learnSource",(demo?"Recorded · SmolLM2-135M · seed "+d.settings.seed:"Local Evolve report")+" · "+d.settings.policy+" · "+d.parameters.toLocaleString()+" trainable weights");
   text("cost",d.work.candidates+" generations · "+d.work.updates+" updates · "+d.fit_seconds.toFixed(1)+" s training · Offline replay");
   options("evoStep",Object.fromEntries(d.rounds.map(r=>[r.round,"Round "+r.round])));
@@ -82,8 +82,8 @@ $("evoView").onchange=showEvolution;
 $("evoReset").onclick=()=>{learnData=DATA.alerts;text("learnStatus","");openTraining();};
 $("evoExample").onchange=()=>{
   const name=$("evoExample").value;
-  if(name==="evolution"||name==="alerts"){
-    learnData=DATA[name];
+  if(name==="evolution"||name==="alerts"||name==="local"){
+    learnData=name==="local"?DATA.localEvolution:DATA[name];
     text("learnStatus","");
     openTraining();
   }

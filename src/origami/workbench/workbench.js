@@ -833,3 +833,7 @@ $("checks").append(
   ),
 );
 setup();
+if (DATA.localEvolution) {
+  learnData = validateEvolution(DATA.localEvolution);
+  $("training").click();
+}

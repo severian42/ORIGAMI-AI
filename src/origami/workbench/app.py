@@ -13,7 +13,7 @@ from . import sensitivity
 from .recipes import EXAMPLES, MODELS, run
 
 
-def page(token="", custom=False, backend="auto", classifier=False):
+def page(token="", custom=False, backend="auto", classifier=False, *, evolve_report=None):
     from origami import __version__
 
     from ..portable.discovery import alias_backend, installed_backends
@@ -25,6 +25,7 @@ def page(token="", custom=False, backend="auto", classifier=False):
         return root.joinpath(name).read_text(encoding="utf-8")
 
     data = dict(
+        localEvolution=evolve_report,
         examples=EXAMPLES,
         models=MODELS,
         available=installed,

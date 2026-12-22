@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="420" viewBox="0 0 1440 420" role="img" aria-labelledby="title desc">
+<title id="title">One audit, two ways to use the same adapter</title><desc id="desc">On 128 synthetic alerts the adapter solved both sides of 64 pairs. Prompt routing preserved 114 old answers. Forcing it on lost 16.</desc>
+<defs>
+<style>
+text {font-family:Arial,Helvetica,sans-serif;fill:#f8f6ea}
+.mono {font-family:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+.bold {font-weight:700}
+
+@media (prefers-reduced-motion: no-preference) {
+  .eyes {transform-origin:72px 84px;animation:blink 6s ease-in-out infinite}
+  .hover {animation:float 4s ease-in-out infinite}
+  .glint {animation:glimmer 4s ease-in-out infinite}
+  .meteor {animation:shoot 12s linear infinite}
+}
+@keyframes blink {0%,48%,52%,100%{transform:scaleY(1)}50%{transform:scaleY(.09)}}
+@keyframes float {0%,100%{transform:translateY(3px)}50%{transform:translateY(-8px)}}
+@keyframes glimmer {0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes shoot {0%,68%{transform:translate(1280px,80px);opacity:0}72%{opacity:.95}83%,100%{transform:translate(955px,217px);opacity:0}}
+@media (prefers-reduced-motion: reduce) { * {animation:none !important} }
+
+@media (prefers-reduced-motion: no-preference) {.loop {animation:orbit 30s linear infinite}}
+@keyframes orbit {to {stroke-dashoffset:-400}}
+</style>
+<linearGradient id="ink" x2="95%" y2="80%"><stop stop-color="#0a1226"/><stop offset=".7" stop-color="#1e2453"/><stop offset="1" stop-color="#3a3265"/></linearGradient>
+<linearGradient id="sun" x2="20%" y2="100%"><stop stop-color="#ffb766"/><stop offset="1" stop-color="#ec4967"/></linearGradient>
+<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 2h4M2 0v4" stroke="#828edd" opacity=".18"/></pattern>
+<clipPath id="clip"><rect width="1440" height="420" rx="30"/></clipPath>
+</defs><g clip-path="url(#clip)">
+<rect width="1440" height="420" fill="url(#ink)"/><rect width="1440" height="420" fill="url(#grid)"/>
+<text x="31" y="49" font-size="24" style="fill:#71f4d5" font-weight="700" text-anchor="start" letter-spacing="1" class="mono">ONE ADAPTER  /  TWO WAYS TO USE IT</text>
+<g transform="translate(25 83)"><rect width="333" height="253" fill="#101831" stroke="#475581" rx="16"/><text x="23" y="41" font-size="21" style="fill:#ffae73" font-weight="700" text-anchor="start" letter-spacing="0" class="mono">01</text>
+<text x="69" y="42" font-size="25" style="fill:#f9f6ec" font-weight="700" text-anchor="start" letter-spacing="0" class="">Practice</text>
+<path d="M23 64h287" stroke="#344262"/><text x="23" y="123" font-size="21" style="fill:#71f4d5" font-weight="700" text-anchor="start" letter-spacing="0" class="">8 teaching examples</text>
+<text x="23" y="165" font-size="21" style="fill:#faf5e9" font-weight="700" text-anchor="start" letter-spacing="0" class="">48 practice prompts</text>
+<text x="23" y="221" font-size="20" style="fill:#bbc9eb" font-weight="400" text-anchor="start" letter-spacing="0" class="">Keep verified attempts.</text>
+</g><g transform="translate(375 83)"><rect width="333" height="253" fill="#101831" stroke="#475581" rx="16"/><text x="23" y="41" font-size="21" style="fill:#ffae73" font-weight="700" text-anchor="start" letter-spacing="0" class="mono">02</text>
+<text x="69" y="42" font-size="25" style="fill:#f9f6ec" font-weight="700" text-anchor="start" letter-spacing="0" class="">Train</text>
+<path d="M23 64h287" stroke="#344262"/><text x="23" y="123" font-size="21" style="fill:#71f4d5" font-weight="700" text-anchor="start" letter-spacing="0" class="">72 updates</text>
+<text x="23" y="165" font-size="21" style="fill:#faf5e9" font-weight="700" text-anchor="start" letter-spacing="0" class="">233,472 parameters</text>
+<text x="23" y="221" font-size="20" style="fill:#bbc9eb" font-weight="400" text-anchor="start" letter-spacing="0" class="">Freeze the base weights.</text>
+</g><g transform="translate(725 83)"><rect width="333" height="253" fill="#101831" stroke="#475581" rx="16"/><text x="23" y="41" font-size="21" style="fill:#ffae73" font-weight="700" text-anchor="start" letter-spacing="0" class="mono">03</text>
+<text x="69" y="42" font-size="25" style="fill:#f9f6ec" font-weight="700" text-anchor="start" letter-spacing="0" class="">Try the skill</text>
+<path d="M23 64h287" stroke="#344262"/><text x="23" y="123" font-size="21" style="fill:#71f4d5" font-weight="700" text-anchor="start" letter-spacing="0" class="">128 / 128 alerts</text>
+<text x="23" y="165" font-size="21" style="fill:#faf5e9" font-weight="700" text-anchor="start" letter-spacing="0" class="">64 / 64 changed pairs</text>
+<text x="23" y="221" font-size="20" style="fill:#bbc9eb" font-weight="400" text-anchor="start" letter-spacing="0" class="">No demos in the prompt.</text>
+</g><g transform="translate(1075 83)"><rect width="333" height="253" fill="#101831" stroke="#475581" rx="16"/><text x="23" y="41" font-size="21" style="fill:#ffae73" font-weight="700" text-anchor="start" letter-spacing="0" class="mono">04</text>
+<text x="69" y="42" font-size="25" style="fill:#f9f6ec" font-weight="700" text-anchor="start" letter-spacing="0" class="">Check for damage</text>
+<path d="M23 64h287" stroke="#344262"/><text x="23" y="123" font-size="21" style="fill:#71f4d5" font-weight="700" text-anchor="start" letter-spacing="0" class="mono">Routed      0 lost</text>
+<text x="23" y="165" font-size="21" style="fill:#ffae73" font-weight="700" text-anchor="start" letter-spacing="0" class="mono">Always on  16 lost</text>
+<text x="23" y="221" font-size="20" style="fill:#bbc9eb" font-weight="400" text-anchor="start" letter-spacing="0" class="">114 correct at baseline.</text>
+</g><text x="32" y="388" font-size="19" style="fill:#bbc9eb" font-weight="400" text-anchor="start" letter-spacing="0" class="mono">SmolLM2-135M    /    synthetic alerts    /    seed 42</text>
+</g></svg>

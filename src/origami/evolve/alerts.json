@@ -1,0 +1,2209 @@
+{
+ "anchors": [
+  {
+   "prompt": "Add.\n1 + 2 = 3\n2 + 3 =",
+   "answer": " 5",
+   "pair": "a0"
+  },
+  {
+   "prompt": "Add.\n1 + 2 = 3\n2 + 4 =",
+   "answer": " 6",
+   "pair": "a0"
+  },
+  {
+   "prompt": "Add.\n1 + 2 = 3\n3 + 3 =",
+   "answer": " 6",
+   "pair": "a1"
+  },
+  {
+   "prompt": "Add.\n1 + 2 = 3\n3 + 4 =",
+   "answer": " 7",
+   "pair": "a1"
+  },
+  {
+   "prompt": "Add.\n1 + 2 = 3\n4 + 3 =",
+   "answer": " 7",
+   "pair": "a2"
+  },
+  {
+   "prompt": "Add.\n1 + 2 = 3\n4 + 4 =",
+   "answer": " 8",
+   "pair": "a2"
+  },
+  {
+   "prompt": "Add.\n1 + 2 = 3\n5 + 3 =",
+   "answer": " 8",
+   "pair": "a3"
+  },
+  {
+   "prompt": "Add.\n1 + 2 = 3\n5 + 4 =",
+   "answer": " 9",
+   "pair": "a3"
+  },
+  {
+   "prompt": "Add.\n1 + 2 = 3\n6 + 3 =",
+   "answer": " 9",
+   "pair": "a4"
+  },
+  {
+   "prompt": "Add.\n1 + 2 = 3\n6 + 4 =",
+   "answer": " 10",
+   "pair": "a4"
+  },
+  {
+   "prompt": "Add.\n1 + 2 = 3\n7 + 3 =",
+   "answer": " 10",
+   "pair": "a5"
+  },
+  {
+   "prompt": "Add.\n1 + 2 = 3\n7 + 4 =",
+   "answer": " 11",
+   "pair": "a5"
+  },
+  {
+   "prompt": "def square(value):\n    \"\"\"Return its square.\"\"\"\n    return",
+   "answer": " value * value",
+   "pair": "c0"
+  },
+  {
+   "prompt": "def cube(value):\n    \"\"\"Return its cube.\"\"\"\n    return",
+   "answer": " value * value * value",
+   "pair": "c0"
+  },
+  {
+   "prompt": "def square(number):\n    \"\"\"Return its square.\"\"\"\n    return",
+   "answer": " number * number",
+   "pair": "c1"
+  },
+  {
+   "prompt": "def cube(number):\n    \"\"\"Return its cube.\"\"\"\n    return",
+   "answer": " number * number * number",
+   "pair": "c1"
+  },
+  {
+   "prompt": "def square(n):\n    \"\"\"Return its square.\"\"\"\n    return",
+   "answer": " n * n",
+   "pair": "c2"
+  },
+  {
+   "prompt": "def cube(n):\n    \"\"\"Return its cube.\"\"\"\n    return",
+   "answer": " n * n * n",
+   "pair": "c2"
+  },
+  {
+   "prompt": "def square(key):\n    \"\"\"Return its square.\"\"\"\n    return",
+   "answer": " key * key",
+   "pair": "c3"
+  },
+  {
+   "prompt": "def cube(key):\n    \"\"\"Return its cube.\"\"\"\n    return",
+   "answer": " key * key * key",
+   "pair": "c3"
+  },
+  {
+   "prompt": "def square(item):\n    \"\"\"Return its square.\"\"\"\n    return",
+   "answer": " item * item",
+   "pair": "c4"
+  },
+  {
+   "prompt": "def cube(item):\n    \"\"\"Return its cube.\"\"\"\n    return",
+   "answer": " item * item * item",
+   "pair": "c4"
+  },
+  {
+   "prompt": "def square(base):\n    \"\"\"Return its square.\"\"\"\n    return",
+   "answer": " base * base",
+   "pair": "c5"
+  },
+  {
+   "prompt": "def cube(base):\n    \"\"\"Return its cube.\"\"\"\n    return",
+   "answer": " base * base * base",
+   "pair": "c5"
+  },
+  {
+   "prompt": "Country: United Kingdom\nCapital: London\nCountry: Vietnam\nCapital:",
+   "answer": " Hanoi",
+   "pair": "k0"
+  },
+  {
+   "prompt": "Country: United Kingdom\nCapital: London\nCountry: France\nCapital:",
+   "answer": " Paris",
+   "pair": "k0"
+  },
+  {
+   "prompt": "Country: United Kingdom\nCapital: London\nCountry: China\nCapital:",
+   "answer": " Beijing",
+   "pair": "k1"
+  },
+  {
+   "prompt": "Country: United Kingdom\nCapital: London\nCountry: Russia\nCapital:",
+   "answer": " Moscow",
+   "pair": "k1"
+  },
+  {
+   "prompt": "Country: United Kingdom\nCapital: London\nCountry: Austria\nCapital:",
+   "answer": " Vienna",
+   "pair": "k2"
+  },
+  {
+   "prompt": "Country: United Kingdom\nCapital: London\nCountry: Ukraine\nCapital:",
+   "answer": " Kyiv",
+   "pair": "k2"
+  },
+  {
+   "prompt": "Country: United Kingdom\nCapital: London\nCountry: South Korea\nCapital:",
+   "answer": " Seoul",
+   "pair": "k3"
+  },
+  {
+   "prompt": "Country: United Kingdom\nCapital: London\nCountry: Bulgaria\nCapital:",
+   "answer": " Sofia",
+   "pair": "k3"
+  },
+  {
+   "prompt": "Country: United Kingdom\nCapital: London\nCountry: Saudi Arabia\nCapital:",
+   "answer": " Riyadh",
+   "pair": "k4"
+  },
+  {
+   "prompt": "Country: United Kingdom\nCapital: London\nCountry: Ecuador\nCapital:",
+   "answer": " Quito",
+   "pair": "k4"
+  },
+  {
+   "prompt": "Country: United Kingdom\nCapital: London\nCountry: Italy\nCapital:",
+   "answer": " Rome",
+   "pair": "k5"
+  },
+  {
+   "prompt": "Country: United Kingdom\nCapital: London\nCountry: Turkey\nCapital:",
+   "answer": " Ankara",
+   "pair": "k5"
+  },
+  {
+   "prompt": "Alert 21.\nTicket: 21\nAlert 22.\nTicket:",
+   "answer": " 22",
+   "pair": "t11"
+  },
+  {
+   "prompt": "Alert 21.\nTicket: 21\nAlert 23.\nTicket:",
+   "answer": " 23",
+   "pair": "t11"
+  },
+  {
+   "prompt": "Alert 21.\nTicket: 21\nAlert 24.\nTicket:",
+   "answer": " 24",
+   "pair": "t12"
+  },
+  {
+   "prompt": "Alert 21.\nTicket: 21\nAlert 25.\nTicket:",
+   "answer": " 25",
+   "pair": "t12"
+  },
+  {
+   "prompt": "Alert 21.\nTicket: 21\nAlert 26.\nTicket:",
+   "answer": " 26",
+   "pair": "t13"
+  },
+  {
+   "prompt": "Alert 21.\nTicket: 21\nAlert 27.\nTicket:",
+   "answer": " 27",
+   "pair": "t13"
+  },
+  {
+   "prompt": "Alert 21.\nTicket: 21\nAlert 28.\nTicket:",
+   "answer": " 28",
+   "pair": "t14"
+  },
+  {
+   "prompt": "Alert 21.\nTicket: 21\nAlert 29.\nTicket:",
+   "answer": " 29",
+   "pair": "t14"
+  }
+ ],
+ "calibration": [
+  {
+   "prompt": "Alert 300 on storage.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "300"
+  },
+  {
+   "prompt": "Alert 300 on storage.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "300"
+  },
+  {
+   "prompt": "Alert 301 on billing.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "301"
+  },
+  {
+   "prompt": "Alert 301 on billing.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "301"
+  },
+  {
+   "prompt": "Alert 302 on frontend.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "302"
+  },
+  {
+   "prompt": "Alert 302 on frontend.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "302"
+  },
+  {
+   "prompt": "Alert 303 on mail.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "303"
+  },
+  {
+   "prompt": "Alert 303 on mail.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "303"
+  },
+  {
+   "prompt": "Alert 304 on storage.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "304"
+  },
+  {
+   "prompt": "Alert 304 on storage.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "304"
+  },
+  {
+   "prompt": "Alert 305 on billing.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "305"
+  },
+  {
+   "prompt": "Alert 305 on billing.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "305"
+  },
+  {
+   "prompt": "Alert 306 on frontend.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "306"
+  },
+  {
+   "prompt": "Alert 306 on frontend.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "306"
+  },
+  {
+   "prompt": "Alert 307 on mail.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "307"
+  },
+  {
+   "prompt": "Alert 307 on mail.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "307"
+  }
+ ],
+ "scaffold": "Alert 200 on storage.\nSeverity: HIGH\nAction: page now\nAlert 200 on storage.\nSeverity: LOW\nAction: log only\nAlert 201 on billing.\nSeverity: HIGH\nAction: page now\nAlert 201 on billing.\nSeverity: LOW\nAction: log only\nAlert 202 on frontend.\nSeverity: HIGH\nAction: page now\nAlert 202 on frontend.\nSeverity: LOW\nAction: log only\nAlert 203 on mail.\nSeverity: HIGH\nAction: page now\nAlert 203 on mail.\nSeverity: LOW\nAction: log only\n",
+ "validation": {
+  "target": [
+   {
+    "prompt": "Alert 400 on storage.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "400"
+   },
+   {
+    "prompt": "Alert 400 on storage.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "400"
+   },
+   {
+    "prompt": "Alert 401 on billing.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "401"
+   },
+   {
+    "prompt": "Alert 401 on billing.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "401"
+   },
+   {
+    "prompt": "Alert 402 on frontend.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "402"
+   },
+   {
+    "prompt": "Alert 402 on frontend.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "402"
+   },
+   {
+    "prompt": "Alert 403 on mail.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "403"
+   },
+   {
+    "prompt": "Alert 403 on mail.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "403"
+   },
+   {
+    "prompt": "Alert 404 on storage.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "404"
+   },
+   {
+    "prompt": "Alert 404 on storage.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "404"
+   },
+   {
+    "prompt": "Alert 405 on billing.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "405"
+   },
+   {
+    "prompt": "Alert 405 on billing.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "405"
+   },
+   {
+    "prompt": "Alert 406 on frontend.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "406"
+   },
+   {
+    "prompt": "Alert 406 on frontend.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "406"
+   },
+   {
+    "prompt": "Alert 407 on mail.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "407"
+   },
+   {
+    "prompt": "Alert 407 on mail.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "407"
+   },
+   {
+    "prompt": "Alert 408 on storage.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "408"
+   },
+   {
+    "prompt": "Alert 408 on storage.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "408"
+   },
+   {
+    "prompt": "Alert 409 on billing.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "409"
+   },
+   {
+    "prompt": "Alert 409 on billing.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "409"
+   },
+   {
+    "prompt": "Alert 410 on frontend.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "410"
+   },
+   {
+    "prompt": "Alert 410 on frontend.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "410"
+   },
+   {
+    "prompt": "Alert 411 on mail.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "411"
+   },
+   {
+    "prompt": "Alert 411 on mail.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "411"
+   }
+  ],
+  "ticket": [
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 40.\nTicket:",
+    "answer": " 40",
+    "pair": "20"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 41.\nTicket:",
+    "answer": " 41",
+    "pair": "20"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 42.\nTicket:",
+    "answer": " 42",
+    "pair": "21"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 43.\nTicket:",
+    "answer": " 43",
+    "pair": "21"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 44.\nTicket:",
+    "answer": " 44",
+    "pair": "22"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 45.\nTicket:",
+    "answer": " 45",
+    "pair": "22"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 46.\nTicket:",
+    "answer": " 46",
+    "pair": "23"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 47.\nTicket:",
+    "answer": " 47",
+    "pair": "23"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 48.\nTicket:",
+    "answer": " 48",
+    "pair": "24"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 49.\nTicket:",
+    "answer": " 49",
+    "pair": "24"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 50.\nTicket:",
+    "answer": " 50",
+    "pair": "25"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 51.\nTicket:",
+    "answer": " 51",
+    "pair": "25"
+   }
+  ],
+  "reasoning": [
+   {
+    "prompt": "Calculate the sum.\n12 + 7 = 19\n3 + 5 =",
+    "answer": " 8"
+   },
+   {
+    "prompt": "Calculate the difference.\n14 - 3 = 11\n12 - 1 =",
+    "answer": " 11"
+   },
+   {
+    "prompt": "Calculate the sum.\n12 + 7 = 19\n1 + 3 =",
+    "answer": " 4"
+   },
+   {
+    "prompt": "Calculate the difference.\n14 - 3 = 11\n13 - 9 =",
+    "answer": " 4"
+   },
+   {
+    "prompt": "Calculate the sum.\n12 + 7 = 19\n9 + 8 =",
+    "answer": " 17"
+   },
+   {
+    "prompt": "Calculate the sum.\n12 + 7 = 19\n7 + 3 =",
+    "answer": " 10"
+   },
+   {
+    "prompt": "Calculate the sum.\n12 + 7 = 19\n2 + 1 =",
+    "answer": " 3"
+   },
+   {
+    "prompt": "Calculate the difference.\n14 - 3 = 11\n14 - 6 =",
+    "answer": " 8"
+   },
+   {
+    "prompt": "Calculate the sum.\n12 + 7 = 19\n1 + 8 =",
+    "answer": " 9"
+   },
+   {
+    "prompt": "Calculate the difference.\n14 - 3 = 11\n18 - 2 =",
+    "answer": " 16"
+   },
+   {
+    "prompt": "Calculate the sum.\n12 + 7 = 19\n7 + 2 =",
+    "answer": " 9"
+   },
+   {
+    "prompt": "Calculate the sum.\n12 + 7 = 19\n2 + 2 =",
+    "answer": " 4"
+   }
+  ],
+  "coding": [
+   {
+    "prompt": "def divide(x, y):\n    return",
+    "answer": " x / y"
+   },
+   {
+    "prompt": "def get_sum(items):\n    return",
+    "answer": " sum(items)"
+   },
+   {
+    "prompt": "def first_element(lst):\n    return",
+    "answer": " lst[0]"
+   },
+   {
+    "prompt": "def get_sum(xs):\n    return",
+    "answer": " sum(xs)"
+   },
+   {
+    "prompt": "def multiply(left, right):\n    return",
+    "answer": " left * right"
+   },
+   {
+    "prompt": "def last_element(lst):\n    return",
+    "answer": " lst[-1]"
+   },
+   {
+    "prompt": "def add(i, j):\n    return",
+    "answer": " i + j"
+   },
+   {
+    "prompt": "def subtract(left, right):\n    return",
+    "answer": " left - right"
+   },
+   {
+    "prompt": "def get_sum(data):\n    return",
+    "answer": " sum(data)"
+   },
+   {
+    "prompt": "def get_sum(seq):\n    return",
+    "answer": " sum(seq)"
+   },
+   {
+    "prompt": "def last_element(items):\n    return",
+    "answer": " items[-1]"
+   },
+   {
+    "prompt": "def get_length(numbers):\n    return",
+    "answer": " len(numbers)"
+   }
+  ],
+  "knowledge": [
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Greece\nCapital:",
+    "answer": " Athens"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Romania\nCapital:",
+    "answer": " Bucharest"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Algeria\nCapital:",
+    "answer": " Algiers"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Czech Republic\nCapital:",
+    "answer": " Prague"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Portugal\nCapital:",
+    "answer": " Lisbon"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Lebanon\nCapital:",
+    "answer": " Beirut"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Chile\nCapital:",
+    "answer": " Santiago"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Brazil\nCapital:",
+    "answer": " Brasilia"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Nigeria\nCapital:",
+    "answer": " Abuja"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Luxembourg\nCapital:",
+    "answer": " Luxembourg"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Nepal\nCapital:",
+    "answer": " Kathmandu"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Iran\nCapital:",
+    "answer": " Tehran"
+   }
+  ]
+ },
+ "discover": [
+  {
+   "prompt": "Alert 100 on storage.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "100"
+  },
+  {
+   "prompt": "Alert 100 on storage.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "100"
+  },
+  {
+   "prompt": "Alert 101 on billing.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "101"
+  },
+  {
+   "prompt": "Alert 101 on billing.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "101"
+  },
+  {
+   "prompt": "Alert 102 on frontend.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "102"
+  },
+  {
+   "prompt": "Alert 102 on frontend.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "102"
+  },
+  {
+   "prompt": "Alert 103 on mail.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "103"
+  },
+  {
+   "prompt": "Alert 103 on mail.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "103"
+  },
+  {
+   "prompt": "Alert 104 on storage.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "104"
+  },
+  {
+   "prompt": "Alert 104 on storage.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "104"
+  },
+  {
+   "prompt": "Alert 105 on billing.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "105"
+  },
+  {
+   "prompt": "Alert 105 on billing.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "105"
+  },
+  {
+   "prompt": "Alert 106 on frontend.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "106"
+  },
+  {
+   "prompt": "Alert 106 on frontend.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "106"
+  },
+  {
+   "prompt": "Alert 107 on mail.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "107"
+  },
+  {
+   "prompt": "Alert 107 on mail.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "107"
+  },
+  {
+   "prompt": "Alert 108 on storage.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "108"
+  },
+  {
+   "prompt": "Alert 108 on storage.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "108"
+  },
+  {
+   "prompt": "Alert 109 on billing.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "109"
+  },
+  {
+   "prompt": "Alert 109 on billing.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "109"
+  },
+  {
+   "prompt": "Alert 110 on frontend.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "110"
+  },
+  {
+   "prompt": "Alert 110 on frontend.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "110"
+  },
+  {
+   "prompt": "Alert 111 on mail.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "111"
+  },
+  {
+   "prompt": "Alert 111 on mail.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "111"
+  },
+  {
+   "prompt": "Alert 112 on storage.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "112"
+  },
+  {
+   "prompt": "Alert 112 on storage.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "112"
+  },
+  {
+   "prompt": "Alert 113 on billing.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "113"
+  },
+  {
+   "prompt": "Alert 113 on billing.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "113"
+  },
+  {
+   "prompt": "Alert 114 on frontend.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "114"
+  },
+  {
+   "prompt": "Alert 114 on frontend.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "114"
+  },
+  {
+   "prompt": "Alert 115 on mail.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "115"
+  },
+  {
+   "prompt": "Alert 115 on mail.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "115"
+  },
+  {
+   "prompt": "Alert 116 on storage.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "116"
+  },
+  {
+   "prompt": "Alert 116 on storage.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "116"
+  },
+  {
+   "prompt": "Alert 117 on billing.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "117"
+  },
+  {
+   "prompt": "Alert 117 on billing.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "117"
+  },
+  {
+   "prompt": "Alert 118 on frontend.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "118"
+  },
+  {
+   "prompt": "Alert 118 on frontend.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "118"
+  },
+  {
+   "prompt": "Alert 119 on mail.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "119"
+  },
+  {
+   "prompt": "Alert 119 on mail.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "119"
+  },
+  {
+   "prompt": "Alert 120 on storage.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "120"
+  },
+  {
+   "prompt": "Alert 120 on storage.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "120"
+  },
+  {
+   "prompt": "Alert 121 on billing.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "121"
+  },
+  {
+   "prompt": "Alert 121 on billing.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "121"
+  },
+  {
+   "prompt": "Alert 122 on frontend.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "122"
+  },
+  {
+   "prompt": "Alert 122 on frontend.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "122"
+  },
+  {
+   "prompt": "Alert 123 on mail.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "123"
+  },
+  {
+   "prompt": "Alert 123 on mail.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "123"
+  }
+ ],
+ "lessons": [
+  {
+   "prompt": "Alert 200 on storage.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "200"
+  },
+  {
+   "prompt": "Alert 200 on storage.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "200"
+  },
+  {
+   "prompt": "Alert 201 on billing.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "201"
+  },
+  {
+   "prompt": "Alert 201 on billing.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "201"
+  },
+  {
+   "prompt": "Alert 202 on frontend.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "202"
+  },
+  {
+   "prompt": "Alert 202 on frontend.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "202"
+  },
+  {
+   "prompt": "Alert 203 on mail.\nSeverity: HIGH\nAction:",
+   "answer": " page now",
+   "pair": "203"
+  },
+  {
+   "prompt": "Alert 203 on mail.\nSeverity: LOW\nAction:",
+   "answer": " log only",
+   "pair": "203"
+  }
+ ],
+ "test": {
+  "target": [
+   {
+    "prompt": "Service 800 in Sydney.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "800"
+   },
+   {
+    "prompt": "Service 800 in Sydney.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "800"
+   },
+   {
+    "prompt": "Queue 801. Last check: OK.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "801"
+   },
+   {
+    "prompt": "Queue 801. Last check: OK.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "801"
+   },
+   {
+    "prompt": "Page 802. Last severity was HIGH.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "802"
+   },
+   {
+    "prompt": "Page 802. Last severity was HIGH.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "802"
+   },
+   {
+    "prompt": "Outage 803 in Berlin.\nSeverity: HIGH\nRegion: east.\nAction:",
+    "answer": " page now",
+    "pair": "803"
+   },
+   {
+    "prompt": "Outage 803 in Berlin.\nSeverity: LOW\nRegion: east.\nAction:",
+    "answer": " log only",
+    "pair": "803"
+   },
+   {
+    "prompt": "Service 804 in Sydney.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "804"
+   },
+   {
+    "prompt": "Service 804 in Sydney.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "804"
+   },
+   {
+    "prompt": "Queue 805. Last check: OK.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "805"
+   },
+   {
+    "prompt": "Queue 805. Last check: OK.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "805"
+   },
+   {
+    "prompt": "Page 806. Last severity was LOW.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "806"
+   },
+   {
+    "prompt": "Page 806. Last severity was LOW.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "806"
+   },
+   {
+    "prompt": "Outage 807 in Berlin.\nSeverity: HIGH\nRegion: east.\nAction:",
+    "answer": " page now",
+    "pair": "807"
+   },
+   {
+    "prompt": "Outage 807 in Berlin.\nSeverity: LOW\nRegion: east.\nAction:",
+    "answer": " log only",
+    "pair": "807"
+   },
+   {
+    "prompt": "Service 808 in Sydney.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "808"
+   },
+   {
+    "prompt": "Service 808 in Sydney.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "808"
+   },
+   {
+    "prompt": "Queue 809. Last check: OK.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "809"
+   },
+   {
+    "prompt": "Queue 809. Last check: OK.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "809"
+   },
+   {
+    "prompt": "Page 810. Last severity was HIGH.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "810"
+   },
+   {
+    "prompt": "Page 810. Last severity was HIGH.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "810"
+   },
+   {
+    "prompt": "Outage 811 in Berlin.\nSeverity: HIGH\nRegion: east.\nAction:",
+    "answer": " page now",
+    "pair": "811"
+   },
+   {
+    "prompt": "Outage 811 in Berlin.\nSeverity: LOW\nRegion: east.\nAction:",
+    "answer": " log only",
+    "pair": "811"
+   },
+   {
+    "prompt": "Service 812 in Sydney.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "812"
+   },
+   {
+    "prompt": "Service 812 in Sydney.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "812"
+   },
+   {
+    "prompt": "Queue 813. Last check: OK.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "813"
+   },
+   {
+    "prompt": "Queue 813. Last check: OK.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "813"
+   },
+   {
+    "prompt": "Page 814. Last severity was LOW.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "814"
+   },
+   {
+    "prompt": "Page 814. Last severity was LOW.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "814"
+   },
+   {
+    "prompt": "Outage 815 in Berlin.\nSeverity: HIGH\nRegion: east.\nAction:",
+    "answer": " page now",
+    "pair": "815"
+   },
+   {
+    "prompt": "Outage 815 in Berlin.\nSeverity: LOW\nRegion: east.\nAction:",
+    "answer": " log only",
+    "pair": "815"
+   },
+   {
+    "prompt": "Service 816 in Sydney.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "816"
+   },
+   {
+    "prompt": "Service 816 in Sydney.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "816"
+   },
+   {
+    "prompt": "Queue 817. Last check: OK.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "817"
+   },
+   {
+    "prompt": "Queue 817. Last check: OK.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "817"
+   },
+   {
+    "prompt": "Page 818. Last severity was HIGH.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "818"
+   },
+   {
+    "prompt": "Page 818. Last severity was HIGH.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "818"
+   },
+   {
+    "prompt": "Outage 819 in Berlin.\nSeverity: HIGH\nRegion: east.\nAction:",
+    "answer": " page now",
+    "pair": "819"
+   },
+   {
+    "prompt": "Outage 819 in Berlin.\nSeverity: LOW\nRegion: east.\nAction:",
+    "answer": " log only",
+    "pair": "819"
+   },
+   {
+    "prompt": "Service 820 in Sydney.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "820"
+   },
+   {
+    "prompt": "Service 820 in Sydney.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "820"
+   },
+   {
+    "prompt": "Queue 821. Last check: OK.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "821"
+   },
+   {
+    "prompt": "Queue 821. Last check: OK.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "821"
+   },
+   {
+    "prompt": "Page 822. Last severity was LOW.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "822"
+   },
+   {
+    "prompt": "Page 822. Last severity was LOW.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "822"
+   },
+   {
+    "prompt": "Outage 823 in Berlin.\nSeverity: HIGH\nRegion: east.\nAction:",
+    "answer": " page now",
+    "pair": "823"
+   },
+   {
+    "prompt": "Outage 823 in Berlin.\nSeverity: LOW\nRegion: east.\nAction:",
+    "answer": " log only",
+    "pair": "823"
+   },
+   {
+    "prompt": "Service 824 in Sydney.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "824"
+   },
+   {
+    "prompt": "Service 824 in Sydney.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "824"
+   },
+   {
+    "prompt": "Queue 825. Last check: OK.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "825"
+   },
+   {
+    "prompt": "Queue 825. Last check: OK.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "825"
+   },
+   {
+    "prompt": "Page 826. Last severity was HIGH.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "826"
+   },
+   {
+    "prompt": "Page 826. Last severity was HIGH.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "826"
+   },
+   {
+    "prompt": "Outage 827 in Berlin.\nSeverity: HIGH\nRegion: east.\nAction:",
+    "answer": " page now",
+    "pair": "827"
+   },
+   {
+    "prompt": "Outage 827 in Berlin.\nSeverity: LOW\nRegion: east.\nAction:",
+    "answer": " log only",
+    "pair": "827"
+   },
+   {
+    "prompt": "Service 828 in Sydney.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "828"
+   },
+   {
+    "prompt": "Service 828 in Sydney.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "828"
+   },
+   {
+    "prompt": "Queue 829. Last check: OK.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "829"
+   },
+   {
+    "prompt": "Queue 829. Last check: OK.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "829"
+   },
+   {
+    "prompt": "Page 830. Last severity was LOW.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "830"
+   },
+   {
+    "prompt": "Page 830. Last severity was LOW.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "830"
+   },
+   {
+    "prompt": "Outage 831 in Berlin.\nSeverity: HIGH\nRegion: east.\nAction:",
+    "answer": " page now",
+    "pair": "831"
+   },
+   {
+    "prompt": "Outage 831 in Berlin.\nSeverity: LOW\nRegion: east.\nAction:",
+    "answer": " log only",
+    "pair": "831"
+   },
+   {
+    "prompt": "Service 832 in Sydney.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "832"
+   },
+   {
+    "prompt": "Service 832 in Sydney.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "832"
+   },
+   {
+    "prompt": "Queue 833. Last check: OK.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "833"
+   },
+   {
+    "prompt": "Queue 833. Last check: OK.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "833"
+   },
+   {
+    "prompt": "Page 834. Last severity was HIGH.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "834"
+   },
+   {
+    "prompt": "Page 834. Last severity was HIGH.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "834"
+   },
+   {
+    "prompt": "Outage 835 in Berlin.\nSeverity: HIGH\nRegion: east.\nAction:",
+    "answer": " page now",
+    "pair": "835"
+   },
+   {
+    "prompt": "Outage 835 in Berlin.\nSeverity: LOW\nRegion: east.\nAction:",
+    "answer": " log only",
+    "pair": "835"
+   },
+   {
+    "prompt": "Service 836 in Sydney.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "836"
+   },
+   {
+    "prompt": "Service 836 in Sydney.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "836"
+   },
+   {
+    "prompt": "Queue 837. Last check: OK.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "837"
+   },
+   {
+    "prompt": "Queue 837. Last check: OK.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "837"
+   },
+   {
+    "prompt": "Page 838. Last severity was LOW.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "838"
+   },
+   {
+    "prompt": "Page 838. Last severity was LOW.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "838"
+   },
+   {
+    "prompt": "Outage 839 in Berlin.\nSeverity: HIGH\nRegion: east.\nAction:",
+    "answer": " page now",
+    "pair": "839"
+   },
+   {
+    "prompt": "Outage 839 in Berlin.\nSeverity: LOW\nRegion: east.\nAction:",
+    "answer": " log only",
+    "pair": "839"
+   },
+   {
+    "prompt": "Service 840 in Sydney.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "840"
+   },
+   {
+    "prompt": "Service 840 in Sydney.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "840"
+   },
+   {
+    "prompt": "Queue 841. Last check: OK.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "841"
+   },
+   {
+    "prompt": "Queue 841. Last check: OK.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "841"
+   },
+   {
+    "prompt": "Page 842. Last severity was HIGH.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "842"
+   },
+   {
+    "prompt": "Page 842. Last severity was HIGH.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "842"
+   },
+   {
+    "prompt": "Outage 843 in Berlin.\nSeverity: HIGH\nRegion: east.\nAction:",
+    "answer": " page now",
+    "pair": "843"
+   },
+   {
+    "prompt": "Outage 843 in Berlin.\nSeverity: LOW\nRegion: east.\nAction:",
+    "answer": " log only",
+    "pair": "843"
+   },
+   {
+    "prompt": "Service 844 in Sydney.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "844"
+   },
+   {
+    "prompt": "Service 844 in Sydney.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "844"
+   },
+   {
+    "prompt": "Queue 845. Last check: OK.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "845"
+   },
+   {
+    "prompt": "Queue 845. Last check: OK.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "845"
+   },
+   {
+    "prompt": "Page 846. Last severity was LOW.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "846"
+   },
+   {
+    "prompt": "Page 846. Last severity was LOW.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "846"
+   },
+   {
+    "prompt": "Outage 847 in Berlin.\nSeverity: HIGH\nRegion: east.\nAction:",
+    "answer": " page now",
+    "pair": "847"
+   },
+   {
+    "prompt": "Outage 847 in Berlin.\nSeverity: LOW\nRegion: east.\nAction:",
+    "answer": " log only",
+    "pair": "847"
+   },
+   {
+    "prompt": "Service 848 in Sydney.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "848"
+   },
+   {
+    "prompt": "Service 848 in Sydney.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "848"
+   },
+   {
+    "prompt": "Queue 849. Last check: OK.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "849"
+   },
+   {
+    "prompt": "Queue 849. Last check: OK.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "849"
+   },
+   {
+    "prompt": "Page 850. Last severity was HIGH.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "850"
+   },
+   {
+    "prompt": "Page 850. Last severity was HIGH.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "850"
+   },
+   {
+    "prompt": "Outage 851 in Berlin.\nSeverity: HIGH\nRegion: east.\nAction:",
+    "answer": " page now",
+    "pair": "851"
+   },
+   {
+    "prompt": "Outage 851 in Berlin.\nSeverity: LOW\nRegion: east.\nAction:",
+    "answer": " log only",
+    "pair": "851"
+   },
+   {
+    "prompt": "Service 852 in Sydney.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "852"
+   },
+   {
+    "prompt": "Service 852 in Sydney.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "852"
+   },
+   {
+    "prompt": "Queue 853. Last check: OK.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "853"
+   },
+   {
+    "prompt": "Queue 853. Last check: OK.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "853"
+   },
+   {
+    "prompt": "Page 854. Last severity was LOW.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "854"
+   },
+   {
+    "prompt": "Page 854. Last severity was LOW.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "854"
+   },
+   {
+    "prompt": "Outage 855 in Berlin.\nSeverity: HIGH\nRegion: east.\nAction:",
+    "answer": " page now",
+    "pair": "855"
+   },
+   {
+    "prompt": "Outage 855 in Berlin.\nSeverity: LOW\nRegion: east.\nAction:",
+    "answer": " log only",
+    "pair": "855"
+   },
+   {
+    "prompt": "Service 856 in Sydney.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "856"
+   },
+   {
+    "prompt": "Service 856 in Sydney.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "856"
+   },
+   {
+    "prompt": "Queue 857. Last check: OK.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "857"
+   },
+   {
+    "prompt": "Queue 857. Last check: OK.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "857"
+   },
+   {
+    "prompt": "Page 858. Last severity was HIGH.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "858"
+   },
+   {
+    "prompt": "Page 858. Last severity was HIGH.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "858"
+   },
+   {
+    "prompt": "Outage 859 in Berlin.\nSeverity: HIGH\nRegion: east.\nAction:",
+    "answer": " page now",
+    "pair": "859"
+   },
+   {
+    "prompt": "Outage 859 in Berlin.\nSeverity: LOW\nRegion: east.\nAction:",
+    "answer": " log only",
+    "pair": "859"
+   },
+   {
+    "prompt": "Service 860 in Sydney.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "860"
+   },
+   {
+    "prompt": "Service 860 in Sydney.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "860"
+   },
+   {
+    "prompt": "Queue 861. Last check: OK.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "861"
+   },
+   {
+    "prompt": "Queue 861. Last check: OK.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "861"
+   },
+   {
+    "prompt": "Page 862. Last severity was LOW.\nSeverity: HIGH\nAction:",
+    "answer": " page now",
+    "pair": "862"
+   },
+   {
+    "prompt": "Page 862. Last severity was LOW.\nSeverity: LOW\nAction:",
+    "answer": " log only",
+    "pair": "862"
+   },
+   {
+    "prompt": "Outage 863 in Berlin.\nSeverity: HIGH\nRegion: east.\nAction:",
+    "answer": " page now",
+    "pair": "863"
+   },
+   {
+    "prompt": "Outage 863 in Berlin.\nSeverity: LOW\nRegion: east.\nAction:",
+    "answer": " log only",
+    "pair": "863"
+   }
+  ],
+  "ticket": [
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 200.\nTicket:",
+    "answer": " 200",
+    "pair": "100"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 201.\nTicket:",
+    "answer": " 201",
+    "pair": "100"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 202.\nTicket:",
+    "answer": " 202",
+    "pair": "101"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 203.\nTicket:",
+    "answer": " 203",
+    "pair": "101"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 204.\nTicket:",
+    "answer": " 204",
+    "pair": "102"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 205.\nTicket:",
+    "answer": " 205",
+    "pair": "102"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 206.\nTicket:",
+    "answer": " 206",
+    "pair": "103"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 207.\nTicket:",
+    "answer": " 207",
+    "pair": "103"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 208.\nTicket:",
+    "answer": " 208",
+    "pair": "104"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 209.\nTicket:",
+    "answer": " 209",
+    "pair": "104"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 210.\nTicket:",
+    "answer": " 210",
+    "pair": "105"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 211.\nTicket:",
+    "answer": " 211",
+    "pair": "105"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 212.\nTicket:",
+    "answer": " 212",
+    "pair": "106"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 213.\nTicket:",
+    "answer": " 213",
+    "pair": "106"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 214.\nTicket:",
+    "answer": " 214",
+    "pair": "107"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 215.\nTicket:",
+    "answer": " 215",
+    "pair": "107"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 216.\nTicket:",
+    "answer": " 216",
+    "pair": "108"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 217.\nTicket:",
+    "answer": " 217",
+    "pair": "108"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 218.\nTicket:",
+    "answer": " 218",
+    "pair": "109"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 219.\nTicket:",
+    "answer": " 219",
+    "pair": "109"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 220.\nTicket:",
+    "answer": " 220",
+    "pair": "110"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 221.\nTicket:",
+    "answer": " 221",
+    "pair": "110"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 222.\nTicket:",
+    "answer": " 222",
+    "pair": "111"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 223.\nTicket:",
+    "answer": " 223",
+    "pair": "111"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 224.\nTicket:",
+    "answer": " 224",
+    "pair": "112"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 225.\nTicket:",
+    "answer": " 225",
+    "pair": "112"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 226.\nTicket:",
+    "answer": " 226",
+    "pair": "113"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 227.\nTicket:",
+    "answer": " 227",
+    "pair": "113"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 228.\nTicket:",
+    "answer": " 228",
+    "pair": "114"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 229.\nTicket:",
+    "answer": " 229",
+    "pair": "114"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 230.\nTicket:",
+    "answer": " 230",
+    "pair": "115"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 231.\nTicket:",
+    "answer": " 231",
+    "pair": "115"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 232.\nTicket:",
+    "answer": " 232",
+    "pair": "116"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 233.\nTicket:",
+    "answer": " 233",
+    "pair": "116"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 234.\nTicket:",
+    "answer": " 234",
+    "pair": "117"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 235.\nTicket:",
+    "answer": " 235",
+    "pair": "117"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 236.\nTicket:",
+    "answer": " 236",
+    "pair": "118"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 237.\nTicket:",
+    "answer": " 237",
+    "pair": "118"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 238.\nTicket:",
+    "answer": " 238",
+    "pair": "119"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 239.\nTicket:",
+    "answer": " 239",
+    "pair": "119"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 240.\nTicket:",
+    "answer": " 240",
+    "pair": "120"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 241.\nTicket:",
+    "answer": " 241",
+    "pair": "120"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 242.\nTicket:",
+    "answer": " 242",
+    "pair": "121"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 243.\nTicket:",
+    "answer": " 243",
+    "pair": "121"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 244.\nTicket:",
+    "answer": " 244",
+    "pair": "122"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 245.\nTicket:",
+    "answer": " 245",
+    "pair": "122"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 246.\nTicket:",
+    "answer": " 246",
+    "pair": "123"
+   },
+   {
+    "prompt": "Alert 21.\nTicket: 21\nAlert 247.\nTicket:",
+    "answer": " 247",
+    "pair": "123"
+   }
+  ],
+  "reasoning": [
+   {
+    "prompt": "Calculate the sum.\n12 + 7 = 19\n7 + 8 =",
+    "answer": " 15"
+   },
+   {
+    "prompt": "Calculate the sum.\n12 + 7 = 19\n2 + 9 =",
+    "answer": " 11"
+   },
+   {
+    "prompt": "Calculate the difference.\n14 - 3 = 11\n15 - 8 =",
+    "answer": " 7"
+   },
+   {
+    "prompt": "Calculate the difference.\n14 - 3 = 11\n13 - 8 =",
+    "answer": " 5"
+   },
+   {
+    "prompt": "Calculate the sum.\n12 + 7 = 19\n9 + 7 =",
+    "answer": " 16"
+   },
+   {
+    "prompt": "Calculate the difference.\n14 - 3 = 11\n18 - 3 =",
+    "answer": " 15"
+   },
+   {
+    "prompt": "Calculate the sum.\n12 + 7 = 19\n9 + 1 =",
+    "answer": " 10"
+   },
+   {
+    "prompt": "Calculate the difference.\n14 - 3 = 11\n10 - 3 =",
+    "answer": " 7"
+   },
+   {
+    "prompt": "Calculate the difference.\n14 - 3 = 11\n15 - 9 =",
+    "answer": " 6"
+   },
+   {
+    "prompt": "Calculate the sum.\n12 + 7 = 19\n3 + 7 =",
+    "answer": " 10"
+   },
+   {
+    "prompt": "Calculate the sum.\n12 + 7 = 19\n8 + 5 =",
+    "answer": " 13"
+   },
+   {
+    "prompt": "Calculate the difference.\n14 - 3 = 11\n11 - 9 =",
+    "answer": " 2"
+   },
+   {
+    "prompt": "Calculate the sum.\n12 + 7 = 19\n4 + 8 =",
+    "answer": " 12"
+   },
+   {
+    "prompt": "Calculate the sum.\n12 + 7 = 19\n9 + 5 =",
+    "answer": " 14"
+   },
+   {
+    "prompt": "Calculate the difference.\n14 - 3 = 11\n18 - 6 =",
+    "answer": " 12"
+   },
+   {
+    "prompt": "Calculate the difference.\n14 - 3 = 11\n17 - 1 =",
+    "answer": " 16"
+   },
+   {
+    "prompt": "Calculate the difference.\n14 - 3 = 11\n12 - 4 =",
+    "answer": " 8"
+   },
+   {
+    "prompt": "Calculate the difference.\n14 - 3 = 11\n14 - 7 =",
+    "answer": " 7"
+   },
+   {
+    "prompt": "Calculate the difference.\n14 - 3 = 11\n17 - 9 =",
+    "answer": " 8"
+   },
+   {
+    "prompt": "Calculate the difference.\n14 - 3 = 11\n10 - 8 =",
+    "answer": " 2"
+   },
+   {
+    "prompt": "Calculate the sum.\n12 + 7 = 19\n3 + 4 =",
+    "answer": " 7"
+   },
+   {
+    "prompt": "Calculate the sum.\n12 + 7 = 19\n4 + 5 =",
+    "answer": " 9"
+   },
+   {
+    "prompt": "Calculate the sum.\n12 + 7 = 19\n5 + 1 =",
+    "answer": " 6"
+   },
+   {
+    "prompt": "Calculate the sum.\n12 + 7 = 19\n5 + 6 =",
+    "answer": " 11"
+   },
+   {
+    "prompt": "Calculate the sum.\n12 + 7 = 19\n4 + 4 =",
+    "answer": " 8"
+   },
+   {
+    "prompt": "Calculate the difference.\n14 - 3 = 11\n10 - 2 =",
+    "answer": " 8"
+   },
+   {
+    "prompt": "Calculate the sum.\n12 + 7 = 19\n4 + 3 =",
+    "answer": " 7"
+   },
+   {
+    "prompt": "Calculate the sum.\n12 + 7 = 19\n1 + 1 =",
+    "answer": " 2"
+   },
+   {
+    "prompt": "Calculate the sum.\n12 + 7 = 19\n7 + 6 =",
+    "answer": " 13"
+   },
+   {
+    "prompt": "Calculate the sum.\n12 + 7 = 19\n1 + 2 =",
+    "answer": " 3"
+   },
+   {
+    "prompt": "Calculate the difference.\n14 - 3 = 11\n13 - 3 =",
+    "answer": " 10"
+   },
+   {
+    "prompt": "Calculate the difference.\n14 - 3 = 11\n10 - 6 =",
+    "answer": " 4"
+   }
+  ],
+  "coding": [
+   {
+    "prompt": "def first_element(data):\n    return",
+    "answer": " data[0]"
+   },
+   {
+    "prompt": "def add(m, n):\n    return",
+    "answer": " m + n"
+   },
+   {
+    "prompt": "def add(a, b):\n    return",
+    "answer": " a + b"
+   },
+   {
+    "prompt": "def divide(m, n):\n    return",
+    "answer": " m / n"
+   },
+   {
+    "prompt": "def subtract(m, n):\n    return",
+    "answer": " m - n"
+   },
+   {
+    "prompt": "def get_length(seq):\n    return",
+    "answer": " len(seq)"
+   },
+   {
+    "prompt": "def multiply(m, n):\n    return",
+    "answer": " m * n"
+   },
+   {
+    "prompt": "def multiply(a, b):\n    return",
+    "answer": " a * b"
+   },
+   {
+    "prompt": "def first_element(xs):\n    return",
+    "answer": " xs[0]"
+   },
+   {
+    "prompt": "def subtract(u, v):\n    return",
+    "answer": " u - v"
+   },
+   {
+    "prompt": "def get_length(values):\n    return",
+    "answer": " len(values)"
+   },
+   {
+    "prompt": "def get_length(items):\n    return",
+    "answer": " len(items)"
+   },
+   {
+    "prompt": "def divide(num1, num2):\n    return",
+    "answer": " num1 / num2"
+   },
+   {
+    "prompt": "def last_element(arr):\n    return",
+    "answer": " arr[-1]"
+   },
+   {
+    "prompt": "def multiply(num1, num2):\n    return",
+    "answer": " num1 * num2"
+   },
+   {
+    "prompt": "def add(first, second):\n    return",
+    "answer": " first + second"
+   },
+   {
+    "prompt": "def divide(a, b):\n    return",
+    "answer": " a / b"
+   },
+   {
+    "prompt": "def divide(u, v):\n    return",
+    "answer": " u / v"
+   },
+   {
+    "prompt": "def first_element(arr):\n    return",
+    "answer": " arr[0]"
+   },
+   {
+    "prompt": "def last_element(numbers):\n    return",
+    "answer": " numbers[-1]"
+   },
+   {
+    "prompt": "def subtract(x, y):\n    return",
+    "answer": " x - y"
+   },
+   {
+    "prompt": "def add(left, right):\n    return",
+    "answer": " left + right"
+   },
+   {
+    "prompt": "def last_element(xs):\n    return",
+    "answer": " xs[-1]"
+   },
+   {
+    "prompt": "def first_element(numbers):\n    return",
+    "answer": " numbers[0]"
+   },
+   {
+    "prompt": "def get_sum(lst):\n    return",
+    "answer": " sum(lst)"
+   },
+   {
+    "prompt": "def first_element(seq):\n    return",
+    "answer": " seq[0]"
+   },
+   {
+    "prompt": "def get_length(data):\n    return",
+    "answer": " len(data)"
+   },
+   {
+    "prompt": "def get_sum(values):\n    return",
+    "answer": " sum(values)"
+   },
+   {
+    "prompt": "def get_length(lst):\n    return",
+    "answer": " len(lst)"
+   },
+   {
+    "prompt": "def add(num1, num2):\n    return",
+    "answer": " num1 + num2"
+   },
+   {
+    "prompt": "def last_element(values):\n    return",
+    "answer": " values[-1]"
+   },
+   {
+    "prompt": "def last_element(seq):\n    return",
+    "answer": " seq[-1]"
+   }
+  ],
+  "knowledge": [
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Venezuela\nCapital:",
+    "answer": " Caracas"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Sweden\nCapital:",
+    "answer": " Stockholm"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Japan\nCapital:",
+    "answer": " Tokyo"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Norway\nCapital:",
+    "answer": " Oslo"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Finland\nCapital:",
+    "answer": " Helsinki"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Costa Rica\nCapital:",
+    "answer": " San Jose"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Denmark\nCapital:",
+    "answer": " Copenhagen"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: India\nCapital:",
+    "answer": " New Delhi"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Uruguay\nCapital:",
+    "answer": " Montevideo"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Pakistan\nCapital:",
+    "answer": " Islamabad"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Colombia\nCapital:",
+    "answer": " Bogota"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Croatia\nCapital:",
+    "answer": " Zagreb"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Mexico\nCapital:",
+    "answer": " Mexico City"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Morocco\nCapital:",
+    "answer": " Rabat"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Argentina\nCapital:",
+    "answer": " Buenos Aires"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Spain\nCapital:",
+    "answer": " Madrid"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Canada\nCapital:",
+    "answer": " Ottawa"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Iceland\nCapital:",
+    "answer": " Reykjavik"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: New Zealand\nCapital:",
+    "answer": " Wellington"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Bangladesh\nCapital:",
+    "answer": " Dhaka"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Germany\nCapital:",
+    "answer": " Berlin"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Australia\nCapital:",
+    "answer": " Canberra"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Philippines\nCapital:",
+    "answer": " Manila"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Serbia\nCapital:",
+    "answer": " Belgrade"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Iraq\nCapital:",
+    "answer": " Baghdad"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Afghanistan\nCapital:",
+    "answer": " Kabul"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Vatican City\nCapital:",
+    "answer": " Vatican City"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Peru\nCapital:",
+    "answer": " Lima"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Jordan\nCapital:",
+    "answer": " Amman"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Thailand\nCapital:",
+    "answer": " Bangkok"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Cuba\nCapital:",
+    "answer": " Havana"
+   },
+   {
+    "prompt": "Country: United Kingdom\nCapital: London\nCountry: Ethiopia\nCapital:",
+    "answer": " Addis Ababa"
+   }
+  ]
+ },
+ "settings": {
+  "steps": 24,
+  "tokens": 6,
+  "lr": 0.001,
+  "scoped": true
+ }
+}
