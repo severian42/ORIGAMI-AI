@@ -1,5 +1,7 @@
 # ORIGAMI · Relational intelligence for pretrained language models
 
+**Full generative training** · Install `origami-local[art]` and use `GenerativeTrainer` for full-weight fine-tuning, generated-answer checks and gated export. Try **Training → Free generation** offline. [Read the experiment](https://github.com/severian42/ORIGAMI-AI/blob/main/docs/GENERATION.md).
+
 **Adaptive Relational Training** · Open **Training** in the Workbench to replay four sequential lessons. Install `origami-local[art]` for local two-choice training and separate weight exports. [See the API, controls and limitations](https://github.com/severian42/ORIGAMI-AI/blob/main/docs/LEARNING.md).
 
 **Receiver lab** · Run `origami ui` for two recorded model probes. Bring a local decoder or install `origami-local[classifier]` and run `origami ui --classifier /path/to/folder`. [See the guide](https://github.com/severian42/ORIGAMI-AI/blob/main/docs/SENSITIVITY.md).

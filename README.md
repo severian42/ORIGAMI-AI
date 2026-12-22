@@ -9,7 +9,7 @@
   <a href="https://pypi.org/project/origami-local/"><strong>PyPI</strong></a> ·
   <a href="docs/START.md">Installation</a> ·
   <a href="#use-your-own-model">PyTorch &amp; MLX</a> ·
-  <a href="docs/LEARNING.md">Train</a> ·
+  <a href="docs/GENERATION.md">Train</a> ·
   <a href="docs/SENSITIVITY.md">Receiver lab</a> ·
   <a href="#should-i-use-this-edit">Calibrate</a> ·
   <a href="docs/USE_CASES.md">Recipes</a> ·
@@ -27,7 +27,13 @@ python -m pip install --upgrade origami-local
 origami ui
 ~~~
 
-**New in 1.4 · [Adaptive Relational Training](docs/LEARNING.md)**
+**New in 1.5 · [Full generative fine-tuning](docs/GENERATION.md)**
+
+Ben is on call and Sam is away. The model should write `page Ben now`. Swap their roles. Does the answer change to `page Sam now`? Did it lose a Python completion it knew yesterday?
+
+Open **Training → Free generation** to inspect a recorded run. Train all weights on your own prompt and response examples, then check for lost answers before exporting a standalone model. [Try the example](examples/generative/train.py) · [What worked, what broke](docs/GENERATION.md#results)
+
+**Two-choice training · [Adaptive Relational Training](docs/LEARNING.md)**
 
 Teach a support model to flag urgent incidents. Did it forget where billing requests go? Open **Training** to replay a real four-task run. Compare what the training monitors predicted with what the model got right on unseen questions. Then [try your own two-choice tasks](examples/continual/train.py). Training is optional and exports a separate model.
 

@@ -63,26 +63,40 @@
 <div id="trainingPanel" hidden>
 <section class="learnIntro">
   <div class="row"><h2>What survived the next lesson?</h2><div class="row">
-    <button id="learnReset">Replay SmolLM2</button>
+    <button id="learnReset">Two choices</button>
+    <button id="genReset">Free generation</button>
     <button id="learnImport" class="primary">Open report</button>
     <input type="file" hidden id="learnFile" accept=".json,application/json">
   </div></div>
   <p class="calHelp" id="learnSource"></p><p role="status" id="learnStatus"></p>
   <div id="learnNumbers"></div>
 </section>
-<section>
+<section id="learnScores">
   <div class="row"><h2>Skill history</h2><select id="learnSet" aria-label="Scoring data"></select></div>
   <div class="learnScroll" id="learnMatrix"></div>
   <p id="learnExplain" class="calHelp"></p>
   <p class="calHelp">Train locally with <code>AdaptiveTrainer</code>. Call <code>audit(held_out)</code> to seal the run, then <code>save_report("run.json")</code>. Files open in this tab. No model runs here.</p>
 </section>
-<section>
+<section id="learnTrail">
   <div class="row"><h2>Decision trail</h2><select id="learnStep" aria-label="Training stage"></select></div>
   <p id="learnChoice"></p>
   <div class="learnScroll" id="learnTrials"></div>
   <label for="learnCap">Try a different loss limit <strong id="learnLimit"></strong></label>
   <input type="range" id="learnCap" min="0" max="100" step="0.1">
   <p id="learnWhat" class="calHelp"></p>
+</section>
+<section id="genScores" hidden>
+  <div class="row"><h2>Generated answers</h2><select id="genSet" aria-label="Generation score source"></select></div>
+  <div class="learnScroll" id="genMatrix"></div>
+  <p id="genExplain" class="calHelp"></p>
+  <p class="calHelp">A loss counts every previously correct answer that broke. A gain counts every new correct answer. They can cancel in the total.</p>
+  <p class="calHelp">Use <code>GenerativeTrainer</code> to train a model. Run <code>audit(tests)</code> on fresh prompts and save the report to open it here. Report files stay in this tab.</p>
+</section>
+<section id="genTrail" hidden>
+  <div class="row"><h2>Checkpoint decisions</h2></div>
+  <p id="genChoice" class="calHelp"></p>
+  <div class="learnScroll" id="genTrials"></div>
+  <p class="calHelp">Trial results come from training monitors. A checkpoint can pass these checks and still break an answer in the independent audit.</p>
 </section>
 </div>
 <div id="receiverPanel" hidden>

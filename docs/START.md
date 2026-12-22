@@ -1,6 +1,8 @@
 # Get started with ORIGAMI
 
-**[Adaptive Relational Training](LEARNING.md)** · Run the Training replay with the base install. From the 1.4 checkout install `python -m pip install ".[art]"` to train a local decoder.
+**[Full generative fine-tuning](GENERATION.md)** · Try Training → Free generation, then use the art extra for local training.
+
+**[Adaptive Relational Training](LEARNING.md)** · Run the Training replay with the base install. From this checkout install `python -m pip install ".[art]"` to train a local decoder.
 
 [Receiver lab](SENSITIVITY.md) works offline with the base wheel. For live single-label encoders install `python -m pip install "origami-local[classifier]"`.
 
@@ -118,7 +120,7 @@ Choose **Live → Custom checkpoint** and press **Run locally**. `--model` for t
 
 ## Scripts and notebooks
 
-The installed wheel includes the Python API, CLI and Workbench. To use the paths starting with `examples/`, [download the repository ZIP](https://github.com/severian42/ORIGAMI-AI/archive/refs/heads/main.zip), extract it and open a terminal in the folder containing `examples` and `pyproject.toml`. Keep your environment active. There is no second package install. For the previous stable snapshot, [get the v1.3.0 source](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v1.3.0.zip).
+The installed wheel includes the Python API, CLI and Workbench. To use the paths starting with `examples/`, [download the repository ZIP](https://github.com/severian42/ORIGAMI-AI/archive/refs/heads/main.zip), extract it and open a terminal in the folder containing `examples` and `pyproject.toml`. Keep your environment active. There is no second package install. For a prior stable snapshot, [get the v1.3.0 source](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v1.3.0.zip).
 
 **No model needed**
 
@@ -152,7 +154,7 @@ To use only this notebook, [download First_steps.ipynb](https://github.com/sever
 | Goal | Command |
 |---|---|
 | Upgrade the base package | `python -m pip install --upgrade origami-local` |
-| Pin the previous stable release | `python -m pip install "origami-local==1.3.0"` |
+| Pin the 1.3 release | `python -m pip install "origami-local==1.3.0"` |
 | Use both backends on Apple Silicon | `python -m pip install "origami-local[hf,apple]"` |
 | Fit the assignment compiler | `python -m pip install "origami-local[compiler]"` |
 | PyTorch adapter training | `python -m pip install "origami-local[llm]"` |

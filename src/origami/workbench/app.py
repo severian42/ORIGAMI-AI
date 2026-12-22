@@ -33,6 +33,7 @@ def page(token="", custom=False, backend="auto", classifier=False):
         refunds=json.loads(asset("refunds.json")),
         sample=SAMPLE,
         classifier=classifier,
+        generation=json.loads(asset("generation.json")),
         training=json.loads(asset("training.json")),
         receivers=json.loads(asset("receivers.json")),
         receiverTasks=[sensitivity.DECODER, sensitivity.CLASSIFIER],

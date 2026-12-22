@@ -1,3 +1,9 @@
+# 1.5.0 · Generative fine-tuning
+
+- Train all weights on complete responses in a separate PyTorch decoder. Score greedy continuations and compare decisions across counterfactual prompts.
+- Select by held-out monitors, rehearse earlier skills and check previously correct answers individually. Inspect a sealed audit before allowing an export.
+- Explore generated answers in the Training tab and reproduce the [local two-model study](docs/GENERATION.md). Existing frozen inference and two-choice training remain available.
+
 # 1.4.0 · Adaptive Relational Training
 
 - Train a bounded sequence of two-choice tasks on a local Hugging Face decoder. Keep the base checkpoint intact. Export a small update or an independent safetensors model.

@@ -488,3 +488,4 @@ dialog h3 {color:var(--mint);font-size:16px;margin-bottom:5px}
 .bar{flex-wrap:wrap;padding:10px 0 0}nav{order:3;width:100%;height:46px;justify-content:space-between}
 @media(max-width:1110px){#trainingPanel{grid-template-columns:1fr}nav .icon{display:none}}
 @media(max-width:760px){nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 4px;height:82px}nav button{white-space:normal;font-size:12px;padding:1px}#learnNumbers{grid-template-columns:1fr 1fr}#learnNumbers div{padding:9px}}
+#trainingPanel button[aria-pressed=true]{background:var(--wash);border-color:var(--mint);color:var(--mint)}

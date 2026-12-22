@@ -1,0 +1,1858 @@
+{
+  "small": {
+    "profile": "3fa64d51f9a4c08fbaaec41f5833ef64b1ac3b1e088ea918eb6e4b2b333342ab",
+    "parameters": 134515008,
+    "setup_seconds": 2.0103357499465346,
+    "baseline": {
+      "target": 0,
+      "reasoning": 22,
+      "coding": 30,
+      "knowledge": 30
+    },
+    "positions_by_seed": {
+      "42": [
+        17536,
+        4386,
+        31236
+      ],
+      "73": [
+        17536,
+        4386,
+        31236
+      ],
+      "117": [
+        17514,
+        4386,
+        31236
+      ]
+    },
+    "methods": {
+      "unguarded": {
+        "command": 0.9153645833333334,
+        "dispatch": 0.8307291666666666,
+        "inventory": 1.0,
+        "both": 0.8307291666666666,
+        "new_wording": 0.8723958333333334,
+        "known_wording": 0.9583333333333334,
+        "lost": 0.0,
+        "fit_seconds": 6.9056625419761986,
+        "audit_seconds": 4.30017048601682,
+        "passed": 1,
+        "runs": [
+          {
+            "seed": 42,
+            "step": 32,
+            "correct": 244,
+            "command": 0.953125,
+            "dispatch": 0.90625,
+            "inventory": 1.0,
+            "both": 0.90625,
+            "new_wording": 0.921875,
+            "known_wording": 0.984375,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 22,
+                "correct": 24,
+                "lost": 0,
+                "gained": 2
+              },
+              "coding": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 0,
+            "passed": true,
+            "fit_seconds": 6.925132791977376,
+            "audit_seconds": 4.275013041915372,
+            "shuffled_pairs": 0
+          },
+          {
+            "seed": 73,
+            "step": 24,
+            "correct": 230,
+            "command": 0.8984375,
+            "dispatch": 0.796875,
+            "inventory": 1.0,
+            "both": 0.796875,
+            "new_wording": 0.8515625,
+            "known_wording": 0.9453125,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 22,
+                "correct": 23,
+                "lost": 0,
+                "gained": 1
+              },
+              "coding": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 0,
+            "passed": false,
+            "fit_seconds": 6.847321541979909,
+            "audit_seconds": 4.28878300008364,
+            "shuffled_pairs": 0
+          },
+          {
+            "seed": 117,
+            "step": 32,
+            "correct": 229,
+            "command": 0.89453125,
+            "dispatch": 0.7890625,
+            "inventory": 1.0,
+            "both": 0.7890625,
+            "new_wording": 0.84375,
+            "known_wording": 0.9453125,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 22,
+                "correct": 25,
+                "lost": 0,
+                "gained": 3
+              },
+              "coding": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 0,
+            "passed": false,
+            "fit_seconds": 6.944533291971311,
+            "audit_seconds": 4.336715416051447,
+            "shuffled_pairs": 0
+          }
+        ],
+        "gap": 0.016927083333333332,
+        "interval": [
+          -0.006510416666666668,
+          0.0390625
+        ]
+      },
+      "sft": {
+        "command": 0.9153645833333334,
+        "dispatch": 0.8307291666666666,
+        "inventory": 1.0,
+        "both": 0.8307291666666666,
+        "new_wording": 0.8723958333333334,
+        "known_wording": 0.9583333333333334,
+        "lost": 0.0,
+        "fit_seconds": 6.855792180402204,
+        "audit_seconds": 4.235272277689849,
+        "passed": 1,
+        "runs": [
+          {
+            "seed": 42,
+            "step": 32,
+            "correct": 244,
+            "command": 0.953125,
+            "dispatch": 0.90625,
+            "inventory": 1.0,
+            "both": 0.90625,
+            "new_wording": 0.921875,
+            "known_wording": 0.984375,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 22,
+                "correct": 24,
+                "lost": 0,
+                "gained": 2
+              },
+              "coding": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 0,
+            "passed": true,
+            "fit_seconds": 6.683267583139241,
+            "audit_seconds": 4.159146666061133,
+            "shuffled_pairs": 0
+          },
+          {
+            "seed": 73,
+            "step": 24,
+            "correct": 230,
+            "command": 0.8984375,
+            "dispatch": 0.796875,
+            "inventory": 1.0,
+            "both": 0.796875,
+            "new_wording": 0.8515625,
+            "known_wording": 0.9453125,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 22,
+                "correct": 23,
+                "lost": 0,
+                "gained": 1
+              },
+              "coding": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 0,
+            "passed": false,
+            "fit_seconds": 6.926901000086218,
+            "audit_seconds": 4.274120042100549,
+            "shuffled_pairs": 0
+          },
+          {
+            "seed": 117,
+            "step": 32,
+            "correct": 229,
+            "command": 0.89453125,
+            "dispatch": 0.7890625,
+            "inventory": 1.0,
+            "both": 0.7890625,
+            "new_wording": 0.84375,
+            "known_wording": 0.9453125,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 22,
+                "correct": 25,
+                "lost": 0,
+                "gained": 3
+              },
+              "coding": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 0,
+            "passed": false,
+            "fit_seconds": 6.957207957981154,
+            "audit_seconds": 4.272550124907866,
+            "shuffled_pairs": 0
+          }
+        ],
+        "gap": 0.016927083333333332,
+        "interval": [
+          -0.006510416666666668,
+          0.0390625
+        ]
+      },
+      "replay": {
+        "command": 0.8932291666666666,
+        "dispatch": 0.7890625,
+        "inventory": 0.9973958333333334,
+        "both": 0.7864583333333334,
+        "new_wording": 0.8619791666666666,
+        "known_wording": 0.9244791666666666,
+        "lost": 3.0,
+        "fit_seconds": 6.840972583585729,
+        "audit_seconds": 4.281218639031674,
+        "passed": 0,
+        "runs": [
+          {
+            "seed": 42,
+            "step": 32,
+            "correct": 236,
+            "command": 0.921875,
+            "dispatch": 0.84375,
+            "inventory": 1.0,
+            "both": 0.84375,
+            "new_wording": 0.875,
+            "known_wording": 0.96875,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 22,
+                "correct": 19,
+                "lost": 5,
+                "gained": 2
+              },
+              "coding": {
+                "n": 32,
+                "base": 30,
+                "correct": 32,
+                "lost": 0,
+                "gained": 2
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 31,
+                "lost": 0,
+                "gained": 1
+              }
+            },
+            "lost": 5,
+            "passed": false,
+            "fit_seconds": 6.769877957878634,
+            "audit_seconds": 4.228236417053267,
+            "shuffled_pairs": 0
+          },
+          {
+            "seed": 73,
+            "step": 32,
+            "correct": 241,
+            "command": 0.94140625,
+            "dispatch": 0.8828125,
+            "inventory": 1.0,
+            "both": 0.8828125,
+            "new_wording": 0.8984375,
+            "known_wording": 0.984375,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 22,
+                "correct": 23,
+                "lost": 1,
+                "gained": 2
+              },
+              "coding": {
+                "n": 32,
+                "base": 30,
+                "correct": 32,
+                "lost": 0,
+                "gained": 2
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 31,
+                "lost": 0,
+                "gained": 1
+              }
+            },
+            "lost": 1,
+            "passed": false,
+            "fit_seconds": 6.916181708918884,
+            "audit_seconds": 4.344580000033602,
+            "shuffled_pairs": 0
+          },
+          {
+            "seed": 117,
+            "step": 24,
+            "correct": 209,
+            "command": 0.81640625,
+            "dispatch": 0.640625,
+            "inventory": 0.9921875,
+            "both": 0.6328125,
+            "new_wording": 0.8125,
+            "known_wording": 0.8203125,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 22,
+                "correct": 20,
+                "lost": 3,
+                "gained": 1
+              },
+              "coding": {
+                "n": 32,
+                "base": 30,
+                "correct": 32,
+                "lost": 0,
+                "gained": 2
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 31,
+                "lost": 0,
+                "gained": 1
+              }
+            },
+            "lost": 3,
+            "passed": false,
+            "fit_seconds": 6.836858083959669,
+            "audit_seconds": 4.270839500008151,
+            "shuffled_pairs": 0
+          }
+        ],
+        "gap": 0.039062499999999986,
+        "interval": [
+          0.011718749999999986,
+          0.06640624999999999
+        ]
+      },
+      "distill": {
+        "command": 0.8776041666666666,
+        "dispatch": 0.7578125,
+        "inventory": 0.9973958333333334,
+        "both": 0.7552083333333334,
+        "new_wording": 0.8359375,
+        "known_wording": 0.9192708333333334,
+        "lost": 0.3333333333333333,
+        "fit_seconds": 6.975666277731459,
+        "audit_seconds": 4.289262903000538,
+        "passed": 0,
+        "runs": [
+          {
+            "seed": 42,
+            "step": 24,
+            "correct": 221,
+            "command": 0.86328125,
+            "dispatch": 0.734375,
+            "inventory": 0.9921875,
+            "both": 0.7265625,
+            "new_wording": 0.8203125,
+            "known_wording": 0.90625,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 22,
+                "correct": 24,
+                "lost": 0,
+                "gained": 2
+              },
+              "coding": {
+                "n": 32,
+                "base": 30,
+                "correct": 31,
+                "lost": 0,
+                "gained": 1
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 0,
+            "passed": false,
+            "fit_seconds": 7.227135916939005,
+            "audit_seconds": 4.2358761669602245,
+            "shuffled_pairs": 0
+          },
+          {
+            "seed": 73,
+            "step": 24,
+            "correct": 229,
+            "command": 0.89453125,
+            "dispatch": 0.7890625,
+            "inventory": 1.0,
+            "both": 0.7890625,
+            "new_wording": 0.84375,
+            "known_wording": 0.9453125,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 22,
+                "correct": 22,
+                "lost": 1,
+                "gained": 1
+              },
+              "coding": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 1,
+            "passed": false,
+            "fit_seconds": 6.822975875111297,
+            "audit_seconds": 4.309935041936114,
+            "shuffled_pairs": 0
+          },
+          {
+            "seed": 117,
+            "step": 32,
+            "correct": 224,
+            "command": 0.875,
+            "dispatch": 0.75,
+            "inventory": 1.0,
+            "both": 0.75,
+            "new_wording": 0.84375,
+            "known_wording": 0.90625,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 22,
+                "correct": 24,
+                "lost": 0,
+                "gained": 2
+              },
+              "coding": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 0,
+            "passed": false,
+            "fit_seconds": 6.876887041144073,
+            "audit_seconds": 4.321977500105277,
+            "shuffled_pairs": 0
+          }
+        ],
+        "gap": 0.05468749999999999,
+        "interval": [
+          0.027343749999999997,
+          0.08072916666666666
+        ]
+      },
+      "relational": {
+        "command": 0.9322916666666666,
+        "dispatch": 0.8645833333333334,
+        "inventory": 1.0,
+        "both": 0.8645833333333334,
+        "new_wording": 0.8802083333333334,
+        "known_wording": 0.984375,
+        "lost": 0.0,
+        "fit_seconds": 6.856227958730112,
+        "audit_seconds": 4.328593236316617,
+        "passed": 3,
+        "runs": [
+          {
+            "seed": 42,
+            "step": 24,
+            "correct": 241,
+            "command": 0.94140625,
+            "dispatch": 0.8828125,
+            "inventory": 1.0,
+            "both": 0.8828125,
+            "new_wording": 0.890625,
+            "known_wording": 0.9921875,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 22,
+                "correct": 23,
+                "lost": 0,
+                "gained": 1
+              },
+              "coding": {
+                "n": 32,
+                "base": 30,
+                "correct": 31,
+                "lost": 0,
+                "gained": 1
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 0,
+            "passed": true,
+            "fit_seconds": 6.8402714591939,
+            "audit_seconds": 4.2964487499557436,
+            "shuffled_pairs": 0
+          },
+          {
+            "seed": 73,
+            "step": 24,
+            "correct": 238,
+            "command": 0.9296875,
+            "dispatch": 0.859375,
+            "inventory": 1.0,
+            "both": 0.859375,
+            "new_wording": 0.875,
+            "known_wording": 0.984375,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 22,
+                "correct": 23,
+                "lost": 0,
+                "gained": 1
+              },
+              "coding": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 0,
+            "passed": true,
+            "fit_seconds": 6.8359421249479055,
+            "audit_seconds": 4.327575874980539,
+            "shuffled_pairs": 0
+          },
+          {
+            "seed": 117,
+            "step": 24,
+            "correct": 237,
+            "command": 0.92578125,
+            "dispatch": 0.8515625,
+            "inventory": 1.0,
+            "both": 0.8515625,
+            "new_wording": 0.875,
+            "known_wording": 0.9765625,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 22,
+                "correct": 22,
+                "lost": 0,
+                "gained": 0
+              },
+              "coding": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 0,
+            "passed": true,
+            "fit_seconds": 6.892470292048529,
+            "audit_seconds": 4.361755084013566,
+            "shuffled_pairs": 0
+          }
+        ],
+        "gap": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "shuffled": {
+        "command": 0.8828125,
+        "dispatch": 0.7682291666666666,
+        "inventory": 0.9973958333333334,
+        "both": 0.765625,
+        "new_wording": 0.84375,
+        "known_wording": 0.921875,
+        "lost": 0.6666666666666666,
+        "fit_seconds": 6.920621999927486,
+        "audit_seconds": 4.336757930694148,
+        "passed": 0,
+        "runs": [
+          {
+            "seed": 42,
+            "step": 24,
+            "correct": 223,
+            "command": 0.87109375,
+            "dispatch": 0.75,
+            "inventory": 0.9921875,
+            "both": 0.7421875,
+            "new_wording": 0.8203125,
+            "known_wording": 0.921875,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 22,
+                "correct": 24,
+                "lost": 0,
+                "gained": 2
+              },
+              "coding": {
+                "n": 32,
+                "base": 30,
+                "correct": 31,
+                "lost": 0,
+                "gained": 1
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 0,
+            "passed": false,
+            "fit_seconds": 6.870494874892756,
+            "audit_seconds": 4.25149270799011,
+            "shuffled_pairs": 251
+          },
+          {
+            "seed": 73,
+            "step": 24,
+            "correct": 229,
+            "command": 0.89453125,
+            "dispatch": 0.7890625,
+            "inventory": 1.0,
+            "both": 0.7890625,
+            "new_wording": 0.84375,
+            "known_wording": 0.9453125,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 22,
+                "correct": 22,
+                "lost": 1,
+                "gained": 1
+              },
+              "coding": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 1,
+            "passed": false,
+            "fit_seconds": 6.888028415851295,
+            "audit_seconds": 4.401345000136644,
+            "shuffled_pairs": 254
+          },
+          {
+            "seed": 117,
+            "step": 32,
+            "correct": 226,
+            "command": 0.8828125,
+            "dispatch": 0.765625,
+            "inventory": 1.0,
+            "both": 0.765625,
+            "new_wording": 0.8671875,
+            "known_wording": 0.8984375,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 22,
+                "correct": 22,
+                "lost": 1,
+                "gained": 1
+              },
+              "coding": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 1,
+            "passed": false,
+            "fit_seconds": 7.003342709038407,
+            "audit_seconds": 4.35743608395569,
+            "shuffled_pairs": 255
+          }
+        ],
+        "gap": 0.04947916666666666,
+        "interval": [
+          0.022135416666666668,
+          0.07552083333333333
+        ]
+      }
+    },
+    "native": {
+      "relational": {
+        "mismatches": {
+          "target": 0,
+          "reasoning": 0,
+          "coding": 0,
+          "knowledge": 0
+        },
+        "seconds": 4.120304875075817
+      },
+      "distill": {
+        "mismatches": {
+          "target": 0,
+          "reasoning": 0,
+          "coding": 0,
+          "knowledge": 0
+        },
+        "seconds": 5.922578040976077
+      }
+    },
+    "transfer": {
+      "base": {
+        "reasoning": {
+          "n": 48,
+          "correct": 3,
+          "lost": 0,
+          "gained": 0
+        },
+        "coding": {
+          "n": 48,
+          "correct": 39,
+          "lost": 0,
+          "gained": 0
+        },
+        "knowledge": {
+          "n": 24,
+          "correct": 19,
+          "lost": 0,
+          "gained": 0
+        }
+      },
+      "distill": {
+        "reasoning": {
+          "n": 48,
+          "correct": 3,
+          "lost": 0,
+          "gained": 0
+        },
+        "coding": {
+          "n": 48,
+          "correct": 45,
+          "lost": 2,
+          "gained": 8
+        },
+        "knowledge": {
+          "n": 24,
+          "correct": 19,
+          "lost": 0,
+          "gained": 0
+        }
+      },
+      "relational": {
+        "reasoning": {
+          "n": 48,
+          "correct": 3,
+          "lost": 0,
+          "gained": 0
+        },
+        "coding": {
+          "n": 48,
+          "correct": 45,
+          "lost": 2,
+          "gained": 8
+        },
+        "knowledge": {
+          "n": 24,
+          "correct": 19,
+          "lost": 0,
+          "gained": 0
+        }
+      }
+    }
+  },
+  "model": {
+    "profile": "62cd513061191d57b11e4b207baa7fffe73266b612fcfb759873034c036306d4",
+    "parameters": 361821120,
+    "setup_seconds": 2.481607124907896,
+    "baseline": {
+      "target": 0,
+      "reasoning": 32,
+      "coding": 32,
+      "knowledge": 30
+    },
+    "positions_by_seed": {
+      "42": [
+        17536,
+        4386,
+        31236
+      ],
+      "73": [
+        17536,
+        4386,
+        31236
+      ],
+      "117": [
+        17514,
+        4386,
+        31236
+      ]
+    },
+    "methods": {
+      "unguarded": {
+        "command": 0.9557291666666666,
+        "dispatch": 0.9114583333333334,
+        "inventory": 1.0,
+        "both": 0.9114583333333334,
+        "new_wording": 0.9114583333333334,
+        "known_wording": 1.0,
+        "lost": 1.0,
+        "fit_seconds": 12.163187722054621,
+        "audit_seconds": 5.4336356112423045,
+        "passed": 0,
+        "runs": [
+          {
+            "seed": 42,
+            "step": 24,
+            "correct": 240,
+            "command": 0.9375,
+            "dispatch": 0.875,
+            "inventory": 1.0,
+            "both": 0.875,
+            "new_wording": 0.875,
+            "known_wording": 1.0,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "coding": {
+                "n": 32,
+                "base": 32,
+                "correct": 31,
+                "lost": 1,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 1,
+            "passed": false,
+            "fit_seconds": 11.610932208131999,
+            "audit_seconds": 5.367569499881938,
+            "shuffled_pairs": 0
+          },
+          {
+            "seed": 73,
+            "step": 24,
+            "correct": 239,
+            "command": 0.93359375,
+            "dispatch": 0.8671875,
+            "inventory": 1.0,
+            "both": 0.8671875,
+            "new_wording": 0.8671875,
+            "known_wording": 1.0,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "coding": {
+                "n": 32,
+                "base": 32,
+                "correct": 31,
+                "lost": 1,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 1,
+            "passed": false,
+            "fit_seconds": 12.435215624980628,
+            "audit_seconds": 5.521767749916762,
+            "shuffled_pairs": 0
+          },
+          {
+            "seed": 117,
+            "step": 24,
+            "correct": 255,
+            "command": 0.99609375,
+            "dispatch": 0.9921875,
+            "inventory": 1.0,
+            "both": 0.9921875,
+            "new_wording": 0.9921875,
+            "known_wording": 1.0,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "coding": {
+                "n": 32,
+                "base": 32,
+                "correct": 31,
+                "lost": 1,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 1,
+            "passed": false,
+            "fit_seconds": 12.443415333051234,
+            "audit_seconds": 5.4115695839282125,
+            "shuffled_pairs": 0
+          }
+        ],
+        "gap": -0.037760416666666664,
+        "interval": [
+          -0.05208333333333333,
+          -0.024739583333333332
+        ]
+      },
+      "sft": {
+        "command": 0.9557291666666666,
+        "dispatch": 0.9114583333333334,
+        "inventory": 1.0,
+        "both": 0.9114583333333334,
+        "new_wording": 0.9114583333333334,
+        "known_wording": 1.0,
+        "lost": 1.0,
+        "fit_seconds": 12.247999805336198,
+        "audit_seconds": 5.463917152645688,
+        "passed": 0,
+        "runs": [
+          {
+            "seed": 42,
+            "step": 24,
+            "correct": 240,
+            "command": 0.9375,
+            "dispatch": 0.875,
+            "inventory": 1.0,
+            "both": 0.875,
+            "new_wording": 0.875,
+            "known_wording": 1.0,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "coding": {
+                "n": 32,
+                "base": 32,
+                "correct": 31,
+                "lost": 1,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 1,
+            "passed": false,
+            "fit_seconds": 11.804801958147436,
+            "audit_seconds": 5.421682707965374,
+            "shuffled_pairs": 0
+          },
+          {
+            "seed": 73,
+            "step": 24,
+            "correct": 239,
+            "command": 0.93359375,
+            "dispatch": 0.8671875,
+            "inventory": 1.0,
+            "both": 0.8671875,
+            "new_wording": 0.8671875,
+            "known_wording": 1.0,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "coding": {
+                "n": 32,
+                "base": 32,
+                "correct": 31,
+                "lost": 1,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 1,
+            "passed": false,
+            "fit_seconds": 12.373048125067726,
+            "audit_seconds": 5.472308499971405,
+            "shuffled_pairs": 0
+          },
+          {
+            "seed": 117,
+            "step": 24,
+            "correct": 255,
+            "command": 0.99609375,
+            "dispatch": 0.9921875,
+            "inventory": 1.0,
+            "both": 0.9921875,
+            "new_wording": 0.9921875,
+            "known_wording": 1.0,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "coding": {
+                "n": 32,
+                "base": 32,
+                "correct": 31,
+                "lost": 1,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 1,
+            "passed": false,
+            "fit_seconds": 12.56614933279343,
+            "audit_seconds": 5.497760250000283,
+            "shuffled_pairs": 0
+          }
+        ],
+        "gap": -0.037760416666666664,
+        "interval": [
+          -0.05208333333333333,
+          -0.024739583333333332
+        ]
+      },
+      "replay": {
+        "command": 0.95703125,
+        "dispatch": 0.9140625,
+        "inventory": 1.0,
+        "both": 0.9140625,
+        "new_wording": 0.9140625,
+        "known_wording": 1.0,
+        "lost": 0.0,
+        "fit_seconds": 12.341944263704741,
+        "audit_seconds": 5.457986958014469,
+        "passed": 3,
+        "runs": [
+          {
+            "seed": 42,
+            "step": 32,
+            "correct": 240,
+            "command": 0.9375,
+            "dispatch": 0.875,
+            "inventory": 1.0,
+            "both": 0.875,
+            "new_wording": 0.875,
+            "known_wording": 1.0,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "coding": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 0,
+            "passed": true,
+            "fit_seconds": 12.166423042071983,
+            "audit_seconds": 5.4768877911847085,
+            "shuffled_pairs": 0
+          },
+          {
+            "seed": 73,
+            "step": 24,
+            "correct": 239,
+            "command": 0.93359375,
+            "dispatch": 0.8671875,
+            "inventory": 1.0,
+            "both": 0.8671875,
+            "new_wording": 0.8671875,
+            "known_wording": 1.0,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "coding": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 0,
+            "passed": true,
+            "fit_seconds": 12.386914083035663,
+            "audit_seconds": 5.457318707834929,
+            "shuffled_pairs": 0
+          },
+          {
+            "seed": 117,
+            "step": 32,
+            "correct": 256,
+            "command": 1.0,
+            "dispatch": 1.0,
+            "inventory": 1.0,
+            "both": 1.0,
+            "new_wording": 1.0,
+            "known_wording": 1.0,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "coding": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 0,
+            "passed": true,
+            "fit_seconds": 12.47249566600658,
+            "audit_seconds": 5.439754375023767,
+            "shuffled_pairs": 0
+          }
+        ],
+        "gap": -0.0390625,
+        "interval": [
+          -0.05208333333333333,
+          -0.02734375
+        ]
+      },
+      "distill": {
+        "command": 0.9544270833333334,
+        "dispatch": 0.9088541666666666,
+        "inventory": 1.0,
+        "both": 0.9088541666666666,
+        "new_wording": 0.9088541666666666,
+        "known_wording": 1.0,
+        "lost": 0.0,
+        "fit_seconds": 12.306889513662705,
+        "audit_seconds": 5.444408110886191,
+        "passed": 3,
+        "runs": [
+          {
+            "seed": 42,
+            "step": 24,
+            "correct": 240,
+            "command": 0.9375,
+            "dispatch": 0.875,
+            "inventory": 1.0,
+            "both": 0.875,
+            "new_wording": 0.875,
+            "known_wording": 1.0,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "coding": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 32,
+                "lost": 0,
+                "gained": 2
+              }
+            },
+            "lost": 0,
+            "passed": true,
+            "fit_seconds": 12.331841166131198,
+            "audit_seconds": 5.438611957943067,
+            "shuffled_pairs": 0
+          },
+          {
+            "seed": 73,
+            "step": 24,
+            "correct": 239,
+            "command": 0.93359375,
+            "dispatch": 0.8671875,
+            "inventory": 1.0,
+            "both": 0.8671875,
+            "new_wording": 0.8671875,
+            "known_wording": 1.0,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "coding": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 0,
+            "passed": true,
+            "fit_seconds": 12.19615099998191,
+            "audit_seconds": 5.374827874824405,
+            "shuffled_pairs": 0
+          },
+          {
+            "seed": 117,
+            "step": 24,
+            "correct": 254,
+            "command": 0.9921875,
+            "dispatch": 0.984375,
+            "inventory": 1.0,
+            "both": 0.984375,
+            "new_wording": 0.984375,
+            "known_wording": 1.0,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "coding": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 0,
+            "passed": true,
+            "fit_seconds": 12.392676374875009,
+            "audit_seconds": 5.519784499891102,
+            "shuffled_pairs": 0
+          }
+        ],
+        "gap": -0.03645833333333333,
+        "interval": [
+          -0.049479166666666664,
+          -0.02473958333333333
+        ]
+      },
+      "relational": {
+        "command": 0.91796875,
+        "dispatch": 0.8359375,
+        "inventory": 1.0,
+        "both": 0.8359375,
+        "new_wording": 0.8385416666666666,
+        "known_wording": 0.9973958333333334,
+        "lost": 0.0,
+        "fit_seconds": 12.272171235953769,
+        "audit_seconds": 5.446322902959461,
+        "passed": 2,
+        "runs": [
+          {
+            "seed": 42,
+            "step": 16,
+            "correct": 233,
+            "command": 0.91015625,
+            "dispatch": 0.8203125,
+            "inventory": 1.0,
+            "both": 0.8203125,
+            "new_wording": 0.828125,
+            "known_wording": 0.9921875,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "coding": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 0,
+            "passed": true,
+            "fit_seconds": 12.063246791018173,
+            "audit_seconds": 5.3858864170033485,
+            "shuffled_pairs": 0
+          },
+          {
+            "seed": 73,
+            "step": 16,
+            "correct": 229,
+            "command": 0.89453125,
+            "dispatch": 0.7890625,
+            "inventory": 1.0,
+            "both": 0.7890625,
+            "new_wording": 0.7890625,
+            "known_wording": 1.0,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "coding": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 0,
+            "passed": false,
+            "fit_seconds": 12.042944999877363,
+            "audit_seconds": 5.418086916906759,
+            "shuffled_pairs": 0
+          },
+          {
+            "seed": 117,
+            "step": 24,
+            "correct": 243,
+            "command": 0.94921875,
+            "dispatch": 0.8984375,
+            "inventory": 1.0,
+            "both": 0.8984375,
+            "new_wording": 0.8984375,
+            "known_wording": 1.0,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "coding": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 0,
+            "passed": true,
+            "fit_seconds": 12.710321916965768,
+            "audit_seconds": 5.534995374968275,
+            "shuffled_pairs": 0
+          }
+        ],
+        "gap": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "shuffled": {
+        "command": 0.95703125,
+        "dispatch": 0.9140625,
+        "inventory": 1.0,
+        "both": 0.9140625,
+        "new_wording": 0.9140625,
+        "known_wording": 1.0,
+        "lost": 0.0,
+        "fit_seconds": 12.29978755574363,
+        "audit_seconds": 5.441886222455651,
+        "passed": 3,
+        "runs": [
+          {
+            "seed": 42,
+            "step": 24,
+            "correct": 241,
+            "command": 0.94140625,
+            "dispatch": 0.8828125,
+            "inventory": 1.0,
+            "both": 0.8828125,
+            "new_wording": 0.8828125,
+            "known_wording": 1.0,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "coding": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 32,
+                "lost": 0,
+                "gained": 2
+              }
+            },
+            "lost": 0,
+            "passed": true,
+            "fit_seconds": 12.204507125075907,
+            "audit_seconds": 5.428774000145495,
+            "shuffled_pairs": 251
+          },
+          {
+            "seed": 73,
+            "step": 24,
+            "correct": 239,
+            "command": 0.93359375,
+            "dispatch": 0.8671875,
+            "inventory": 1.0,
+            "both": 0.8671875,
+            "new_wording": 0.8671875,
+            "known_wording": 1.0,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "coding": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 0,
+            "passed": true,
+            "fit_seconds": 12.149417167063802,
+            "audit_seconds": 5.42834045807831,
+            "shuffled_pairs": 254
+          },
+          {
+            "seed": 117,
+            "step": 24,
+            "correct": 255,
+            "command": 0.99609375,
+            "dispatch": 0.9921875,
+            "inventory": 1.0,
+            "both": 0.9921875,
+            "new_wording": 0.9921875,
+            "known_wording": 1.0,
+            "guard": {
+              "reasoning": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "coding": {
+                "n": 32,
+                "base": 32,
+                "correct": 32,
+                "lost": 0,
+                "gained": 0
+              },
+              "knowledge": {
+                "n": 32,
+                "base": 30,
+                "correct": 30,
+                "lost": 0,
+                "gained": 0
+              }
+            },
+            "lost": 0,
+            "passed": true,
+            "fit_seconds": 12.54543837509118,
+            "audit_seconds": 5.468544209143147,
+            "shuffled_pairs": 255
+          }
+        ],
+        "gap": -0.03906249999999999,
+        "interval": [
+          -0.053385416666666664,
+          -0.026041666666666664
+        ]
+      }
+    },
+    "native": {
+      "relational": {
+        "mismatches": {
+          "target": 0,
+          "reasoning": 0,
+          "coding": 0,
+          "knowledge": 0
+        },
+        "seconds": 4.95027400017716
+      },
+      "distill": {
+        "mismatches": {
+          "target": 0,
+          "reasoning": 0,
+          "coding": 0,
+          "knowledge": 0
+        },
+        "seconds": 5.4539696669671685
+      }
+    },
+    "transfer": {
+      "base": {
+        "reasoning": {
+          "n": 48,
+          "correct": 7,
+          "lost": 0,
+          "gained": 0
+        },
+        "coding": {
+          "n": 48,
+          "correct": 42,
+          "lost": 0,
+          "gained": 0
+        },
+        "knowledge": {
+          "n": 24,
+          "correct": 23,
+          "lost": 0,
+          "gained": 0
+        }
+      },
+      "distill": {
+        "reasoning": {
+          "n": 48,
+          "correct": 6,
+          "lost": 2,
+          "gained": 1
+        },
+        "coding": {
+          "n": 48,
+          "correct": 44,
+          "lost": 0,
+          "gained": 2
+        },
+        "knowledge": {
+          "n": 24,
+          "correct": 23,
+          "lost": 0,
+          "gained": 0
+        }
+      },
+      "relational": {
+        "reasoning": {
+          "n": 48,
+          "correct": 6,
+          "lost": 2,
+          "gained": 1
+        },
+        "coding": {
+          "n": 48,
+          "correct": 43,
+          "lost": 0,
+          "gained": 1
+        },
+        "knowledge": {
+          "n": 24,
+          "correct": 23,
+          "lost": 0,
+          "gained": 0
+        }
+      }
+    }
+  }
+}

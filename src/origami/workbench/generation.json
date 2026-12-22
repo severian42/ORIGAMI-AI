@@ -1,0 +1,433 @@
+{
+  "schema": "origami.generation.v1",
+  "settings": {
+    "strategy": "relational",
+    "lr": 2e-05,
+    "steps": 32,
+    "check_every": 8,
+    "batch": 16,
+    "replay_batch": 6,
+    "decode_batch": 32,
+    "tokens": 10,
+    "max_length": 256,
+    "max_lost": 0,
+    "stop": "line",
+    "seed": 42
+  },
+  "parameters": 134515008,
+  "device": "mps",
+  "baseline": {
+    "target": {
+      "n": 48,
+      "correct": 0,
+      "initial": 0,
+      "lost": 0,
+      "gained": 0,
+      "changed": 0,
+      "pairs": 24,
+      "both": 0
+    },
+    "reasoning": {
+      "n": 12,
+      "correct": 9,
+      "initial": 9,
+      "lost": 0,
+      "gained": 0,
+      "changed": 0,
+      "pairs": 0,
+      "both": 0
+    },
+    "coding": {
+      "n": 12,
+      "correct": 10,
+      "initial": 10,
+      "lost": 0,
+      "gained": 0,
+      "changed": 0,
+      "pairs": 0,
+      "both": 0
+    },
+    "knowledge": {
+      "n": 12,
+      "correct": 12,
+      "initial": 12,
+      "lost": 0,
+      "gained": 0,
+      "changed": 0,
+      "pairs": 0,
+      "both": 0
+    }
+  },
+  "steps": [
+    [
+      8.016256332397461,
+      41.77907180786133
+    ],
+    [
+      6.270083427429199,
+      27.3970890045166
+    ],
+    [
+      4.123819351196289,
+      18.015283584594727
+    ],
+    [
+      4.63650369644165,
+      23.266464233398438
+    ],
+    [
+      4.012530326843262,
+      19.396080017089844
+    ],
+    [
+      3.72111177444458,
+      19.30388641357422
+    ],
+    [
+      2.6211602687835693,
+      14.322771072387695
+    ],
+    [
+      2.8661420345306396,
+      15.68664264678955
+    ],
+    [
+      2.273491382598877,
+      13.734599113464355
+    ],
+    [
+      2.10229754447937,
+      13.571280479431152
+    ],
+    [
+      2.201540946960449,
+      17.706039428710938
+    ],
+    [
+      1.3229151964187622,
+      11.377315521240234
+    ],
+    [
+      1.6636296510696411,
+      17.16260528564453
+    ],
+    [
+      1.211196780204773,
+      13.302787780761719
+    ],
+    [
+      0.9462451934814453,
+      13.855753898620605
+    ],
+    [
+      0.7503663301467896,
+      12.299736976623535
+    ],
+    [
+      0.4187288284301758,
+      7.0015106201171875
+    ],
+    [
+      0.3775315582752228,
+      6.721304893493652
+    ],
+    [
+      0.2814803719520569,
+      4.549005508422852
+    ],
+    [
+      0.23872901499271393,
+      5.655907154083252
+    ],
+    [
+      0.2307858169078827,
+      4.813966751098633
+    ],
+    [
+      0.09599457681179047,
+      2.726121664047241
+    ],
+    [
+      0.08550608158111572,
+      2.86869215965271
+    ],
+    [
+      0.06613560765981674,
+      1.0946975946426392
+    ],
+    [
+      0.07205479592084885,
+      5.057524681091309
+    ],
+    [
+      0.02917446196079254,
+      0.5908340215682983
+    ],
+    [
+      0.03037707693874836,
+      0.3015190362930298
+    ],
+    [
+      0.07366084307432175,
+      4.474096775054932
+    ],
+    [
+      0.028457308188080788,
+      0.720561146736145
+    ],
+    [
+      0.03214139863848686,
+      0.5217178463935852
+    ],
+    [
+      0.05078896880149841,
+      1.2791988849639893
+    ],
+    [
+      0.0319444015622139,
+      1.2161210775375366
+    ]
+  ],
+  "trials": [
+    {
+      "step": 8,
+      "stats": {
+        "target": {
+          "n": 48,
+          "correct": 0,
+          "initial": 0,
+          "lost": 0,
+          "gained": 0,
+          "changed": 40,
+          "pairs": 24,
+          "both": 0
+        },
+        "reasoning": {
+          "n": 12,
+          "correct": 10,
+          "initial": 9,
+          "lost": 0,
+          "gained": 1,
+          "changed": 2,
+          "pairs": 0,
+          "both": 0
+        },
+        "coding": {
+          "n": 12,
+          "correct": 11,
+          "initial": 10,
+          "lost": 0,
+          "gained": 1,
+          "changed": 1,
+          "pairs": 0,
+          "both": 0
+        },
+        "knowledge": {
+          "n": 12,
+          "correct": 12,
+          "initial": 12,
+          "lost": 0,
+          "gained": 0,
+          "changed": 0,
+          "pairs": 0,
+          "both": 0
+        }
+      },
+      "feasible": true,
+      "pressure": 1.0
+    },
+    {
+      "step": 16,
+      "stats": {
+        "target": {
+          "n": 48,
+          "correct": 42,
+          "initial": 0,
+          "lost": 0,
+          "gained": 42,
+          "changed": 48,
+          "pairs": 24,
+          "both": 18
+        },
+        "reasoning": {
+          "n": 12,
+          "correct": 10,
+          "initial": 9,
+          "lost": 0,
+          "gained": 1,
+          "changed": 2,
+          "pairs": 0,
+          "both": 0
+        },
+        "coding": {
+          "n": 12,
+          "correct": 11,
+          "initial": 10,
+          "lost": 0,
+          "gained": 1,
+          "changed": 1,
+          "pairs": 0,
+          "both": 0
+        },
+        "knowledge": {
+          "n": 12,
+          "correct": 12,
+          "initial": 12,
+          "lost": 0,
+          "gained": 0,
+          "changed": 0,
+          "pairs": 0,
+          "both": 0
+        }
+      },
+      "feasible": true,
+      "pressure": 1.0
+    },
+    {
+      "step": 24,
+      "stats": {
+        "target": {
+          "n": 48,
+          "correct": 48,
+          "initial": 0,
+          "lost": 0,
+          "gained": 48,
+          "changed": 48,
+          "pairs": 24,
+          "both": 24
+        },
+        "reasoning": {
+          "n": 12,
+          "correct": 9,
+          "initial": 9,
+          "lost": 0,
+          "gained": 0,
+          "changed": 2,
+          "pairs": 0,
+          "both": 0
+        },
+        "coding": {
+          "n": 12,
+          "correct": 12,
+          "initial": 10,
+          "lost": 0,
+          "gained": 2,
+          "changed": 2,
+          "pairs": 0,
+          "both": 0
+        },
+        "knowledge": {
+          "n": 12,
+          "correct": 12,
+          "initial": 12,
+          "lost": 0,
+          "gained": 0,
+          "changed": 0,
+          "pairs": 0,
+          "both": 0
+        }
+      },
+      "feasible": true,
+      "pressure": 1.0
+    },
+    {
+      "step": 32,
+      "stats": {
+        "target": {
+          "n": 48,
+          "correct": 48,
+          "initial": 0,
+          "lost": 0,
+          "gained": 48,
+          "changed": 48,
+          "pairs": 24,
+          "both": 24
+        },
+        "reasoning": {
+          "n": 12,
+          "correct": 10,
+          "initial": 9,
+          "lost": 0,
+          "gained": 1,
+          "changed": 2,
+          "pairs": 0,
+          "both": 0
+        },
+        "coding": {
+          "n": 12,
+          "correct": 11,
+          "initial": 10,
+          "lost": 0,
+          "gained": 1,
+          "changed": 2,
+          "pairs": 0,
+          "both": 0
+        },
+        "knowledge": {
+          "n": 12,
+          "correct": 11,
+          "initial": 12,
+          "lost": 1,
+          "gained": 0,
+          "changed": 1,
+          "pairs": 0,
+          "both": 0
+        }
+      },
+      "feasible": false,
+      "pressure": 1.0
+    }
+  ],
+  "selected": 24,
+  "action": "update",
+  "work": {
+    "fit_positions": 17536,
+    "vocab_rows": 4386,
+    "decode_positions": 31236
+  },
+  "seconds": 6.8402714591939,
+  "setup_seconds": 2.0103357499465346,
+  "audit": {
+    "target": {
+      "n": 256,
+      "correct": 241,
+      "initial": 0,
+      "lost": 0,
+      "gained": 241,
+      "changed": 256,
+      "pairs": 128,
+      "both": 113
+    },
+    "reasoning": {
+      "n": 32,
+      "correct": 23,
+      "initial": 22,
+      "lost": 0,
+      "gained": 1,
+      "changed": 6,
+      "pairs": 0,
+      "both": 0
+    },
+    "coding": {
+      "n": 32,
+      "correct": 31,
+      "initial": 30,
+      "lost": 0,
+      "gained": 1,
+      "changed": 1,
+      "pairs": 0,
+      "both": 0
+    },
+    "knowledge": {
+      "n": 32,
+      "correct": 30,
+      "initial": 30,
+      "lost": 0,
+      "gained": 0,
+      "changed": 0,
+      "pairs": 0,
+      "both": 0
+    }
+  },
+  "audit_seconds": 4.2964487499557436
+}

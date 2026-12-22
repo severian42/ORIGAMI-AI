@@ -90,6 +90,12 @@ function openTraining() {
     "subtitle",
     "Follow a sequence of updates. Check where new learning costs an earlier skill.",
   );
+  const generative = learnData.schema === "origami.generation.v1";
+  $("learnScores").hidden = $("learnTrail").hidden = generative;
+  $("genScores").hidden = $("genTrail").hidden = !generative;
+  selected("learnReset", learnData === DATA.training);
+  selected("genReset", learnData === DATA.generation);
+  if (generative) return openGeneration();
   showTraining(learnData);
 }
 function showTraining(d) {
@@ -273,7 +279,11 @@ $("learnFile").onchange = async (e) => {
   e.target.value = "";
   try {
     if (file.size > 8_000_000) throw Error("Too large");
-    const d = validateLearning(JSON.parse(await file.text()));
+    const obj = JSON.parse(await file.text());
+    const d =
+      obj.schema === "origami.generation.v1"
+        ? validateGeneration(obj)
+        : validateLearning(obj);
     learnData = d;
     if (tab === "training") openTraining();
     text("learnStatus", "Report loaded locally.");
@@ -283,4 +293,196 @@ $("learnFile").onchange = async (e) => {
       "Could not read this file. Use an ORIGAMI training report under 8 MB. The previous report is still open.",
     );
   }
+};
+function validateGeneration(d) {
+  const check = (ok) => {
+    if (!ok) throw Error("Invalid generative report");
+  };
+  const num = (x) => Number.isSafeInteger(x) && x >= 0;
+  check(
+    typeof d.settings.strategy === "string" &&
+      d.settings.strategy.length < 40 &&
+      num(d.settings.max_lost) &&
+      num(d.settings.steps) &&
+      num(d.parameters) &&
+      num(d.selected) &&
+      Array.isArray(d.trials) &&
+      d.trials.length > 0 &&
+      d.trials.length <= 64,
+  );
+  const keys = Object.keys(d.baseline);
+  check(
+    keys.includes("target") &&
+      keys.length <= 16 &&
+      keys.every((k) => k.length > 0 && k.length <= 80),
+  );
+  function stats(s, monitor) {
+    check(Object.keys(s).length === keys.length);
+    for (const k of keys) {
+      check(Object.hasOwn(s, k));
+      const v = s[k];
+      check(
+        [v.n, v.correct, v.initial, v.lost, v.gained, v.both, v.pairs].every(
+          num,
+        ) &&
+          v.n >= 1 &&
+          v.n <= 1024 &&
+          v.correct <= v.n &&
+          v.initial <= v.n &&
+          v.lost <= v.initial &&
+          v.gained <= v.n - v.initial &&
+          v.both <= v.pairs &&
+          2 * v.pairs <= v.n &&
+          v.correct === v.initial - v.lost + v.gained,
+      );
+      if (monitor)
+        check(v.n === d.baseline[k].n && v.initial === d.baseline[k].initial);
+    }
+  }
+  stats(d.baseline, true);
+  if (d.audit) stats(d.audit, false);
+  let last = 0;
+  for (const t of d.trials) {
+    stats(t.stats, true);
+    check(num(t.step) && t.step > last && t.step <= d.settings.steps);
+    check(
+      t.feasible ===
+        keys
+          .filter((k) => k !== "target")
+          .every((k) => t.stats[k].lost <= d.settings.max_lost),
+    );
+    last = t.step;
+  }
+  check(
+    last === d.settings.steps &&
+      (!d.selected ||
+        d.trials.some((t) => t.step === d.selected && t.feasible)),
+  );
+  return d;
+}
+function openGeneration() {
+  const d = learnData;
+  const sample = d === DATA.generation;
+  text(
+    "subtitle",
+    "Teach a model to write new answers. Find out which earlier answers changed.",
+  );
+  text(
+    "learnSource",
+    (sample
+      ? "Recorded · SmolLM2-135M · Shift and inventory commands · Seed 42"
+      : "Local report · User-supplied scores") +
+      " · " +
+      d.settings.strategy +
+      " · " +
+      d.parameters.toLocaleString() +
+      " trainable parameters",
+  );
+  text(
+    "cost",
+    d.settings.steps +
+      " full training steps · " +
+      d.trials.length +
+      " checks · No live model calls",
+  );
+  options(
+    "genSet",
+    d.audit
+      ? { audit: "Held-out audit", monitor: "Training monitors" }
+      : { monitor: "Training monitors" },
+  );
+  text(
+    "genChoice",
+    (d.selected ? "Restored step " + d.selected : "Kept the original weights") +
+      " · " +
+      d.settings.max_lost +
+      " losses allowed per protected monitor",
+  );
+  learnTable(
+    "genTrials",
+    ["Step", "New skill", "Lost", "Result"],
+    d.trials.map((t) => {
+      const loss = Object.keys(t.stats)
+          .filter((k) => k !== "target")
+          .reduce((a, k) => a + t.stats[k].lost, 0),
+        active = t.step === d.selected;
+      return [
+        [
+          t.step,
+          pct(t.stats.target.correct / t.stats.target.n),
+          loss,
+          active ? "Kept" : t.feasible ? "Passed" : "Blocked",
+        ],
+        active ? "learnUp" : t.feasible ? "" : "learnDown",
+      ];
+    }),
+  );
+  genHistory();
+}
+function genHistory() {
+  const d = learnData,
+    test = $("genSet").value === "audit";
+  const set = test
+    ? d.audit
+    : (d.trials.find((t) => t.step === d.selected)?.stats ?? d.baseline);
+  const target = set.target,
+    keys = Object.keys(set),
+    old = keys.filter((k) => k !== "target");
+  const sum = (key) => old.reduce((a, k) => a + set[k][key], 0);
+  const values = [
+    [pct(target.correct / target.n), "New skill"],
+    [
+      target.pairs ? pct(target.both / target.pairs) : "—",
+      "Both prompts right",
+    ],
+    [
+      old.length ? sum("lost") + " / " + sum("initial") : "—",
+      "Old answers lost",
+    ],
+    [d.selected || "Base", "Step kept"],
+  ];
+  $("learnNumbers").replaceChildren(
+    ...values.map(([value, label]) => {
+      let n = el("div");
+      n.append(el("span", label), el("strong", value));
+      return n;
+    }),
+  );
+  learnTable(
+    "genMatrix",
+    ["Skill", "Base", "After", "Lost", "Gained"],
+    keys.map((k) => {
+      const s = set[k];
+      return [
+        [
+          k,
+          s.initial + " / " + s.n,
+          s.correct + " / " + s.n,
+          [s.lost, s.lost ? "learnDown" : ""],
+          [s.gained, s.gained ? "learnUp" : ""],
+        ],
+      ];
+    }),
+  );
+  text(
+    "genExplain",
+    (test
+      ? "Held-out prompts never selected a checkpoint. "
+      : "The controller saw these examples when selecting updates. ") +
+      (target.pairs
+        ? "Both prompts must be answered correctly when the relevant relationship changes. "
+        : "") +
+      "Unfinished generations count as misses.",
+  );
+  if (d === DATA.generation && test) {
+    $("genExplain").append(
+      " A separate check on other Python functions found two lost cube completions, even though total code accuracy rose. See the generative training guide.",
+    );
+  }
+}
+$("genSet").onchange = genHistory;
+$("genReset").onclick = () => {
+  learnData = DATA.generation;
+  text("learnStatus", "");
+  openTraining();
 };

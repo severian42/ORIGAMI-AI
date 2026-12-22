@@ -4,6 +4,7 @@ All portable operations work without the original calibration files. The table s
 
 | Engine | Public operation | Boundary |
 |---|---|---|
+| Generative training | [GenerativeTrainer.fit, audit, acceptance, save_verified](GENERATION.md) | All-parameter PyTorch updates. Tested on short synthetic commands and bounded completions. A finite set of probes cannot certify general retention. |
 | Adaptive Relational Training | [AdaptiveTrainer.fit_task, protect, audit, save_pretrained](LEARNING.md) | Dense PyTorch decoders, binary decisions, final MLP. Protected examples are finite. Existing inference and MLX training paths are unchanged. |
 | Multitask training | benchmark.train_panel, compile_panel, score_panel | [Fine-tune separate 360M copies and freeze each receiver](PANEL.md). All layers update. |
 | Local task deployment | benchmark.export_receiver, PanelSession.predict | Serve a trained receiver or confirmed transfer with its exact checkpoint. Inspect choice order and answer projection without additional training. |
