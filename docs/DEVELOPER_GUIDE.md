@@ -1,6 +1,8 @@
 # The ORIGAMI developer guide
 
-**For ORIGAMI 2.1.1** · [API contracts](API.md) · [Exact Python signatures](SYMBOLS.md) · [Quickstart](../README.md#train-your-first-adapter) · [Coding assistant context](../llms.txt)
+**For ORIGAMI 2.4.0** · [API contracts](API.md) · [Exact Python signatures](SYMBOLS.md) · [Quickstart](../README.md#train-your-first-adapter) · [Coding assistant context](../llms.txt)
+
+Already have verified corrections? [Preview what each lesson might change](PREDICTIVE_LEARNING.md) and protect a second phrasing of the same decision. For a queue of unverified cases, [review uncertain answers first](DECISION_GUIDE.md).
 
 Start with a decision your application needs to make. What should change the answer? What should leave it alone? Who checks the result?
 
@@ -8,6 +10,7 @@ For a build bot, the **current** test result determines the queue. The previous 
 
 | Your goal | Start with | What persists |
 |---|---|---|
+| Pick a limited number of cases to verify each training round | [Decision guide](DECISION_GUIDE.md) | The accepted adapter and audit. The reviewer is optional at inference |
 | Teach short, checkable responses with a frozen base | [Evolve](#train-from-python) | One audit report and, on a pass, a removable adapter with its routing state |
 | Inspect a hidden-state change or try a reversible edit | [Portable inference](#work-without-training) | A transform only if you save it |
 | Resolve a supported relation between named items | [Compiler](#compile-a-relationship) | A reusable profile, no language model required for the example |
@@ -26,7 +29,7 @@ When working from source, install from the repository root with `python -m pip i
 Use a clean Python 3.11 or 3.12 environment. [Activation commands for macOS, Linux and Windows](START.md#install-and-open-the-workbench). These examples run from an empty directory with the PyPI package.
 
 ~~~sh
-python -m pip install "origami-local[evolve]==2.1.1"
+python -m pip install "origami-local[evolve]==2.4.0"
 origami --version
 origami evolve run --model smollm2-135m --download --check
 ~~~
@@ -367,3 +370,7 @@ Expect `compiled coin`, `compiled key` and `abstain None`. The bundled profile s
 | Fold mismatch or blocked export | Use the exact base and untouched files from one passing run. Never edit an audit to make it load. |
 
 [API contracts](API.md) · [Signature index](SYMBOLS.md) · [More task examples](USE_CASES.md) · [Engine status and limits](ENGINES.md)
+
+## Relational Signal Preservation
+
+[Train and audit swapped-choice pairs](SIGNAL_PRESERVATION.md) with `EvolveConfig(interference=0.4, counterfactual=0.4, candidates=0, rehearsal="paired")`. Experimental on PyTorch and MLX. The penalty targets unequal margins. Test transfer on unseen formats before export.

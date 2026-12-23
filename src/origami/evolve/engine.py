@@ -52,6 +52,7 @@ class EvolveConfig:
     rehearsal: str = "legacy"
     project: bool = False
     step_projection: bool = False
+    interference: float = 0.0
 
     def __post_init__(self):
         if type(self.step_projection) is not bool or (
@@ -106,11 +107,18 @@ class EvolveConfig:
             ("min_accuracy", 0, 1),
             ("min_pairs", 0, 1),
             ("counterfactual", 0, 2),
+            ("interference", 0, 2),
             ("min_class_recall", 0, 1),
         ]:
             x = getattr(self, name)
             if type(x) not in (int, float) or not lo <= x <= hi:
                 raise ValueError("Invalid " + name)
+        if self.interference and (
+            self.candidates or self.rehearsal not in ("paired", "adaptive")
+        ):
+            raise ValueError(
+                "Interference control requires candidates=0 and paired or adaptive rehearsal"
+            )
         if self.policy not in ("replay", "invariant") or self.stop not in (
             "line",
             "eos",
@@ -277,6 +285,7 @@ class Evolve(Scope, ResponseOps):
         if hasattr(self, "_score_cache"):
             self._score_cache.clear()
         self._records = None
+        self._plan = None
         self._phase = "closed"
 
     def _require(self, *phases):
@@ -520,7 +529,19 @@ class Evolve(Scope, ResponseOps):
         ce = F.cross_entropy(logits.flatten(0, 1), y.flatten())
         rehearsal = F.cross_entropy(old.flatten(0, 1), labels.flatten())
         paired_loss = ce.new_zeros(())
-        if cfg.counterfactual:
+        extra = []
+        penalty = ce.new_zeros(())
+        if cfg.interference:
+            from .signal import components
+
+            i, j, u, v = torch.tensor(
+                divergence(batch[: draws * 2]), device=logits.device
+            ).T
+            a = logits[i, j, u] - logits[i, j, v]
+            b = logits[i + 1, j, v] - logits[i + 1, j, u]
+            paired_loss, penalty, shared, offset = components(a, b, "hf")
+            extra = [penalty.item(), shared.item(), offset.item()]
+        elif cfg.counterfactual:
             from ..learning.generative import contrast
 
             # The paired draws occupy the start of this batch. Compare only
@@ -529,6 +550,7 @@ class Evolve(Scope, ResponseOps):
         loss = (
             ce
             + cfg.counterfactual * paired_loss
+            + cfg.interference * penalty
             + 0.1 * rehearsal
             + 0.4 * kl
             + (0.2 if cfg.policy == "invariant" else 0.0) * interaction
@@ -543,7 +565,7 @@ class Evolve(Scope, ResponseOps):
         if any(p.grad is None for p in self.fold.params.values()):
             raise RuntimeError("Disconnected adapter")
         opt.step()
-        return [ce.item(), kl.item(), interaction.item(), paired_loss.item()]
+        return [ce.item(), kl.item(), interaction.item(), paired_loss.item(), *extra]
 
     def _learn(self, archive, pairs, teacher, rng, lessons):
         cfg = self.config
@@ -598,7 +620,10 @@ class Evolve(Scope, ResponseOps):
                     if self.fold.relative() > cfg.max_relative:
                         raise FloatingPointError("Could not enforce step projection")
             self.work["updates"] += 1
+        from .signal import training_summary
+
         return dict(
+            **({"preservation": training_summary(stats)} if cfg.interference else {}),
             **({"rehearsal": sampler.report()} if sampler else {}),
             **(
                 {"projection": dict(peak=peak, contractions=contractions)}
@@ -646,6 +671,16 @@ class Evolve(Scope, ResponseOps):
             out[k] = stats
         return out
 
+    def plan_corrections(
+        self, corrections, references, *, verify, budget, choices=("A", "B")
+    ):
+        """Estimate transfer before training. Use **plan.job() with this session's fit."""
+        from .predictive import plan_corrections
+
+        return plan_corrections(
+            self, corrections, references, verify=verify, budget=budget, choices=choices
+        )
+
     def preflight(
         self,
         questions,
@@ -659,7 +694,9 @@ class Evolve(Scope, ResponseOps):
         unsupported=None,
         reject_calibration=None,
         unsupported_test=None,
+        transfer=None,
         discovery_pairs=None,
+        guide=None,
     ):
         """Check prompt overlap, token lengths and pair encodings without a forward pass.
 
@@ -667,7 +704,12 @@ class Evolve(Scope, ResponseOps):
         """
         self._require("ready")
         check_inputs(self.config, lessons, questions, discovery_pairs)
-        seen = set()
+        self._reviewer(guide, discovery_pairs, scaffold)
+        seen = self._seen.copy()
+        if getattr(self, "_plan", None) is not None:
+            self._plan._check(questions, discovery_pairs, guide)
+        elif guide is not None and guide.strategy.startswith("planned_"):
+            raise ValueError("Use plan_corrections in this session first")
         self._prompts(questions, seen, "discover")
         if scaffold:
             self._prompts([scaffold + q for q in questions], seen, "scaffold.discover")
@@ -677,6 +719,13 @@ class Evolve(Scope, ResponseOps):
             ("calibration", calibration, False),
         ]:
             encoded = encode_rows(self.tok, rows, seen, self.cfg, 256, panel=panel)
+            if self.config.interference and panel == "lessons":
+                from .signal import verify_endpoints
+
+                verify_endpoints(
+                    self.tok,
+                    ([encoded[i] for i in g] for g in group_examples(encoded, True)),
+                )
             for g in group_examples(encoded, paired):
                 if len(g) == 2:
                     divergence([encoded[i] for i in g])
@@ -695,8 +744,14 @@ class Evolve(Scope, ResponseOps):
         self._negatives(unsupported, seen, "unsupported training")
         self._negatives(reject_calibration, seen, "unsupported calibration")
         self._negatives(unsupported_test, seen, "unsupported test", 1024)
-        if self.config.counterfactual:
+        if self.config.counterfactual or self.config.interference:
             self._check_pairs(lessons, validation, tests)
+        if transfer is not None:
+            from .predictive import transfer_rows
+            from .evidence import digest_report
+
+            transfer_rows(self, transfer, seen)
+            self._transfer_digest = digest_report(transfer)
 
     def _check_pairs(self, lessons, *panels):
         if (
@@ -713,6 +768,15 @@ class Evolve(Scope, ResponseOps):
                     "Counterfactual training requires validation and test pairs"
                 )
 
+    def _reviewer(self, guide, pairs, scaffold):
+        if guide is None:
+            return None
+        from .guide import DecisionGuide
+
+        if not isinstance(guide, DecisionGuide):
+            raise TypeError("Use a DecisionGuide")
+        return guide._start(self, pairs, scaffold)
+
     def fit(
         self,
         questions,
@@ -727,19 +791,36 @@ class Evolve(Scope, ResponseOps):
         reject_calibration=None,
         progress=None,
         discovery_pairs=None,
+        guide=None,
     ):
-        """Search for externally verified completions. Train only on accepted responses and anchors."""
+        """Practice verified completions or acquire trusted paired corrections with a guide."""
         self._require("ready")
         if not callable(verify) or not isinstance(scaffold, str):
             raise TypeError("Supply a local verifier and text scaffold")
         if progress is not None and not callable(progress):
             raise ValueError("progress must be callable")
-        if self.config.counterfactual:
+        if self.config.counterfactual or self.config.interference:
             self._check_pairs(lessons, validation)
         check_inputs(self.config, lessons, questions, discovery_pairs)
         self._discovery_pairs = (
             tuple(discovery_pairs) if discovery_pairs is not None else None
         )
+        reviewer = self._reviewer(guide, self._discovery_pairs, scaffold)
+        if getattr(self, "_plan", None) is not None:
+            strategy = self._plan._check(questions, discovery_pairs, guide)
+            if self.fold.identifier() != self._plan._identifier:
+                raise ValueError("Plan is stale. Reopen the model and forecast again.")
+            self._report["planning"] = dict(
+                **self._plan.estimate(strategy),
+                gradients=len(self._plan.forecasts) + 2 * self._plan.references,
+                seconds=self._plan.seconds,
+            )
+        elif guide is not None and guide.strategy.startswith("planned_"):
+            raise ValueError("Use plan_corrections in this session first")
+        if reviewer is not None:
+            self._report["guidance"] = dict(
+                strategy=guide.strategy, budget=guide.budget
+            )
         self._phase = "fitting"
         initial = self.fold.snapshot()
         try:
@@ -754,6 +835,7 @@ class Evolve(Scope, ResponseOps):
                 unsupported,
                 reject_calibration,
                 progress,
+                reviewer,
             )
             self._phase = "fitted"
         except BaseException:
@@ -774,6 +856,7 @@ class Evolve(Scope, ResponseOps):
         unsupported,
         reject_calibration,
         progress,
+        reviewer,
     ):
         start = perf_counter()
         cfg = self.config
@@ -807,6 +890,10 @@ class Evolve(Scope, ResponseOps):
             ]
             if unpaired:
                 self._report["lesson_examples"] = len(seed_rows)
+            if cfg.interference:
+                from .signal import verify_endpoints
+
+                verify_endpoints(self.tok, pairs_for_training)
             if cfg.counterfactual or cfg.rehearsal != "legacy":
                 for pair in pairs_for_training:
                     divergence(pair)
@@ -894,10 +981,14 @@ class Evolve(Scope, ResponseOps):
             # after promotion, never use self-generated examples as calibration labels.
             if cfg.refresh and r > 1 and self._report["rounds"][-1]["promoted"]:
                 prism = [Prism(self._score(v, True)[1], cfg.seed) for v in refs]
+            if reviewer is not None:
+                review = reviewer.collect(self, questions, queries, verify, archive)
             discovery = self._discover(
                 questions, queries, hinted, verify, archive, prism, r, original
             )
             report = dict(round=r, search=discovery, search_seconds=perf_counter() - t)
+            if reviewer is not None:
+                report["review"] = review
             emit("training", archive=discovery["archive"])
             if not archive and not pairs_for_training:
                 report.update(
@@ -962,19 +1053,51 @@ class Evolve(Scope, ResponseOps):
             )
         self._report["fit_seconds"] = perf_counter() - start
 
-    def audit(self, tests, *, predictions=False, unsupported=None, records=False):
+    def check_transfer(self, transfer):
+        """Inspect fresh complementary panels on a mounted adapter. No re-certification."""
+        from .predictive import transfer_rows, transfer_check
+
+        self._require("mounted")
+        if transfer is None:
+            raise ValueError("Supply at least one transfer panel")
+        return transfer_check(self, transfer_rows(self, transfer, set()))
+
+    def audit(
+        self,
+        tests,
+        *,
+        predictions=False,
+        unsupported=None,
+        records=False,
+        transfer=None,
+    ):
         """Seal training. Compare base and promoted branch on disjoint prompts once."""
         self._require("fitted")
         if type(predictions) is not bool:
             raise ValueError("Use a boolean for predictions")
+        if hasattr(self, "_transfer_digest"):
+            from .evidence import digest_report
+
+            if transfer is None or self._transfer_digest != digest_report(transfer):
+                raise ValueError("Supply the same transfer panels as preflight")
         self._phase = "sealed"
         start = perf_counter()
         if type(records) is not bool:
             raise ValueError("records must be boolean")
-        if self.config.counterfactual and not any("pair" in r for r in tests["target"]):
+        if (self.config.counterfactual or self.config.interference) and not any(
+            "pair" in r for r in tests["target"]
+        ):
             raise ValueError("Missing counterfactual test pairs")
         panel = self._panel(tests)
         outside = self._negatives(unsupported, self._seen, "unsupported test", 1024)
+        if transfer is not None:
+            from .predictive import transfer_rows, transfer_check
+
+            transfer_inputs = transfer_rows(self, transfer, self._seen)
+            self.work["transfer_pairs"] = sum(
+                len(rows) // 2 for rows in transfer_inputs.values()
+            )
+            self._report["transfer"] = transfer_check(self, transfer_inputs)
         if panel.keys() != self._report["baseline"].keys():
             raise ValueError("Audit every validation skill")
         with self._original():

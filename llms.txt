@@ -1,8 +1,12 @@
 # ORIGAMI
 
-> Local relational intelligence for pretrained language models. Package `origami-local`, Python import and CLI `origami`. Examples target 2.1.1. Match the user's installed version and checkpoint before generating code.
+> Local relational intelligence for pretrained language models. Package `origami-local`, Python import and CLI `origami`. Examples target 2.4.0. Match the user's installed version and checkpoint before generating code.
 
 ## Read first
+
+- [Predictive learning](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/PREDICTIVE_LEARNING.md) — call Evolve.plan_corrections before fit on verified binary pairs and disjoint references. Use plan.job() in the same session. Protect held-out phrasings with transfer panels. Never accept an adapter from a forecast alone.
+
+- [Decision-guided learning](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/DECISION_GUIDE.md) — use DecisionGuide for budgeted complementary pairs with a trusted reviewer. D1 is an optional scorer. Never use its probabilities as ground truth.
 
 - [Developer guide](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/DEVELOPER_GUIDE.md) — install, prepare data, customize verification, audit and serve.
 - [API contracts](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/API.md) — inputs, limits, defaults, reports, errors and return types.
@@ -24,3 +28,7 @@
 ## Integration rules
 
 Keep data local by default. Use separate teaching, validation and test prompts. A verifier must return a Python bool using only permitted training information. Verify teachers as well as attempts. Never execute generated code as a verifier. Use a fresh output directory and one final audit. Check `report["accepted"]` before export. Keep the base on failure. Load trusted matching artifacts via `load_verified`. A router decision is not a correctness score. Preserve refusals, distinguish routed from forced results and keep private prediction files out of source control.
+
+## Relational Signal Preservation
+
+[Train and audit swapped-choice pairs](docs/SIGNAL_PRESERVATION.md) with `EvolveConfig(interference=0.4, counterfactual=0.4, candidates=0, rehearsal="paired")`. Experimental on PyTorch and MLX. The penalty targets unequal margins. Test transfer on unseen formats before export.

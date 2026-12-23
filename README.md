@@ -11,6 +11,8 @@ Give it examples of a relationship you care about. You can train a removable ada
 
 [Try the demo](#try-it-without-a-model) · [Train a skill](#train-your-first-adapter) · [Look inside a model](#look-inside-a-frozen-model) · [Build an app](#add-a-review-queue) · [Examples](#real-projects-to-borrow-from) · [Toolbox](#developer-toolbox) · [API](docs/API.md)
 
+**[New in 2.4](#whats-new-in-24)** · Pick mistakes to review, preview a lesson before training and see whether an answer survives a change of format.
+
 ## The 3 a.m. test
 
 You're building an on-call bot. Two alerts arrive for the same server. Only one word changes.
@@ -65,6 +67,29 @@ Each linked pair represents two versions of one alert, grouped here by score. In
 - Try **Inventory orders** to see a blocked export. A failed run still produces a useful report.
 
 [Workbench tour](docs/WORKBENCH.md) · [Recorded alert data](src/origami/workbench/alerts.json) · [How Evolve makes each decision](docs/EVOLVE.md)
+
+## What's new in 2.4
+
+A customer writes “I was billed twice.” Your bot picks **A. Billing** over **B. Delivery**. You swap the labels. It still picks **A**. Oops.
+
+Evolve can now help at each step of a two-choice task. Each tool is optional.
+
+| Your question | What to try |
+|---|---|
+| Which mistakes deserve a human review? | [Decision guide](docs/DECISION_GUIDE.md) ranks examples using uncertainty, inconsistent answers or disagreement with a local D1 model. You set the review budget and verify the correction. |
+| I have 20 verified corrections and time for four. Which four? | [Correction planner](docs/PREDICTIVE_LEARNING.md) estimates how a lesson might affect separate reference examples before updating any weights. |
+| Will it still pick Billing when Billing is B? | [Signal preservation](docs/SIGNAL_PRESERVATION.md) trains on both orders and can penalize a preference for one label. Test a fresh layout before keeping the adapter. |
+| Did the model actually return the letter my app expects? | The [transfer report](docs/SIGNAL_PRESERVATION.md#why-did-the-model-miss-a-correct-answer) counts cases where the right letter beat the other letter but a different token won overall. |
+
+**Start with the audit.** The forecast and training penalty are experimental. In our [two-model test](docs/ENGINES.md), neither proposed adapter passed all the checks. The penalty is off by default.
+
+From a [matching source checkout](https://github.com/severian42/ORIGAMI-AI/tree/v2.4.0), try the sample reviews with the base install. No model download or training required.
+
+~~~sh
+python examples/v22/guided.py
+~~~
+
+To run it on your own checkpoint, follow the [PyTorch and Apple MLX examples](docs/SIGNAL_PRESERVATION.md#try-it-locally).
 
 ## Pick your starting point
 

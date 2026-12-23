@@ -1,6 +1,6 @@
 # Train and inspect a local model on Apple Silicon
 
-Use a Mac with Metal access and native arm64 Python. The tested combination is Python 3.12, MLX 0.32.5 and mlx-lm 0.32.2. Use a fresh virtual environment. For a local release candidate, replace the package name in the install command with the path to the wheel and keep the extras, for example `"/path/to/origami_local-2.1.1-py3-none-any.whl[apple]"`.
+Use a Mac with Metal access and native arm64 Python. The tested combination is Python 3.12, MLX 0.32.5 and mlx-lm 0.32.2. Use a fresh virtual environment. For a local release candidate, replace the package name in the install command with the path to the wheel and keep the extras, for example `"/path/to/origami_local-2.4.0-py3-none-any.whl[apple]"`.
 
 ~~~sh
 python3.12 -m venv .venv

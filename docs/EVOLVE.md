@@ -2,6 +2,8 @@
 
 [Developer guide](DEVELOPER_GUIDE.md) · [API reference](API.md) · [Python signatures](SYMBOLS.md)
 
+[Preview verified corrections](PREDICTIVE_LEARNING.md) · [Choose what to verify](DECISION_GUIDE.md)
+
 [Adaptive rehearsal](REHEARSAL.md) keeps both sides of a verified contrast together. It is optional and requires paired lessons. You can separately constrain adapter size after each optimizer step with `--step-projection`.
 
 [Add unsupported examples, paired training, per-class thresholds and private prediction replay](REVIEW.md).
@@ -18,6 +20,10 @@ A tiny language model needs to turn an incident into a short action. It must rea
 | Promote | A separate validation set and explicit limits | Retain or reverse this round. Correct attempts can still be used later |
 | Audit | Fresh prompts, the original model, the routed model and optionally the same adapter always on | Permit or block export. No second attempt on these prompts in this session |
 | Deploy | A trusted local report, a matching base and a small tensor file | Use a prompt switch or explicitly request the original model |
+
+## Learn from an answer the student missed
+
+[Decision-guided learning](DECISION_GUIDE.md) asks for an independent label when two prompts refer to the same case with opposite option order. The guide spends a fixed review budget, checks both answers and adds confirmed pairs to practice. Start with student uncertainty, then measure whether an extra D1 read improves held-out results. This Python option is separate from the selective serving queue.
 
 ## First run from PyPI
 

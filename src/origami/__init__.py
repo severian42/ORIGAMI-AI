@@ -241,7 +241,7 @@ def train(
 
 from .integrated import Model, Trainer, Policy, Report, Memory, paired, recommend
 
-__version__ = "2.1.1"
+__version__ = "2.4.0"
 
 
 def predict(path, x, **kwargs):
@@ -372,12 +372,15 @@ from .portable.inverse import ReconstructionError
 
 __all__ += ["from_classifier", "ClassifierSession", "SensitivityReport", "ReconstructionError"]
 
-from .evolve import Evolve, EvolveConfig
+from .evolve import DecisionGuide, Evolve, EvolveConfig
 
-__all__ += ["Evolve", "EvolveConfig"]
+__all__ += ["DecisionGuide", "Evolve", "EvolveConfig"]
 
 from .fusion import EvidenceIntegrator, EvidenceSession, EvidenceDecision
 __all__ += ["EvidenceIntegrator", "EvidenceSession", "EvidenceDecision"]
 
 from .consensus import ConsensusGate
 __all__ += ["ConsensusGate"]
+
+from .evolve.predictive import LearningPlan, CorrectionForecast
+__all__ += ["LearningPlan", "CorrectionForecast"]

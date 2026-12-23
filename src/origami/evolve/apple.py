@@ -350,7 +350,15 @@ class AppleEvolve(Evolve):
             ce = _ce(z, y)
             paired = mx.array(0.0)
             need = mx.zeros((0,))
-            if cfg.counterfactual:
+            extra = []
+            penalty = mx.array(0.0)
+            if cfg.interference:
+                from .signal import components
+
+                a, b = _fork(z, batch[: draws * 2])
+                paired, penalty, shared, offset = components(a, b, "mlx")
+                extra = [penalty, shared, offset]
+            elif cfg.counterfactual:
                 a, b = _fork(z, batch[: draws * 2])
                 paired = nn.softplus(1 - (a + b) * 0.5).mean()
             if adaptive:
@@ -359,11 +367,12 @@ class AppleEvolve(Evolve):
             total = (
                 ce
                 + cfg.counterfactual * paired
+                + cfg.interference * penalty
                 + 0.1 * _ce(old, labels)
                 + 0.4 * kl
                 + (0.2 if cfg.policy == "invariant" else 0.0) * drift
             )
-            return total, mx.stack([ce, kl, drift, paired]), need
+            return total, mx.stack([ce, kl, drift, paired, *extra]), need
 
         params = self.fold.params
         try:

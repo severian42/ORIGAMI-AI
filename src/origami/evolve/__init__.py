@@ -66,3 +66,10 @@ __all__ += [
     "validate",
     "review_lesson",
 ]
+
+from .guide import DecisionGuide
+
+__all__ += ["DecisionGuide"]
+
+from .predictive import LearningPlan, CorrectionForecast
+__all__ += ["LearningPlan", "CorrectionForecast"]

@@ -1,3 +1,23 @@
+# 2.4.0 · Relational Signal Preservation
+
+- Add [optional offset control](docs/SIGNAL_PRESERVATION.md) to supervised Evolve training and predictive correction planning in PyTorch and MLX. Keep the previous loss and settings by default.
+- Inspect the mean signal, absolute offset, weaker margin and penalty in each trained round. Reject invalid token pairs and inconsistent diagnostics. The existing transfer and retention gates still decide whether to export.
+- Compare full-vocabulary first tokens with head-to-head margins in transfer audits without additional forward passes.
+- Try both weights independently with `origami evolve run` or the local guided example.
+
+# 2.3.0 · Predictive Relational Learning
+
+- Add an experimental [correction planner](docs/PREDICTIVE_LEARNING.md) for PyTorch and MLX Evolve. Compare paired transfer, independent gradient alignment, student uncertainty and random selection before taking an optimizer step.
+- Verify all candidate and reference answers, reserve the references, track planning time and signal likely interference. Preview a lesson with `--plan relational --preview`.
+- Add optional transfer panels to preflight and audit. A lost complete pair on protected wording blocks export. Inspect additional panels on a mounted fold with `check_transfer`.
+- Keep existing selection and release defaults. A predicted loss decrease does not guarantee an improvement in accuracy.
+
+# 2.2.0 · Decision-guided recursive learning
+
+- Add an opt-in DecisionGuide for two-choice tasks. Reassess each unreviewed pair after a round, apply a review budget and admit independently confirmed corrections to paired practice.
+- Compare optional D1-Omni text scores with uncertainty, ordering consistency and random review. D1 is unnecessary at serving time.
+- Check reviewer errors, deferrals, budget accounting, archive consistency and rollback. Provide a [local walkthrough](docs/DECISION_GUIDE.md) and [runnable example](examples/v22/guided.py).
+
 # 2.1.1 · Updated project banners
 
 - Update the desktop and mobile headlines and accessible text on GitHub and PyPI. Training, inference and APIs are unchanged.

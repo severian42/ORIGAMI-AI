@@ -179,7 +179,7 @@ def validate(lesson):
         raise ValueError("Protect the same named skills in both panels")
     if cfg.selective and "unsupported" in lesson["test"]:
         raise ValueError("Reserve unsupported for review prompts")
-    if cfg.counterfactual and (
+    if (cfg.counterfactual or cfg.interference) and (
         any("pair" not in r for r in lesson["lessons"])
         or any(
             not any("pair" in r for r in lesson[k]["target"])

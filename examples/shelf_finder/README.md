@@ -15,14 +15,14 @@ Get the [repository files](../../docs/START.md#scripts-and-notebooks) and open a
 **First, try text search.** The bundled inventory contains 24 synthetic items.
 
 ~~~sh
-python -m pip install "origami-local==2.1.1"
+python -m pip install "origami-local==2.4.0"
 python shelf.py --brief "Tripod" "I need to borrow a tent"
 ~~~
 
 **Now describe the job.** Use the same PyTorch dependencies as Evolve. This example runs on CPU. The first command below that includes `--download` permits fetching SmolLM2-135M.
 
 ~~~sh
-python -m pip install "origami-local[evolve]==2.1.1"
+python -m pip install "origami-local[evolve]==2.4.0"
 python shelf.py --model smollm2-135m --download --brief "I need both hands free while filming myself" "I need to borrow a tent"
 ~~~
 

@@ -26,6 +26,9 @@ def summary(report):
             print(
                 f"Round {rnd['round']} · {report['settings']['rehearsal']} · {a['eligible_pairs']} eligible verified pairs · {a['lesson_rows']} lesson rows · {a['archive_rows']} archive draws ({a['distinct_rows']} distinct, peak {a['peak_reuse']} uses per row)"
             )
+        metrics = rnd.get("training", {}).get("preservation")
+        if metrics:
+            print("Training margins", json.dumps(metrics))
         proj = rnd.get("training", {}).get("projection")
         if proj:
             print(
@@ -91,6 +94,9 @@ def runner(args):
         data["settings"]["step_projection"] = args.step_projection
         if args.step_projection:
             data["settings"]["project"] = False
+    for name in ("interference", "counterfactual"):
+        if getattr(args, name, None) is not None:
+            data["settings"][name] = getattr(args, name)
     if args.lr is not None:
         data["settings"]["lr"] = args.lr
     counts = validate(data)
@@ -270,6 +276,16 @@ def parser():
     )
     data.add_argument("--min-class-recall", type=float, default=0.0)
     train.add_argument("--lesson", type=Path)
+    train.add_argument(
+        "--interference",
+        type=float,
+        help="Offset penalty (0–2) for paired single-token swaps, candidates=0",
+    )
+    train.add_argument(
+        "--counterfactual",
+        type=float,
+        help="Paired signal loss weight (0–2)",
+    )
     train.add_argument(
         "--rehearsal",
         choices=["legacy", "uniform", "paired", "adaptive"],

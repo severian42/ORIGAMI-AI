@@ -62,6 +62,11 @@ def extra_reasons(report, cfg):
         c["correct"] < c["n"] * cfg.min_class_recall for c in report["classes"]
     ):
         reasons.append("class recall floor")
+    for name, panel in report.get("transfer", {}).items():
+        if not panel["initial"]:
+            reasons.append("no transfer baseline for " + name)
+        if panel["lost"]:
+            reasons.append("lost transfer pairs on " + name)
     return reasons
 
 
@@ -189,6 +194,9 @@ def _validate(d):
         check(c.get("recovered", 0) + c.get("greedy_correct", 0) <= d["questions"])
         total += c["generated"]
         train = r.get("training", {})
+        from .signal import check_training
+
+        check_training(train, cfg, check, finite)
         check(("rehearsal" in train) == (cfg.rehearsal != "legacy"))
         if cfg.rehearsal != "legacy":
             a = train["rehearsal"]
@@ -282,6 +290,12 @@ def _validate(d):
     )
     if cfg.rehearsal != "legacy":
         check(d["work"]["updates"] == cfg.rounds * cfg.steps)
+    from .guide import validate_guidance
+
+    validate_guidance(d, cfg, check, count)
+    from .predictive import validate_transfer
+
+    validate_transfer(d, cfg, check, count)
     audit = d["audit"]
     scores(audit)
     check(

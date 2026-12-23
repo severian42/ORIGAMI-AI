@@ -2,6 +2,12 @@
 
 [Developer guide](DEVELOPER_GUIDE.md) · [API reference](API.md) · [Python signatures](SYMBOLS.md)
 
+**Relational Signal Preservation · 2.4** — [Control swapped-choice margins](SIGNAL_PRESERVATION.md) on PyTorch and MLX. Training and readout diagnostics are tested. In a local test on sentiment and cause-and-effect questions, we swapped the choices in three unseen layouts. At a common learning rate, the combined objective tied ordinary paired training on LFM3-Omni and fell behind it on SmolLM3. Both proposed adapters failed the deployment checks. The penalty is experimental and off by default.
+
+**Predictive learning · 2.3** — [Plan before training](PREDICTIVE_LEARNING.md). Experimental paired gradient scoring and cross-format audit for PyTorch and MLX Evolve. An offline pilot found that improvements on a familiar request can coincide with losses on changed wording. Start with uncertainty as the cheap comparator. Forecasts do not authorize export.
+
+**Decision-guided training · 2.2** — [Experimental correction path](DECISION_GUIDE.md). Optional MLX D1 text scoring, shared MLX and PyTorch paired training, trusted verification and independent audit. It requires explicit binary complements. A deployment can pass with some changed target answers. Check losses and forced-on behavior separately. No universal retention or D1 advantage is established.
+
 **Native Apple training · 2.1** — [Training, compatible layouts and parity checks](APPLE.md). [Verifier confirmation](INTEGRATION.md#does-a-verifier-help) measures incremental decision value on held-out groups.
 
 **Evidence integration · 2.0** — [Calibration, evaluation and review](INTEGRATION.md) for discrete labels on a local checkpoint. The fitted controller is separate from the Evolve audit. It has no open-ended generation or general preservation guarantee.

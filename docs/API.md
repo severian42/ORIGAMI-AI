@@ -1,6 +1,6 @@
 # ORIGAMI Python API
 
-**v2.1.1** · [Complete integration](DEVELOPER_GUIDE.md#train-from-python) · [All public exports and call signatures](SYMBOLS.md) · [CLI](#cli) · [RC1 compatibility](RC1.md)
+**v2.4.0** · [Complete integration](DEVELOPER_GUIDE.md#train-from-python) · [All public exports and call signatures](SYMBOLS.md) · [CLI](#cli) · [RC1 compatibility](RC1.md)
 
 Install `origami-local`. Import `origami`. The base package provides NumPy tools, local lesson utilities, report validation, the bundled Compiler reader and the offline Workbench. Add `[apple]` for native MLX training, Compiler fitting and serving, `[evolve]` for PyTorch Evolve training and serving, `[hf]` or `[apple]` for [portable inference](#frozen-inference), or `[compiler]` for [Compiler fitting](#compiler).
 
@@ -19,6 +19,27 @@ from origami.evolve import (
 | Check the deployment decision | [Report fields](#audit-report) · [Loader and inference](#deployment) |
 | Inspect or intervene without training | [Session methods](#frozen-inference) · [Runtime methods](SYMBOLS.md#runtime-methods) |
 | Find an unfamiliar name or older interface | [Export index with source links](SYMBOLS.md) · [Engine status](ENGINES.md) |
+
+## Predictive learning
+
+[Walkthrough and local demo](PREDICTIVE_LEARNING.md) · [Public signatures](SYMBOLS.md#learningplan-methods)
+
+- `Evolve.plan_corrections(corrections, references, *, verify, budget, choices=("A","B"))` returns a `LearningPlan`. Supply disjoint, pre-verified complementary rows. Call once on a fresh session. The plan holds private records in memory.
+- `plan.forecasts` contains one `CorrectionForecast` per pair. `plan.selected(strategy)` returns IDs. `plan.estimate(strategy)` gives the group's linearized effect. `plan.job(strategy, require_positive=False)` supplies questions, pair IDs and a scheduled guide. Use that job in the same session for preflight and fit. Scores are fixed before fitting.
+- Optional `transfer={"other wording": rows}` in `preflight` and `audit` checks paired token margins with routing. A tie fails. A lost complete pair or no complete baseline pair vetoes export. If preflight specifies transfer panels, pass them unchanged to audit. `check_transfer(transfer)` on a mounted adapter is diagnostic only.
+- `report["planning"]` gives reference and gradient counts, elapsed seconds and aggregate forecast values. `report["transfer"]` gives counts by protected panel. Its [readout](SIGNAL_PRESERVATION.md) separates both-order first-token hits, outputs outside the choice set and missed conditional wins. The usual generation audit is separate.
+
+
+## Decision-guided learning
+
+Use [DecisionGuide](DECISION_GUIDE.md) for complementary binary questions. Pass the same guide to preflight and fit. Set `candidates=0` and use paired or adaptive rehearsal. Each ID in `discovery_pairs` occurs exactly twice in opposite label orders. No scaffold or selective routing.
+
+| Python interface | Contract |
+|---|---|
+| `DecisionGuide(review, budget, scores=None, strategy="opposition", choices=("A","B"))` | Review up to 1–512 pairs per round. `review(id)` returns the trusted first-order answer or `None`. The verifier must confirm both derived answers. Each choice is one token. |
+| `guide.priority(key, first, second)` | Rank a pair using the student's probability for the first label in each prompt order. `opposition` requires a score per pair. Omit scores for `uncertainty`, `inconsistency` and `random`. |
+| `origami.evolve.d1.D1Scorer(folder)` | Optional MLX reader for local D1-Omni text choices. `score_pairs(states, instruction, choices)` maps IDs to probability of the first option. `read(texts, inst, options)` returns an array in option order. |
+| `report["guidance"]` and `round["review"]` | Strategy, budget and aggregate counts for scoring, reviews, deferrals, confirmation and observed errors. No prompts or reviewer scores. `wrong_choices` counts pre-update mistakes, not subsequent gains. |
 
 ## Apple and application checks
 
@@ -78,6 +99,7 @@ A row contains `prompt: str`, `answer: str` and optional `pair: str`. Text must 
 | `rehearsal` | `"legacy"` | Retry-weighted draws. Alternatives `"uniform"`, `"paired"` and `"adaptive"` require paired teaching data |
 | `frontier` | 0.8 | Fraction favoring retry discoveries in legacy sampling, 0–1 |
 | `policy` | `"invariant"` | `"replay"` rehearses old answers and matches teacher distributions. Invariant adds a paired drift penalty |
+| `interference` | 0.0 | 0–2 [offset penalty](SIGNAL_PRESERVATION.md) for complementary single-token pairs. Requires `candidates=0` and `paired` or `adaptive` rehearsal |
 | `counterfactual` | 0.0 | 0–2 paired training weight. Positive values require teaching and evaluation pairs |
 | `refresh` | `True` | Refresh trace references during training |
 | `max_ppl` | 65.0 | Discovery perplexity limit, 1–100,000 |
@@ -100,24 +122,24 @@ A row contains `prompt: str`, `answer: str` and optional `pair: str`. Text must 
 
 `Evolve(model, *, config=EvolveConfig(), device="auto", max_weight_gb=4, backend="auto")` opens a local PyTorch (`hf`) or MLX (`mlx`) causal decoder from a folder or cached ID. Use a context manager for one job. `device` supports `auto`, `cpu`, `cuda` and `mps`. `max_weight_gb` is greater than 0 and at most 64. Total runtime memory may exceed that value. Prompts plus generation budget must fit the smaller of model context and 1,024 tokens.
 
-**Lifecycle** · open → optional preflight → fit once → audit once → save report → export on acceptance → close. Load the adapter for inference in a separate session. [Exact signatures](SYMBOLS.md#evolve-methods) · [Runnable example](../examples/generative/custom_evolve.py)
+**Lifecycle** · open → optional plan → optional preflight → fit once → audit once → save report → export on acceptance → close. Load the adapter for inference in a separate session. [Exact signatures](SYMBOLS.md#evolve-methods) · [Runnable example](../examples/generative/custom_evolve.py)
 
 ~~~text
 preflight(questions, validation, *, anchors, lessons, calibration, tests,
           scaffold="", unsupported=None, reject_calibration=None,
-          unsupported_test=None, discovery_pairs=None) -> None
+          unsupported_test=None, transfer=None, discovery_pairs=None, guide=None) -> None
 
 fit(questions, validation, *, anchors, verify, scaffold="", calibration=None,
     lessons=None, unsupported=None, reject_calibration=None, progress=None,
-    discovery_pairs=None) -> dict
+    discovery_pairs=None, guide=None) -> dict
 
-audit(tests, *, predictions=False, unsupported=None, records=False)
+audit(tests, *, predictions=False, unsupported=None, records=False, transfer=None)
     -> dict or (report, base_predictions, deployed_predictions)
 ~~~
 
 - `questions` is a list or tuple of 1–1,024 distinct raw prompts. `discovery_pairs` is an aligned list or tuple of nonempty string IDs, each exactly twice, or `None`. Supply IDs explicitly for known contrasts. Pair-aware search without IDs uses a restricted inference heuristic.
 - `preflight` checks encoding, token budgets and overlap without scoring. Supply complete rows for lessons and calibration here. `fit` alone also supports omitted lessons for search-only training and uses anchors if calibration is omitted. The complete lesson format has stricter requirements.
-- `verify(prompt, completion) -> bool` receives the raw prompt and stripped text. It must accept every teaching answer. A candidate needs a passing verifier **and** the trace checks to enter practice. Built-in evaluation compares stripped answers exactly.
+- `verify(prompt, completion) -> bool` receives the raw prompt and stripped text. It must accept every teaching answer. In generative search, a candidate needs a passing verifier **and** the trace checks to enter practice. Built-in evaluation compares stripped answers exactly.
 - `progress(event)` receives `stage`, `round`, `elapsed` and cumulative `work`. Validation also includes `correct`, `n`, `promoted` and `reasons`. Callback errors propagate. On training failure discard the session.
 - For selective jobs pass negative training prompts to `unsupported` and calibration prompts to `reject_calibration` in preflight and fit. Pass the negative test list as `unsupported_test` in preflight, then as `unsupported` in audit.
 - `fit` returns an intermediate report. `audit` seals the job and scores disjoint examples once. `predictions=True` changes its return type to a triple with predictions by group. `records=True` separately retains private rows for `save_predictions`. Start a fresh job after an audit error.
@@ -238,3 +260,7 @@ Run `origami evolve COMMAND --help` for flags. [All examples](DEVELOPER_GUIDE.md
 | `compare DIR --model MODEL --text TEXT` | One JSON answer comparison using a verified fold. Omit `--text` to read standard input. Literal `\n` in `--text` becomes a newline |
 
 For `run`, exit 0 can mean a successful check or a passed run. Exit 1 indicates a runtime/input failure. Exit 2 can mean a completed rejection **or** a CLI syntax error. Check the report and stderr for that exact run. A missing adapter, malformed evidence or any loader error should leave the previous deployment in place.
+
+## Relational Signal Preservation
+
+[Train and audit swapped-choice pairs](SIGNAL_PRESERVATION.md) with `EvolveConfig(interference=0.4, counterfactual=0.4, candidates=0, rehearsal="paired")`. Experimental on PyTorch and MLX. The penalty targets unequal margins. Test transfer on unseen formats before export.
