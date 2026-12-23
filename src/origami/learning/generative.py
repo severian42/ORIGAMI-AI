@@ -61,7 +61,7 @@ class GenerationSettings:
             )
 
 
-def encode_rows(tok, rows, seen, settings, limit, train=False):
+def encode_rows(tok, rows, seen, settings, limit, train=False, *, panel="rows"):
     if not isinstance(rows, (tuple, list)) or not 1 <= len(rows) <= limit:
         raise ValueError(f"Require 1 to {limit} examples")
     examples = []
@@ -99,7 +99,9 @@ def encode_rows(tok, rows, seen, settings, limit, train=False):
             not train and len(y) + len(tail) > settings.tokens
         ):
             raise ValueError(
-                "Increase max_length or generation tokens. No truncation applied"
+                f"Increase max_length or generation tokens. No truncation applied. {panel} row {len(examples)+1}: "
+                f"prompt={len(q)}, response including stop={len(y)+len(tail)}, "
+                f"generation budget={settings.tokens}, context budget={settings.max_length}"
             )
         keys = {normalize(r["prompt"]), tuple(q)}
         if keys & seen:
@@ -294,7 +296,7 @@ class ResponseOps:
             offset += len(v)
         return out
 
-    def _sets(self, sets, seen):
+    def _sets(self, sets, seen, *, panel="panel"):
         if (
             not isinstance(sets, dict)
             or "target" not in sets
@@ -305,7 +307,8 @@ class ResponseOps:
                 "Name the new skill target and supply up to 15 guard skills"
             )
         data = {
-            k: encode_rows(self.tok, v, seen, self.cfg, 1024) for k, v in sets.items()
+            k: encode_rows(self.tok, v, seen, self.cfg, 1024, panel=f"{panel}.{k}")
+            for k, v in sets.items()
         }
         for v in data.values():
             group_examples(v)

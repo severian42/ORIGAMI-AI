@@ -388,7 +388,7 @@ class Runtime:
                 )
             ):
                 raise ValueError("Reserved chat marker")
-            if b.kind == "mlx/llama":
+            if b.kind in ("mlx/llama", "mlx/mistral"):
                 text = "User: " + content + "\nAssistant:"
             elif b.kind.startswith("mlx/"):
                 from ..integrated.chat import chat as wrap

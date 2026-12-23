@@ -91,7 +91,7 @@ class Boundary:
         key = [tuple(r[0]) for r in rows]
         missing = [r for r, k in zip(rows, key) if k not in cache]
         if missing:
-            vec = self.fold.boundary.numpy()
+            vec = self.fold.vector("boundary")
             s = self._boundary_features(missing) @ vec[:-1] - vec[-1]
             if not np.isfinite(s).all():
                 raise FloatingPointError("Nonfinite scope score")
@@ -115,16 +115,15 @@ class Boundary:
             for q in prompts
         ):
             raise ValueError("Unsupported prompt appears in scaffold")
-        return self._prompts(prompts, seen)
+        return self._prompts(prompts, seen, name)
 
     def _fit_boundary(self, positive, negative, calibration):
-        import torch
 
         x = self._boundary_features(positive)
         y = self._boundary_features(negative)
         c = self._boundary_features(calibration)
         vec = fit_boundary(x, y, c, self.config.max_false_activation)
-        self.fold.boundary.copy_(torch.from_numpy(vec))
+        self.fold.vector("boundary")[:] = vec
         self._report["boundary"] = dict(
             positive=len(x),
             negative=len(y),
@@ -153,11 +152,9 @@ class Boundary:
                     action="answer" if a else "review",
                     answer=a or None,
                     routed=bool(flag),
-                    reason="outside"
-                    if not flag
-                    else "answered"
-                    if a
-                    else "no completion",
+                    reason=(
+                        "outside" if not flag else "answered" if a else "no completion"
+                    ),
                 )
             )
         return result

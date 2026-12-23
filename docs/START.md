@@ -6,7 +6,7 @@
 
 [PyPI package](https://pypi.org/project/origami-local/) · [Live model](#use-a-pretrained-model) · [Local weights](#already-have-weights) · [Examples](#scripts-and-notebooks) · [Troubleshooting](#troubleshooting)
 
-For a full 2.0 workflow, [train the bundled alert example](../README.md#train-your-first-adapter) and then [compare the adapter with the frozen model](INTEGRATION.md). The Python session needs the Evolve extra. The recording below needs only the base install.
+For a full 2.0 workflow, [train the bundled alert example](../README.md#train-your-first-adapter) and then [compare the adapter with the frozen model](INTEGRATION.md). The Python session needs `[evolve]` or `[apple]`. The recording below needs only the base install.
 
 ## Install and open the Workbench
 
@@ -64,6 +64,8 @@ origami model measure smollm2 "The server is online." "The server is offline." -
 PyTorch selects an available device. Add `--device cpu` to force CPU. After the download, run `origami ui`, choose **Live → SmolLM2**, and press **Run locally**.
 
 ### MLX on Apple Silicon
+
+[Train on the original LFM3-Omni folder, serve a verified adapter and run the batch agent](APPLE.md). Use `[apple]` alone for the native path or `[apple,data]` for Hugging Face datasets.
 
 ~~~sh
 python -m pip install "origami-local[apple]"
@@ -156,7 +158,7 @@ To use only this notebook, [download First_steps.ipynb](https://github.com/sever
 | Upgrade the base package | `python -m pip install --upgrade origami-local` |
 | Pin the 1.3 release | `python -m pip install "origami-local==1.3.0"` |
 | Use both backends on Apple Silicon | `python -m pip install "origami-local[hf,apple]"` |
-| Fit the assignment compiler | `python -m pip install "origami-local[compiler]"` |
+| Fit the assignment compiler | `python -m pip install "origami-local[compiler]"` or use `[apple]` with `backend="mlx"` |
 | PyTorch adapter training | `python -m pip install "origami-local[llm]"` |
 | [Training notebook](PANEL.md) with PyTorch | `python -m pip install "origami-local[hf,benchmark]" jupyterlab` |
 | [Training notebook](PANEL.md) with MLX | `python -m pip install "origami-local[apple,benchmark]" jupyterlab` |

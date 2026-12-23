@@ -1,4 +1,4 @@
-# Developer guide · 2.0.1
+# Developer guide · 2.1.0
 
 **A good first issue to investigate** is a change that helps one input and breaks another. Bring two or three paired examples, a separate probe and a case where you need the current behavior preserved. Compare ordinary generation, a simpler prompt change and the intervention. Record failures as well as successes.
 

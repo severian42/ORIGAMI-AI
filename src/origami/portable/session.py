@@ -534,10 +534,36 @@ class Session:
 
     @_serial
     def score_choices(self, prompt, choices=(" Yes", " No")):
-        """Full vocabulary and conditional scores for two single-token completions."""
+        """Full vocabulary and conditional scores for 2–8 single-token completions."""
         from .calibration import score_choices
 
         return score_choices(self, prompt, choices)
+
+    @_serial
+    def score_consensus(self, render, labels, *, tokens=None):
+        """Two prefills. Render ordered labels twice, undo the reversal and defer on disagreement."""
+        if (
+            not callable(render)
+            or not isinstance(labels, (list, tuple))
+            or not 2 <= len(labels) <= 8
+            or not all(isinstance(v, str) and v.strip() for v in labels)
+            or len(set(labels)) != len(labels)
+        ):
+            raise ValueError("Supply a prompt renderer and 2–8 distinct labels")
+        if tokens is None:
+            tokens = tuple(" " + c for c in "ABCDEFGH"[: len(labels)])
+        if not isinstance(tokens, (tuple, list)) or len(tokens) != len(labels):
+            raise ValueError("Supply one positional token per label")
+        orders = (tuple(labels), tuple(reversed(labels)))
+        prompts = [render(order) for order in orders]
+        if prompts[0] == prompts[1]:
+            raise ValueError("The rendered prompt must reflect the order")
+        readings = [self.score_choices(p, tokens) for p in prompts]
+        a, b = [
+            order[tokens.index(row["choice"])] if row["choice"] is not None else None
+            for row, order in zip(readings, orders)
+        ]
+        return dict(first=a, second=b, answer=a if a == b else None, readings=readings)
 
     @_serial
     def calibrate(
@@ -837,7 +863,7 @@ def from_pretrained(
             root.is_dir()
             and (root / "config.json").is_file()
             and json.loads((root / "config.json").read_text()).get("model_type")
-            in ("lfm3", "smollm3")
+            in ("lfm3", "lfm3_omni", "smollm3")
             and requested == "auto"
         ):
             backend = "mlx"

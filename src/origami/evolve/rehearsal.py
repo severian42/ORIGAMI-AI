@@ -147,6 +147,9 @@ class Rehearsal:
             b = logits[i + 1, j, v] - logits[i + 1, j, u]
             # Minimum signed evidence at the fork = interaction minus absolute bias.
             need = torch.sigmoid(-torch.minimum(a, b)).tolist()
+        self.feedback(need, anchor_drift)
+
+    def feedback(self, need, anchor_drift):
         self.priority.update(zip(self.keys, need, strict=True))
         self.weak += sum(n >= 0.5 for n in need)
         self.observed += len(need)

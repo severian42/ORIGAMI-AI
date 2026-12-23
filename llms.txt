@@ -1,6 +1,6 @@
 # ORIGAMI
 
-> Local relational intelligence for pretrained language models. Package `origami-local`, Python import and CLI `origami`. Examples target 2.0.1. Match the user's installed version and checkpoint before generating code.
+> Local relational intelligence for pretrained language models. Package `origami-local`, Python import and CLI `origami`. Examples target 2.1.0. Match the user's installed version and checkpoint before generating code.
 
 ## Read first
 
@@ -11,6 +11,7 @@
 
 ## Choose an interface
 
+- [Apple Silicon](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/APPLE.md) — `origami-local[apple]`, `backend="mlx"` for native Evolve, Compiler and evidence integration. LFM3-Omni text only. Use `origami evolve init --omni` and `--family` for grouped data preparation.
 - [Evolve](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/EVOLVE.md) — install `origami-local[evolve]`. Use `from origami import Evolve, EvolveConfig` and `from origami.evolve import load_verified, validate_report`.
 - [Evidence integration](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/INTEGRATION.md) — use `EvidenceSession` with a verified run and separate labeled calibration requests. An answer of `None` means review. `prepare(teaching_rows=8)` controls supervised allocation.
 

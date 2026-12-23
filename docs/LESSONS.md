@@ -6,6 +6,8 @@ Install `python -m pip install -U "origami-local[evolve]"` in a fresh Python 3.1
 
 **Teaching budget.** `--limit` sets how much source data to read. `--teaching-rows` sets how many selected rows become supervised examples (default 8). The [split example](INTEGRATION.md#choose-the-teaching-budget) shows the same control in Python.
 
+**Hold out the situation, not just an ID.** Use `--family source` or `family="source"` to isolate related target examples across all five roles. [Split rules and limitations](APPLE.md#bring-your-own-lesson).
+
 ## One small, editable file
 
 ~~~sh
@@ -16,7 +18,7 @@ origami evolve run --lesson lesson.json --model ./my-model --out origami-runs/fi
 
 The included lesson teaches two actions on synthetic alerts. You can skip `init` and `--lesson` for the same built-in task. To download a small model, replace `./my-model` with `smollm2-135m --download`. Use a local safetensors folder or a cached Hub ID to stay offline. `--download` authorizes the indicated Hub request. Use `--revision` to pin it.
 
-The check loads the model and validates formatting, role separation and token limits. It performs no optimizer step and cannot tell whether the model already answers protection checks correctly. Generation uses raw completions. Format chat models with their own template. Training supports dense PyTorch Llama, Mistral, Qwen2 and Qwen3 layouts. The example was trained on SmolLM2-135M on MPS. Qwen2.5-0.5B passed local input checks. Size and hardware affect memory. `--max-weight-gb` defaults to 4 and only guards estimated weight storage.
+The check loads the model and validates formatting, role separation and token limits. It performs no optimizer step and cannot tell whether the model already answers protection checks correctly. Generation uses raw completions. Format chat models with their own template. Use [native MLX](APPLE.md) on Apple Silicon. Training also supports dense PyTorch Llama, Mistral, Qwen2 and Qwen3 layouts. The example was trained on SmolLM2-135M on MPS. Qwen2.5-0.5B passed local input checks. Size and hardware affect memory. `--max-weight-gb` defaults to 4 and only guards estimated weight storage.
 
 ## Prepare a lesson from records
 
@@ -90,7 +92,7 @@ A routed decision is an estimate of task membership. It may apply the wrong skil
 
 ## Check the official validation split
 
-The 21-row check from the training split is a gate. For a separate check, train the sentiment recipe above. From a [matching checkout](https://github.com/severian42/ORIGAMI-AI/tree/v2.0.1), run the following once.
+The 21-row check from the training split is a gate. For a separate check, train the sentiment recipe above. From a [matching checkout](https://github.com/severian42/ORIGAMI-AI/tree/v2.1.0), run the following once.
 
 ~~~sh
 python examples/generative/evaluate_sst2.py --model smollm2-135m --lesson reviews.json --run origami-runs/reviews --download-validation

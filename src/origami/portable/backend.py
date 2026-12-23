@@ -81,6 +81,10 @@ class TorchDecoder:
         family = cfg["model_type"]
         if (root / "adapter_config.json").exists():
             raise ValueError("Use a standalone base checkpoint without an adapter")
+        if family == "lfm3_omni":
+            raise ValueError(
+                "LFM3-Omni requires the Apple text backend. Install origami-local[apple] and select --backend mlx."
+            )
         if family not in HF_FAMILIES or cfg.get("quantization_config"):
             raise ValueError(
                 f"Unsupported HF checkpoint {family}. Use dense safetensors from {HF_FAMILIES}."
@@ -366,9 +370,28 @@ class AppleDecoder:
     def __init__(self, model, limit):
         from ..integrated.runtime import MLX
 
-        if str(model) in {"smollm2", "smollm2-135m"}:
+        if str(model) in ALIASES:
             model = resolve_hf(model, False, None)
-        self.engine = e = MLX(model, memory_limit=f"{limit//10**9}GB", max_length=512)
+        root = Path(model).expanduser()
+        cfg = (
+            json.loads((root / "config.json").read_text())
+            if (root / "config.json").is_file()
+            else {}
+        )
+        tower = cfg.get("text_config") if cfg.get("model_type") == "lfm3_omni" else cfg
+        if not isinstance(tower, dict):
+            raise ValueError(
+                "Expected a valid LFM3-Omni text_config. Use the full folder with --backend mlx."
+            )
+        ctx = tower.get("max_position_embeddings", 512)
+        if type(ctx) is not int or ctx < 8:
+            raise ValueError("Missing or invalid model context length")
+        self.engine = e = MLX(
+            model,
+            memory_limit=f"{max(1,(int(limit)+10**9-1)//10**9)}GB",
+            max_length=min(512, ctx),
+            weight_bytes=limit,
+        )
         self.device = "mlx"
         self.kind = "mlx/" + e.kind
         self.fingerprint = e.fingerprint
@@ -381,7 +404,7 @@ class AppleDecoder:
         self.dtype = "mlx-native"
         self.bos = (
             []
-            if e.kind == "llama"
+            if e.kind in ("llama", "mistral", "qwen2", "qwen3")
             else e.encode(
                 "<|begin_of_text|>" if e.kind == "smollm3" else "<|startoftext|>"
             )
@@ -395,7 +418,7 @@ class AppleDecoder:
         mx = e.mx
         embed = e.net.model.embed_tokens
         dtype = embed(mx.array([[0]])).dtype
-        y = embed.as_linear(mx.array(state[None, :], dtype=dtype))[0].astype(mx.float32)
+        y = e.project(mx.array(state[None, :], dtype=dtype))[0].astype(mx.float32)
         e.sync(y)
         return np.asarray(y)
 
@@ -466,7 +489,7 @@ class AppleDecoder:
                     h = mx.concatenate([h[:, :-1], z.astype(h.dtype)], axis=1)
             norm = (
                 model.model.norm
-                if e.kind in ("smollm3", "llama")
+                if e.kind in ("smollm3", "llama", "mistral", "qwen2", "qwen3")
                 else model.model.embedding_norm
             )
             last = norm(h[:, -1])
@@ -474,7 +497,7 @@ class AppleDecoder:
                 value = readout(np.asarray(last[0].astype(mx.float32)).copy())
                 if value is not None:
                     last = mx.array(value[None, :], dtype=last.dtype)
-            return model.model.embed_tokens.as_linear(last)[0].astype(mx.float32)
+            return e.project(last)[0].astype(mx.float32)
 
         z = forward(ids, True)
         e.sync(z, *seen.values())

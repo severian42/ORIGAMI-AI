@@ -49,7 +49,7 @@ class Scope(Boundary):
         return unit(np.vstack(answer))
 
     def _switches(self, rows):
-        v = self.fold.scope.numpy()
+        v = self.fold.vector("scope")
         on = self._features(rows) @ v[:-1] > v[-1]
         if self.config.selective:
             on &= self._boundary_scores(rows) > 0
@@ -74,13 +74,19 @@ class Scope(Boundary):
 
     @contextmanager
     def _route(self, rows):
-        import torch
 
         if not self._use_scope:
             yield
             return
         flags = self._switches(rows)
-        gate = torch.tensor(flags, device=self.device)[:, None, None]
+        if self.backend == "mlx":
+            import mlx.core as mx
+
+            gate = mx.array(flags)[:, None, None]
+        else:
+            import torch
+
+            gate = torch.tensor(flags, device=self.device)[:, None, None]
         try:
             for mod in self.fold.blocks.values():
                 mod.gate = gate

@@ -113,16 +113,34 @@ The loop can improve on its own attempts **within the task you define**. It need
 
 ### Already have a model?
 
-Run `origami model discover` to look for local checkpoints. For Evolve, replace `smollm2-135m` with the directory of a compatible dense PyTorch checkpoint and omit `--download`. Run a preflight with `--check` before spending time on training.
+Run `origami model discover` to look for local checkpoints. For Evolve, replace `smollm2-135m` with a compatible checkpoint directory and omit `--download`. Run a preflight with `--check` before spending time on training.
 
 | What you need | Install in a fresh environment |
 |---|---|
 | Recorded Workbench, bundled Compiler and report tools | `python -m pip install origami-local` |
 | Frozen inference with Hugging Face and PyTorch | `python -m pip install "origami-local[hf]"` |
-| Frozen inference with MLX on Apple Silicon | `python -m pip install "origami-local[apple]"` |
+| Native MLX Evolve, Compiler, frozen inference and combined serving | `python -m pip install "origami-local[apple]"` |
 | Evolve, PyTorch inference and the combined session | `python -m pip install "origami-local[evolve]"` |
 
-Evolve and `EvidenceSession` support compatible dense Llama, Mistral, Qwen2 and Qwen3 layouts. A GGUF file or hosted chat endpoint won't work for this training path. For MLX, use a [supported MLX checkpoint and backend](docs/START.md#mlx-on-apple-silicon) for frozen inference.
+### Have a Mac? Train on Omni without installing PyTorch
+
+| Your checkpoint | Frozen states, scoring and agent | Evolve and combined serving |
+|---|---|---|
+| LiquidAI LFM3-Omni-2B-MLX-8bit | MLX text tower, directly from the original folder | MLX, removable text adapters |
+| LFM3 8-bit, dense SmolLM3 | MLX | MLX |
+| SmolLM2, compatible dense Llama, Mistral, Qwen2 and Qwen3 | PyTorch or MLX | PyTorch or MLX |
+| GGUF file or hosted chat endpoint | No access to the required layers | Unsupported |
+
+~~~sh
+MODEL="/path/to/LFM3-Omni-2B-MLX-8bit"
+python -m pip install "origami-local[apple]"
+origami evolve run --model "$MODEL" --backend mlx --check
+origami evolve run --model "$MODEL" --backend mlx --out stock-run
+~~~
+
+Omni gets a chat-formatted inventory exercise by default. Open `stock-run/index.html` and check what the model learned and what it forgot. Try `origami evolve init --omni stock.json` to inspect and edit the full lesson. For Hugging Face Datasets install `origami-local[apple,data]`. [Apple setup, batch agent and model limits](docs/APPLE.md).
+
+**Would that extra reviewer actually help?** Check the simplest two-prompt agreement first. [ConsensusGate](docs/INTEGRATION.md#does-a-verifier-help) can skip a verifier that creates extra reviews. Use `--family` during lesson preparation to hold out entire situations instead of mixing their paraphrases across splits.
 
 [Model setup and memory](docs/DEVELOPER_GUIDE.md#set-up) · [Offline installation](docs/START.md#installing-offline) · [Run the notebook](examples/generative/Evolve.ipynb)
 

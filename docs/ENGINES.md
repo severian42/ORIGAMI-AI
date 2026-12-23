@@ -2,6 +2,8 @@
 
 [Developer guide](DEVELOPER_GUIDE.md) · [API reference](API.md) · [Python signatures](SYMBOLS.md)
 
+**Native Apple training · 2.1** — [Training, compatible layouts and parity checks](APPLE.md). [Verifier confirmation](INTEGRATION.md#does-a-verifier-help) measures incremental decision value on held-out groups.
+
 **Evidence integration · 2.0** — [Calibration, evaluation and review](INTEGRATION.md) for discrete labels on a local checkpoint. The fitted controller is separate from the Evolve audit. It has no open-ended generation or general preservation guarantee.
 
 **Evolve · 1.9** — [Adaptive rehearsal](REHEARSAL.md) supports complete verified contrasts, round-local feedback from answer margins and anchors, and an independent LoRA size constraint. Inspect training exposure in Workbench. These experimental controls do not guarantee retention outside the audit.
@@ -11,7 +13,7 @@ All portable operations work without the original calibration files. The table s
 | Engine | Public operation | Boundary |
 |---|---|---|
 | Selective review | [decide, paired contrast, prediction replay](REVIEW.md) | Opt-in for Evolve. Needs separate unsupported panels. Novel topics can still activate the adapter. |
-| Evolve | [fit, audit, export, load_verified](EVOLVE.md) | Local dense PyTorch decoders. Verifier, task examples and protected prompts required. External switch can account for preservation. |
+| Evolve | [fit, audit, export, load_verified](EVOLVE.md) | Local PyTorch and MLX decoders. Verifier, task examples and protected prompts required. External switch can account for preservation. |
 | Invariant preservation | [Preservation("invariant")](INVARIANTS.md) | Experimental. Protected watched paths in four runs. Lost other answers in all four. |
 | Predictive preservation | [Preservation, protect and the pre-update replay](PRESERVATION.md) | Experimental PyTorch option. Verified watched greedy paths on two SmolLM2 sizes. Extra memory and forward passes. Still lost some unseen answers. |
 | Generative training | [GenerativeTrainer.fit, audit, acceptance, save_verified](GENERATION.md) | All-parameter PyTorch updates. Tested on short synthetic commands and bounded completions. A finite set of probes cannot certify general retention. |

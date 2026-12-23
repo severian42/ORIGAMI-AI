@@ -29,8 +29,8 @@ def _encode(m, prompt, choices):
                 f"{word!r} must add exactly one token without changing the prompt. Try a leading space or use ' A' and ' B'."
             )
         indices.append(full[-1])
-    if indices[0] == indices[1]:
-        raise ValueError("Both choices encode to the same token")
+    if len(set(indices)) != len(indices):
+        raise ValueError("Multiple choices encode to the same token")
     return ids, indices
 
 
@@ -40,7 +40,12 @@ def _scores(m, z, indices, choices):
     p = np.exp(z - z[top])
     p /= p.sum()
     logits = z[indices]
-    margin = float(logits[0] - logits[1])
+    order = np.argsort(-logits, kind="stable")
+    margin = (
+        float(logits[0] - logits[1])
+        if len(indices) == 2
+        else float(logits[order[0]] - logits[order[1]])
+    )
     conditional = np.exp(logits - logits.max())
     conditional /= conditional.sum()
     return dict(
@@ -48,7 +53,7 @@ def _scores(m, z, indices, choices):
         top_id=top,
         top_probability=float(p[top]),
         margin=margin,
-        choice=None if margin == 0 else choices[int(margin < 0)],
+        choice=None if margin == 0 else choices[order[0]],
         candidates=[
             dict(
                 token=s,
@@ -63,7 +68,14 @@ def _scores(m, z, indices, choices):
 
 
 def score_choices(m, prompt, choices):
-    choices = _choices(choices)
+    if (
+        not isinstance(choices, (tuple, list))
+        or not 2 <= len(choices) <= 8
+        or not all(isinstance(c, str) and c.strip() for c in choices)
+        or len(set(choices)) != len(choices)
+    ):
+        raise ValueError("Supply 2–8 different single-token completions")
+    choices = tuple(choices)
     ids, indices = _encode(m, prompt, choices)
     return _scores(m, m._run(ids)[1], indices, choices)
 

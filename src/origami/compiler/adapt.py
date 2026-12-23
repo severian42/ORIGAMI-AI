@@ -48,10 +48,9 @@ def suggest(compiler,pairs,*,count=4,method='response',seed=41):
             ids=_greedy(x-x.mean(1,keepdims=True),count)
     return dict(indices=ids,method=method,seconds=perf_counter()-t)
 
-def adapt(compiler,pairs,*,contrast=1.,steps=16,lr=.035):
+def adapt(compiler,pairs,*,contrast=1.,steps=16,lr=.035,backend="auto"):
     """Update a copy using only the user's final answers on paired examples."""
-    import torch
-    from .learn import batch,forward
+    from .learn import batch,forward,choose
     if not pairs or not 1<=steps<=200 or not 0<lr<=1 or not 0<=contrast<=10:raise ValueError('Check adaptation data and settings')
     gs=[g for p in pairs for g in _read_pair(p)]
     labels=[]
@@ -61,14 +60,20 @@ def adapt(compiler,pairs,*,contrast=1.,steps=16,lr=.035):
             if isinstance(y,str):y=r['choices'].index(y)
             if type(y)!=int or not 0<=y<len(r['choices']):raise ValueError('Expected a choice or its zero-based index')
             labels.append(y)
-    w=torch.nn.Parameter(torch.tensor(compiler.weights,dtype=torch.float32))
-    opt=torch.optim.AdamW([w],lr=lr,weight_decay=.01)
-    x=batch(gs);y=torch.tensor(labels)
-    for _ in range(steps):
-        pred=forward(w,x)
-        err=pred-torch.nn.functional.one_hot(y,pred.shape[1])
-        loss=-pred.gather(1,y[:,None]).clamp_min(1.e-15).log().mean()+contrast*(err[1::2]-err[::2]).square().sum(1).mean()
-        opt.zero_grad();loss.backward()
-        torch.nn.utils.clip_grad_norm_([w],5,error_if_nonfinite=True);opt.step()
-    return Compiler(w.detach().numpy().astype(float),compiler.known|set(vocabulary(gs)),threshold=compiler.threshold,article=compiler.article,
+    if choose(backend):
+        from .apple import adapt as native
+        values=native(compiler.weights,gs,labels,steps,lr,contrast)
+    else:
+        import torch
+        w=torch.nn.Parameter(torch.tensor(compiler.weights,dtype=torch.float32))
+        opt=torch.optim.AdamW([w],lr=lr,weight_decay=.01)
+        x=batch(gs);y=torch.tensor(labels)
+        for _ in range(steps):
+            pred=forward(w,x)
+            err=pred-torch.nn.functional.one_hot(y,pred.shape[1])
+            loss=-pred.gather(1,y[:,None]).clamp_min(1.e-15).log().mean()+contrast*(err[1::2]-err[::2]).square().sum(1).mean()
+            opt.zero_grad();loss.backward()
+            torch.nn.utils.clip_grad_norm_([w],5,error_if_nonfinite=True);opt.step()
+        values=w.detach().numpy().astype(float)
+    return Compiler(values,compiler.known|set(vocabulary(gs)),threshold=compiler.threshold,article=compiler.article,
                     meta=dict(parent=compiler.meta.get('profile'),adapted_examples=len(gs),steps=steps,contrast=contrast))

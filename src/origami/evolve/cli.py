@@ -6,6 +6,7 @@ import sys
 from importlib.resources import files
 from pathlib import Path
 
+from .omni import omni_lesson
 from . import Evolve, EvolveConfig, load_verified
 from .lesson import (
     from_source,
@@ -23,7 +24,7 @@ def summary(report):
         a = rnd.get("training", {}).get("rehearsal")
         if a:
             print(
-                f"Round {rnd['round']} · {report['settings']['rehearsal']} · {a['eligible_pairs']} complete verified pairs · {a['lesson_rows']} lesson rows · {a['archive_rows']} archive rows ({a['distinct_rows']} distinct, peak {a['peak_reuse']} uses per row)"
+                f"Round {rnd['round']} · {report['settings']['rehearsal']} · {a['eligible_pairs']} eligible verified pairs · {a['lesson_rows']} lesson rows · {a['archive_rows']} archive draws ({a['distinct_rows']} distinct, peak {a['peak_reuse']} uses per row)"
             )
         proj = rnd.get("training", {}).get("projection")
         if proj:
@@ -69,7 +70,17 @@ def summary(report):
 
 
 def runner(args):
-    data = read_json(args.lesson) if args.lesson else starter()
+    root = resolve_hf(args.model, args.download, args.revision)
+    omni = (root / "config.json").is_file() and json.loads(
+        (root / "config.json").read_text()
+    ).get("model_type") == "lfm3_omni"
+    if not args.lesson and omni:
+        print(
+            "LFM3-Omni text tower · using the inventory exercise (evolve init --omni)"
+        )
+    data = (
+        read_json(args.lesson) if args.lesson else omni_lesson() if omni else starter()
+    )
     if args.rehearsal is not None:
         data["settings"]["rehearsal"] = args.rehearsal
     if args.project is not None:
@@ -86,7 +97,6 @@ def runner(args):
     print("Lesson", json.dumps(counts), flush=True)
     if not args.check and args.out.exists():
         raise FileExistsError(f"Use a new output folder. Already exists at {args.out}")
-    root = resolve_hf(args.model, args.download, args.revision)
     config = EvolveConfig(**data["settings"])
     expected = {
         r["prompt"]: r["answer"].strip()
@@ -120,7 +130,11 @@ def runner(args):
         calibration=data["calibration"],
     )
     with Evolve(
-        root, config=config, device=args.device, max_weight_gb=args.max_weight_gb
+        root,
+        config=config,
+        device=args.device,
+        backend=args.backend,
+        max_weight_gb=args.max_weight_gb,
     ) as model:
         print(
             f"{model.device} · {model.fold.count:,} adapter parameters · up to {config.steps * config.rounds} updates",
@@ -177,6 +191,11 @@ def parser():
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("demo", help="Read two recorded outcomes offline, without a model")
     init = sub.add_parser("init", help="Write the complete editable incident lesson")
+    init.add_argument(
+        "--omni",
+        action="store_true",
+        help="Write the LFM3-Omni text inventory exercise",
+    )
     init.add_argument("file", type=Path, nargs="?", default=Path("lesson.json"))
     init.add_argument(
         "--review",
@@ -197,6 +216,9 @@ def parser():
     data.add_argument("--out", type=Path, default=Path("lesson.json"))
     data.add_argument("--prompt", default="prompt", help="Source text column")
     data.add_argument("--answer", default="answer", help="Expected answer column")
+    data.add_argument(
+        "--family", help="Hold out whole semantic families, rounding row counts up"
+    )
     data.add_argument("--pair", help="Optional genuine pair ID column")
     data.add_argument(
         "--labels", nargs="+", help="Text names of integer labels in ID order"
@@ -298,8 +320,9 @@ def parser():
             help="Local safetensors directory, alias or Hugging Face repo ID",
         )
         cmd.add_argument(
-            "--device", choices=["cpu", "cuda", "mps", "auto"], default="auto"
+            "--device", choices=["cpu", "cuda", "mps", "mlx", "auto"], default="auto"
         )
+        cmd.add_argument("--backend", choices=["hf", "mlx", "auto"], default="auto")
         cmd.add_argument("--max-weight-gb", type=float, default=4)
     for cmd in (train, compare, data):
         cmd.add_argument(
@@ -326,7 +349,13 @@ def main(argv=None):
                 summary(report)
             print("Open origami ui → Training → Evolve to inspect each decision.")
         elif args.command == "init":
-            example = review_lesson(args.counterfactual) if args.review else starter()
+            if args.omni and args.review:
+                raise ValueError("Select either --omni or --review")
+            example = (
+                omni_lesson()
+                if args.omni
+                else review_lesson(args.counterfactual) if args.review else starter()
+            )
             if args.counterfactual:
                 example["settings"]["counterfactual"] = args.counterfactual
             save_lesson(example, args.file)
@@ -382,6 +411,7 @@ def main(argv=None):
                 d / "skill.safetensors",
                 d / "report.json",
                 device=args.device,
+                backend=args.backend,
                 max_weight_gb=args.max_weight_gb,
             ) as m:
                 if m.config.selective:
@@ -407,8 +437,20 @@ def main(argv=None):
                 )
         return 0
     except ImportError as exc:
+        extra = (
+            "data"
+            if getattr(exc, "name", "") in ("datasets", "pyarrow")
+            else (
+                "apple"
+                if "[apple]" in str(exc)
+                or getattr(args, "backend", None) == "mlx"
+                or (getattr(exc, "name", "") or "").split(".")[0]
+                in ("mlx", "mlx_lm", "tokenizers")
+                else "evolve"
+            )
+        )
         print(
-            f"Install optional support with python -m pip install 'origami-local[evolve]' ({exc})",
+            f"Install optional support with python -m pip install 'origami-local[{extra}]' ({exc})",
             file=sys.stderr,
         )
     except (

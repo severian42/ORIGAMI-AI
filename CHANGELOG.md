@@ -1,3 +1,9 @@
+# 2.1.0 · Native Apple training and verifier checks
+
+- Run Evolve, Compiler fitting and verified evidence sessions with MLX. Read the LFM3-Omni text tower directly and start with its stock lesson.
+- Use semantic family holdouts, private row-level token diagnostics and one-prefill scores for two to eight choices.
+- Check verifier value on an independent queue before paying for it in deployment. Existing Evolve audits and export gates remain in effect.
+
 # 2.0.1 · Visual developer guide
 
 - Walk through paired learning, reversible model edits, review decisions and release checks with runnable examples on GitHub and PyPI.

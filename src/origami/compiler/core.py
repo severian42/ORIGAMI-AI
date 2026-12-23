@@ -56,7 +56,7 @@ class Compiler:
         self.threshold=threshold
         self.known=frozenset(known);self.article=article;self.meta=meta or {}
     @classmethod
-    def fit(cls,rows,*,seed=123,epochs=10,lr=.025,contrast=None,threshold=.85):
+    def fit(cls,rows,*,seed=123,epochs=10,lr=.025,contrast=None,threshold=.85,backend="auto"):
         """Fit from raw labeled text. Assign matching group IDs to aligned variations."""
         from .learn import train
         data=list(rows)
@@ -70,7 +70,7 @@ class Compiler:
             if seen.setdefault(group,g['choices'])!=g['choices']:raise ValueError('Choices must align within a group')
             groups.append(group);labels.append(y);graphs.append(g)
         if contrast is None:contrast=1. if len(seen)<len(data) else 0.
-        w,h=train(graphs,labels,groups,seed=seed,lr=lr,epochs=epochs,strength=contrast)
+        w,h=train(graphs,labels,groups,seed=seed,lr=lr,epochs=epochs,strength=contrast,backend=backend)
         return cls(w,vocabulary(graphs),threshold=threshold,meta=dict(examples=len(data),seed=seed,contrast=contrast,loss=h))
     @classmethod
     def load(cls,path=None):

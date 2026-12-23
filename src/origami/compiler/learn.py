@@ -1,4 +1,4 @@
-"""Only training imports PyTorch. The shipped reader is NumPy."""
+"""Native training backends. The shipped reader is NumPy."""
 import numpy as np
 from .graph import DIM,pack
 
@@ -20,10 +20,19 @@ def forward(w,b):
     for i in range(t):p=p.bmm(mat[:,i])
     return torch.nn.functional.pad(p[:,0],(0,1)).gather(1,target)
 
-def train(graphs,labels,groups,*,epochs=12,seed=0,strength=0.,lr=.055,size=48,shuffled=False):
-    import torch
+def choose(backend):
+    from importlib.util import find_spec
+    if backend not in ("auto","mlx","torch"):
+        raise ValueError("Choose auto, torch or mlx")
+    return backend=="mlx" or (backend=="auto" and find_spec("torch") is None and find_spec("mlx") is not None)
+
+def train(graphs,labels,groups,*,epochs=12,seed=0,strength=0.,lr=.055,size=48,shuffled=False,backend="auto"):
     if not 1<=epochs<=200 or not 0<=strength<=10 or lr<=0:raise ValueError('Invalid fit settings')
     if not any(g['segments'] for g in graphs):raise ValueError('No usable links in fitting set')
+    if choose(backend):
+        from .apple import train as native
+        return native(graphs,labels,groups,epochs=epochs,seed=seed,strength=strength,lr=lr,size=size,shuffled=shuffled)
+    import torch
     rng=np.random.default_rng(seed)
     w=torch.nn.Parameter(torch.tensor(rng.normal(0,.01,DIM),dtype=torch.float32))
     opt=torch.optim.AdamW([w],lr=lr,weight_decay=.02)

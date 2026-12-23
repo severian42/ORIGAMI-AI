@@ -6,7 +6,7 @@ The controller uses examples with known outcomes to choose a scoring rule for a 
 
 ## Try it with an existing Evolve run
 
-Install `python -m pip install -U "origami-local[evolve]"`. Check that `origami --version` is at least 2.0. Use a local dense checkpoint and a directory containing an approved `report.json` and `skill.safetensors` from the same model. The high-level session holds two model instances. Budget for both. The weight limit applies to each separately and excludes activations. Use the NumPy path below to reuse measurements you already have.
+Install `python -m pip install -U "origami-local[evolve]"` or [`origami-local[apple]`](APPLE.md) for native MLX. Check that `origami --version` is at least 2.0. Use a compatible local checkpoint and a directory containing an approved `report.json` and `skill.safetensors` from the same model. The high-level session holds two model instances. Budget for both. The weight limit applies to each separately and excludes activations. Use the NumPy path below to reuse measurements you already have.
 
 For the built-in alert adapter, run this example from a folder with `model/` and `origami-runs/alerts/`. If you followed the [README](../README.md#train-your-first-adapter), replace `./model` with `smollm2-135m` to use the cached model. Replace the demo data with separate, representative labeled requests before making deployment decisions.
 
@@ -122,3 +122,34 @@ python evidence_integration.py evaluate --device cpu
 ~~~
 
 The study trained on Apple MPS using 1.9.0's existing Evolve training loop, seed 42. The 2.0 controller used CPU inference. Each adapter had 160 teaching, 32 discovery, 16 calibration, 48 validation and 64 export rows from the training split. The controller had 240 separate training-split labels per task. The last two frozen rows are additional controls. The equal-label count is exploratory. Each fresh run must pass its own audit. A failing export is a stop condition. Hardware, precision and split changes can alter results.
+
+## Confirm a change of receiver
+
+Fitting can rank a frozen classifier and an adapter equally on familiar phrasing. On one repeated development exercise the tie went to frozen states. The classifier answered 12/24 correctly after a wording change. The adapter answered 23/24. An audit of the adapter alone could never certify the combined policy.
+
+Before looking at final examples, choose the receiver that you already trust. After `fit`, call `session.confirm(rows, groups=source_ids, incumbent="evolve")` once. The rows are new `(text, label_or_None)` pairs. Cover all fitted labels, including review if fitted. Use at least four fresh groups. The challenge compares the selected receiver with the named `evolve` or `frozen` policy, without another parameter search. The incumbent wins ties. A switch must reduce loss even with any single group removed, without introducing a false answer on an already correctly deferred request. The returned dictionary includes both policies, gains, losses and the selection. Use `decide` with the default adaptive policy after confirmation. For precomputed states the equivalent call is `receiver.confirm(x, votes, targets, groups=source_ids, routed=flags)`. Each caller is responsible for keeping final evaluation separate. Confirmation is optional and cannot guarantee future performance.
+
+## Does a verifier help?
+
+A service team prompts its model twice with the choices reversed. Map both replies back to the **same action names** before checking agreement. A customer says the screen lit up once and failed again. A reviewer trained on straightforward fixes might confidently close this case. Keep an explicit human-review rule for unresolved or conflicting evidence. A routing score against unrelated tasks says little about ambiguity inside the queue.
+
+An earlier synthetic repair exercise illustrates the risk. A SmolLM2-135M adapter scored 86/96 on its internal target checks. All 96 reused outcome wording seen during training. Routing preserved the measured old responses but forced activation lost 14 of 126 previously correct answers. On a different application panel, removing the verifier recovered three correct decisions and cost none. These are retrospective development observations with different denominators. They motivate the comparison below.
+
+Freeze both prompts, the verifier and the costs. Supply **independently labeled** confirmation groups separate from training, calibration and final evaluation. `None` means review in the reference labels and no vote from a verifier. In a service workflow keep a human in charge of final action.
+
+~~~python
+from origami import ConsensusGate
+
+gate = ConsensusGate(false_cost=5, review_cost=1, probe_cost=0.1)
+first = ["open", "close", "close", "open", "close", "close"]
+second = ["open", "close", "close", "close", "close", "close"]
+shadow = ["open", "open", "open", None, None, "close"]
+truth = ["open", "close", "close", None, "close", "close"]
+print(gate.confirm(first, second, shadow, truth, groups=list("abcdef")))
+# Two correct closures became unnecessary reviews. The gate skips the verifier.
+print(gate.decide(["close", "open"], ["close", "close"], groups=["g", "h"]))
+~~~
+
+A conflicting, nonempty vote can only defer an agreed answer. This gate cannot fix a shared wrong answer by inventing a third one. Confirmation counts false answers, unnecessary reviews, absent votes, corrections and breakage. Savings equal baseline loss minus loss with veto minus probe cost on every eligible case. Require positive savings overall and after dropping any single group. This stability screen is not a confidence interval.
+
+When enabled, pass `verify=lambda ids: skill.generate([prompts[i] for i in ids])` to `decide`, using a verified session and aligned action names. Only unblocked agreements reach the callback. Pass `blocked=` for unconditional review and `groups=` to reject confirmation overlap. Missing votes preserve consensus. If silence must force review, enforce that rule explicitly in your application. This optional gate is separate from `EvidenceSession`, which measures both decoders for diagnostics.

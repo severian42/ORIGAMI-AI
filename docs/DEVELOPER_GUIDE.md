@@ -1,6 +1,6 @@
 # The ORIGAMI developer guide
 
-**For ORIGAMI 2.0.1** · [API contracts](API.md) · [Exact Python signatures](SYMBOLS.md) · [Quickstart](../README.md#train-your-first-adapter) · [Coding assistant context](../llms.txt)
+**For ORIGAMI 2.1.0** · [API contracts](API.md) · [Exact Python signatures](SYMBOLS.md) · [Quickstart](../README.md#train-your-first-adapter) · [Coding assistant context](../llms.txt)
 
 Start with a decision your application needs to make. What should change the answer? What should leave it alone? Who checks the result?
 
@@ -26,14 +26,14 @@ When working from source, install from the repository root with `python -m pip i
 Use a clean Python 3.11 or 3.12 environment. [Activation commands for macOS, Linux and Windows](START.md#install-and-open-the-workbench). These examples run from an empty directory with the PyPI package.
 
 ~~~sh
-python -m pip install "origami-local[evolve]==2.0.1"
+python -m pip install "origami-local[evolve]==2.1.0"
 origami --version
 origami evolve run --model smollm2-135m --download --check
 ~~~
 
 The last command caches the dense SmolLM2-135M checkpoint and checks the starter lesson without training. For offline use, replace `smollm2-135m` everywhere with your local folder containing the tokenizer, config and safetensors. Omit `--download`. Python Evolve uses local files or a cached ID. A pinned Hub revision is easiest to reuse through its exact local snapshot directory.
 
-Evolve uses dense PyTorch causal decoders with Llama, Mistral, Qwen2 or Qwen3 layouts. Choose `auto`, `cpu`, `mps` or `cuda`. The 4 GB default guard estimates weight storage alone. Allow extra memory for activations, reference distributions and optimizer state. GGUF, MLX checkpoints, adapter-only folders and remote chat endpoints cannot train here. For Apple MLX inference, use [the portable path](#work-without-training).
+[Apple developers can run the full Evolve workflow in MLX](APPLE.md). The PyTorch backend uses dense PyTorch causal decoders with Llama, Mistral, Qwen2 or Qwen3 layouts. Choose `auto`, `cpu`, `mps` or `cuda`. The 4 GB default guard estimates weight storage alone. Allow extra memory for activations, reference distributions and optimizer state. GGUF, adapter-only folders and remote chat endpoints cannot train here. Use `backend="mlx"` for supported MLX checkpoints.
 
 ## Design the lesson
 

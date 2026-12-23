@@ -150,18 +150,89 @@ def release_reasons(scores, cfg):
 class Evolve(Scope, ResponseOps):
     """Own one local decoder. Only adapter tensors are optimized. Use one job per instance."""
 
-    def __init__(self, model, *, config=EvolveConfig(), device="auto", max_weight_gb=4):
+    def __new__(
+        cls,
+        model=None,
+        *,
+        config=EvolveConfig(),
+        device="auto",
+        max_weight_gb=4,
+        backend="auto",
+    ):
+        if backend not in ("auto", "hf", "torch", "mlx"):
+            raise ValueError("Use auto, hf, torch or mlx")
+        if cls is Evolve and model is not None:
+            if backend == "auto":
+                from ..portable.discovery import _inspect
+                from pathlib import Path
+                from importlib.util import find_spec
+
+                choices = (
+                    (_inspect(Path(model).expanduser()) or {}).get("backends", [])
+                    if isinstance(model, (str, Path)) and device == "auto"
+                    else []
+                )
+                apple_alias = str(model).casefold() in (
+                    "lfm",
+                    "lfm3",
+                    "smol",
+                    "smollm3-3b",
+                    "lfm3-1.7b-mlx-8bit",
+                )
+                if device == "auto" and (
+                    apple_alias
+                    or (
+                        str(model) in ("smollm2", "smollm2-135m", "qwen2.5", "qwen3")
+                        and find_spec("torch") is None
+                        and find_spec("mlx") is not None
+                    )
+                ):
+                    backend = "mlx"
+                if device == "mlx" or (
+                    "mlx" in choices
+                    and ("hf" not in choices or find_spec("torch") is None)
+                ):
+                    backend = "mlx"
+            if backend == "mlx":
+                if device not in ("mlx", "auto"):
+                    raise ValueError("MLX requires device=auto or mlx")
+                try:
+                    from .apple import AppleEvolve
+                except ImportError as exc:
+                    raise ImportError(
+                        "For MLX Evolve install origami-local[apple] on Apple Silicon"
+                    ) from exc
+                return object.__new__(AppleEvolve)
+            if device == "mlx":
+                raise ValueError("Choose backend=mlx")
+        return object.__new__(cls)
+
+    def _open(self, model, device, limit):
         from .fold import Fold
 
+        base = TorchDecoder(model, device, False, None, limit)
+        self.net = base.model
+        self.device = base.device
+        self.backend = "hf"
+        self.tok = base.tokenizer
+        self.vocab_size = self.net.config.vocab_size
+        return base, Fold
+
+    def __init__(
+        self,
+        model,
+        *,
+        config=EvolveConfig(),
+        device="auto",
+        max_weight_gb=4,
+        backend="auto",
+    ):
         start = perf_counter()
         if not isinstance(config, EvolveConfig):
             raise TypeError("Use EvolveConfig")
         if type(max_weight_gb) not in (float, int) or not 0 < max_weight_gb <= 64:
             raise ValueError("Check weight limit")
-        base = TorchDecoder(model, device, False, None, int(1e9 * max_weight_gb))
-        self.net = base.model
-        self.device = base.device
-        self.tok = base.tokenizer
+        base, Fold = self._open(model, device, int(1e9 * max_weight_gb))
         self.profile = base.fingerprint
         self.config = config
         self.cfg = GenerationSettings(
@@ -185,6 +256,7 @@ class Evolve(Scope, ResponseOps):
         self._phase = "ready"
         self._report = dict(
             schema="origami.evolve.v1",
+            backend=self.backend,
             settings=asdict(config),
             parameters=self.fold.count,
             setup_seconds=perf_counter() - start,
@@ -223,7 +295,7 @@ class Evolve(Scope, ResponseOps):
             for m, enabled in zip(blocks, state):
                 m.enabled = enabled
 
-    def _prompts(self, prompts, seen):
+    def _prompts(self, prompts, seen, panel="prompts"):
         if not isinstance(prompts, (list, tuple)) or not 1 <= len(prompts) <= 1024:
             raise ValueError("Use 1 to 1024 prompts")
         from ..learning.trainer import normalize
@@ -234,7 +306,9 @@ class Evolve(Scope, ResponseOps):
                 raise ValueError("Invalid prompt")
             ids = self.tok.encode(q, add_special_tokens=False)
             if not ids or len(ids) + self.cfg.tokens > self.cfg.max_length:
-                raise ValueError("Prompt too long or empty")
+                raise ValueError(
+                    f"Prompt too long or empty. {panel} row {len(rows)+1}: prompt={len(ids)}, generation budget={self.cfg.tokens}, context budget={self.cfg.max_length}"
+                )
             keys = {normalize(q), tuple(ids)}
             if seen is not None and keys & seen:
                 raise ValueError("Duplicate or overlapping prompts")
@@ -273,10 +347,7 @@ class Evolve(Scope, ResponseOps):
                 width = max(len(x) + len(y) - 1 for x, y, *_ in group)
                 tail = self.tok.encode("\n", add_special_tokens=False)
                 n = sum(len(y) for x, y, *_ in group)
-                if (
-                    n * self.net.config.vocab_size > 32000000
-                    or width * len(group) > 16384
-                ):
+                if n * self.vocab_size > 32000000 or width * len(group) > 16384:
                     raise ValueError("Reduce trace batch")
                 ids = [
                     x + y[:-1] + [0] * (width - len(x) - len(y) + 1)
@@ -318,17 +389,9 @@ class Evolve(Scope, ResponseOps):
     def _discover(
         self, questions, queries, hinted, verify, archive, prism, round_id, original
     ):
-        import torch
-
         cfg = self.config
         counts = Counter()
-        rng = torch.Generator().manual_seed(cfg.seed + 1009 * round_id)
-
-        def sample(logits):
-            v, indices = logits.float().topk(min(40, logits.shape[1]), dim=1)
-            col = torch.multinomial((v.cpu() / 0.75).softmax(-1), 1, generator=rng)
-            return indices.gather(1, col.to(indices.device)).squeeze(1)
-
+        sample = self._sampler(cfg.seed + 1009 * round_id)
         pending = list(range(len(questions)))
         scores = []
         for attempt in range(cfg.candidates):
@@ -412,12 +475,79 @@ class Evolve(Scope, ResponseOps):
             mean_z=float(np.mean([s[1] for s in scores])) if scores else None,
         )
 
-    def _learn(self, archive, pairs, teacher, rng, lessons):
+    def _sampler(self, seed):
+        import torch
+
+        rng = torch.Generator().manual_seed(seed)
+
+        def sample(logits):
+            v, indices = logits.float().topk(min(40, logits.shape[1]), dim=1)
+            col = torch.multinomial((v.cpu() / 0.75).softmax(-1), 1, generator=rng)
+            return indices.gather(1, col.to(indices.device)).squeeze(1)
+
+        return sample
+
+    def _teacher(self, pairs):
+        import torch
+
+        with torch.no_grad():
+            return [self._forward(pair)[0].log_softmax(-1).cpu() for pair in pairs]
+
+    def _optimizer(self):
+        import torch
+
+        return torch.optim.AdamW(
+            self.fold.params.values(), lr=self.config.lr, foreach=False
+        )
+
+    def _step(self, batch, pair, reference, sampler, draws, opt):
         import torch
         import torch.nn.functional as F
 
         cfg = self.config
-        opt = torch.optim.AdamW(self.fold.params.values(), lr=cfg.lr, foreach=False)
+        old, labels = self._forward(pair)
+        ref = reference.to(self.device)
+        mask = labels != -100
+        kl = F.kl_div(old.log_softmax(-1), ref, log_target=True, reduction="none").sum(
+            -1
+        )
+        kl = kl.masked_select(mask).mean()
+        _, pos, u, v = divergence(pair)[0]
+        interaction = paired_drift(old, ref, pos, u, v)
+        logits, y = self._forward(batch)
+        if sampler:
+            sampler.observe(logits, batch, interaction.item())
+        ce = F.cross_entropy(logits.flatten(0, 1), y.flatten())
+        rehearsal = F.cross_entropy(old.flatten(0, 1), labels.flatten())
+        paired_loss = ce.new_zeros(())
+        if cfg.counterfactual:
+            from ..learning.generative import contrast
+
+            # The paired draws occupy the start of this batch. Compare only
+            # at the first divergent answer token after a shared prefix.
+            paired_loss = contrast(logits, divergence(batch[: draws * 2]))
+        loss = (
+            ce
+            + cfg.counterfactual * paired_loss
+            + 0.1 * rehearsal
+            + 0.4 * kl
+            + (0.2 if cfg.policy == "invariant" else 0.0) * interaction
+        )
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        norm = torch.nn.utils.clip_grad_norm_(
+            list(self.fold.params.values()), 1.0, foreach=False
+        )
+        if not torch.isfinite(norm) or not torch.isfinite(loss):
+            raise FloatingPointError("Nonfinite training")
+        if any(p.grad is None for p in self.fold.params.values()):
+            raise RuntimeError("Disconnected adapter")
+        opt.step()
+        return [ce.item(), kl.item(), interaction.item(), paired_loss.item()]
+
+    def _learn(self, archive, pairs, teacher, rng, lessons):
+        cfg = self.config
+        opt = self._optimizer()
         hard = [r for r, b in archive.values() if b]
         easy = [r for r, b in archive.values() if not b]
         pool = hard + easy
@@ -434,6 +564,7 @@ class Evolve(Scope, ResponseOps):
         peak = 0.0
         contractions = 0
         for step in range(cfg.steps):
+            draws = 0
             if sampler:
                 batch, draws = sampler.draw()
             else:
@@ -456,44 +587,7 @@ class Evolve(Scope, ResponseOps):
                         n = round(size * cfg.frontier)
                         batch += rng.choices(hard, k=n) + rng.choices(easy, k=size - n)
             j = rng.randrange(len(pairs))
-            old, labels = self._forward(pairs[j])
-            ref = teacher[j].to(self.device)
-            mask = labels != -100
-            kl = F.kl_div(
-                old.log_softmax(-1), ref, log_target=True, reduction="none"
-            ).sum(-1)
-            kl = kl.masked_select(mask).mean()
-            _, pos, u, v = divergence(pairs[j])[0]
-            interaction = paired_drift(old, ref, pos, u, v)
-            logits, y = self._forward(batch)
-            if sampler:
-                sampler.observe(logits, batch, interaction.item())
-            ce = F.cross_entropy(logits.flatten(0, 1), y.flatten())
-            rehearsal = F.cross_entropy(old.flatten(0, 1), labels.flatten())
-            paired_loss = ce.new_zeros(())
-            if cfg.counterfactual:
-                from ..learning.generative import contrast
-
-                # The paired draws occupy the start of this batch. Compare only
-                # at the first divergent answer token after a shared prefix.
-                paired_loss = contrast(logits, divergence(batch[: draws * 2]))
-            loss = (
-                ce
-                + cfg.counterfactual * paired_loss
-                + 0.1 * rehearsal
-                + 0.4 * kl
-                + (0.2 if cfg.policy == "invariant" else 0.0) * interaction
-            )
-            opt.zero_grad(set_to_none=True)
-            loss.backward()
-            norm = torch.nn.utils.clip_grad_norm_(
-                list(self.fold.params.values()), 1.0, foreach=False
-            )
-            if not torch.isfinite(norm) or not torch.isfinite(loss):
-                raise FloatingPointError("Nonfinite training")
-            if any(p.grad is None for p in self.fold.params.values()):
-                raise RuntimeError("Disconnected adapter")
-            opt.step()
+            stats.append(self._step(batch, pairs[j], teacher[j], sampler, draws, opt))
             if cfg.step_projection:
                 # Project before the next gradient, retaining AdamW moments.
                 raw = self.fold.relative()
@@ -504,7 +598,6 @@ class Evolve(Scope, ResponseOps):
                     if self.fold.relative() > cfg.max_relative:
                         raise FloatingPointError("Could not enforce step projection")
             self.work["updates"] += 1
-            stats.append([ce.item(), kl.item(), interaction.item(), paired_loss.item()])
         return dict(
             **({"rehearsal": sampler.report()} if sampler else {}),
             **(
@@ -575,15 +668,15 @@ class Evolve(Scope, ResponseOps):
         self._require("ready")
         check_inputs(self.config, lessons, questions, discovery_pairs)
         seen = set()
-        self._prompts(questions, seen)
+        self._prompts(questions, seen, "discover")
         if scaffold:
-            self._prompts([scaffold + q for q in questions], seen)
-        for rows, paired in [
-            (lessons, self.config.min_pairs > 0),
-            (anchors, True),
-            (calibration, False),
+            self._prompts([scaffold + q for q in questions], seen, "scaffold.discover")
+        for panel, rows, paired in [
+            ("lessons", lessons, self.config.min_pairs > 0),
+            ("anchors", anchors, True),
+            ("calibration", calibration, False),
         ]:
-            encoded = encode_rows(self.tok, rows, seen, self.cfg, 256)
+            encoded = encode_rows(self.tok, rows, seen, self.cfg, 256, panel=panel)
             for g in group_examples(encoded, paired):
                 if len(g) == 2:
                     divergence([encoded[i] for i in g])
@@ -594,9 +687,10 @@ class Evolve(Scope, ResponseOps):
                 seen,
                 self.cfg,
                 256,
+                panel="scaffold.calibration",
             )
-        self._sets(validation, seen)
-        self._sets(tests, seen)
+        self._sets(validation, seen, panel="validation")
+        self._sets(tests, seen, panel="test")
         self._scaffold = scaffold
         self._negatives(unsupported, seen, "unsupported training")
         self._negatives(reject_calibration, seen, "unsupported calibration")
@@ -681,8 +775,6 @@ class Evolve(Scope, ResponseOps):
         reject_calibration,
         progress,
     ):
-        import torch
-
         start = perf_counter()
         cfg = self.config
         queries = self._prompts(questions, self._seen)
@@ -731,7 +823,7 @@ class Evolve(Scope, ResponseOps):
         if (
             sum(max(len(r[1]) for r in pair) * 2 for pair in pairs)
             * 4
-            * self.net.config.vocab_size
+            * self.vocab_size
             > 512000000
         ):
             raise ValueError("Reduce teacher cache below 512 MB")
@@ -740,7 +832,11 @@ class Evolve(Scope, ResponseOps):
         base = self._measure(panel)
         best = self._report_scores(panel, base, base)
         if any(not r["initial"] for k, r in best.items() if k != "target"):
-            raise ValueError("Each protected skill needs at least one correct baseline")
+            missing = [k for k, r in best.items() if k != "target" and not r["initial"]]
+            raise ValueError(
+                "Each protected skill needs at least one correct baseline. Check prompt format and stops for "
+                + ", ".join(missing)
+            )
         base_loss = float(self._score(guards)[0].mean())
         self._report.update(
             baseline=best,
@@ -766,12 +862,11 @@ class Evolve(Scope, ResponseOps):
         prism = original = [Prism(self._score(v, True)[1], cfg.seed) for v in refs]
         self._report["calibration"] = len(reference)
         self._report["anchors"] = len(rows)
-        with torch.no_grad():
-            teacher = [self._forward(pair)[0].log_softmax(-1).cpu() for pair in pairs]
+        teacher = self._teacher(pairs)
         if cfg.scoped:
             positive = queries[:256]
             w = fit_scope(self._features(positive + rows), len(positive), cfg.support)
-            self.fold.scope.copy_(torch.from_numpy(w))
+            self.fold.vector("scope")[:] = w
             if cfg.selective:
                 self._fit_boundary(
                     (list(seed_rows) if lessons else []) + positive, neg, hold
@@ -972,7 +1067,7 @@ class Evolve(Scope, ResponseOps):
 
     def save_predictions(self, path):
         """Private, opt-in item evidence. Kept out of the portable report."""
-        from .fold import write_once
+        from .artifacts import write_once
 
         self._require("audited")
         if self._records is None:
@@ -980,7 +1075,7 @@ class Evolve(Scope, ResponseOps):
         return write_once(path, self._prediction_lines())
 
     def save_report(self, path):
-        from .fold import write_once
+        from .artifacts import write_once
 
         return write_once(
             path, json.dumps(self.report(), allow_nan=False, indent=2).encode()

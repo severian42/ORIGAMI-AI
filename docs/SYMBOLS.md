@@ -8,12 +8,14 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 
 ## origami.evolve
 
-- [`Evolve`](../src/origami/evolve/engine.py) `(model, *, config=EvolveConfig(rounds=3, steps=16, candidates=3, tokens=32, stop='line', depth=4, rank=8, batch=8, seed=42, scoped=False, refresh=True, support=0.5, lr=0.0005, policy='invariant', frontier=0.8, max_relative=0.04, max_drift=0.2, max_ppl=65.0, max_z=4.5, min_accuracy=0.8, min_pairs=0.7, selective=False, max_false_activation=0.0, counterfactual=0.0, min_class_recall=0.0, rehearsal='legacy', project=False, step_projection=False), device='auto', max_weight_gb=4)`
+- [`Evolve`](../src/origami/evolve/engine.py) `(model=None, *, config=EvolveConfig(rounds=3, steps=16, candidates=3, tokens=32, stop='line', depth=4, rank=8, batch=8, seed=42, scoped=False, refresh=True, support=0.5, lr=0.0005, policy='invariant', frontier=0.8, max_relative=0.04, max_drift=0.2, max_ppl=65.0, max_z=4.5, min_accuracy=0.8, min_pairs=0.7, selective=False, max_false_activation=0.0, counterfactual=0.0, min_class_recall=0.0, rehearsal='legacy', project=False, step_projection=False), device='auto', max_weight_gb=4, backend='auto')`
 - [`EvolveConfig`](../src/origami/evolve/engine.py) `(rounds: int = 3, steps: int = 16, candidates: int = 3, tokens: int = 32, stop: str = 'line', depth: int = 4, rank: int = 8, batch: int = 8, seed: int = 42, scoped: bool = False, refresh: bool = True, support: float = 0.5, lr: float = 0.0005, policy: str = 'invariant', frontier: float = 0.8, max_relative: float = 0.04, max_drift: float = 0.2, max_ppl: float = 65.0, max_z: float = 4.5, min_accuracy: float = 0.8, min_pairs: float = 0.7, selective: bool = False, max_false_activation: float = 0.0, counterfactual: float = 0.0, min_class_recall: float = 0.0, rehearsal: str = 'legacy', project: bool = False, step_projection: bool = False) -> None`
 - [`from_source`](../src/origami/evolve/lesson.py) `(source, *, download=False, split='train', subset=None, revision=None, **options)`
-- [`load_verified`](../src/origami/evolve/__init__.py) `(model, fold, report, *, device='auto', max_weight_gb=4)`
+- [`load_verified`](../src/origami/evolve/__init__.py) `(model, fold, report, *, device='auto', max_weight_gb=4, backend='auto')`
 - [`numeric_answer`](../src/origami/evolve/traces.py) `(text)`
-- [`prepare`](../src/origami/evolve/lesson.py) `(records, *, prompt='prompt', answer='answer', pair=None, labels=None, template='{text}', limit=128, teaching_rows=8, seed=42, protect=None)`
+- [`omni_lesson`](../src/origami/evolve/omni.py) `()`
+- [`omni_prompt`](../src/origami/evolve/omni.py) `(text)`
+- [`prepare`](../src/origami/evolve/lesson.py) `(records, *, prompt='prompt', answer='answer', pair=None, family=None, labels=None, template='{text}', limit=128, teaching_rows=8, seed=42, protect=None)`
 - [`review_lesson`](../src/origami/evolve/lesson.py) `(weight=0.0)`
 - [`save_lesson`](../src/origami/evolve/lesson.py) `(lesson, path)`
 - [`starter`](../src/origami/evolve/lesson.py) `()`
@@ -48,6 +50,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`Compiler`](../src/origami/compiler/core.py) `(weights, known, *, threshold=0.85, article=None, meta=None)`
 - [`CompletionEngine`](../src/origami/completion/engine.py) `(model=None, *, k=3, **kwargs)`
 - [`Config`](../src/origami/core.py) `(batch: 'int' = 8, pilot: 'int' = 4, steps: 'int' = 24, seed: 'int' = 42, risk: 'float' = 0.25, margin: 'float' = 0.002, max_harm: 'float | None' = None, weights: 'dict[str, float] | None' = None, pairs: 'bool' = True) -> None`
+- [`ConsensusGate`](../src/origami/consensus.py) `(*, false_cost=1.0, review_cost=1.0, probe_cost=0.0)`
 - [`Continuous`](../src/origami/intrinsic/continuous.py) `(model='smol')`
 - [`ControlReport`](../src/origami/auditing/control.py) `(action: str, reason: str, receiver: origami.auditing.control.Receiver, profile: str, sites: tuple, trials: tuple, selected: dict | None, checks: tuple, work: dict) -> None`
 - [`dashboard`](../src/origami/integrated/dashboard.py) `(reference, candidate, path)`
@@ -58,8 +61,8 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`Evidence`](../src/origami/intrinsic/policy.py) `(records: tuple[tuple[str, origami.intrinsic.native.Desk], ...] = ()) -> None`
 - [`EvidenceDecision`](../src/origami/fusion.py) `(answer: str | None, action: str, reason: str, evolve: str | None, frozen: str | None, policy: str, margin: float, scores: dict, routed: bool, warning: str | None = None, layer: int | None = None) -> None`
 - [`EvidenceIntegrator`](../src/origami/fusion.py) `(*, false_cost=1.0)`
-- [`EvidenceSession`](../src/origami/fusion.py) `(model, run, *, template='{text}', device='auto', layer=None, max_weight_gb=4, false_cost=1.0, on_error='raise')`
-- [`Evolve`](../src/origami/evolve/engine.py) `(model, *, config=EvolveConfig(rounds=3, steps=16, candidates=3, tokens=32, stop='line', depth=4, rank=8, batch=8, seed=42, scoped=False, refresh=True, support=0.5, lr=0.0005, policy='invariant', frontier=0.8, max_relative=0.04, max_drift=0.2, max_ppl=65.0, max_z=4.5, min_accuracy=0.8, min_pairs=0.7, selective=False, max_false_activation=0.0, counterfactual=0.0, min_class_recall=0.0, rehearsal='legacy', project=False, step_projection=False), device='auto', max_weight_gb=4)`
+- [`EvidenceSession`](../src/origami/fusion.py) `(model, run, *, template='{text}', device='auto', backend='auto', layer=None, max_weight_gb=4, false_cost=1.0, on_error='raise')`
+- [`Evolve`](../src/origami/evolve/engine.py) `(model=None, *, config=EvolveConfig(rounds=3, steps=16, candidates=3, tokens=32, stop='line', depth=4, rank=8, batch=8, seed=42, scoped=False, refresh=True, support=0.5, lr=0.0005, policy='invariant', frontier=0.8, max_relative=0.04, max_drift=0.2, max_ppl=65.0, max_z=4.5, min_accuracy=0.8, min_pairs=0.7, selective=False, max_false_activation=0.0, counterfactual=0.0, min_class_recall=0.0, rehearsal='legacy', project=False, step_projection=False), device='auto', max_weight_gb=4, backend='auto')`
 - [`EvolveConfig`](../src/origami/evolve/engine.py) `(rounds: int = 3, steps: int = 16, candidates: int = 3, tokens: int = 32, stop: str = 'line', depth: int = 4, rank: int = 8, batch: int = 8, seed: int = 42, scoped: bool = False, refresh: bool = True, support: float = 0.5, lr: float = 0.0005, policy: str = 'invariant', frontier: float = 0.8, max_relative: float = 0.04, max_drift: float = 0.2, max_ppl: float = 65.0, max_z: float = 4.5, min_accuracy: float = 0.8, min_pairs: float = 0.7, selective: bool = False, max_false_activation: float = 0.0, counterfactual: float = 0.0, min_class_recall: float = 0.0, rehearsal: str = 'legacy', project: bool = False, step_projection: bool = False) -> None`
 - [`FeedbackController`](../src/origami/feedback.py) `(action, threshold=0.75, replay=None)`
 - [`finetune`](../src/origami/__init__.py) `(model, data, out, config=Config(batch=8, pilot=4, steps=24, seed=42, risk=0.25, margin=0.002, max_harm=None, weights=None, pairs=True), *, compare=False, plan_only=False, **kwargs)`
@@ -137,14 +140,21 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`Workflow`](../src/origami/integrated/workflow.py) `(model, *, policies=(Policy(method='full', k=2, views=1, rule='native'), Policy(method='bm25', k=2, views=1, rule='mean'), Policy(method='expand', k=2, views=1, rule='mean'), Policy(method='graph', k=2, views=1, rule='mean'), Policy(method='relational', k=2, views=1, rule='mean'), Policy(method='relational', k=2, views=2, rule='robust')), protect=(), max_harm=0.0, min_gain=0.0, budget=None)`
 - [`xray`](../src/origami/xray.py) `(x, z, y, *, split, groups, rank=4, penalties=(0.01, 0.1, 1.0, 10.0))`
 
+## ConsensusGate methods
+
+- [`confirm`](../src/origami/consensus.py) `(first, second, verifier, expected, *, groups)`
+- [`decide`](../src/origami/consensus.py) `(first, second, *, verify=None, groups=None, blocked=None)`
+
 ## EvidenceIntegrator methods
 
+- [`confirm`](../src/origami/fusion.py) `(states, answers, targets, *, groups, routed=None, incumbent='evolve')`
 - [`decide`](../src/origami/fusion.py) `(states, answers, *, routed=None, blocked=None, policy='adaptive')`
 - [`fit`](../src/origami/fusion.py) `(states, answers, targets, *, groups=None, routed=None)`
 
 ## EvidenceSession methods
 
 - [`close`](../src/origami/fusion.py) `()`
+- [`confirm`](../src/origami/fusion.py) `(examples, *, groups, incumbent='evolve')`
 - [`decide`](../src/origami/fusion.py) `(texts, *, blocked=None, policy='adaptive')`
 - [`fit`](../src/origami/fusion.py) `(examples, *, groups=None)`
 - [`measure`](../src/origami/fusion.py) `(texts)`
@@ -183,6 +193,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`reconstruct`](../src/origami/portable/session.py) `(source, relation, *, also=(), max_disagreement=0.05)`
 - [`reflect`](../src/origami/portable/session.py) `(question, choices=None, *, compare=False)`
 - [`score_choices`](../src/origami/portable/session.py) `(prompt, choices=(' Yes', ' No'))`
+- [`score_consensus`](../src/origami/portable/session.py) `(render, labels, *, tokens=None)`
 - [`select`](../src/origami/portable/session.py) `(relation, checks, *, protected, strengths=(0.15, 0.3), layer=None, max_js=0.02, min_gain=0.1, goal='token')`
 - [`sensitivity`](../src/origami/portable/session.py) `(source, donor, *, target, choices=None, relation=None, strength=0.25, verify_on=None, protect=(), min_gain=0.05, max_interference=0.1)`
 - [`states`](../src/origami/portable/session.py) `(texts, *, layer=None, pooled=False)`
@@ -215,7 +226,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`answer`](../src/origami/compiler/core.py) `(text, choices, *, model=None, mode='safe')`
 - [`ask`](../src/origami/compiler/core.py) `(question, documents, *, model, max_tokens=12)`
 - [`compile`](../src/origami/compiler/core.py) `(text, choices)`
-- [`fit`](../src/origami/compiler/core.py) `(rows, *, seed=123, epochs=10, lr=0.025, contrast=None, threshold=0.85)`
+- [`fit`](../src/origami/compiler/core.py) `(rows, *, seed=123, epochs=10, lr=0.025, contrast=None, threshold=0.85, backend='auto')`
 - [`load`](../src/origami/compiler/core.py) `(path=None)`
 - [`save`](../src/origami/compiler/core.py) `(path)`
 - [`select`](../src/origami/compiler/core.py) `(question, documents)`

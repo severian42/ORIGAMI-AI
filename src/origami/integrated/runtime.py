@@ -47,17 +47,53 @@ def digest(path):
 
 
 class MLX:
-    def __init__(self, name, *, memory_limit="24GB", max_length=2048, batch_size=12):
+    def __init__(
+        self,
+        name,
+        *,
+        memory_limit="24GB",
+        max_length=2048,
+        batch_size=12,
+        weight_bytes=None,
+    ):
         from tokenizers import Tokenizer
         import mlx.core as mx
         import mlx.nn as nn
 
         start = time.perf_counter()
         self.mx, self.nn = mx, nn
+        if not mx.metal.is_available():
+            raise RuntimeError(
+                "Metal is unavailable. Run MLX on an Apple Silicon Mac with GPU access."
+            )
         self.limit = byte_limit(memory_limit)
+        self._initial_bytes = mx.get_active_memory()
+        if weight_bytes is not None:
+            self.limit = min(self.limit, weight_bytes)
         self.root = resolve(name)
         self.cfg = cfg = json.loads((self.root / "config.json").read_text())
+        self.omni = cfg["model_type"] == "lfm3_omni"
+        if self.omni:
+            text = cfg.get("text_config")
+            if not isinstance(text, dict) or text.get("model_type") != "lfm3":
+                raise ValueError("Expected an LFM3 text tower")
+            self.cfg = cfg = {
+                **text,
+                **{
+                    k: cfg[k]
+                    for k in ("quantization", "quantization_config")
+                    if k in cfg
+                },
+            }
         self.kind = cfg["model_type"]
+        if (
+            not cfg.get("max_position_embeddings")
+            or not cfg.get("vocab_size")
+            or cfg.get("eos_token_id") is None
+        ):
+            raise ValueError(
+                f"Incomplete {self.kind} text configuration. Check context, vocabulary and EOS token."
+            )
         self.batch = batch_size
         self.max_length = max_length
         if not (
@@ -69,33 +105,45 @@ class MLX:
         ]
         if sum(p.stat().st_size for p in self.files) > self.limit:
             raise MemoryError("Checkpoint alone exceeds memory budget")
-        if not cfg.get("tie_word_embeddings"):
-            raise ValueError("Tied output embeddings required")
-        if self.kind == "llama":
-            # Dense SmolLM2 only. Other Llama layouts can use different BOS or RoPE.
-            from mlx_lm.models.llama import Model, ModelArgs
-
-            shape = tuple(
-                cfg.get(k)
-                for k in (
-                    "hidden_size",
-                    "num_hidden_layers",
-                    "num_attention_heads",
-                    "num_key_value_heads",
-                    "vocab_size",
-                    "bos_token_id",
-                )
-            )
+        if (self.root / "adapter_config.json").exists():
+            raise ValueError("Use a standalone base checkpoint")
+        if self.kind in ("llama", "mistral", "qwen2", "qwen3"):
             if (
-                shape not in ((576, 30, 9, 3, 49152, 0), (960, 32, 15, 5, 49152, 0))
-                or cfg.get("rope_scaling")
+                "quantization" in cfg
+                or cfg.get("quantization_config")
                 or cfg.get("rope_interleaved")
-                or "quantization" in cfg
-                or "quantization_config" in cfg
-                or (self.root / "adapter_config.json").exists()
+                or cfg.get("use_sliding_window")
+                or cfg.get("use_mrope")
+                or cfg.get("hidden_act", "silu") != "silu"
+                or any(t != "full_attention" for t in cfg.get("layer_types") or [])
             ):
-                raise ValueError("Expected dense SmolLM2 135M or 360M")
-            net = Model(ModelArgs.from_dict(cfg))
+                raise ValueError("Use a dense standard full-attention decoder")
+            if self.kind == "qwen2":
+                from mlx_lm.models.qwen2 import Model, ModelArgs
+            elif self.kind == "qwen3":
+                from mlx_lm.models.qwen3 import Model, ModelArgs
+            else:
+                from mlx_lm.models.llama import Model, ModelArgs
+
+                if (
+                    self.kind == "mistral"
+                    and cfg.get("sliding_window")
+                    and cfg["sliding_window"] < 4096
+                ):
+                    raise ValueError(
+                        "Use Mistral with an attention window of at least 4096"
+                    )
+            # Transformers 5 nests RoPE settings. Silently using architecture
+            # defaults changes Qwen attention even when the weights match.
+            args = {"tie_word_embeddings": False, **cfg}
+            rope = cfg.get("rope_parameters")
+            if rope is not None:
+                if not isinstance(rope, dict) or "rope_theta" not in rope:
+                    raise ValueError("Unsupported per-layer RoPE configuration")
+                args["rope_theta"] = rope["rope_theta"]
+                if rope.get("rope_type", "default") != "default":
+                    args["rope_scaling"] = rope
+            net = Model(ModelArgs.from_dict(args))
             weights = net.sanitize(
                 {k: v for f in self.files for k, v in mx.load(str(f)).items()}
             )
@@ -117,6 +165,7 @@ class MLX:
                 k.removeprefix("language_model."): v
                 for f in self.files
                 for k, v in mx.load(str(f)).items()
+                if not self.omni or k.startswith("language_model.")
             }
             if "quantization" in cfg:
                 nn.quantize(
@@ -125,7 +174,9 @@ class MLX:
                     class_predicate=lambda path, module: path + ".scales" in weights,
                 )
         else:
-            raise ValueError("Supported MLX layouts are SmolLM2, SmolLM3 and LFM3")
+            raise ValueError(
+                "Unsupported MLX layout. See docs/APPLE.md for compatible dense models and LFM3 text checkpoints."
+            )
         net.load_weights(list(weights.items()), strict=True)
         net.freeze()
         net.eval()
@@ -160,7 +211,10 @@ class MLX:
 
     def sync(self, *args):
         self.mx.eval(*args)
-        if self.mx.get_active_memory() > self.limit:
+        if (
+            self.mx.get_active_memory() - getattr(self, "_initial_bytes", 0)
+            > self.limit
+        ):
             raise MemoryError(
                 "MLX active allocation exceeds guard. Reduce batch size or context."
             )
@@ -168,9 +222,16 @@ class MLX:
     def encode(self, text):
         return self.tok.encode(text, add_special_tokens=False).ids
 
+    def project(self, h):
+        return (
+            self.net.lm_head(h)
+            if hasattr(self.net, "lm_head")
+            else self.net.model.embed_tokens.as_linear(h)
+        )
+
     def logits(self, x, at):
         h = self.net.model(x)[self.mx.arange(x.shape[0]), at]
-        return self.net.model.embed_tokens.as_linear(h).astype(self.mx.float32), h
+        return self.project(h).astype(self.mx.float32), h
 
     def scores(self, strings):
         start = time.perf_counter()
@@ -225,7 +286,7 @@ class MLX:
         logp = []
         for _ in range(max_tokens):
             h = self.net.model(x, cache=cache)[:, -1]
-            z = self.net.model.embed_tokens.as_linear(h).astype(mx.float32)
+            z = self.project(h).astype(mx.float32)
             j = mx.argmax(z, axis=-1)
             score = mx.max(z) - mx.logsumexp(z)
             self.sync(j, score)

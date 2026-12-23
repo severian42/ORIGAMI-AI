@@ -221,6 +221,7 @@ def prepare(
     prompt="prompt",
     answer="answer",
     pair=None,
+    family=None,
     labels=None,
     template="{text}",
     limit=128,
@@ -233,6 +234,7 @@ def prepare(
     teaching_rows uses 8 rows by default. Increase it to move examples from
     discovery to teaching, keeping calibration and both evaluation panels fixed.
     This samples one source split. Keep official evaluation splits separate.
+    family holds out entire groups across all five target pools. Grouped teaching_rows rounds up.
     Pair IDs must identify real two-row contrasts. Without them, use ordinary
     example-level gates and retain only the paired old-skill rehearsal.
     """
@@ -260,7 +262,14 @@ def prepare(
         or not all(isinstance(v, str) and v.strip() for v in labels)
     ):
         raise ValueError("Use a list of textual class labels in ID order")
+    if family is not None and (
+        not isinstance(family, str)
+        or not family.strip()
+        or family in (prompt, answer, pair)
+    ):
+        raise ValueError("Use a distinct semantic family column")
     groups = {}
+    families = {}
     for i, r in enumerate(islice(records, limit)):
         if (
             not isinstance(r, dict)
@@ -294,7 +303,15 @@ def prepare(
             if type(r[pair]) not in (int, str):
                 raise ValueError("Expected integer or text pair IDs")
             row["pair"] = str(r[pair])
-        groups.setdefault(row.get("pair", i), []).append(row)
+        key = row.get("pair", i)
+        if family is not None:
+            label = r.get(family)
+            if type(label) not in (int, str) or not str(label).strip():
+                raise ValueError(f"Missing family on row {i+1}")
+            label = normalize(str(label))
+            if families.setdefault(key, label) != label:
+                raise ValueError("Both sides of each pair must share a family")
+        groups.setdefault(key, []).append(row)
     units = list(groups.values())
     width = 2 if pair is not None else 1
     if any(len(unit) != width for unit in units):
@@ -303,15 +320,32 @@ def prepare(
         )
     if len(units) * width < 48:
         raise ValueError("Provide at least 48 unique examples")
+    if family is not None:
+        by_family = {}
+        for key, rows in groups.items():
+            by_family.setdefault(families[key], []).extend(rows)
+        units = list(by_family.values())
+        if len(units) < 5:
+            raise ValueError("Supply at least five independent families")
     random.Random(seed).shuffle(units)
 
     def take(n):
-        return [row for _ in range(n) for row in units.pop()]
+        if family is None:
+            return [row for _ in range(n) for row in units.pop()]
+        # Whole families. teaching_rows is a minimum and can round up.
+        out = []
+        while len(out) < n * width:
+            if not units:
+                raise ValueError(
+                    "Too few whole families. Add more families or reduce teaching_rows"
+                )
+            out.extend(units.pop())
+        return out
 
-    val = take(max(8 // width, len(units) // 6))
+    val = take(max(8 // width, sum(map(len, units)) // (6 * width)))
     test = take(len(val) // width)
     calibration = take(16 // width)
-    maximum = min(256, (len(units) - 1) * width)
+    maximum = min(256, sum(map(len, units)) - width)
     if (
         type(teaching_rows) is not int
         or not width <= teaching_rows <= maximum
@@ -322,7 +356,9 @@ def prepare(
             "Reserve discovery rows or increase the source limit."
         )
     lessons = take(teaching_rows // width)
-    discover = take(len(units))
+    discover = [row for group in reversed(units) for row in group]
+    if not discover:
+        raise ValueError("Reserve a whole family for discovery")
     old = starter() if protect is None else copy.deepcopy(protect)
     result = {
         "discover": discover,

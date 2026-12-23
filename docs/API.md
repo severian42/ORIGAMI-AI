@@ -1,8 +1,8 @@
 # ORIGAMI Python API
 
-**v2.0.1** · [Complete integration](DEVELOPER_GUIDE.md#train-from-python) · [All public exports and call signatures](SYMBOLS.md) · [CLI](#cli) · [RC1 compatibility](RC1.md)
+**v2.1.0** · [Complete integration](DEVELOPER_GUIDE.md#train-from-python) · [All public exports and call signatures](SYMBOLS.md) · [CLI](#cli) · [RC1 compatibility](RC1.md)
 
-Install `origami-local`. Import `origami`. The base package provides NumPy tools, local lesson utilities, report validation, the bundled Compiler reader and the offline Workbench. Add `[evolve]` for Evolve training and serving, `[hf]` or `[apple]` for [portable inference](#frozen-inference), or `[compiler]` for [Compiler fitting](#compiler).
+Install `origami-local`. Import `origami`. The base package provides NumPy tools, local lesson utilities, report validation, the bundled Compiler reader and the offline Workbench. Add `[apple]` for native MLX training, Compiler fitting and serving, `[evolve]` for PyTorch Evolve training and serving, `[hf]` or `[apple]` for [portable inference](#frozen-inference), or `[compiler]` for [Compiler fitting](#compiler).
 
 ~~~python
 from origami import Evolve, EvolveConfig
@@ -20,6 +20,14 @@ from origami.evolve import (
 | Inspect or intervene without training | [Session methods](#frozen-inference) · [Runtime methods](SYMBOLS.md#runtime-methods) |
 | Find an unfamiliar name or older interface | [Export index with source links](SYMBOLS.md) · [Engine status](ENGINES.md) |
 
+## Apple and application checks
+
+- `origami.evolve.omni_prompt(text)` formats a single plain user message. Set `stop="eos"`. `origami.evolve.omni_lesson()` returns the editable inventory exercise. [MLX walkthrough](APPLE.md).
+- `session.score_choices(prompt, choices)` scores 2–8 distinct single-token continuations in one prefill. A tie for first gives `choice=None`. For two choices `margin` is first minus second. For 3–8 it is best minus runner-up. Check absolute probability as well as the conditional value. Intervention calibration stays binary.
+- `session.score_consensus(render, labels, tokens=None)` renders a tuple of labels in forward and reverse order. Returns remapped `first` and `second`, unanimous `answer` or `None` and two raw `readings`. Defaults to positional tokens `" A"` through `" H"`. Reversing the order does not move the middle option for odd counts. Agreement is a baseline, never a guarantee.
+- `EvidenceSession.confirm(examples, *, groups, incumbent="evolve")` makes one independent comparison after fitting. [Receiver confirmation](INTEGRATION.md#confirm-a-change-of-receiver).
+- `ConsensusGate(false_cost=1, review_cost=1, probe_cost=0)` checks a disagreeing verifier on held-out groups. [Confirmation and deployment](INTEGRATION.md#does-a-verifier-help).
+
 ## Lessons
 
 [Source](../src/origami/evolve/lesson.py) · [Examples](DEVELOPER_GUIDE.md#design-the-lesson)
@@ -28,7 +36,7 @@ from origami.evolve import (
 |---|---|
 | `starter()` | Fresh alert lesson dictionary. Includes a retry prefix, teaching pairs and protected panels. |
 | `review_lesson(weight=0.0)` | Fresh selective alert lesson. `weight` sets the counterfactual loss. Starts with `candidates=0`. |
-| `prepare(records, *, prompt="prompt", answer="answer", pair=None, labels=None, template="{text}", limit=128, teaching_rows=8, seed=42, protect=None)` | Lesson from an iterable of dictionaries. Selects up to `limit` rows, shuffles whole groups and assigns roles. Requires 48–1,024 selected rows. |
+| `prepare(records, *, prompt="prompt", answer="answer", pair=None, family=None, labels=None, template="{text}", limit=128, teaching_rows=8, seed=42, protect=None)` | Lesson from an iterable of dictionaries. Selects up to `limit` rows, shuffles whole groups and assigns roles. Requires 48–1,024 selected rows. |
 | `from_source(source, *, download=False, split="train", subset=None, revision=None, **options)` | Passes rows to `prepare`. Local JSON array, JSONL, CSV, Parquet or saved Dataset directory. Use `hf://owner/name` with `download=True` for a Hub split. Hub and saved Dataset paths require `datasets`. |
 | `validate(lesson)` | Dictionary of role counts. Checks schema, settings, group structure and normalized prompt reuse. Raises on failure. Tokenizer checks happen in `preflight`. |
 | `save_lesson(lesson, path)` | Validates, creates a new UTF-8 JSON file and returns `None`. Existing paths are refused. Size limit 32 MB. |
@@ -90,7 +98,7 @@ A row contains `prompt: str`, `answer: str` and optional `pair: str`. Text must 
 
 ## Training session
 
-`Evolve(model, *, config=EvolveConfig(), device="auto", max_weight_gb=4)` opens a dense local PyTorch causal decoder from a folder or cached ID. Use a context manager for one job. `device` supports `auto`, `cpu`, `cuda` and `mps`. `max_weight_gb` is greater than 0 and at most 64. Total runtime memory may exceed that value. Prompts plus generation budget must fit the smaller of model context and 1,024 tokens.
+`Evolve(model, *, config=EvolveConfig(), device="auto", max_weight_gb=4, backend="auto")` opens a local PyTorch (`hf`) or MLX (`mlx`) causal decoder from a folder or cached ID. Use a context manager for one job. `device` supports `auto`, `cpu`, `cuda` and `mps`. `max_weight_gb` is greater than 0 and at most 64. Total runtime memory may exceed that value. Prompts plus generation budget must fit the smaller of model context and 1,024 tokens.
 
 **Lifecycle** · open → optional preflight → fit once → audit once → save report → export on acceptance → close. Load the adapter for inference in a separate session. [Exact signatures](SYMBOLS.md#evolve-methods) · [Runnable example](../examples/generative/custom_evolve.py)
 
@@ -147,7 +155,7 @@ Use existing parent directories and new filenames on a filesystem supporting har
 ## Deployment
 
 ~~~text
-load_verified(model, fold, report, *, device="auto", max_weight_gb=4) -> Evolve
+load_verified(model, fold, report, *, device="auto", max_weight_gb=4, backend="auto") -> Evolve
 ~~~
 
 Pass the original model folder or cached ID, a **file path** to `skill.safetensors` and a **file path** to `report.json`, in that order. Enter the returned session with `with`. The loader checks acceptance, report consistency, base compatibility and adapter integrity. Treat both files as trusted inputs. Checksums cannot establish authorship. The fold is specific to Evolve. Direct `mount` is a lower-level operation that bypasses the full report workflow.
@@ -205,13 +213,13 @@ Import `Compiler` from `origami`. The bundled synthetic profile works on a const
 - `Compiler.load(path=None)` returns a reader. Omit the path for the bundled profile. `reader.save(path)` creates a new JSON file.
 - `reader.compile(text, choices)` returns diagnostics including `status`, `candidate`, `focus`, `trace` and `scores`. Inspect failures before acting on a candidate.
 - `reader.answer(text, choices, mode="safe")` returns `answer`, `route`, `diagnostics` and `seconds`. Without a model, safe mode returns a supported answer or abstains. Keep `answer=None` as an explicit unresolved result.
-- `Compiler.fit(rows, ...)` needs PyTorch. Each row has `text`, `choices` and `answer` as a matching string or zero-based index. Optional `group` links aligned variations with identical ordered choices. Split by group and evaluate unseen wording separately.
+- `Compiler.fit(rows, backend="mlx")` uses MLX. Choose `backend="torch"` for PyTorch. Both export JSON profiles. Each row has `text`, `choices` and `answer` as a matching string or zero-based index. Optional `group` links aligned variations with identical ordered choices. Split by group and evaluate unseen wording separately.
 
 ## Adaptive evidence integration
 
 [Worked example, equations and failure handling](INTEGRATION.md) · [Session methods](SYMBOLS.md#evidencesession-methods) · [Controller methods](SYMBOLS.md#evidenceintegrator-methods)
 
-- `origami.EvidenceSession(model, run, *, template="{text}", device="auto", layer=None, max_weight_gb=4, false_cost=1.0, on_error="raise")` manages two local dense HF decoders. Call `fit(examples, groups=...)` once, then `decide(texts, blocked=..., policy="adaptive")` for a list of `EvidenceDecision` records. `measure(texts)` exposes states, raw outputs and route flags. Never use diagnostics to override a refusal.
+- `origami.EvidenceSession(model, run, *, template="{text}", device="auto", backend="auto", layer=None, max_weight_gb=4, false_cost=1.0, on_error="raise")` manages two local HF or MLX decoders. Call `fit(examples, groups=...)` once, then `decide(texts, blocked=..., policy="adaptive")` for a list of `EvidenceDecision` records. `measure(texts)` exposes states, raw outputs and route flags. Never use diagnostics to override a refusal.
 - `origami.EvidenceIntegrator(false_cost=1.0)` is NumPy-only. Fit with `fit(states, answers, targets, groups=..., routed=...)`. Call `decide(states, answers, routed=..., blocked=..., policy=...)`. Keep the layer, template, basis and checkpoint fixed. Discard the fitted object after a model change.
 - `decision.to_dict()` serializes a trace. `decision.restrict(evolve=..., frozen=...)` removes a proposal if neither application branch cleared it. `None` means review. Scores are raw fitted values.
 - `load_verified` normalizes safetensors decoding errors to `ValueError`. Missing files can raise `OSError`. Keep strict loading by default. The explicit session review mode handles load failures without answering.

@@ -3,6 +3,8 @@
 from contextlib import ExitStack
 from dataclasses import dataclass, asdict, replace
 from pathlib import Path
+from hashlib import sha256
+from unicodedata import normalize
 
 import numpy as np
 
@@ -44,6 +46,13 @@ class EvidenceDecision:
     def to_dict(self):
         """Return a JSON-safe record without a prompt or hidden state."""
         return asdict(self)
+
+
+def _text_keys(texts):
+    return {
+        sha256(" ".join(normalize("NFKC", t).casefold().split()).encode()).digest()
+        for t in texts
+    }
 
 
 def _matrix(states, limit):
@@ -228,8 +237,69 @@ class EvidenceIntegrator:
             for k, cfg in self.settings.items()
             if k != "mix"
         }
+        self._review_seen = None in actual
+        self._groups = set(g)
+        self._confirmed = False
         self._ready = True
         return self
+
+    def confirm(
+        self, states, answers, targets, *, groups, routed=None, incumbent="evolve"
+    ):
+        """Freeze one challenge against the declared incumbent using new groups.
+
+        Apply only once, before final scoring. No parameter or cutoff is refitted.
+        """
+        if not self._ready or self._confirmed:
+            raise RuntimeError("Confirm once after fitting, before final evaluation")
+        if incumbent not in ("evolve", "frozen"):
+            raise ValueError("Use the evolve or frozen incumbent")
+        x = _matrix(states, 256)
+        n = len(x)
+        actual = _labels(targets, n)
+        g = _labels(groups, n)
+        if None in g or len(set(g)) < 4 or self._groups.intersection(g):
+            raise ValueError(
+                "Supply at least four confirmation groups disjoint from fitting"
+            )
+        if (
+            set(actual) - set(self.labels)
+            or set(self.labels[1:]) - set(actual)
+            or (self._review_seen and None not in actual)
+        ):
+            raise ValueError("Cover all calibrated classes in confirmation")
+        proposal = self.selected
+        previous = self.decide(x, answers, routed=routed, policy=incumbent)
+        proposed = self.decide(x, answers, routed=routed, policy=proposal)
+        delta = dict.fromkeys(g, 0.0)
+        fixes = breaks = new_false = 0
+        for key, y, b, c in zip(g, actual, previous, proposed):
+            old = b.answer == y
+            new = c.answer == y
+            fixes += int(new and not old)
+            breaks += int(old and not new)
+            new_false += int(y is None and old and not new)
+            delta[key] += (int(new) - int(old)) * (
+                self.false_cost if y is None else 1.0
+            )
+        saving = sum(delta.values())
+        worst = saving - max(delta.values())
+        use = saving > 1e-9 and worst > 1e-9 and not new_false
+        self.selected = proposal if use else incumbent
+        self._confirmed = True
+        self._groups.update(g)
+        return dict(
+            incumbent=incumbent,
+            challenger=proposal,
+            selected=self.selected,
+            corrected=fixes,
+            broken=breaks,
+            new_false_answers=new_false,
+            n=n,
+            groups=len(delta),
+            saving=saving,
+            worst_leave_one_group_out=worst,
+        )
 
     def decide(self, states, answers, *, routed=None, blocked=None, policy="adaptive"):
         """Choose a receiver, request review or honor an application veto."""
@@ -309,7 +379,7 @@ class EvidenceIntegrator:
 
 
 class EvidenceSession:
-    """Context-managed local HF session. Opens a verified branch and a frozen model.
+    """Context-managed local HF or MLX session. Opens a verified branch and a frozen model.
 
     Invalid or missing artifacts raise by default. Set on_error="review" for
     explicit, fail-closed service responses. No unverified fallback generation.
@@ -322,6 +392,7 @@ class EvidenceSession:
         *,
         template="{text}",
         device="auto",
+        backend="auto",
         layer=None,
         max_weight_gb=4,
         false_cost=1.0,
@@ -339,6 +410,7 @@ class EvidenceSession:
         self.receiver = EvidenceIntegrator(false_cost=false_cost)
         self.model, self.run, self.template = model, Path(run), template
         self.device, self.layer, self.limit = device, layer, max_weight_gb
+        self.backend = backend
         self.on_error = on_error
         self.warning = None
         self._stack = None
@@ -359,13 +431,14 @@ class EvidenceSession:
                         self.run / "skill.safetensors",
                         self.run / "report.json",
                         device=self.device,
+                        backend=self.backend,
                         max_weight_gb=self.limit,
                     )
                 )
                 self._base = stack.enter_context(
                     from_pretrained(
                         self.model,
-                        backend="hf",
+                        backend=getattr(self._skill, "backend", "hf"),
                         device=self.device,
                         download=False,
                         max_weight_gb=self.limit,
@@ -405,6 +478,7 @@ class EvidenceSession:
             self._stack.close()
             self._stack = None
         self.receiver = None
+        self._fit_text = set()
 
     def _check(self, texts, limit):
         if self._stack is None:
@@ -454,7 +528,7 @@ class EvidenceSession:
             raise ValueError("Expected (text, target) pairs")
         texts = [x[0] for x in examples]
         self._check(texts, 512)
-        if len({" ".join(t.casefold().split()) for t in texts}) != len(texts):
+        if len(_text_keys(texts)) != len(texts):
             raise ValueError("Duplicate calibration request")
         if not self.warning:
             try:
@@ -465,7 +539,31 @@ class EvidenceSession:
                 self.warning = f"Calibration unavailable ({type(exc).__name__})"
                 return self
             self.receiver.fit(x, v, [y for _, y in examples], groups=groups, routed=r)
+            self._fit_text = _text_keys(texts)
         return self
+
+    def confirm(self, examples, *, groups, incumbent="evolve"):
+        """Compare the cross-fit winner to one incumbent on a separate queue, once."""
+        if (
+            self.warning
+            or self.receiver is None
+            or not self.receiver._ready
+            or self.receiver._confirmed
+        ):
+            raise RuntimeError("Confirm once in a calibrated, available session")
+        if not isinstance(examples, (list, tuple)) or any(
+            not isinstance(row, (list, tuple)) or len(row) != 2 for row in examples
+        ):
+            raise ValueError("Expected (text, target) pairs")
+        texts = [row[0] for row in examples]
+        self._check(texts, 256)
+        keys = _text_keys(texts)
+        if len(keys) != len(texts) or keys.intersection(self._fit_text):
+            raise ValueError("Duplicate or overlapping confirmation request")
+        x, v, r = self._measure(texts)
+        return self.receiver.confirm(
+            x, v, [y for _, y in examples], groups=groups, routed=r, incumbent=incumbent
+        )
 
     def decide(self, texts, *, blocked=None, policy="adaptive"):
         """Return one EvidenceDecision per request. blocked=True always forces review."""

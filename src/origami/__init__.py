@@ -241,7 +241,7 @@ def train(
 
 from .integrated import Model, Trainer, Policy, Report, Memory, paired, recommend
 
-__version__ = "2.0.1"
+__version__ = "2.1.0"
 
 
 def predict(path, x, **kwargs):
@@ -378,3 +378,6 @@ __all__ += ["Evolve", "EvolveConfig"]
 
 from .fusion import EvidenceIntegrator, EvidenceSession, EvidenceDecision
 __all__ += ["EvidenceIntegrator", "EvidenceSession", "EvidenceDecision"]
+
+from .consensus import ConsensusGate
+__all__ += ["ConsensusGate"]

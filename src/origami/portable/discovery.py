@@ -57,10 +57,25 @@ def _inspect(path):
         (576, 30, 9, 3, 49152, 0),
         (960, 32, 15, 5, 49152, 0),
     )
-    if (
-        tokenizer
-        and config.get("tie_word_embeddings")
-        and (family == "lfm3" or (dense and (family == "smollm3" or smol)))
+    if tokenizer and (
+        (
+            dense
+            and family in HF_FAMILIES
+            and config.get("hidden_size")
+            and not config.get("use_sliding_window")
+        )
+        or (
+            config.get("tie_word_embeddings")
+            and (
+                family == "lfm3"
+                or (
+                    family == "lfm3_omni"
+                    and isinstance(config.get("text_config"), dict)
+                    and config["text_config"].get("model_type") == "lfm3"
+                )
+                or (dense and (family == "smollm3" or smol))
+            )
+        )
     ):
         backends.append("mlx")
     if backends:

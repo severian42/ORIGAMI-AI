@@ -9,6 +9,8 @@ def chat(kind, text):
         raise ValueError("Reserved chat markers in input")
     prefix = "<|startoftext|>" if kind == "lfm3" else ""
     end = "<think></think>" if kind == "lfm3" else "<think>\n\n</think>\n"
+    if kind=="qwen2":
+        end=""
     return (
         prefix
         + "<|im_start|>user\n"
