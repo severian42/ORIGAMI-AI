@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="780" height="694" viewBox="0 0 780 694" role="img" aria-labelledby="title desc">
-<title id="title">ORIGAMI · Relational intelligence for LLMs</title>
+<title id="title">ORIGAMI · Recursive Self Improvement for LLMs and machine learning</title>
 <desc id="desc">Ori, a folded paper robot, inspects three model layers.</desc>
 <defs>
 
@@ -481,7 +481,7 @@ text {font-family:Arial,Helvetica,sans-serif;fill:#f8f6ea}
 </g></g>
 </g>
 <rect x="0" y="491" width="780" height="206" rx="0" fill="#10162e" />
-<g transform="translate(80 503) scale(.95)" >
+<g transform="translate(98 498) scale(.90)" >
 <g transform="translate(0 0)" >
 <path d="M24 0H76L100 24V76L76 100H24L0 76V24ZM34 22L24 32V68L34 78H66L76 68V32L66 22Z" fill="#fcf9ed" fill-rule="evenodd"/>
 </g>
@@ -511,6 +511,6 @@ text {font-family:Arial,Helvetica,sans-serif;fill:#f8f6ea}
 <path d="M0 24 24 0V6L0 30Z" fill="#10162e" />
 </g>
 </g>
-<text x="390" y="652" font-size="37" class="bold" text-anchor="middle" style="fill:#e2ebff;letter-spacing:-0.5px">Relational intelligence for LLMs</text>
+<text x="390" y="631" font-size="36" class="bold" text-anchor="middle" style="fill:#e2ebff;letter-spacing:-0.5px">Recursive Self Improvement<tspan x="390" dy="42">for LLMs and machine learning</tspan></text>
 </g>
 </svg>

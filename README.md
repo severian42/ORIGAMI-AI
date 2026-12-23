@@ -1,6 +1,6 @@
 <picture>
   <source media="(max-width: 620px)" srcset="docs/art/origami-mobile.svg">
-  <img src="docs/art/origami.svg" width="100%" alt="ORIGAMI • Relational intelligence for local language models • PyTorch and MLX">
+  <img src="docs/art/origami.svg" width="100%" alt="ORIGAMI • Recursive Self Improvement for LLMs and machine learning • PyTorch and MLX">
 </picture>
 
 # Change one word. Should the answer change?

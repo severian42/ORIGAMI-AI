@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="496" viewBox="0 0 1440 496" role="img" aria-labelledby="title desc">
-<title id="title">ORIGAMI · Relational intelligence for LLMs</title>
+<title id="title">ORIGAMI · Recursive Self Improvement for LLMs and machine learning</title>
 <desc id="desc">Ori, a paper robot, inspects three model layers. Learn and reuse relationships inside frozen language models.</desc>
 <defs>
 
@@ -511,6 +511,6 @@ text {font-family:Arial,Helvetica,sans-serif;fill:#f8f6ea}
 <path d="M0 0h19l8 -13 9 27 11 -36 9 22h24" fill="none" stroke="#78f3d2" stroke-width="3.2" />
 <text x="99" y="6" font-size="23" class="mono bold" text-anchor="start" style="fill:#78f3d2;letter-spacing:3.4px">PYTORCH  /  MLX</text>
 </g>
-<text x="72" y="316" font-size="38" class="bold" text-anchor="start" style="fill:#e2ebff;letter-spacing:-0.6px">Relational intelligence for LLMs</text>
+<text x="72" y="308" font-size="38" class="bold" text-anchor="start" style="fill:#e2ebff;letter-spacing:-0.6px">Recursive Self Improvement<tspan x="72" dy="50">for LLMs and machine learning</tspan></text>
 </g>
 </svg>

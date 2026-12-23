@@ -1,3 +1,7 @@
+# 2.1.1 · Updated project banners
+
+- Update the desktop and mobile headlines and accessible text on GitHub and PyPI. Training, inference and APIs are unchanged.
+
 # 2.1.0 · Native Apple training and verifier checks
 
 - Run Evolve, Compiler fitting and verified evidence sessions with MLX. Read the LFM3-Omni text tower directly and start with its stock lesson.
