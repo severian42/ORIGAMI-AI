@@ -73,3 +73,6 @@ __all__ += ["DecisionGuide"]
 
 from .predictive import LearningPlan, CorrectionForecast
 __all__ += ["LearningPlan", "CorrectionForecast"]
+
+from .rsi import RSI
+__all__ += ["RSI"]

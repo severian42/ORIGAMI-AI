@@ -4,14 +4,14 @@
 
 Generated from the installed package with `python tools/api_index.py`. Use the same version as the checkout. Names link to their implementations. The first two sections cover both export lists. Selected session methods follow. Exports include experimental and compatibility interfaces. For new integrations start with the [API guide](API.md).
 
-[Evolve exports](#origamievolve) · [Root exports](#origami) · [Evolve](#evolve-methods) · [Session](#session-methods) · [Runtime](#runtime-methods) · [Compiler](#compiler-methods) · [Transform](#transform-methods)
+[Evolve exports](#origamievolve) · [Root exports](#origami) · [RSI](#rsi-methods) · [Evolve](#evolve-methods) · [Session](#session-methods) · [Runtime](#runtime-methods) · [Compiler](#compiler-methods) · [Transform](#transform-methods)
 
 ## origami.evolve
 
 - [`CorrectionForecast`](../src/origami/evolve/predictive.py) `(pair: str, uncertainty: float, gain: float, downside: float, alignment: float, wrong: int) -> None`
 - [`DecisionGuide`](../src/origami/evolve/guide.py) `(review: collections.abc.Callable[[str], str | None], budget: int, scores: collections.abc.Mapping[str, float] | None = None, strategy: str = 'opposition', choices: tuple[str, str] = ('A', 'B')) -> None`
-- [`Evolve`](../src/origami/evolve/engine.py) `(model=None, *, config=EvolveConfig(rounds=3, steps=16, candidates=3, tokens=32, stop='line', depth=4, rank=8, batch=8, seed=42, scoped=False, refresh=True, support=0.5, lr=0.0005, policy='invariant', frontier=0.8, max_relative=0.04, max_drift=0.2, max_ppl=65.0, max_z=4.5, min_accuracy=0.8, min_pairs=0.7, selective=False, max_false_activation=0.0, counterfactual=0.0, min_class_recall=0.0, rehearsal='legacy', project=False, step_projection=False, interference=0.0), device='auto', max_weight_gb=4, backend='auto')`
-- [`EvolveConfig`](../src/origami/evolve/engine.py) `(rounds: int = 3, steps: int = 16, candidates: int = 3, tokens: int = 32, stop: str = 'line', depth: int = 4, rank: int = 8, batch: int = 8, seed: int = 42, scoped: bool = False, refresh: bool = True, support: float = 0.5, lr: float = 0.0005, policy: str = 'invariant', frontier: float = 0.8, max_relative: float = 0.04, max_drift: float = 0.2, max_ppl: float = 65.0, max_z: float = 4.5, min_accuracy: float = 0.8, min_pairs: float = 0.7, selective: bool = False, max_false_activation: float = 0.0, counterfactual: float = 0.0, min_class_recall: float = 0.0, rehearsal: str = 'legacy', project: bool = False, step_projection: bool = False, interference: float = 0.0) -> None`
+- [`Evolve`](../src/origami/evolve/engine.py) `(model=None, *, config=EvolveConfig(rounds=3, steps=16, candidates=3, tokens=32, stop='line', depth=4, rank=8, batch=8, seed=42, scoped=False, refresh=True, support=0.5, lr=0.0005, policy='invariant', frontier=0.8, max_relative=0.04, max_drift=0.2, max_ppl=65.0, max_z=4.5, min_accuracy=0.8, min_pairs=0.7, selective=False, max_false_activation=0.0, counterfactual=0.0, min_class_recall=0.0, rehearsal='legacy', project=False, step_projection=False, interference=0.0, transfer_guard='margin', review_output=False, preserve_target=False), device='auto', max_weight_gb=4, backend='auto')`
+- [`EvolveConfig`](../src/origami/evolve/engine.py) `(rounds: int = 3, steps: int = 16, candidates: int = 3, tokens: int = 32, stop: str = 'line', depth: int = 4, rank: int = 8, batch: int = 8, seed: int = 42, scoped: bool = False, refresh: bool = True, support: float = 0.5, lr: float = 0.0005, policy: str = 'invariant', frontier: float = 0.8, max_relative: float = 0.04, max_drift: float = 0.2, max_ppl: float = 65.0, max_z: float = 4.5, min_accuracy: float = 0.8, min_pairs: float = 0.7, selective: bool = False, max_false_activation: float = 0.0, counterfactual: float = 0.0, min_class_recall: float = 0.0, rehearsal: str = 'legacy', project: bool = False, step_projection: bool = False, interference: float = 0.0, transfer_guard: str = 'margin', review_output: bool = False, preserve_target: bool = False) -> None`
 - [`from_source`](../src/origami/evolve/lesson.py) `(source, *, download=False, split='train', subset=None, revision=None, **options)`
 - [`LearningPlan`](../src/origami/evolve/predictive.py) `(forecasts: tuple[origami.evolve.predictive.CorrectionForecast, ...], references: int, seconds: float, _orders: tuple, _pool: tuple, _choices: tuple, _effects: tuple, _identifier: str, _review: object, _budget: int) -> None`
 - [`load_verified`](../src/origami/evolve/__init__.py) `(model, fold, report, *, device='auto', max_weight_gb=4, backend='auto')`
@@ -20,6 +20,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`omni_prompt`](../src/origami/evolve/omni.py) `(text)`
 - [`prepare`](../src/origami/evolve/lesson.py) `(records, *, prompt='prompt', answer='answer', pair=None, family=None, labels=None, template='{text}', limit=128, teaching_rows=8, seed=42, protect=None)`
 - [`review_lesson`](../src/origami/evolve/lesson.py) `(weight=0.0)`
+- [`RSI`](../src/origami/evolve/rsi.py) `(lesson, *, transfer=None, development=None, references=None, groups=None)`
 - [`save_lesson`](../src/origami/evolve/lesson.py) `(lesson, path)`
 - [`starter`](../src/origami/evolve/lesson.py) `()`
 - [`validate`](../src/origami/evolve/lesson.py) `(lesson)`
@@ -67,8 +68,8 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`EvidenceDecision`](../src/origami/fusion.py) `(answer: str | None, action: str, reason: str, evolve: str | None, frozen: str | None, policy: str, margin: float, scores: dict, routed: bool, warning: str | None = None, layer: int | None = None) -> None`
 - [`EvidenceIntegrator`](../src/origami/fusion.py) `(*, false_cost=1.0)`
 - [`EvidenceSession`](../src/origami/fusion.py) `(model, run, *, template='{text}', device='auto', backend='auto', layer=None, max_weight_gb=4, false_cost=1.0, on_error='raise')`
-- [`Evolve`](../src/origami/evolve/engine.py) `(model=None, *, config=EvolveConfig(rounds=3, steps=16, candidates=3, tokens=32, stop='line', depth=4, rank=8, batch=8, seed=42, scoped=False, refresh=True, support=0.5, lr=0.0005, policy='invariant', frontier=0.8, max_relative=0.04, max_drift=0.2, max_ppl=65.0, max_z=4.5, min_accuracy=0.8, min_pairs=0.7, selective=False, max_false_activation=0.0, counterfactual=0.0, min_class_recall=0.0, rehearsal='legacy', project=False, step_projection=False, interference=0.0), device='auto', max_weight_gb=4, backend='auto')`
-- [`EvolveConfig`](../src/origami/evolve/engine.py) `(rounds: int = 3, steps: int = 16, candidates: int = 3, tokens: int = 32, stop: str = 'line', depth: int = 4, rank: int = 8, batch: int = 8, seed: int = 42, scoped: bool = False, refresh: bool = True, support: float = 0.5, lr: float = 0.0005, policy: str = 'invariant', frontier: float = 0.8, max_relative: float = 0.04, max_drift: float = 0.2, max_ppl: float = 65.0, max_z: float = 4.5, min_accuracy: float = 0.8, min_pairs: float = 0.7, selective: bool = False, max_false_activation: float = 0.0, counterfactual: float = 0.0, min_class_recall: float = 0.0, rehearsal: str = 'legacy', project: bool = False, step_projection: bool = False, interference: float = 0.0) -> None`
+- [`Evolve`](../src/origami/evolve/engine.py) `(model=None, *, config=EvolveConfig(rounds=3, steps=16, candidates=3, tokens=32, stop='line', depth=4, rank=8, batch=8, seed=42, scoped=False, refresh=True, support=0.5, lr=0.0005, policy='invariant', frontier=0.8, max_relative=0.04, max_drift=0.2, max_ppl=65.0, max_z=4.5, min_accuracy=0.8, min_pairs=0.7, selective=False, max_false_activation=0.0, counterfactual=0.0, min_class_recall=0.0, rehearsal='legacy', project=False, step_projection=False, interference=0.0, transfer_guard='margin', review_output=False, preserve_target=False), device='auto', max_weight_gb=4, backend='auto')`
+- [`EvolveConfig`](../src/origami/evolve/engine.py) `(rounds: int = 3, steps: int = 16, candidates: int = 3, tokens: int = 32, stop: str = 'line', depth: int = 4, rank: int = 8, batch: int = 8, seed: int = 42, scoped: bool = False, refresh: bool = True, support: float = 0.5, lr: float = 0.0005, policy: str = 'invariant', frontier: float = 0.8, max_relative: float = 0.04, max_drift: float = 0.2, max_ppl: float = 65.0, max_z: float = 4.5, min_accuracy: float = 0.8, min_pairs: float = 0.7, selective: bool = False, max_false_activation: float = 0.0, counterfactual: float = 0.0, min_class_recall: float = 0.0, rehearsal: str = 'legacy', project: bool = False, step_projection: bool = False, interference: float = 0.0, transfer_guard: str = 'margin', review_output: bool = False, preserve_target: bool = False) -> None`
 - [`FeedbackController`](../src/origami/feedback.py) `(action, threshold=0.75, replay=None)`
 - [`finetune`](../src/origami/__init__.py) `(model, data, out, config=Config(batch=8, pilot=4, steps=24, seed=42, risk=0.25, margin=0.002, max_harm=None, weights=None, pairs=True), *, compare=False, plan_only=False, **kwargs)`
 - [`fit_bridge`](../src/origami/bridge.py) `(source, native, *, split, groups, receiver=None, min_gain=0.05)`
@@ -121,6 +122,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`RelationPage`](../src/origami/intrinsic/continuous.py) `(profile: str, values: tuple[float, float], curves: tuple[tuple[float, ...], tuple[float, ...]], encoder_tokens: int, seconds: float) -> None`
 - [`Report`](../src/origami/integrated/assessment.py) `(policy, items, work)`
 - [`resolve_checkpoint`](../src/origami/portable/discovery.py) `(key, *, backend)`
+- [`RSI`](../src/origami/evolve/rsi.py) `(lesson, *, transfer=None, development=None, references=None, groups=None)`
 - [`run`](../src/origami/core.py) `(task, out, config=Config(batch=8, pilot=4, steps=24, seed=42, risk=0.25, margin=0.002, max_harm=None, weights=None, pairs=True), *, compare=True, plan_only=False, progress=None)`
 - [`Runtime`](../src/origami/portable/runtime.py) `(session, *, capacity=96, top_k=2, cache_bytes=67108864, steer=False, geometry=False, own=False)`
 - [`RuntimeResponse`](../src/origami/portable/runtime.py) `(text: str, action: str, evidence: tuple, links: tuple, work: dict, observations: dict, control: dict) -> None`
@@ -145,6 +147,16 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`witness_probe`](../src/origami/witness.py) `(n, observed, labels, queries, *, limit=12)`
 - [`Workflow`](../src/origami/integrated/workflow.py) `(model, *, policies=(Policy(method='full', k=2, views=1, rule='native'), Policy(method='bm25', k=2, views=1, rule='mean'), Policy(method='expand', k=2, views=1, rule='mean'), Policy(method='graph', k=2, views=1, rule='mean'), Policy(method='relational', k=2, views=1, rule='mean'), Policy(method='relational', k=2, views=2, rule='robust')), protect=(), max_harm=0.0, min_gain=0.0, budget=None)`
 - [`xray`](../src/origami/xray.py) `(x, z, y, *, split, groups, rank=4, penalties=(0.01, 0.1, 1.0, 10.0))`
+
+## RSI methods
+
+- [`binary`](../src/origami/evolve/rsi.py) `(records, *, instruction, labels, **options)`
+- [`example`](../src/origami/evolve/rsi.py) `(*, wrap='plain')`
+- [`from_json`](../src/origami/evolve/rsi.py) `(path)`
+- [`inspect`](../src/origami/evolve/rsi.py) `()`
+- [`lesson`](../src/origami/evolve/rsi.py) `()`
+- [`run`](../src/origami/evolve/rsi.py) `(model, *, out, mode='search', budget=2, settings=None, backend='auto', device='auto', max_weight_gb=8, verify=None, review=None, scores=None, d1=None, records=False, check=False, preview=False, require_stable=True, progress=None)`
+- [`verify_run`](../src/origami/evolve/rsi.py) `(directory)`
 
 ## ConsensusGate methods
 
@@ -172,16 +184,16 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 
 ## Evolve methods
 
-- [`audit`](../src/origami/evolve/engine.py) `(tests, *, predictions=False, unsupported=None, records=False, transfer=None)`
+- [`audit`](../src/origami/evolve/engine.py) `(tests, *, predictions=False, unsupported=None, records=False, transfer=None, record_context=None)`
 - [`check_transfer`](../src/origami/evolve/engine.py) `(transfer)`
 - [`close`](../src/origami/evolve/engine.py) `()`
 - [`decide`](../src/origami/evolve/boundary.py) `(prompts)`
 - [`export`](../src/origami/evolve/engine.py) `(path)`
-- [`fit`](../src/origami/evolve/engine.py) `(questions, validation, *, anchors, verify, scaffold='', calibration=None, lessons=None, unsupported=None, reject_calibration=None, progress=None, discovery_pairs=None, guide=None)`
+- [`fit`](../src/origami/evolve/engine.py) `(questions, validation, *, anchors, verify, scaffold='', calibration=None, lessons=None, unsupported=None, reject_calibration=None, progress=None, discovery_pairs=None, guide=None, development=None)`
 - [`generate`](../src/origami/evolve/engine.py) `(prompts, *, original=False, fallback=False)`
 - [`mount`](../src/origami/evolve/engine.py) `(path, *, audit_digest=None)`
 - [`plan_corrections`](../src/origami/evolve/engine.py) `(corrections, references, *, verify, budget, choices=('A', 'B'))`
-- [`preflight`](../src/origami/evolve/engine.py) `(questions, validation, *, anchors, lessons, calibration, tests, scaffold='', unsupported=None, reject_calibration=None, unsupported_test=None, transfer=None, discovery_pairs=None, guide=None)`
+- [`preflight`](../src/origami/evolve/engine.py) `(questions, validation, *, anchors, lessons, calibration, tests, scaffold='', unsupported=None, reject_calibration=None, unsupported_test=None, transfer=None, discovery_pairs=None, guide=None, development=None)`
 - [`report`](../src/origami/evolve/engine.py) `()`
 - [`route`](../src/origami/evolve/scope.py) `(prompts)`
 - [`save_predictions`](../src/origami/evolve/engine.py) `(path)`
@@ -192,6 +204,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`estimate`](../src/origami/evolve/predictive.py) `(strategy='relational')`
 - [`job`](../src/origami/evolve/predictive.py) `(strategy='relational', *, require_positive=False)`
 - [`selected`](../src/origami/evolve/predictive.py) `(strategy='relational')`
+- [`stability`](../src/origami/evolve/predictive.py) `(strategy='relational')`
 
 ## Session methods
 

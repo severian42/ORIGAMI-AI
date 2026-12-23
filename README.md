@@ -16,7 +16,18 @@ origami evolve demo
 
 This replays a saved success and a rejected update. No model download or GPU needed.
 
-[Train a real adapter](#train-your-first-adapter) · [Use your own data](#bring-your-own-data) · [Inspect a frozen model](#look-inside-a-frozen-model) · [Python API](docs/API.md) · [What's new in 2.4](#whats-new-in-24)
+[Train a real adapter](#train-your-first-adapter) · [Use your own data](#bring-your-own-data) · [Inspect a frozen model](#look-inside-a-frozen-model) · [Python API](docs/API.md) · [2.4 features](#earlier-additions-in-24)
+
+## One task, several ways to learn
+
+**[New in 2.5 · Unified RSI](docs/RSI.md)** Bring your own short-answer lesson or labeled two-choice cases. Compare ordinary training, verified retries and guided corrections. Check the answer the model actually finishes on different layouts. Keep the original if the update fails.
+
+~~~sh
+origami rsi init task.json
+origami rsi inspect task.json
+~~~
+
+This creates and validates an editable example without a model. [Train it on PyTorch or MLX](docs/RSI.md#first-run) · [Compare review strategies](docs/RSI.md#choose-how-corrections-are-found)
 
 ## What makes it recursive?
 
@@ -114,7 +125,7 @@ Each linked pair represents two versions of one alert, grouped here by score. In
 
 [Workbench tour](docs/WORKBENCH.md) · [Recorded alert data](src/origami/workbench/alerts.json) · [How Evolve makes each decision](docs/EVOLVE.md)
 
-## What's new in 2.4
+## Earlier additions in 2.4
 
 A customer writes “I was billed twice.” Your bot picks **A. Billing** over **B. Delivery**. You swap the labels. It still picks **A**. Oops.
 
@@ -131,7 +142,7 @@ The tools below help with two-choice tasks. In 2.4, the guide, planner and optio
 
 **Start with the audit.** The forecast and training penalty are experimental. In our [two-model test](docs/ENGINES.md), neither proposed adapter passed all the checks. The penalty is off by default.
 
-From a [matching source checkout](https://github.com/severian42/ORIGAMI-AI/tree/v2.4.0), try the sample reviews with the base install. No model download or training required.
+From a [matching source checkout](https://github.com/severian42/ORIGAMI-AI/tree/v2.5.0), try the sample reviews with the base install. No model download or training required.
 
 ~~~sh
 python examples/v22/guided.py

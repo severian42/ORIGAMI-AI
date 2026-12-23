@@ -53,8 +53,22 @@ class EvolveConfig:
     project: bool = False
     step_projection: bool = False
     interference: float = 0.0
+    transfer_guard: str = "margin"
+    review_output: bool = False
+    preserve_target: bool = False
 
     def __post_init__(self):
+        if (
+            type(self.review_output) is not bool
+            or type(self.preserve_target) is not bool
+        ):
+            raise ValueError("Use boolean review_output and preserve_target flags")
+        if self.transfer_guard not in ("margin", "first", "stopped") or (
+            self.selective and self.transfer_guard != "margin"
+        ):
+            raise ValueError(
+                "Use margin, first or stopped transfer protection without selective routing"
+            )
         if type(self.step_projection) is not bool or (
             self.project and self.step_projection
         ):
@@ -137,6 +151,8 @@ def paired_drift(logits, old, first, u, v):
 def release_reasons(scores, cfg):
     reasons = []
     target = scores["target"]
+    if cfg.preserve_target and target["lost"]:
+        reasons.append("lost target answers")
     if target["correct"] <= target["initial"]:
         reasons.append("no target gain")
     if target["correct"] < cfg.min_accuracy * target["n"]:
@@ -697,6 +713,7 @@ class Evolve(Scope, ResponseOps):
         transfer=None,
         discovery_pairs=None,
         guide=None,
+        development=None,
     ):
         """Check prompt overlap, token lengths and pair encodings without a forward pass.
 
@@ -746,12 +763,36 @@ class Evolve(Scope, ResponseOps):
         self._negatives(unsupported_test, seen, "unsupported test", 1024)
         if self.config.counterfactual or self.config.interference:
             self._check_pairs(lessons, validation, tests)
-        if transfer is not None:
-            from .predictive import transfer_rows
-            from .evidence import digest_report
+        from .predictive import transfer_rows
+        from .evidence import digest_report
 
+        self._check_layouts(development, transfer)
+        if development is not None:
+            transfer_rows(self, development, seen)
+            self._development_digest = digest_report(development)
+        if transfer is None and self.config.transfer_guard != "margin":
+            raise ValueError("Explicit transfer protection requires transfer panels")
+        if transfer is not None:
             transfer_rows(self, transfer, seen)
             self._transfer_digest = digest_report(transfer)
+
+    def _check_layouts(self, *panels):
+        if self._scaffold:
+            from ..learning.trainer import normalize
+
+            context = normalize(self._scaffold)
+            for layouts in panels:
+                if isinstance(layouts, dict):
+                    for rows in layouts.values():
+                        if isinstance(rows, (tuple, list)) and any(
+                            isinstance(r, dict)
+                            and isinstance(r.get("prompt"), str)
+                            and normalize(r["prompt"]) in context
+                            for r in rows
+                        ):
+                            raise ValueError(
+                                "Alternate evaluation prompt appears in scaffold"
+                            )
 
     def _check_pairs(self, lessons, *panels):
         if (
@@ -792,6 +833,7 @@ class Evolve(Scope, ResponseOps):
         progress=None,
         discovery_pairs=None,
         guide=None,
+        development=None,
     ):
         """Practice verified completions or acquire trusted paired corrections with a guide."""
         self._require("ready")
@@ -821,6 +863,12 @@ class Evolve(Scope, ResponseOps):
             self._report["guidance"] = dict(
                 strategy=guide.strategy, budget=guide.budget
             )
+        from .evidence import digest_report
+
+        if hasattr(
+            self, "_development_digest"
+        ) and self._development_digest != digest_report(development):
+            raise ValueError("Supply the same development layouts as preflight")
         self._phase = "fitting"
         initial = self.fold.snapshot()
         try:
@@ -836,6 +884,7 @@ class Evolve(Scope, ResponseOps):
                 reject_calibration,
                 progress,
                 reviewer,
+                development,
             )
             self._phase = "fitted"
         except BaseException:
@@ -857,6 +906,7 @@ class Evolve(Scope, ResponseOps):
         reject_calibration,
         progress,
         reviewer,
+        development,
     ):
         start = perf_counter()
         cfg = self.config
@@ -914,6 +964,10 @@ class Evolve(Scope, ResponseOps):
             > 512000000
         ):
             raise ValueError("Reduce teacher cache below 512 MB")
+        from .predictive import transfer_rows
+
+        self._check_layouts(development)
+        extra = transfer_rows(self, development, self._seen)
         panel = self._panel(validation)
         guards = sum((v for k, v in panel.items() if k != "target"), [])
         base = self._measure(panel)
@@ -959,6 +1013,7 @@ class Evolve(Scope, ResponseOps):
                     (list(seed_rows) if lessons else []) + positive, neg, hold
                 )
             self._use_scope = True
+        dev_best = self._measure(extra) if extra else None
         rng = random.Random(cfg.seed)
         archive = {}
         for r in range(1, cfg.rounds + 1):
@@ -1027,14 +1082,28 @@ class Evolve(Scope, ResponseOps):
                     reasons.append("reference loss")
                 if any(row["lost"] for k, row in candidate.items() if k != "target"):
                     reasons.append("protected regression")
+                if cfg.preserve_target and candidate["target"]["lost"]:
+                    reasons.append("target regression")
                 if candidate["target"]["correct"] <= best["target"]["correct"]:
                     reasons.append("no validation gain")
                 if candidate["target"]["both"] < best["target"]["both"]:
                     reasons.append("pair regression")
+                if extra:
+                    from .layouts import compare_development
+
+                    comparison, dev_trial = compare_development(self, extra, dev_best)
+                    report["development"] = comparison
+                    reasons.extend(
+                        "lost development answers on " + name
+                        for name, v in comparison.items()
+                        if v["lost"]
+                    )
                 if reasons:
                     self.fold.restore(chosen)
                 else:
                     best = candidate
+                    if extra:
+                        dev_best = dev_trial
                 report.update(
                     promoted=not reasons,
                     reasons=reasons,
@@ -1042,6 +1111,10 @@ class Evolve(Scope, ResponseOps):
                     drift=drift,
                     validation_seconds=perf_counter() - t,
                 )
+            if extra and "development" not in report:
+                from .layouts import compare_development
+
+                report["development"], _ = compare_development(self, extra, dev_best)
             report.update(retained=best, identifier=self.fold.identifier())
             self._report["rounds"].append(report)
             emit(
@@ -1070,9 +1143,29 @@ class Evolve(Scope, ResponseOps):
         unsupported=None,
         records=False,
         transfer=None,
+        record_context=None,
     ):
         """Seal training. Compare base and promoted branch on disjoint prompts once."""
         self._require("fitted")
+        if record_context is not None:
+            if (
+                not records
+                or not isinstance(record_context, tuple)
+                or len(record_context) != 2
+            ):
+                raise ValueError(
+                    "Private context requires records and a (primary_layout, groups) tuple"
+                )
+            primary, groups = record_context
+            if (
+                not isinstance(primary, str)
+                or not primary.strip()
+                or not isinstance(groups, dict)
+                or any(not isinstance(g, str) or not g.strip() for g in groups.values())
+            ):
+                raise ValueError(
+                    "Supply a primary layout and group names keyed by pair"
+                )
         if type(predictions) is not bool:
             raise ValueError("Use a boolean for predictions")
         if hasattr(self, "_transfer_digest"):
@@ -1080,6 +1173,8 @@ class Evolve(Scope, ResponseOps):
 
             if transfer is None or self._transfer_digest != digest_report(transfer):
                 raise ValueError("Supply the same transfer panels as preflight")
+        if transfer is None and self.config.transfer_guard != "margin":
+            raise ValueError("Explicit transfer protection requires transfer panels")
         self._phase = "sealed"
         start = perf_counter()
         if type(records) is not bool:
@@ -1089,15 +1184,19 @@ class Evolve(Scope, ResponseOps):
         ):
             raise ValueError("Missing counterfactual test pairs")
         panel = self._panel(tests)
+        transfer_records = [] if records else None
         outside = self._negatives(unsupported, self._seen, "unsupported test", 1024)
         if transfer is not None:
             from .predictive import transfer_rows, transfer_check
 
+            self._check_layouts(transfer)
             transfer_inputs = transfer_rows(self, transfer, self._seen)
             self.work["transfer_pairs"] = sum(
                 len(rows) // 2 for rows in transfer_inputs.values()
             )
-            self._report["transfer"] = transfer_check(self, transfer_inputs)
+            self._report["transfer"] = transfer_check(
+                self, transfer_inputs, records=transfer_records
+            )
         if panel.keys() != self._report["baseline"].keys():
             raise ValueError("Audit every validation skill")
         with self._original():
@@ -1157,6 +1256,14 @@ class Evolve(Scope, ResponseOps):
         if records:
             import hashlib
 
+            if record_context is not None:
+                primary, groups = record_context
+                for row in self._records:
+                    if row["panel"] == "target":
+                        row.update(layout=primary, group=groups[row["pair"]])
+                for row in transfer_records:
+                    row.update(group=groups[row["pair"]])
+            self._records.extend(transfer_records)
             digest = hashlib.sha256()
             for line in self._prediction_lines():
                 digest.update(line)

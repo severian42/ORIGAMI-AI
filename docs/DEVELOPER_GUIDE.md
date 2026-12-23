@@ -1,6 +1,8 @@
 # The ORIGAMI developer guide
 
-**For ORIGAMI 2.4.0** · [API contracts](API.md) · [Exact Python signatures](SYMBOLS.md) · [Quickstart](../README.md#train-your-first-adapter) · [Coding assistant context](../llms.txt)
+**[Unified RSI · 2.5](RSI.md)** — `RSI.binary(records, instruction=..., labels=...)`, `RSI(lesson)` or `RSI.from_json(path)`. Start with `origami rsi --help`. After a blocked audit use `generate(prompts, original=True)` or close the session. A rejected branch cannot serve or export.
+
+**For ORIGAMI 2.5.0** · [API contracts](API.md) · [Exact Python signatures](SYMBOLS.md) · [Quickstart](../README.md#train-your-first-adapter) · [Coding assistant context](../llms.txt)
 
 Already have verified corrections? [Preview what each lesson might change](PREDICTIVE_LEARNING.md) and protect a second phrasing of the same decision. For a queue of unverified cases, [review uncertain answers first](DECISION_GUIDE.md).
 
@@ -29,7 +31,7 @@ When working from source, install from the repository root with `python -m pip i
 Use a clean Python 3.11 or 3.12 environment. [Activation commands for macOS, Linux and Windows](START.md#install-and-open-the-workbench). These examples run from an empty directory with the PyPI package.
 
 ~~~sh
-python -m pip install "origami-local[evolve]==2.4.0"
+python -m pip install "origami-local[evolve]==2.5.0"
 origami --version
 origami evolve run --model smollm2-135m --download --check
 ~~~

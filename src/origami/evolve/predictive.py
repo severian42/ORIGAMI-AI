@@ -60,6 +60,22 @@ class LearningPlan:
             score=_utility(effects),
         )
 
+    def stability(self, strategy="relational"):
+        """Delete one reference pair at a time. Sensitivity of the fixed plan, not a probability."""
+        estimate = self.estimate(strategy)
+        values = np.asarray(self._effects[POLICIES.index(strategy)])
+        utilities = values - np.maximum(-values, 0)
+        remaining = (utilities.sum() - utilities) / (len(values) - 1)
+        low, high = float(remaining.min()), float(remaining.max())
+        return dict(
+            **estimate,
+            minimum_without_one=low,
+            maximum_without_one=high,
+            supported=bool(
+                low > 0 and estimate["at_risk"] == 0 and estimate["score"] > 0
+            ),
+        )
+
     def job(self, strategy="relational", *, require_positive=False):
         """Return the practice arguments to fit/preflight. Keep other panels disjoint."""
         order = self.selected(strategy)
@@ -450,7 +466,7 @@ def _choice_profile(margins):
     )
 
 
-def transfer_check(engine, panels):
+def transfer_check(engine, panels, *, records=None):
     """Compare conditional choice margins with actual deployment routing."""
     summaries = {}
     for name, rows in panels.items():
@@ -462,7 +478,12 @@ def transfer_check(engine, panels):
         now, end = _readout(target, after, last)
         initial = (before > 0).all(1)
         current = (after > 0).all(1)
+        from .layouts import observe
+
         summaries[name] = dict(
+            exact=observe(
+                engine, name, rows, target, before, after, first, last, records
+            ),
             pairs=len(initial),
             initial=int(initial.sum()),
             both=int(current.sum()),
@@ -485,13 +506,14 @@ def transfer_check(engine, panels):
 def validate_transfer(report, cfg, check, count):
     check(("transfer" in report) == ("transfer_pairs" in report["work"]))
     if "transfer" not in report:
+        check(cfg.transfer_guard == "margin")
         return
     panels = report["transfer"]
     check(not cfg.selective and isinstance(panels, dict) and 1 <= len(panels) <= 8)
     for name, r in panels.items():
         check(isinstance(name, str) and 0 < len(name.strip()) and len(name) <= 80)
         check(
-            set(r) - {"readout"}
+            set(r) - {"readout", "exact"}
             == {
                 "pairs",
                 "initial",
@@ -508,7 +530,7 @@ def validate_transfer(report, cfg, check, count):
             all(
                 count(v)
                 for k, v in r.items()
-                if k not in ("before", "after", "readout")
+                if k not in ("before", "after", "readout", "exact")
             )
         )
         # Historical transfer panels reported conditional margins alone.
@@ -532,6 +554,19 @@ def validate_transfer(report, cfg, check, count):
             check(count(q["lost"]) and count(q["gained"]))
             check(q["lost"] <= a and q["gained"] <= r["pairs"] - a)
             check(b == a + q["gained"] - q["lost"])
+            # Any conditional-vs-exact set change needs a miss or a tie.
+            miss0, miss1 = q["before"]["missed"], q["after"]["missed"]
+            extra0, extra1 = a - r["initial"] + miss0, b - r["both"] + miss1
+            check(r["lost"] - miss0 - extra1 <= q["lost"] <= r["lost"] + extra0 + miss1)
+            check(
+                r["gained"] - miss1 - extra0
+                <= q["gained"]
+                <= r["gained"] + extra1 + miss0
+            )
+        if "transfer_guard" in report["settings"] or "exact" in r:
+            from .layouts import check_joint
+
+            check_joint(r, cfg, check, count)
         for stage, correct, ties in (
             ("before", r["initial"], r["initial_ties"]),
             ("after", r["both"], r["ties"]),
@@ -566,6 +601,9 @@ def validate_transfer(report, cfg, check, count):
                 )
             )
             check(v["mean_abs_offset"] >= 0)
+            if v["mean_abs_offset"] == 0:
+                check(v["same_choice"] == 0 and ties == 2 * v["tied_pairs"])
+                check(v["correct_signal"] == correct)
             check(
                 correct + v["same_choice"] + v["wrong_both"] + v["tied_pairs"]
                 == r["pairs"]

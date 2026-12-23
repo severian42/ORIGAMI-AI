@@ -67,6 +67,14 @@ def extra_reasons(report, cfg):
             reasons.append("no transfer baseline for " + name)
         if panel["lost"]:
             reasons.append("lost transfer pairs on " + name)
+        for key in {"margin": (), "first": ("first",), "stopped": ("first", "stopped")}[
+            cfg.transfer_guard
+        ]:
+            metric = panel["exact"][key]
+            if metric["lost"]:
+                reasons.append("lost " + key + " answers on " + name)
+            if not metric["initial"]:
+                reasons.append("no " + key + " baseline for " + name)
     return reasons
 
 
@@ -282,6 +290,7 @@ def _validate(d):
             check(
                 all(k == "target" or not x["lost"] for k, x in r["candidate"].items())
             )
+            check(not cfg.preserve_target or not r["candidate"]["target"]["lost"])
             previous = r["candidate"]
         check(previous == r["retained"])
     check(
@@ -296,6 +305,9 @@ def _validate(d):
     from .predictive import validate_transfer
 
     validate_transfer(d, cfg, check, count)
+    from .layouts import validate_development
+
+    validate_development(d, check, count)
     audit = d["audit"]
     scores(audit)
     check(

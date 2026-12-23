@@ -10,6 +10,9 @@ def main(argv=None):
     import sys
 
     args = list(sys.argv[1:] if argv is None else argv)
+    if args and args[0] == "rsi":
+        from .evolve.rsi_cli import main as rsi_main
+        return rsi_main(args[1:])
     if args and args[0] == "evolve":
         from .evolve.cli import main as evolve_main
 

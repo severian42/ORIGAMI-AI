@@ -1,3 +1,11 @@
+# 2.5.0 · Unified local RSI
+
+- [RSI and origami rsi](docs/RSI.md) run existing Evolve lessons and domain-defined binary tasks with bounded training, paired splits and write-once outcomes.
+- Protect alternate validation layouts before promotion. Keep the conditional veto and optionally guard first tokens and complete answers in the sealed transfer audit.
+- Add output-aware review, reference sensitivity, group and action scores, and optional private per-layout evidence.
+- Recount completed private traces locally with `origami rsi verify`. Inspect group and action coverage before loading a model. Report complete responses by action and layout, including reversals.
+- Reject contradictory conditional and readout changes and impossible zero-offset summaries. Existing v2.4 reports remain readable if internally consistent.
+
 # 2.4.0 · Relational Signal Preservation
 
 - Add [optional offset control](docs/SIGNAL_PRESERVATION.md) to supervised Evolve training and predictive correction planning in PyTorch and MLX. Keep the previous loss and settings by default.

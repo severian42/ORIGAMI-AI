@@ -1,6 +1,8 @@
 # ORIGAMI
 
-> Local relational intelligence for pretrained language models. Package `origami-local`, Python import and CLI `origami`. Examples target 2.4.0. Match the user's installed version and checkpoint before generating code.
+**[Unified RSI · 2.5](docs/RSI.md)** — `RSI.binary(records, instruction=..., labels=...)`, `RSI(lesson)` or `RSI.from_json(path)`. Start with `origami rsi --help`. After a blocked audit use `generate(prompts, original=True)` or close the session. A rejected branch cannot serve or export.
+
+> Local relational intelligence for pretrained language models. Package `origami-local`, Python import and CLI `origami`. Examples target 2.5.0. Match the user's installed version and checkpoint before generating code.
 
 ## Read first
 

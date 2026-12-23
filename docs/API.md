@@ -1,6 +1,8 @@
 # ORIGAMI Python API
 
-**v2.4.0** · [Complete integration](DEVELOPER_GUIDE.md#train-from-python) · [All public exports and call signatures](SYMBOLS.md) · [CLI](#cli) · [RC1 compatibility](RC1.md)
+**[Unified RSI · 2.5](RSI.md)** — `RSI.binary(records, instruction=..., labels=...)`, `RSI(lesson)` or `RSI.from_json(path)`. Start with `origami rsi --help`. After a blocked audit use `generate(prompts, original=True)` or close the session. A rejected branch cannot serve or export.
+
+**v2.5.0** · [Complete integration](DEVELOPER_GUIDE.md#train-from-python) · [All public exports and call signatures](SYMBOLS.md) · [CLI](#cli) · [RC1 compatibility](RC1.md)
 
 Install `origami-local`. Import `origami`. The base package provides NumPy tools, local lesson utilities, report validation, the bundled Compiler reader and the offline Workbench. Add `[apple]` for native MLX training, Compiler fitting and serving, `[evolve]` for PyTorch Evolve training and serving, `[hf]` or `[apple]` for [portable inference](#frozen-inference), or `[compiler]` for [Compiler fitting](#compiler).
 
@@ -19,6 +21,21 @@ from origami.evolve import (
 | Check the deployment decision | [Report fields](#audit-report) · [Loader and inference](#deployment) |
 | Inspect or intervene without training | [Session methods](#frozen-inference) · [Runtime methods](SYMBOLS.md#runtime-methods) |
 | Find an unfamiliar name or older interface | [Export index with source links](SYMBOLS.md) · [Engine status](ENGINES.md) |
+
+## Unified recursive learning
+
+[Walkthrough](RSI.md) · [Signatures](SYMBOLS.md#rsi-methods)
+
+| Call | Contract |
+|---|---|
+| `RSI(lesson, *, transfer=None, development=None, references=None, groups=None)` | Copy a short-answer lesson and optional disjoint binary panels. The group map covers all test pair IDs. |
+| `RSI.binary(records, instruction=..., labels=..., wrap="plain", layouts=("last","first","bracket"), render=..., protection=...)` | Build the primary lesson, review pool, alternate layouts and test groups from labeled cases. |
+| `RSI.from_json(path)`, `RSI.example(wrap="plain")` | Load a local task or generate an editable synthetic example. |
+| `task.inspect()`, `task.lesson()` | Show counts, action coverage and warnings, or copy the primary Evolve lesson. |
+| `task.run(model, out=..., mode="search", **options)` | Use a fresh directory. Returns `status`, `accepted`, `work`, `seconds` and `report`. Only a completed audit has a non-null report. `records=True` enables local recount. |
+| `task.verify_run(directory)` | Check the saved task fingerprint and recount completed private evidence without a loaded model. |
+| `plan.stability(strategy="relational")` | Estimate sensitivity of a fixed plan to dropping one reference at a time. |
+| `development` and `transfer` | Name each alternate layout and map it to a list of paired rows. Development is for preflight and fit. Transfer is for preflight and final audit. `record_context=(layout, groups)` adds binary layout and group identifiers to private audit records. |
 
 ## Predictive learning
 
@@ -99,6 +116,9 @@ A row contains `prompt: str`, `answer: str` and optional `pair: str`. Text must 
 | `rehearsal` | `"legacy"` | Retry-weighted draws. Alternatives `"uniform"`, `"paired"` and `"adaptive"` require paired teaching data |
 | `frontier` | 0.8 | Fraction favoring retry discoveries in legacy sampling, 0–1 |
 | `policy` | `"invariant"` | `"replay"` rehearses old answers and matches teacher distributions. Invariant adds a paired drift penalty |
+| `transfer_guard` | `margin` | Protect conditional pairs, add individual first-token retention with `first`, or also require correct stopped answers to survive with `stopped`. Explicit guards require transfer panels. |
+| `review_output` | False | Decode pending guided examples to compare conditional, first-token and full response errors. Always enabled in output mode. |
+| `preserve_target` | False | Reject any previously correct target answer lost on validation or final audit. |
 | `interference` | 0.0 | 0–2 [offset penalty](SIGNAL_PRESERVATION.md) for complementary single-token pairs. Requires `candidates=0` and `paired` or `adaptive` rehearsal |
 | `counterfactual` | 0.0 | 0–2 paired training weight. Positive values require teaching and evaluation pairs |
 | `refresh` | `True` | Refresh trace references during training |
@@ -127,13 +147,14 @@ A row contains `prompt: str`, `answer: str` and optional `pair: str`. Text must 
 ~~~text
 preflight(questions, validation, *, anchors, lessons, calibration, tests,
           scaffold="", unsupported=None, reject_calibration=None,
-          unsupported_test=None, transfer=None, discovery_pairs=None, guide=None) -> None
+          unsupported_test=None, transfer=None, discovery_pairs=None, guide=None, development=None) -> None
 
 fit(questions, validation, *, anchors, verify, scaffold="", calibration=None,
     lessons=None, unsupported=None, reject_calibration=None, progress=None,
-    discovery_pairs=None, guide=None) -> dict
+    discovery_pairs=None, guide=None, development=None) -> dict
 
-audit(tests, *, predictions=False, unsupported=None, records=False, transfer=None)
+audit(tests, *, predictions=False, unsupported=None, records=False, transfer=None,
+      record_context=None)
     -> dict or (report, base_predictions, deployed_predictions)
 ~~~
 
@@ -185,7 +206,7 @@ Pass the original model folder or cached ID, a **file path** to `skill.safetenso
 | Method | Return and behavior |
 |---|---|
 | `route(prompts)` | List of booleans. True activates the adapter. With scope disabled every entry is true. This says nothing about correctness |
-| `generate(prompts, *, original=False, fallback=False)` | List of strings or `None`, in order. Greedy generation. `original=True` bypasses the adapter. In ordinary scoped mode, bypass uses the base. In selective mode, bypass defaults to `None`. `fallback=True` permits base answers on bypass. An unfinished answer can also be `None` |
+| `generate(prompts, *, original=False, fallback=False)` | List of strings or `None`, in order. Greedy generation. `original=True` bypasses the adapter. In ordinary scoped mode, bypass uses the base. In selective mode, bypass defaults to `None`. `fallback=True` permits base answers on bypass. An unfinished answer can also be `None`. After a blocked audit, only `original=True` may serve answers. |
 | `decide(prompts)` | Selective mode only, after a passing audit or verified load. One dictionary per request with `action` (`answer` or `review`), `answer` (text or `None`), `routed` (bool) and `reason` (`answered`, `outside` or `no completion`) |
 
 Supply 1–1,024 raw prompt strings as a list or tuple, even for one prompt. The checkpoint and prompt format must match training. Keep unsupported traffic out of automatic dispatch. Inspect [the review example](REVIEW.md) for a real failure on unseen labels.

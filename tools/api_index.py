@@ -36,7 +36,7 @@ def render():
         "For new integrations start with the [API guide](API.md).",
         "",
         "[Evolve exports](#origamievolve) · [Root exports](#origami) · "
-        "[Evolve](#evolve-methods) · [Session](#session-methods) · "
+        "[RSI](#rsi-methods) · [Evolve](#evolve-methods) · [Session](#session-methods) · "
         "[Runtime](#runtime-methods) · [Compiler](#compiler-methods) · "
         "[Transform](#transform-methods)",
     ]
@@ -45,7 +45,7 @@ def render():
         for name in sorted(module.__all__, key=str.casefold):
             obj = getattr(module, name)
             lines.append(f"- [`{name}`]({source(obj)}) `{signature(obj)}`")
-    for cls in (origami.ConsensusGate, origami.EvidenceIntegrator, origami.EvidenceSession, origami.EvidenceDecision, origami.Evolve, origami.LearningPlan, Session, origami.Runtime, origami.Compiler, origami.Transform):
+    for cls in (origami.RSI, origami.ConsensusGate, origami.EvidenceIntegrator, origami.EvidenceSession, origami.EvidenceDecision, origami.Evolve, origami.LearningPlan, Session, origami.Runtime, origami.Compiler, origami.Transform):
         lines.extend(("", f"## {cls.__name__} methods", ""))
         for name, obj in inspect.getmembers(cls, callable):
             if not name.startswith("_"):

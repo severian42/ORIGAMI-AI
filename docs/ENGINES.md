@@ -1,6 +1,10 @@
 # Release status by engine
 
+**[Unified RSI · 2.5](RSI.md)** — `RSI.binary(records, instruction=..., labels=...)`, `RSI(lesson)` or `RSI.from_json(path)`. Start with `origami rsi --help`. After a blocked audit use `generate(prompts, original=True)` or close the session. A rejected branch cannot serve or export.
+
 [Developer guide](DEVELOPER_GUIDE.md) · [API reference](API.md) · [Python signatures](SYMBOLS.md)
+
+The [offline regression tests](../tests/test_rsi.py) exercise group isolation, decision integrity, layout vetoes, model rollback and private evidence. Binary review requires two single-token choices. Short-answer lessons support supervised training and verified retries. Preservation applies to the supplied panels. A favorable forecast may still lead to rejection.
 
 **Relational Signal Preservation · 2.4** — [Control swapped-choice margins](SIGNAL_PRESERVATION.md) on PyTorch and MLX. Training and readout diagnostics are tested. In a local test on sentiment and cause-and-effect questions, we swapped the choices in three unseen layouts. At a common learning rate, the combined objective tied ordinary paired training on LFM3-Omni and fell behind it on SmolLM3. Both proposed adapters failed the deployment checks. The penalty is experimental and off by default.
 

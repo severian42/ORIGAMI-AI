@@ -12,7 +12,13 @@ from ..learning.generative import encode_rows, divergence
 
 POLICIES = ("relational", "alignment", "uncertainty", "random")
 PLANNED = tuple("planned_" + k for k in POLICIES)
-STRATEGIES = ("opposition", "uncertainty", "random", "inconsistency") + PLANNED
+STRATEGIES = (
+    "output",
+    "opposition",
+    "uncertainty",
+    "random",
+    "inconsistency",
+) + PLANNED
 
 
 @dataclass(frozen=True)
@@ -111,7 +117,7 @@ class DecisionGuide:
             raise ValueError("Invalid student probability")
         if self.strategy in PLANNED:
             return self.scores[key]
-        if self.strategy == "uncertainty":
+        if self.strategy in ("uncertainty", "output"):
             return 1 - abs(first - second)
         if self.strategy == "inconsistency":
             return float((first >= 0.5) == (second >= 0.5))
@@ -149,7 +155,32 @@ class _Review:
             corrected_pairs=0,
             wrong_choices=0,
         )
+        inspect = guide.strategy == "output" or getattr(
+            getattr(engine, "config", None), "review_output", False
+        )
+        outputs = {}
+        if inspect:
+            trace.update(
+                decoded=2 * len(keys),
+                outside_tokens=0,
+                malformed=0,
+                wrong_first=0,
+                wrong_stopped=0,
+            )
         if keys:
+            if inspect:
+                paths = []
+                generated = engine._decode(
+                    [queries[i] for key in keys for i in self.pending[key]], paths=paths
+                )
+                for j, key in enumerate(keys):
+                    first = [a[0] for a in paths[2 * j : 2 * j + 2]]
+                    stopped = generated[2 * j : 2 * j + 2]
+                    invalid = sum(a not in self.ids for a in first)
+                    malformed = sum(a not in guide.choices for a in stopped)
+                    outputs[key] = (first, stopped, invalid + malformed)
+                    trace["outside_tokens"] += invalid
+                    trace["malformed"] += malformed
             losses = engine._score(probes)[0].reshape(len(keys), 2, 2)
             if not np.isfinite(losses).all():
                 raise FloatingPointError("Nonfinite decision score")
@@ -157,7 +188,15 @@ class _Review:
                 1 + np.exp(np.clip(losses[:, :, 0] - losses[:, :, 1], -70, 70))
             )
             by_key = dict(zip(keys, probs))
-            keys.sort(key=lambda k: -guide.priority(k, *by_key[k]))
+
+            def priority(k):
+                value = guide.priority(k, *by_key[k])
+                if guide.strategy == "output":
+                    first, stopped, invalid = outputs[k]
+                    return (invalid, int(stopped[0] == stopped[1]), value)
+                return (value,)
+
+            keys.sort(key=priority, reverse=True)
             for key in keys[: guide.budget]:
                 a, b = self.pending.pop(key)
                 trace["reviewed"] += 1
@@ -187,6 +226,15 @@ class _Review:
                 wrong = sum(
                     int((p < 0.5) != target) for p, target in zip(by_key[key], targets)
                 )
+                if inspect:
+                    tokens, stopped, _ = outputs[key]
+                    trace["wrong_first"] += sum(
+                        t != self.ids[j] for t, j in zip(tokens, targets, strict=True)
+                    )
+                    trace["wrong_stopped"] += sum(
+                        t != guide.choices[j]
+                        for t, j in zip(stopped, targets, strict=True)
+                    )
                 trace["wrong_choices"] += wrong
                 trace["corrected_pairs"] += int(wrong > 0)
                 trace["confirmed"] += 1
@@ -254,6 +302,30 @@ def validate_guidance(report, cfg, check, count):
             )
         )
         check(r["search"]["counts"] == {"generated": 0})
+        if cfg.review_output or g["strategy"] == "output":
+            check(count(a["decoded"]) and a["decoded"] == 2 * remaining)
+            check(
+                all(
+                    count(a[k]) and a[k] <= a["decoded"]
+                    for k in ("malformed", "outside_tokens")
+                )
+            )
+            check(
+                all(
+                    count(a[k]) and a[k] <= 2 * a["confirmed"]
+                    for k in ("wrong_first", "wrong_stopped")
+                )
+            )
+        else:
+            check(
+                not {
+                    "decoded",
+                    "malformed",
+                    "outside_tokens",
+                    "wrong_first",
+                    "wrong_stopped",
+                }.intersection(a)
+            )
         check(a["scored"] == remaining and a["reviewed"] == min(remaining, g["budget"]))
         if "planning" in report:
             check(a["deferred"] == 0)
