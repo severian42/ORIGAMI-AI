@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="555" viewBox="0 0 1120 555" role="img" aria-labelledby="title desc">
+<title id="title">How Evolve learns from its own attempts</title>
+<desc id="desc">The model tries a prompt, the verifier checks the result, and Evolve trains a LoRA adapter on screened examples without the hints. Validation decides which weights carry forward. In a recorded SmolLM2-135M run, 0, 24 and 42 of 48 practice prompts passed on the first try. Only round one added passes on retry, 26.</desc>
+<rect x="0" y="0" width="1120" height="555" rx="22" fill="#10162e" stroke="none"/>
+<g transform="translate(1015 14) scale(0.73)">
+<path d="M0 11 23 23 50 9 77 23 100 11 95 65 73 89 50 96 27 89 5 65Z" fill="#101733" />
+<path d="M0 11 21 24 50 9 79 24 100 11 94 59 75 80 50 89 25 80 6 59Z" fill="#fffef5" />
+<path d="M0 11 21 24 9 47Z" fill="#bcd4f8" />
+<path d="M9 47 26 70 50 89 25 80 6 59Z" fill="#2bc2bb" />
+<path d="M50 9 79 24 50 36Z" fill="#bcd4f8" />
+<path d="M100 11 94 59 75 80 50 89 82 51Z" fill="#85a2e0" />
+<path d="M21 24 50 9 50 36Z" fill="#cbfff0" />
+<path d="M12 41 28 30 50 36 72 30 88 41 78 64 50 79 22 64Z" fill="#101733" />
+<path d="M26 45 31 42 37 45 38 59 34 62 28 60Z" fill="#75f6d8" />
+<path d="M74 45 69 42 63 45 62 59 66 62 72 60Z" fill="#75f6d8" />
+<path d="M24 78 50 86 76 78 67 93 47 99 31 91Z" fill="#ff6950" />
+<path d="M24 78 50 86 47 99 31 91Z" fill="#ffb25c" />
+</g>
+<text x="34" y="36" fill="#75f6d8" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace" font-size="17" font-weight="700" text-anchor="start">EVOLVE   /   ONE TRAINING LOOP</text>
+<text x="34" y="75" fill="#fffbf0" font-family="Helvetica Neue,Arial,sans-serif" font-size="34" font-weight="700" text-anchor="start">Today’s verified retry can teach the next round.</text>
+<rect x="34" y="108" width="242" height="142" rx="14" fill="#1e2847" stroke="none"/>
+<text x="52" y="147" fill="#a8bcff" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace" font-size="17" font-weight="700" text-anchor="start">01</text>
+<text x="90" y="148" fill="#fffbf0" font-family="Helvetica Neue,Arial,sans-serif" font-size="26" font-weight="700" text-anchor="start">Try</text>
+<text x="52" y="190" fill="#cedaf7" font-family="Helvetica Neue,Arial,sans-serif" font-size="19" font-weight="400" text-anchor="start">Answer without hints.</text>
+<text x="52" y="218" fill="#cedaf7" font-family="Helvetica Neue,Arial,sans-serif" font-size="19" font-weight="400" text-anchor="start">Retry if needed.</text>
+<path d="M279 179h16" fill="none" stroke="#899dc9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-10 -6L0 0L-10 6Z" transform="translate(301 179) rotate(0)" fill="#899dc9"/>
+<rect x="304" y="108" width="242" height="142" rx="14" fill="#1e2847" stroke="none"/>
+<text x="322" y="147" fill="#ffb25c" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace" font-size="17" font-weight="700" text-anchor="start">02</text>
+<text x="360" y="148" fill="#fffbf0" font-family="Helvetica Neue,Arial,sans-serif" font-size="26" font-weight="700" text-anchor="start">Verify</text>
+<text x="322" y="190" fill="#cedaf7" font-family="Helvetica Neue,Arial,sans-serif" font-size="19" font-weight="400" text-anchor="start">Check the answer.</text>
+<text x="322" y="218" fill="#cedaf7" font-family="Helvetica Neue,Arial,sans-serif" font-size="19" font-weight="400" text-anchor="start">Screen valid attempts.</text>
+<path d="M549 179h16" fill="none" stroke="#899dc9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-10 -6L0 0L-10 6Z" transform="translate(571 179) rotate(0)" fill="#899dc9"/>
+<rect x="574" y="108" width="242" height="142" rx="14" fill="#1e2847" stroke="none"/>
+<text x="592" y="147" fill="#75f6d8" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace" font-size="17" font-weight="700" text-anchor="start">03</text>
+<text x="630" y="148" fill="#fffbf0" font-family="Helvetica Neue,Arial,sans-serif" font-size="26" font-weight="700" text-anchor="start">Train</text>
+<text x="592" y="190" fill="#cedaf7" font-family="Helvetica Neue,Arial,sans-serif" font-size="19" font-weight="400" text-anchor="start">Practice without hints.</text>
+<text x="592" y="218" fill="#cedaf7" font-family="Helvetica Neue,Arial,sans-serif" font-size="19" font-weight="400" text-anchor="start">Update LoRA weights.</text>
+<path d="M819 179h16" fill="none" stroke="#899dc9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-10 -6L0 0L-10 6Z" transform="translate(841 179) rotate(0)" fill="#899dc9"/>
+<rect x="844" y="108" width="242" height="142" rx="14" fill="#1e2847" stroke="none"/>
+<text x="862" y="147" fill="#fffbf0" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace" font-size="17" font-weight="700" text-anchor="start">04</text>
+<text x="900" y="148" fill="#fffbf0" font-family="Helvetica Neue,Arial,sans-serif" font-size="26" font-weight="700" text-anchor="start">Validate</text>
+<text x="862" y="190" fill="#cedaf7" font-family="Helvetica Neue,Arial,sans-serif" font-size="19" font-weight="400" text-anchor="start">Check gains and losses.</text>
+<text x="862" y="218" fill="#cedaf7" font-family="Helvetica Neue,Arial,sans-serif" font-size="19" font-weight="400" text-anchor="start">Keep or roll back.</text>
+<path d="M965 250V272Q965 293 943 293H178Q155 293 155 272V259" fill="none" stroke="#75f6d8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-10 -6L0 0L-10 6Z" transform="translate(155 253) rotate(-90)" fill="#75f6d8"/>
+<rect x="298" y="272" width="524" height="39" rx="10" fill="#10162e" stroke="none"/>
+<text x="560" y="300" fill="#75f6d8" font-family="Helvetica Neue,Arial,sans-serif" font-size="22" font-weight="700" text-anchor="middle">The retained adapter starts the next round</text>
+<path d="M34 332H1086" fill="none" stroke="#344260" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="34" y="369" fill="#a8bcff" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace" font-size="17" font-weight="700" text-anchor="start">RECORDED PRACTICE   /   SmolLM2-135M</text>
+<rect x="644" y="356" width="14" height="14" rx="3" fill="#75f6d8" stroke="none"/>
+<text x="666" y="369" fill="#cedaf7" font-family="Helvetica Neue,Arial,sans-serif" font-size="18" font-weight="500" text-anchor="start">First try</text>
+<rect x="794" y="356" width="14" height="14" rx="3" fill="#ffb25c" stroke="none"/>
+<text x="816" y="369" fill="#cedaf7" font-family="Helvetica Neue,Arial,sans-serif" font-size="18" font-weight="500" text-anchor="start">On retry</text>
+<rect x="944" y="356" width="14" height="14" rx="3" fill="#45567e" stroke="none"/>
+<text x="966" y="369" fill="#cedaf7" font-family="Helvetica Neue,Arial,sans-serif" font-size="18" font-weight="500" text-anchor="start">No pass</text>
+<text x="34" y="415" fill="#fffbf0" font-family="Helvetica Neue,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="start">Round 1</text>
+<rect x="154" y="397" width="10.96" height="24" rx="2" fill="#ffb25c" stroke="none"/>
+<rect x="167.56" y="397" width="10.96" height="24" rx="2" fill="#ffb25c" stroke="none"/>
+<rect x="181.12" y="397" width="10.96" height="24" rx="2" fill="#ffb25c" stroke="none"/>
+<rect x="194.68" y="397" width="10.96" height="24" rx="2" fill="#ffb25c" stroke="none"/>
+<rect x="208.24" y="397" width="10.96" height="24" rx="2" fill="#ffb25c" stroke="none"/>
+<rect x="221.8" y="397" width="10.96" height="24" rx="2" fill="#ffb25c" stroke="none"/>
+<rect x="235.36" y="397" width="10.96" height="24" rx="2" fill="#ffb25c" stroke="none"/>
+<rect x="248.92000000000002" y="397" width="10.96" height="24" rx="2" fill="#ffb25c" stroke="none"/>
+<rect x="262.48" y="397" width="10.96" height="24" rx="2" fill="#ffb25c" stroke="none"/>
+<rect x="276.04" y="397" width="10.96" height="24" rx="2" fill="#ffb25c" stroke="none"/>
+<rect x="289.6" y="397" width="10.96" height="24" rx="2" fill="#ffb25c" stroke="none"/>
+<rect x="303.15999999999997" y="397" width="10.96" height="24" rx="2" fill="#ffb25c" stroke="none"/>
+<rect x="316.72" y="397" width="10.96" height="24" rx="2" fill="#ffb25c" stroke="none"/>
+<rect x="330.28" y="397" width="10.96" height="24" rx="2" fill="#ffb25c" stroke="none"/>
+<rect x="343.84000000000003" y="397" width="10.96" height="24" rx="2" fill="#ffb25c" stroke="none"/>
+<rect x="357.4" y="397" width="10.96" height="24" rx="2" fill="#ffb25c" stroke="none"/>
+<rect x="370.96000000000004" y="397" width="10.96" height="24" rx="2" fill="#ffb25c" stroke="none"/>
+<rect x="384.52" y="397" width="10.96" height="24" rx="2" fill="#ffb25c" stroke="none"/>
+<rect x="398.08000000000004" y="397" width="10.96" height="24" rx="2" fill="#ffb25c" stroke="none"/>
+<rect x="411.64" y="397" width="10.96" height="24" rx="2" fill="#ffb25c" stroke="none"/>
+<rect x="425.2" y="397" width="10.96" height="24" rx="2" fill="#ffb25c" stroke="none"/>
+<rect x="438.76" y="397" width="10.96" height="24" rx="2" fill="#ffb25c" stroke="none"/>
+<rect x="452.32" y="397" width="10.96" height="24" rx="2" fill="#ffb25c" stroke="none"/>
+<rect x="465.88" y="397" width="10.96" height="24" rx="2" fill="#ffb25c" stroke="none"/>
+<rect x="479.44" y="397" width="10.96" height="24" rx="2" fill="#ffb25c" stroke="none"/>
+<rect x="493" y="397" width="10.96" height="24" rx="2" fill="#ffb25c" stroke="none"/>
+<rect x="506.56" y="397" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="520.12" y="397" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="533.6800000000001" y="397" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="547.24" y="397" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="560.8" y="397" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="574.36" y="397" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="587.9200000000001" y="397" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="601.48" y="397" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="615.04" y="397" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="628.6" y="397" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="642.1600000000001" y="397" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="655.72" y="397" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="669.28" y="397" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="682.84" y="397" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="696.4" y="397" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="709.96" y="397" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="723.52" y="397" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="737.08" y="397" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="750.64" y="397" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="764.2" y="397" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="777.76" y="397" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="791.32" y="397" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<text x="1086" y="415" fill="#cedaf7" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace" font-size="17" font-weight="600" text-anchor="end">0 first try  /  26 on retry</text>
+<text x="34" y="463" fill="#fffbf0" font-family="Helvetica Neue,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="start">Round 2</text>
+<rect x="154" y="445" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="167.56" y="445" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="181.12" y="445" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="194.68" y="445" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="208.24" y="445" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="221.8" y="445" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="235.36" y="445" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="248.92000000000002" y="445" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="262.48" y="445" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="276.04" y="445" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="289.6" y="445" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="303.15999999999997" y="445" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="316.72" y="445" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="330.28" y="445" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="343.84000000000003" y="445" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="357.4" y="445" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="370.96000000000004" y="445" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="384.52" y="445" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="398.08000000000004" y="445" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="411.64" y="445" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="425.2" y="445" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="438.76" y="445" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="452.32" y="445" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="465.88" y="445" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="479.44" y="445" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="493" y="445" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="506.56" y="445" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="520.12" y="445" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="533.6800000000001" y="445" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="547.24" y="445" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="560.8" y="445" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="574.36" y="445" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="587.9200000000001" y="445" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="601.48" y="445" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="615.04" y="445" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="628.6" y="445" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="642.1600000000001" y="445" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="655.72" y="445" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="669.28" y="445" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="682.84" y="445" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="696.4" y="445" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="709.96" y="445" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="723.52" y="445" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="737.08" y="445" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="750.64" y="445" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="764.2" y="445" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="777.76" y="445" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="791.32" y="445" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<text x="1086" y="463" fill="#cedaf7" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace" font-size="17" font-weight="600" text-anchor="end">24 first try  /  0 on retry</text>
+<text x="34" y="511" fill="#fffbf0" font-family="Helvetica Neue,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="start">Round 3</text>
+<rect x="154" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="167.56" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="181.12" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="194.68" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="208.24" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="221.8" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="235.36" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="248.92000000000002" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="262.48" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="276.04" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="289.6" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="303.15999999999997" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="316.72" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="330.28" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="343.84000000000003" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="357.4" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="370.96000000000004" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="384.52" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="398.08000000000004" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="411.64" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="425.2" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="438.76" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="452.32" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="465.88" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="479.44" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="493" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="506.56" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="520.12" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="533.6800000000001" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="547.24" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="560.8" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="574.36" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="587.9200000000001" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="601.48" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="615.04" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="628.6" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="642.1600000000001" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="655.72" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="669.28" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="682.84" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="696.4" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="709.96" y="493" width="10.96" height="24" rx="2" fill="#75f6d8" stroke="none"/>
+<rect x="723.52" y="493" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="737.08" y="493" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="750.64" y="493" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="764.2" y="493" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="777.76" y="493" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<rect x="791.32" y="493" width="10.96" height="24" rx="2" fill="#45567e" stroke="none"/>
+<text x="1086" y="511" fill="#cedaf7" font-family="SFMono-Regular,Consolas,Liberation Mono,monospace" font-size="17" font-weight="600" text-anchor="end">42 first try  /  0 on retry</text>
+</svg>

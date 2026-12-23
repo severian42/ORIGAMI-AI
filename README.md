@@ -3,41 +3,87 @@
   <img src="docs/art/origami.svg" width="100%" alt="ORIGAMI • Recursive Self Improvement for LLMs and machine learning • PyTorch and MLX">
 </picture>
 
-# Change one word. Should the answer change?
+# Recursive self-improvement for local LLMs
 
-**ORIGAMI** is a Python library for teaching a local language model a skill and checking what else changed along the way.
+**ORIGAMI lets a local model learn from its own verified answers.** You define what counts as correct and which skills to protect. **Evolve** runs the practice rounds, trains a removable LoRA adapter and rolls back updates that fail your checks.
 
-Give it examples of a relationship you care about. You can train a removable adapter, try an edit inside a running model, or decide when your app should trust the result. All three leave the original weights untouched.
-
-[Try the demo](#try-it-without-a-model) · [Train a skill](#train-your-first-adapter) · [Look inside a model](#look-inside-a-frozen-model) · [Build an app](#add-a-review-queue) · [Examples](#real-projects-to-borrow-from) · [Toolbox](#developer-toolbox) · [API](docs/API.md)
-
-**[New in 2.4](#whats-new-in-24)** · Pick mistakes to review, preview a lesson before training and see whether an answer survives a change of format.
-
-## The 3 a.m. test
-
-You're building an on-call bot. Two alerts arrive for the same server. Only one word changes.
-
-| What the bot reads | What it should do |
-|---|---|
-| Mail server · severity **HIGH** | `page now` |
-| Mail server · severity **LOW** | `log only` |
-
-A bot that always pages you gets **50% accuracy** and **zero complete pairs**. You still wake up every night.
-
-That's the idea behind ORIGAMI. Write down **what should change** (the action when severity changes) and **what should stay the same** (the action when someone renames the server). Then test both. If severity is missing, you can also teach your app to ask a human.
-
-For a reliable severity field, ship the `if` statement. We use this tiny problem because you can check the answers by eye. The [support requests](#what-changed-on-real-support-requests) further down arrive as free text.
-
-## Try it without a model
-
-In a [fresh Python 3.11 or 3.12 environment](docs/START.md#install-and-open-the-workbench), run these two commands.
+Suppose your model gets a task right only after you show it an example. **Can it get the next one right without the hint?** That's the loop Evolve automates on your machine with PyTorch or Apple MLX. The base weights stay frozen.
 
 ~~~sh
 python -m pip install -U origami-local
 origami evolve demo
 ~~~
 
-This replays two recorded runs. No model download, GPU or API key required. Look for the alert result.
+This replays a saved success and a rejected update. No model download or GPU needed.
+
+[Train a real adapter](#train-your-first-adapter) · [Use your own data](#bring-your-own-data) · [Inspect a frozen model](#look-inside-a-frozen-model) · [Python API](docs/API.md) · [What's new in 2.4](#whats-new-in-24)
+
+## What makes it recursive?
+
+**The model helps build its own next training batch.** After an update passes validation, the model tries the practice prompts again with the new adapter. It may now solve problems it missed last time. Those solutions can become lessons for the next update. Your checker still decides which answers qualify.
+
+<picture>
+  <source media="(max-width: 620px)" srcset="docs/art/rsi-loop-mobile.svg">
+  <img src="docs/art/rsi-loop.svg" width="100%" alt="The current model tries, Evolve verifies, trains and validates, then the retained adapter tries again. In a recorded run, 0, 24 and 42 of 48 practice prompts passed on the first try across three rounds.">
+</picture>
+
+Each block represents one practice prompt, grouped by outcome. In this [recorded SmolLM2-135M run](src/origami/workbench/alerts.json), first-try successes went from **0 to 24 to 42 out of 48**. The first round recovered 26 usable answers on retries. These were repeat attempts on the same prompts. [Did the skill transfer to new ones?](#does-recursive-practice-help)
+
+### The 3 a.m. test
+
+Imagine an on-call bot that pages you every time. It's right on half these alerts. You're still awake.
+
+| What the bot reads | What the checker expects |
+|---|---|
+| Mail server · severity **HIGH** | `page now` |
+| Mail server · severity **LOW** | `log only` |
+
+We score a **pair** only when both answers are right. The action should change with severity and stay the same when a server gets renamed. That difference is the relationship we want the model to learn. For a reliable severity field, ship the `if` statement. For messy text, see the [support ticket example](#what-changed-on-real-support-requests).
+
+Imagine this sequence in Evolve’s search mode.
+
+1. **Try.** The model says `log only` for a HIGH alert. The checker rejects it. On a retry with worked examples, the model says `page now`.
+2. **Verify.** The checker confirms `page now`. Evolve also screens for repetition, unlikely answers and unusual hidden states relative to calibration examples. Confidence alone never qualifies an answer.
+3. **Teach.** If a retry succeeds, Evolve stores the verified answer with the **original prompt, without the hint**. It draws from that practice archive during LoRA training and rehearses examples of skills you want to keep.
+4. **Keep or roll back.** A candidate must improve validation accuracy, maintain the complete-pair count, preserve protected answers and stay within update limits. If it fails, Evolve restores the prior weights. Verified examples can survive the rollback.
+5. **Repeat, then audit once.** The retained model tries again until the round budget runs out. A separate test decides whether Evolve will export the adapter.
+
+Give Evolve a task it can check, a budget, skills to protect and fresh test cases. A known answer key works for short labels. A parser can check a structured output against an independent record. This is bounded recursive self-improvement (RSI). The model cannot rewrite the trainer or change the criteria for success.
+
+<details>
+<summary><strong>For ML engineers · What does ORIGAMI add to a LoRA training loop?</strong></summary>
+
+LoRA specifies which weights change. Evolve controls **where the next batch comes from, which update survives and when the adapter runs**.
+
+| Mechanism | What the implementation does |
+|---|---|
+| [Verified search](src/origami/evolve/engine.py) | Starts with greedy decoding. Retries unresolved prompts within a budget. Keeps screened completions keyed by practice prompt across rounds. |
+| [Hidden-state screening](src/origami/evolve/traces.py) | Fits a low-rank subspace to normalized hidden states from reference completions. Separate examples calibrate how far a typical answer falls outside that subspace. This is an outlier check, never a truth test. |
+| [Adaptive rehearsal](docs/REHEARSAL.md) | Keeps verified partners together. Reduces their share of a batch when complete pairs are scarce or the model drifts on old examples. |
+| [Update and rollback](docs/EVOLVE.md#what-changes-inside-the-receiver) | Trains the adapter on target answers and rehearsed skills. A KL loss discourages changes to the original model’s predictions on protected examples. Validation can undo the whole round. |
+| [Scoped deployment](docs/EVOLVE.md#what-happened) | An optional prompt classifier switches the adapter on for matching inputs. The audit also tests it forced on, so you can see which old answers the switch protected. |
+
+The feedback happens during `Evolve.fit()`. A normal `generate()` call leaves the model unchanged. [Write a custom verifier](examples/generative/custom_evolve.py) · [See the training API](docs/DEVELOPER_GUIDE.md#train-from-python)
+
+</details>
+
+## Does recursive practice help?
+
+In a separate SmolLM2-135M experiment, both training methods used the same eight teaching examples and 72 optimizer updates. The test changed the wording, inserted distracting details and used new identifiers. We ran each training method with two random seeds. The prompt-only baseline is the same in both columns.
+
+| Correct on **both** versions of a new alert | Seed 42 | Seed 73 |
+|---|---:|---:|
+| Prompt only, same eight examples | 0 / 64 | 0 / 64 |
+| LoRA with verified teaching examples | 51 / 64 | 20 / 64 |
+| Same training plus verified self-generated practice | **64 / 64** | **64 / 64** |
+
+Both trained approaches scored 24/24 on validation. The difference showed up on new prompts. The update count was equal, but search required 236–252 additional generation attempts and about 5–9 extra seconds on the test Mac. On a separate inventory task, the prompted baseline beat the trained models.
+
+[Methods, controls and failures](docs/EVOLVE.md#what-happened) · [All 15 recorded runs](benchmarks/evolve.json) · [How to compare on your own task](#test-the-loop-on-your-own-task)
+
+## Try it without a model
+
+Run `origami evolve demo` after [installing in a fresh Python environment](docs/START.md#install-and-open-the-workbench). The demo replays two earlier experiments. Look for the incident result.
 
 ~~~text
 Incident alerts · recorded SmolLM2-135M
@@ -72,7 +118,9 @@ Each linked pair represents two versions of one alert, grouped here by score. In
 
 A customer writes “I was billed twice.” Your bot picks **A. Billing** over **B. Delivery**. You swap the labels. It still picks **A**. Oops.
 
-Evolve can now help at each step of a two-choice task. Each tool is optional.
+Evolve has two ways to get new practice examples. **Search** lets the model generate answers and keeps verified successes. **Guided review** can supply a trusted correction even when the model never generated the right answer.
+
+The tools below help with two-choice tasks. In 2.4, the guide, planner and optional interference penalty use `candidates=0` with paired or adaptive rehearsal. Use these separately from generation search. The transfer audit works with either approach on compatible binary panels. The guide still needs a trusted label and verifier.
 
 | Your question | What to try |
 |---|---|
@@ -89,11 +137,11 @@ From a [matching source checkout](https://github.com/severian42/ORIGAMI-AI/tree/
 python examples/v22/guided.py
 ~~~
 
-To run it on your own checkpoint, follow the [PyTorch and Apple MLX examples](docs/SIGNAL_PRESERVATION.md#try-it-locally).
+To run it on your own checkpoint, follow the [PyTorch and Apple MLX examples](docs/SIGNAL_PRESERVATION.md#try-it-locally). The script’s `--data` option expects **movie reviews**. For another domain, [build your own lesson](#bring-your-own-data) or [connect a reviewer in Python](docs/DECISION_GUIDE.md).
 
 ## Pick your starting point
 
-Start with the job you have. Frozen inference and the Compiler work without an Evolve run.
+Evolve handles training. You can also inspect a frozen model, change its behavior for one request or run a learned relationship outside the model. These tools work independently.
 
 | Your problem | Start here | What you get |
 |---|---|---|
@@ -114,6 +162,8 @@ python -m pip install -U "origami-local[evolve]"
 origami evolve run --model smollm2-135m --download --rehearsal adaptive --step-projection --out origami-runs/alerts
 ~~~
 
+This starter uses eight labeled answers, 48 practice prompts and three rounds. Adaptive rehearsal controls how often verified practice enters a batch. Step projection caps the adapter update after each optimizer step. [How those controls work](docs/REHEARSAL.md)
+
 Open **`origami-runs/alerts/index.html`**. Use a new output directory for every run.
 
 | If the report says… | What to do |
@@ -121,18 +171,61 @@ Open **`origami-runs/alerts/index.html`**. Use a new output directory for every 
 | **Export passed** | Keep `skill.safetensors` and `report.json` together. [Load them in Python](#use-it-in-python) with the same base model. |
 | **Export blocked** | Check the failed requirement and old answers lost. Keep the original model in service. Get fresh test examples before evaluating a revised approach. |
 
+### Test the loop on your own task
+
+**Did the model actually train on its own answers?** An adapter can improve from the examples you gave it alone. After the adaptive run above, inspect the evidence in `report.json` even if export was blocked.
+
+~~~python
+import json
+from pathlib import Path
+
+report = json.loads(Path("origami-runs/alerts/report.json").read_text())
+for step in report["rounds"]:
+    search = step["search"]
+    counts = search["counts"]
+    draws = step.get("training", {}).get("rehearsal", {})
+    print(
+        "round", step["round"],
+        "attempts", counts["generated"],
+        "first try", counts.get("greedy_correct", 0),
+        "passed on retry", counts.get("recovered", 0),
+        "archive size", search["archive"],
+        "archive draws", draws.get("archive_rows", "unreported"),
+        "kept" if step["promoted"] else step["reasons"],
+    )
+~~~
+
+- **Archive size** counts stored practice examples, including previous rounds. In search mode a correct attempt still has to pass screening to enter the archive.
+- **Archive draws** counts actual training slots, including repeats. With paired or adaptive rehearsal, a recovered answer can sit unused until its partner passes. Zero draws means the archive supplied no training rows that round. The legacy sampler doesn't report this field. In guided review mode these draws come from confirmed corrections, so check `counts["generated"]` before crediting self-generation.
+- **Kept** means a round passed validation. Only the final audit can authorize export. Inspect `report["audit"]["target"]` for gains, losses and complete pairs.
+
 <details>
-<summary><strong>What happens during a round? Where does the self-improvement come from?</strong></summary>
+<summary><strong>Run the control experiment with your own paired lessons</strong></summary>
 
-1. **Practice.** The model attempts new prompts. You supply a trusted way to check its answers. For this lesson, the checker knows the exact expected response.
-2. **Screen.** Evolve compares successful attempts with separate reference examples, including their internal representations. A familiar-looking answer still has to pass the checker.
-3. **Rehearse.** The optimizer mixes teaching examples, verified practice and reminders of older skills. `--rehearsal adaptive` keeps verified pairs together and adjusts exposure. `--step-projection` limits the size of the update after each step.
-4. **Keep or reverse.** Validation measures the new skill and protected behaviors. A proposed round can be rolled back. Useful practice examples can survive a rejected round.
-5. **Audit once.** Separate prompts decide whether the adapter can be exported. Compare the original, routed and always-on results.
+Save the alert lesson with `origami evolve init lesson.json` or [create your own](#bring-your-own-data). For a lesson with verified teaching pairs, make a second file with search disabled.
 
-The loop can improve on its own attempts **within the task you define**. It needs a verifier, examples and a stopping budget. It cannot check a capability you never tested.
+~~~python
+import json
+from pathlib import Path
 
-[Adaptive rehearsal](docs/REHEARSAL.md) · [Write a verifier](examples/generative/custom_evolve.py) · [Protect your own skills](docs/DEVELOPER_GUIDE.md)
+lesson = json.loads(Path("lesson.json").read_text())
+assert lesson["lessons"], "Supply verified teaching examples for both runs"
+lesson["settings"]["candidates"] = 0
+with Path("lessons-only.json").open("x") as out:
+    json.dump(lesson, out)
+~~~
+
+Run both on the same local checkpoint. Replace the path below. Keep the two output directories separate.
+
+~~~sh
+MODEL="/path/to/local/checkpoint"
+origami evolve run --model "$MODEL" --lesson lesson.json --rehearsal adaptive --step-projection --out with-search
+origami evolve run --model "$MODEL" --lesson lessons-only.json --rehearsal adaptive --step-projection --out lessons-only
+~~~
+
+Check that the first file has a positive `candidates` budget or uses the default of three. Keep the same seed, teaching pairs, validation set, update budget and final test. Run both before reading either test result. Compare held-out pairs, lost old answers, number of attempts and total time. Exit code 2 can mean a completed audit blocked export. Read the report before retrying.
+
+For more control, use [the Python training function](docs/DEVELOPER_GUIDE.md#train-from-python) with a deterministic `verify(prompt, answer) -> bool`. An independent parser or trusted application record can verify facts that a model cannot grade for itself. Keep final test labels out of the verifier.
 
 </details>
 
