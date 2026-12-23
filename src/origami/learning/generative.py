@@ -252,6 +252,10 @@ class ResponseOps:
                         if step
                         else out.last_hidden_state[at]
                     )
+                    if not pieces and hasattr(paths, "batch"):
+                        paths.batch(
+                            range(len(paths), len(paths) + len(group)), w, logits.dtype
+                        )
                     pieces.append(
                         (
                             logits.argmax(1) if sample is None else sample(logits)
@@ -287,8 +291,9 @@ class ResponseOps:
                     results.append(text.strip() if stopped else None)
         return results
 
-    def _measure(self, sets):
-        pred = self._decode([v for rows in sets.values() for v in rows])
+    def _measure(self, sets, *, paths=None):
+        extra = {"paths": paths} if paths is not None else {}
+        pred = self._decode([v for rows in sets.values() for v in rows], **extra)
         out = {}
         offset = 0
         for k, v in sets.items():

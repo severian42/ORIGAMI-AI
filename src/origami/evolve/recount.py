@@ -24,6 +24,21 @@ def verify(task, directory):
     decision = json.loads(_read(folder / "decision.json", 8000000))
     report = json.loads(_read(folder / "report.json", 8000000))
     cfg = validate_report(report)
+    from .receipts import check_metadata, manifest
+
+    receipt = folder / "manifest.json"
+    current = (
+        "identity" in decision or "rsi_identity_sha256" in report or receipt.exists()
+    )
+    if current:
+        _check(receipt.is_file() and "identity" in decision)
+        from .evidence import digest_report
+
+        _check(
+            digest_report(json.loads(_read(receipt, 8000000)))
+            == digest_report(manifest(folder, decision, report))
+        )
+    check_metadata(task, decision, report, cfg, _check)
     _check(decision["task_sha256"] == task._fingerprint())
     _check(
         decision["work"] == report["work"]
@@ -59,6 +74,9 @@ def verify(task, directory):
                 and q.get("pair") == r["pair"]
             )
             entries.append((None, None, r["expected"], r["pair"]))
+            if current and task._binary:
+                for side in ("original", "deployed"):
+                    _check(r[side + "_stopped"] is (r[side] is not None))
             if name == "target" and task._binary:
                 _check(
                     r["layout"] == task._binary["primary"]
@@ -125,14 +143,27 @@ def verify(task, directory):
             bits = []
             for side in ("original", "candidate"):
                 bits.extend(r[side + "_margin"] > 0 for r in pair)
-                bits.extend(r[side + "_token"] == r["expected_token"] for r in pair)
+                bits.extend(
+                    r[side + ("_scored_token" if current else "_token")]
+                    == r["expected_token"]
+                    for r in pair
+                )
                 if cfg.transfer_guard == "stopped":
                     bits.extend(r[side] == r["expected"] for r in pair)
             counts["".join(str(int(b)) for b in bits)] += 1
+        if current and cfg.transfer_guard != "margin":
+            from .layouts import emissions
+
+            for row in data:
+                for key in ("original", "candidate"):
+                    _check(row[key + "_stopped"] is (row[key] is not None))
+            _check(emissions(data) == report["transfer"][name]["emission"])
         _check(dict(counts) == report["transfer"][name]["exact"]["patterns"])
     for k, v in task._score(rows, cfg).items():
-        _check(decision[k] == v)
+        if current or k != "outputs":
+            _check(decision[k] == v)
     return dict(
+        integrity="bound" if current else "legacy_unbound",
         status=decision["status"],
         records=len(rows),
         transfer_layouts=len(alternate),

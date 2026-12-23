@@ -1,3 +1,11 @@
+# 2.6.0 · Auditable recursive learning
+
+- Add frozen validation preflight, opt-in private misses and structured failure records.
+- Bind decisions, identities, training reports, predictions and exported adapters in local receipts. Label historical unbound recounts.
+- Separate scored and emitted first tokens, trace batch shapes and precision, preserve emitted hits and expose alternate prompts.
+- Report actual rehearsal use, planning cost and validation changes. Warn about constant semantic answers and near ties.
+- Add [GitVerifier and a complete .gitignore lesson](examples/git_rules/README.md) with two curricula and three training controls.
+
 # 2.5.0 · Unified local RSI
 
 - [RSI and origami rsi](docs/RSI.md) run existing Evolve lessons and domain-defined binary tasks with bounded training, paired splits and write-once outcomes.

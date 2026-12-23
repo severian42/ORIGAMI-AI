@@ -423,6 +423,8 @@ class AppleEvolve(Evolve):
                     pieces = []
                     for _ in range(cfg.tokens):
                         z = self._project(self.net.model(inputs, cache=cache)[:, -1])
+                        if not pieces and hasattr(paths, "batch"):
+                            paths.batch(idx, width, z.dtype)
                         token = mx.argmax(z, axis=1) if sample is None else sample(z)
                         token = mx.where(
                             mx.isfinite(z).all(1), token.astype(mx.int32), -1

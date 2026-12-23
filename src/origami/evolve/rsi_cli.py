@@ -61,6 +61,17 @@ def main(argv=None):
         action="store_true",
         help="Report plan sensitivity and stop before training",
     )
+    action.add_argument(
+        "--baseline",
+        action="store_true",
+        help="Check frozen validation skills only, no training",
+    )
+    action.add_argument(
+        "--samples",
+        type=int,
+        default=0,
+        help="Include up to 10 private misses with --baseline",
+    )
     args = parser.parse_args(argv)
     try:
         if args.op == "init":
@@ -122,6 +133,8 @@ def main(argv=None):
             records=args.records,
             preview=args.preview,
             check=args.check,
+            baseline=args.baseline,
+            samples=args.samples,
             settings=settings,
             progress=progress,
         )
@@ -129,7 +142,9 @@ def main(argv=None):
         print(json.dumps(result, indent=2))
         if report and not result["accepted"]:
             print("Preserved original model.", report["reasons"])
-        return 2 if result["status"] in ("blocked", "abstained") else 0
+        return (
+            2 if result["status"] in ("blocked", "abstained", "missing_baseline") else 0
+        )
     except (
         ValueError,
         TypeError,

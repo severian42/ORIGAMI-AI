@@ -172,7 +172,11 @@ def test_isolate_exact_guards_churn_and_sealed_refusal(tmp_path, monkeypatch, gu
         monkeypatch.setattr(predictive, "_margins", measured)
         decoded = []
 
-        def decode(data):
+        def decode(data, *, paths=None):
+            if paths is not None:
+                paths.extend([r[1] for r in data])
+            if paths is not None:
+                paths.batch(range(len(data)), 2, "float32")
             y = [r[2] for r in data]
             if decoded:
                 y[0] = None
@@ -204,6 +208,7 @@ def test_isolate_exact_guards_churn_and_sealed_refusal(tmp_path, monkeypatch, gu
             legacy = copy.deepcopy(r)
             del legacy["settings"]["transfer_guard"]
             del legacy["transfer"]["format"]["exact"]
+            del legacy["transfer"]["format"]["emission"]
             legacy["accepted"] = True
             legacy["reasons"] = []
             validate_report(legacy)
@@ -302,6 +307,43 @@ def test_unified_tiny_model_no_scripted_outcomes(tmp_path):
             assert res["layout_changes"]["first"]["retained"]["comparable"] <= 12
             decision = directory / "decision.json"
             original = decision.read_bytes()
+            assert task.verify_run(directory)["integrity"] == "bound"
+            for key, value in [
+                ("seconds", -1),
+                ("mode", "search"),
+                ("seconds", "1s"),
+                ("promoted_rounds", 27),
+                ("protection", "synthetic"),
+                ("warnings", ["changed"]),
+            ]:
+                altered = json.loads(original)
+                altered[key] = value
+                decision.write_text(json.dumps(altered))
+                with pytest.raises(ValueError, match="disagree"):
+                    task.verify_run(directory)
+            decision.write_bytes(original)
+            report_path = directory / "report.json"
+            before = report_path.read_bytes()
+            edited = json.loads(before)
+            edited["settings"]["seed"] += 1
+            report_path.write_text(json.dumps(edited))
+            with pytest.raises(ValueError, match="disagree"):
+                task.verify_run(directory)
+            report_path.write_bytes(before)
+            manifest = directory / "manifest.json"
+            saved = manifest.read_bytes()
+            manifest.unlink()
+            with pytest.raises(ValueError, match="disagree"):
+                task.verify_run(directory)
+            manifest.write_bytes(saved)
+            assert res["learning"]["rounds"][0]["reviewed_pairs"] > 0
+            first = json.loads(
+                (directory / "predictions.jsonl").read_text().splitlines()[0]
+            )
+            assert first["original_decode"][0] > 0 and first["original_stopped"] is (
+                first["original"] is not None
+            )
+            assert type(first["original_emitted_token"]) is int
             tampered = json.loads(original)
             tampered["actions_by_layout"]["first"]["Retry"]["lost"] += 1
             decision.write_text(json.dumps(tampered))
@@ -457,3 +499,69 @@ def test_plan_abstains_before_fit(tmp_path, monkeypatch):
     r = task.run(path, out=destination, mode="forecast", settings=cfg, device="cpu")
     assert r["status"] == "abstained" and r["work"]["updates"] == 0
     assert [f.name for f in destination.iterdir()] == ["decision.json"]
+
+
+def test_constant_meaning_vs_constant_letter():
+    from origami.evolve.receipts import distribution
+
+    labels = ("keep", "hide")
+    rows = [
+        dict(panel="target", pair=str(i), original=y, deployed="B")
+        for i in range(4)
+        for y in "AB"
+    ]
+    d = distribution(rows, labels)
+    assert d["original"]["collapse"] and not d["original"]["constant_letter"]
+    assert d["retained"]["constant_letter"] and not d["retained"]["collapse"]
+    rows[0]["original"] = None
+    assert not distribution(rows, labels)["original"]["collapse"]
+    t = RSI.example()
+    own = t.layout("bracket")
+    own[0]["prompt"] = "changed"
+    assert t.layout("bracket")[0]["prompt"] != "changed"
+
+
+def test_development_baseline_and_failure_record(tmp_path):
+    task, path, cfg = tiny_case(tmp_path)
+    opts = dict(device="cpu", settings=cfg)
+    res = task.run(path, out=tmp_path / "start", baseline=True, **opts)
+    assert (
+        res["status"] == "ready" and res["work"]["updates"] == 0 and "misses" not in res
+    )
+    assert "test" not in res and not (tmp_path / "start/report.json").exists()
+    broken = task.lesson()
+    broken["validation"]["old"][0]["answer"] = "B"
+    t = RSI(broken)
+    res = t.run(path, out=tmp_path / "bad", baseline=True, samples=1, **opts)
+    assert res["status"] == "missing_baseline" and res["misses"][0]["skill"] == "old"
+    with pytest.raises(ValueError, match="baseline"):
+        t.run(path, out=tmp_path / "fail", **opts)
+    assert (
+        json.loads((tmp_path / "fail/failure.json").read_bytes())["problem"]
+        == "missing_baseline"
+    )
+
+
+def test_scored_and_emitted_views():
+    from origami.evolve.layouts import emissions
+    from origami.evolve.receipts import warnings
+
+    row = dict(
+        original_scored_token=42,
+        original_emitted_token=41,
+        original_stopped=True,
+        original_margin=-0.0625,
+        expected_token=41,
+        candidate_scored_token=41,
+        candidate_emitted_token=42,
+        candidate_stopped=False,
+        candidate_margin=0.0625,
+    )
+    e = emissions([row])
+    assert e["mismatches"] == 2 and e["near_ties"] == 2 and e["lost"] == 1
+    assert any(
+        "emitted" in v
+        for v in warnings(
+            RSI.example(), {}, dict(audit={}, transfer=dict(layout=dict(emission=e)))
+        )
+    )

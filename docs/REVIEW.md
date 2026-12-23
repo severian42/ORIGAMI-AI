@@ -7,7 +7,7 @@ If an application knows how to handle just four requests, a fifth one needs some
 Use Python 3.11 or 3.12. The example comes with the package. Replace the model with a compatible local safetensors directory and omit `--download` to stay offline.
 
 ~~~sh
-python -m pip install "origami-local[evolve]==2.5.0"
+python -m pip install "origami-local[evolve]==2.6.0"
 origami evolve init --review --counterfactual 0.5 alerts.json
 origami evolve run --model smollm2-135m --download --lesson alerts.json --out trial --predictions
 ~~~

@@ -1,10 +1,12 @@
 # ORIGAMI
 
-**[Unified RSI · 2.5](docs/RSI.md)** — `RSI.binary(records, instruction=..., labels=...)`, `RSI(lesson)` or `RSI.from_json(path)`. Start with `origami rsi --help`. After a blocked audit use `generate(prompts, original=True)` or close the session. A rejected branch cannot serve or export.
+**[Unified RSI · 2.6](docs/RSI.md)** — `RSI.binary(records, instruction=..., labels=...)`, `RSI(lesson)` or `RSI.from_json(path)`. Start with `origami rsi --help`. After a blocked audit use `generate(prompts, original=True)` or close the session. A rejected branch cannot serve or export.
 
-> Local relational intelligence for pretrained language models. Package `origami-local`, Python import and CLI `origami`. Examples target 2.5.0. Match the user's installed version and checkpoint before generating code.
+> Local relational intelligence for pretrained language models. Package `origami-local`, Python import and CLI `origami`. Examples target 2.6.0. Match the user's installed version and checkpoint before generating code.
 
 ## Read first
+
+- [Executable verification](https://github.com/severian42/ORIGAMI-AI/blob/main/examples/git_rules/README.md) uses `origami.evolve.GitVerifier` with positive and negative path examples. Use `baseline=True` before training and `records=True` for a recount. A promoted round does not authorize export. Require `accepted` and validate the matching adapter and report.
 
 - [Predictive learning](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/PREDICTIVE_LEARNING.md) — call Evolve.plan_corrections before fit on verified binary pairs and disjoint references. Use plan.job() in the same session. Protect held-out phrasings with transfer panels. Never accept an adapter from a forecast alone.
 

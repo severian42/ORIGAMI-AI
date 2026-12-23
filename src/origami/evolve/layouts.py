@@ -50,6 +50,42 @@ def summarize(histogram, pairs, stopped):
     )
 
 
+class Paths(list):
+    """Capture actual decode batch shapes and argmax precision beside the paths."""
+
+    def __init__(self):
+        super().__init__()
+        self.batches = {}
+
+    def batch(self, indices, width, dtype):
+        for i in indices:
+            self.batches[i] = [len(indices), width, str(dtype)]
+
+    def attach(self, row, side, i):
+        row[side + "_emitted_token"] = int(self[i][0])
+        row[side + "_decode"] = self.batches[i]
+        row[side + "_stopped"] = row[side] is not None
+
+
+def emissions(rows):
+    # Count mismatches between separate forwards, never infer text from an argmax.
+    hits = []
+    mismatches = near_ties = 0
+    stops = {}
+    for side in ("original", "candidate"):
+        hits.append(
+            np.array([v[side + "_emitted_token"] == v["expected_token"] for v in rows])
+        )
+        stops[side] = sum(v[side + "_stopped"] for v in rows)
+        mismatches += sum(
+            v[side + "_scored_token"] != v[side + "_emitted_token"] for v in rows
+        )
+        near_ties += sum(abs(v[side + "_margin"]) <= 0.1 for v in rows)
+    return dict(
+        **_transition(*hits), mismatches=mismatches, near_ties=near_ties, stops=stops
+    )
+
+
 def observe(engine, name, rows, target, before, after, first, last, records):
     stopped = engine.config.transfer_guard == "stopped"
 
@@ -64,10 +100,13 @@ def observe(engine, name, rows, target, before, after, first, last, records):
         return v
 
     old = new = None
-    if stopped:
+    trace = engine.config.transfer_guard != "margin"
+    start = Paths()
+    end = Paths()
+    if trace:
         with engine._original():
-            old = engine._decode(rows)
-        new = engine._decode(rows)
+            old = engine._decode(rows, paths=start)
+        new = engine._decode(rows, paths=end)
     signals = views(before, first, old) + views(after, last, new)
     h = dict(
         Counter(
@@ -76,7 +115,8 @@ def observe(engine, name, rows, target, before, after, first, last, records):
         )
     )
     summary, _, _ = summarize(h, len(target), stopped)
-    if records is not None:
+    local = []
+    if records is not None or trace:
         flags = (
             engine._switches(rows).tolist()
             if engine.config.scoped
@@ -94,16 +134,65 @@ def observe(engine, name, rows, target, before, after, first, last, records):
                 expected_token=y[0],
                 original_margin=float(before[j, k]),
                 candidate_margin=float(after[j, k]),
-                original_token=int(first[j, k]),
-                candidate_token=int(last[j, k]),
+                original_scored_token=int(first[j, k]),
+                candidate_scored_token=int(last[j, k]),
             )
-            if stopped:
+            batch = engine.config.batch
+            group = rows[i // batch * batch : i // batch * batch + batch]
+            rec["score_batch"] = [
+                len(group),
+                max(
+                    17 if engine.backend == "mlx" else 0, max(len(r[0]) for r in group)
+                ),
+                "float32",
+            ]
+            if trace:
                 rec.update(original=old[i], candidate=new[i])
-            records.append(rec)
-    return dict(patterns=h, **summary)
+                start.attach(rec, "original", i)
+                end.attach(rec, "candidate", i)
+            local.append(rec)
+    if records is not None:
+        records.extend(local)
+    return dict(
+        exact=dict(patterns=h, **summary),
+        **(dict(emission=emissions(local)) if trace else {}),
+    )
 
 
 def check_joint(panel, cfg, check, count):
+    if "emission" in panel:
+        em = panel["emission"]
+        n = 2 * panel["pairs"]
+        check(cfg.transfer_guard != "margin")
+        check(
+            set(em)
+            == {
+                "initial",
+                "correct",
+                "lost",
+                "gained",
+                "mismatches",
+                "near_ties",
+                "stops",
+            }
+        )
+        check(set(em["stops"]) == {"original", "candidate"})
+        check(all(count(v) and v <= n for v in em["stops"].values()))
+        for k, v in em.items():
+            if k != "stops":
+                check(
+                    count(v) and v <= (2 * n if k in ("mismatches", "near_ties") else n)
+                )
+        check(
+            em["lost"] <= em["initial"]
+            and em["gained"] <= n - em["initial"]
+            and em["initial"] - em["lost"] + em["gained"] == em["correct"]
+        )
+        scored = panel["exact"]["first"]
+        check(
+            sum(abs(scored[k] - em[k]) for k in ("initial", "correct"))
+            <= em["mismatches"]
+        )
     exact = panel["exact"]
     stopped = cfg.transfer_guard == "stopped"
     value, conditional, missed = summarize(exact["patterns"], panel["pairs"], stopped)

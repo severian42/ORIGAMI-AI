@@ -67,6 +67,11 @@ def extra_reasons(report, cfg):
             reasons.append("no transfer baseline for " + name)
         if panel["lost"]:
             reasons.append("lost transfer pairs on " + name)
+        if "emission" in panel and cfg.transfer_guard != "margin":
+            if panel["emission"]["lost"]:
+                reasons.append("lost emitted first answers on " + name)
+            if not panel["emission"]["initial"]:
+                reasons.append("no emitted first baseline for " + name)
         for key in {"margin": (), "first": ("first",), "stopped": ("first", "stopped")}[
             cfg.transfer_guard
         ]:
@@ -205,6 +210,20 @@ def _validate(d):
         from .signal import check_training
 
         check_training(train, cfg, check, finite)
+        if "practice" in train:
+            practice = train["practice"]
+            numbers(practice, "draws", "distinct")
+            check(
+                practice["distinct"] <= min(s["archive"], practice["draws"])
+                and practice["draws"] <= cfg.steps * cfg.batch
+            )
+            check(bool(practice["distinct"]) == bool(practice["draws"]))
+            if cfg.rehearsal != "legacy":
+                a = train["rehearsal"]
+                check(
+                    practice
+                    == dict(draws=a["archive_rows"], distinct=a["distinct_rows"])
+                )
         check(("rehearsal" in train) == (cfg.rehearsal != "legacy"))
         if cfg.rehearsal != "legacy":
             a = train["rehearsal"]

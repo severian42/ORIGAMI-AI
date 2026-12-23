@@ -2,6 +2,8 @@
 
 [Developer guide](DEVELOPER_GUIDE.md) · [API reference](API.md) · [Python signatures](SYMBOLS.md)
 
+**Which entry point?** [RSI](RSI.md) runs the whole Evolve workflow and writes the decision, cost breakdown and verification manifest. Use `Evolve` directly when you need to control the individual stages. [Try an executable checker with Git](../examples/git_rules/README.md) or [compare a successful and a refused update](../README.md#does-recursive-practice-help).
+
 [Preview verified corrections](PREDICTIVE_LEARNING.md) · [Choose what to verify](DECISION_GUIDE.md)
 
 [Adaptive rehearsal](REHEARSAL.md) keeps both sides of a verified contrast together. It is optional and requires paired lessons. You can separately constrain adapter size after each optimizer step with `--step-projection`.

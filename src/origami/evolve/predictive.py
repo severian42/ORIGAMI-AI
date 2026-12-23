@@ -481,9 +481,7 @@ def transfer_check(engine, panels, *, records=None):
         from .layouts import observe
 
         summaries[name] = dict(
-            exact=observe(
-                engine, name, rows, target, before, after, first, last, records
-            ),
+            **observe(engine, name, rows, target, before, after, first, last, records),
             pairs=len(initial),
             initial=int(initial.sum()),
             both=int(current.sum()),
@@ -513,7 +511,7 @@ def validate_transfer(report, cfg, check, count):
     for name, r in panels.items():
         check(isinstance(name, str) and 0 < len(name.strip()) and len(name) <= 80)
         check(
-            set(r) - {"readout", "exact"}
+            set(r) - {"readout", "exact", "emission"}
             == {
                 "pairs",
                 "initial",
@@ -530,7 +528,7 @@ def validate_transfer(report, cfg, check, count):
             all(
                 count(v)
                 for k, v in r.items()
-                if k not in ("before", "after", "readout", "exact")
+                if k not in ("before", "after", "readout", "exact", "emission")
             )
         )
         # Historical transfer panels reported conditional margins alone.

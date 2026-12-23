@@ -13,6 +13,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`Evolve`](../src/origami/evolve/engine.py) `(model=None, *, config=EvolveConfig(rounds=3, steps=16, candidates=3, tokens=32, stop='line', depth=4, rank=8, batch=8, seed=42, scoped=False, refresh=True, support=0.5, lr=0.0005, policy='invariant', frontier=0.8, max_relative=0.04, max_drift=0.2, max_ppl=65.0, max_z=4.5, min_accuracy=0.8, min_pairs=0.7, selective=False, max_false_activation=0.0, counterfactual=0.0, min_class_recall=0.0, rehearsal='legacy', project=False, step_projection=False, interference=0.0, transfer_guard='margin', review_output=False, preserve_target=False), device='auto', max_weight_gb=4, backend='auto')`
 - [`EvolveConfig`](../src/origami/evolve/engine.py) `(rounds: int = 3, steps: int = 16, candidates: int = 3, tokens: int = 32, stop: str = 'line', depth: int = 4, rank: int = 8, batch: int = 8, seed: int = 42, scoped: bool = False, refresh: bool = True, support: float = 0.5, lr: float = 0.0005, policy: str = 'invariant', frontier: float = 0.8, max_relative: float = 0.04, max_drift: float = 0.2, max_ppl: float = 65.0, max_z: float = 4.5, min_accuracy: float = 0.8, min_pairs: float = 0.7, selective: bool = False, max_false_activation: float = 0.0, counterfactual: float = 0.0, min_class_recall: float = 0.0, rehearsal: str = 'legacy', project: bool = False, step_projection: bool = False, interference: float = 0.0, transfer_guard: str = 'margin', review_output: bool = False, preserve_target: bool = False) -> None`
 - [`from_source`](../src/origami/evolve/lesson.py) `(source, *, download=False, split='train', subset=None, revision=None, **options)`
+- [`GitVerifier`](../src/origami/evolve/git_rules.py) `(contracts, *, existing='', limit=4096)`
 - [`LearningPlan`](../src/origami/evolve/predictive.py) `(forecasts: tuple[origami.evolve.predictive.CorrectionForecast, ...], references: int, seconds: float, _orders: tuple, _pool: tuple, _choices: tuple, _effects: tuple, _identifier: str, _review: object, _budget: int) -> None`
 - [`load_verified`](../src/origami/evolve/__init__.py) `(model, fold, report, *, device='auto', max_weight_gb=4, backend='auto')`
 - [`numeric_answer`](../src/origami/evolve/traces.py) `(text)`
@@ -154,8 +155,9 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`example`](../src/origami/evolve/rsi.py) `(*, wrap='plain')`
 - [`from_json`](../src/origami/evolve/rsi.py) `(path)`
 - [`inspect`](../src/origami/evolve/rsi.py) `()`
+- [`layout`](../src/origami/evolve/rsi.py) `(name)`
 - [`lesson`](../src/origami/evolve/rsi.py) `()`
-- [`run`](../src/origami/evolve/rsi.py) `(model, *, out, mode='search', budget=2, settings=None, backend='auto', device='auto', max_weight_gb=8, verify=None, review=None, scores=None, d1=None, records=False, check=False, preview=False, require_stable=True, progress=None)`
+- [`run`](../src/origami/evolve/rsi.py) `(model, *, out, mode='search', budget=2, settings=None, backend='auto', device='auto', max_weight_gb=8, verify=None, review=None, scores=None, d1=None, records=False, check=False, baseline=False, samples=0, preview=False, require_stable=True, progress=None)`
 - [`verify_run`](../src/origami/evolve/rsi.py) `(directory)`
 
 ## ConsensusGate methods

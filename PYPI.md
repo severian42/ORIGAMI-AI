@@ -1,27 +1,57 @@
-![ORIGAMI • Recursive Self Improvement for LLMs and machine learning • PyTorch and MLX](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v2.5.0/docs/art/origami.svg)
+![ORIGAMI • Recursive Self Improvement for LLMs and machine learning • PyTorch and MLX](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v2.6.0/docs/art/origami.svg)
 
 # ORIGAMI
 
-## Change one word. Should the answer change?
+## Recursive self-improvement for local LLMs
 
-**ORIGAMI** is a Python library for teaching a local language model a skill and checking what else changed along the way.
+**Evolve lets a model practice a skill, learn from checked answers and try again.** You supply examples, a way to check the answers and skills to protect. Evolve trains a removable LoRA adapter on PyTorch or Apple MLX. The original weights stay frozen. A failed final audit blocks export.
 
-Give it examples of a relationship you care about. You can train a removable adapter, try an edit inside a running model, or decide when your app should trust the result. All three leave the original weights untouched.
+~~~sh
+python -m pip install -U origami-local
+origami evolve demo
+~~~
 
-[Try the demo](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/README.md#try-it-without-a-model) · [Train a skill](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/README.md#train-your-first-adapter) · [Look inside a model](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/README.md#look-inside-a-frozen-model) · [Build an app](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/README.md#add-a-review-queue) · [Examples](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/README.md#real-projects-to-borrow-from) · [Toolbox](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/README.md#developer-toolbox) · [API](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/API.md)
+This replays saved experiments without downloading a model. For training, install `origami-local[apple]` for MLX or `origami-local[evolve]` for PyTorch.
 
-**[Signal preservation in 2.4](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/README.md#earlier-additions-in-24)** · Pick mistakes to review, preview a lesson before training and see whether an answer survives a change of format.
+[Try the demo](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/README.md#try-it-without-a-model) · [Train a skill](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/README.md#train-your-first-adapter) · [Look inside a model](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/README.md#look-inside-a-frozen-model) · [Build an app](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/README.md#add-a-review-queue) · [Examples](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/README.md#real-projects-to-borrow-from) · [Toolbox](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/README.md#developer-toolbox) · [API](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/API.md)
 
-## One task, several ways to learn
 
-**[New in 2.5 · Unified RSI](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/RSI.md)** Bring your own short-answer lesson or labeled two-choice cases. Compare ordinary training, verified retries and guided corrections. Check the answer the model actually finishes on different layouts. Keep the original if the update fails.
+## What does Evolve actually do?
+
+Imagine asking a coding assistant to ignore every `build` directory. It suggests `/build/`. That works at the repository root and misses `src/build/output`. A checker can catch the mistake before it becomes a training example.
+
+| You supply | Evolve does |
+|---|---|
+| Example requests and correct answers | Trains a small adapter and keeps the original model available. |
+| Practice requests and a trusted checker | Tries answers, screens verified attempts and mixes eligible ones into later training batches. |
+| Validation examples and existing skills to protect | Keeps or reverses each update, then practices again with the retained model. |
+| A separate final test | Compares against the original and exports a skill only if every required check passes. |
+
+**New in 2.6** · [Check old skills before training](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/RSI.md#is-the-model-ready) · [Inspect practice and generation](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/RSI.md#what-actually-happened) · [Verify a saved decision](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/RSI.md#reproduce-a-decision)
+
+### Let Git grade an answer
+
+With Git installed, this runs in a throwaway repository using the base package. It leaves your checkout alone.
+
+~~~python
+from origami.evolve import GitVerifier
+
+request = "Ignore build directories anywhere."
+paths = {"build/app": True, "src/build/app": True, "src/main.py": False}
+with GitVerifier({request: paths}) as check:
+    print(check(request, "/build/"))  # False, misses the nested directory
+    print(check(request, "build/"))   # True, covers both
+    print(check(request, "*"))        # False, also hides source code
+~~~
+
+Pass a checker like this to `task.run(..., verify=check)` with contracts for the teaching and practice prompts. [Run the full .gitignore experiment](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/examples/git_rules/README.md) or start with an editable sample.
 
 ~~~sh
 origami rsi init task.json
 origami rsi inspect task.json
 ~~~
 
-This creates and validates an editable example without a model. [Train it on PyTorch or MLX](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/RSI.md#first-run) · [Compare review strategies](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/RSI.md#choose-how-corrections-are-found)
+This creates and validates an editable example without a model. [Train it on PyTorch or MLX](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/RSI.md#first-run) · [Compare review strategies](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/RSI.md#choose-how-corrections-are-found)
 
 ## The 3 a.m. test
 
@@ -36,11 +66,27 @@ A bot that always pages you gets **50% accuracy** and **zero complete pairs**. Y
 
 That's the idea behind ORIGAMI. Write down **what should change** (the action when severity changes) and **what should stay the same** (the action when someone renames the server). Then test both. If severity is missing, you can also teach your app to ask a human.
 
-For a reliable severity field, ship the `if` statement. We use this tiny problem because you can check the answers by eye. The [support requests](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/README.md#what-changed-on-real-support-requests) further down arrive as free text.
+For a reliable severity field, ship the `if` statement. We use this tiny problem because you can check the answers by eye. The [support requests](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/README.md#what-changed-on-real-support-requests) further down arrive as free text.
+
+### When a better score still fails
+
+We asked LFM3-Omni-2B (8-bit MLX, text only) for working `.gitignore` rules on 30 new, synthetic requests. Git checked the behavior. A pair passed only if the model handled both variants of a request, such as “anywhere” and “root only.”
+
+| Method | Correct requests out of 30, seeds 42 / 73 | Complete pairs out of 15, seeds 42 / 73 |
+|---|---:|---:|
+| Frozen model | 2 / 2 | 0 / 0 |
+| Supervised LoRA | 21 / 22 | 6 / 9 |
+| Practice checked by exact text | 21 / 24 | 7 / 10 |
+| Practice checked by Git | 25 / 20 | 10 / 5 |
+| Handwritten parser for these templates | 30 / 30 | 15 / 15 |
+
+**No adapter shipped from this experiment.** The strongest candidate handled 25 requests but completed only 10 pairs. The 70% release floor required 11. Git and exact-match practice tied on average for individual requests. All training methods used 96 optimizer updates. Search cost extra. For this narrow grammar, the parser won.
+
+[See what Git missed, how we corrected it and how to reproduce the comparison](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/examples/git_rules/README.md#how-to-read-the-results).
 
 ## Try it without a model
 
-In a [fresh Python 3.11 or 3.12 environment](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/START.md#install-and-open-the-workbench), run these two commands.
+In a [fresh Python 3.11 or 3.12 environment](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/START.md#install-and-open-the-workbench), run these two commands.
 
 ~~~sh
 python -m pip install -U origami-local
@@ -65,7 +111,7 @@ origami ui
 
 Open **Training → Evolve → Incident alerts**. Choose **Candidate validation** and step through the rounds.
 
-![Across three rounds, correct prompts climb from 12 to 22 to 24 out of 24. Fully correct pairs climb from zero to 10 to 12 out of 12.](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v2.5.0/docs/art/pair-progress.svg)
+![Across three rounds, correct prompts climb from 12 to 22 to 24 out of 24. Fully correct pairs climb from zero to 10 to 12 out of 12.](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v2.6.0/docs/art/pair-progress.svg)
 
 Each linked pair represents two versions of one alert, grouped here by score. In round one, **every pair had exactly one right answer**. By round three, the candidate handled both versions of all 12 alerts.
 
@@ -73,7 +119,7 @@ Each linked pair represents two versions of one alert, grouped here by score. In
 - Select **Force adapter on** to isolate the effect of routing. The switch explains some of the preservation.
 - Try **Inventory orders** to see a blocked export. A failed run still produces a useful report.
 
-[Workbench tour](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/WORKBENCH.md) · [Recorded alert data](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/src/origami/workbench/alerts.json) · [How Evolve makes each decision](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/EVOLVE.md)
+[Workbench tour](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/WORKBENCH.md) · [Recorded alert data](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/src/origami/workbench/alerts.json) · [How Evolve makes each decision](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/EVOLVE.md)
 
 ## Earlier additions in 2.4
 
@@ -83,20 +129,20 @@ Evolve can now help at each step of a two-choice task. Each tool is optional.
 
 | Your question | What to try |
 |---|---|
-| Which mistakes deserve a human review? | [Decision guide](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/DECISION_GUIDE.md) ranks examples using uncertainty, inconsistent answers or disagreement with a local D1 model. You set the review budget and verify the correction. |
-| I have 20 verified corrections and time for four. Which four? | [Correction planner](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/PREDICTIVE_LEARNING.md) estimates how a lesson might affect separate reference examples before updating any weights. |
-| Will it still pick Billing when Billing is B? | [Signal preservation](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/SIGNAL_PRESERVATION.md) trains on both orders and can penalize a preference for one label. Test a fresh layout before keeping the adapter. |
-| Did the model actually return the letter my app expects? | The [transfer report](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/SIGNAL_PRESERVATION.md#why-did-the-model-miss-a-correct-answer) counts cases where the right letter beat the other letter but a different token won overall. |
+| Which mistakes deserve a human review? | [Decision guide](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/DECISION_GUIDE.md) ranks examples using uncertainty, inconsistent answers or disagreement with a local D1 model. You set the review budget and verify the correction. |
+| I have 20 verified corrections and time for four. Which four? | [Correction planner](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/PREDICTIVE_LEARNING.md) estimates how a lesson might affect separate reference examples before updating any weights. |
+| Will it still pick Billing when Billing is B? | [Signal preservation](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/SIGNAL_PRESERVATION.md) trains on both orders and can penalize a preference for one label. Test a fresh layout before keeping the adapter. |
+| Did the model actually return the letter my app expects? | The [transfer report](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/SIGNAL_PRESERVATION.md#why-did-the-model-miss-a-correct-answer) counts cases where the right letter beat the other letter but a different token won overall. |
 
-**Start with the audit.** The forecast and training penalty are experimental. In our [two-model test](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/ENGINES.md), neither proposed adapter passed all the checks. The penalty is off by default.
+**Start with the audit.** The forecast and training penalty are experimental. In our [two-model test](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/ENGINES.md), neither proposed adapter passed all the checks. The penalty is off by default.
 
-From a [matching source checkout](https://github.com/severian42/ORIGAMI-AI/tree/v2.5.0), try the sample reviews with the base install. No model download or training required.
+From a [matching source checkout](https://github.com/severian42/ORIGAMI-AI/tree/v2.6.0), try the sample reviews with the base install. No model download or training required.
 
 ~~~sh
 python examples/v22/guided.py
 ~~~
 
-To run it on your own checkpoint, follow the [PyTorch and Apple MLX examples](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/SIGNAL_PRESERVATION.md#try-it-locally).
+To run it on your own checkpoint, follow the [PyTorch and Apple MLX examples](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/SIGNAL_PRESERVATION.md#try-it-locally).
 
 ## Pick your starting point
 
@@ -104,17 +150,17 @@ Start with the job you have. Frozen inference and the Compiler work without an E
 
 | Your problem | Start here | What you get |
 |---|---|---|
-| My bot keeps making the same mistake. | [Evolve](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/README.md#train-your-first-adapter) | A removable skill and a report of gains and losses |
-| The right answer depends on who did what. | [Compiler](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/README.md#run-a-relationship-without-an-llm) | A small standalone decision or an abstention |
-| I want to see why a model responds differently. | [Frozen inference](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/README.md#look-inside-a-frozen-model) | Layer measurements and a reversible experiment |
-| My app needs to know when to defer. | [EvidenceSession](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/README.md#add-a-review-queue) | A label or a review decision with a trace |
-| I'm shipping a model change. | [Acceptance tests](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/README.md#test-a-model-change-before-shipping) | A repeatable check for regressions |
+| My bot keeps making the same mistake. | [Evolve](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/README.md#train-your-first-adapter) | A removable skill and a report of gains and losses |
+| The right answer depends on who did what. | [Compiler](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/README.md#run-a-relationship-without-an-llm) | A small standalone decision or an abstention |
+| I want to see why a model responds differently. | [Frozen inference](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/README.md#look-inside-a-frozen-model) | Layer measurements and a reversible experiment |
+| My app needs to know when to defer. | [EvidenceSession](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/README.md#add-a-review-queue) | A label or a review decision with a trace |
+| I'm shipping a model change. | [Acceptance tests](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/README.md#test-a-model-change-before-shipping) | A repeatable check for regressions |
 
 **Already using LoRA?** Keep your normal comparison against the base model. Add paired tests, count old answers lost and try forcing the skill on. Those checks tell you whether the update worked, whether routing protected you and which cases still need attention. Evolve's verified loader expects its own adapter and report. You can run the inference tools separately on compatible checkpoints.
 
 ## Train your first adapter
 
-Evolve trains a small set of extra weights called a **LoRA adapter**. The base weights stay frozen. The example downloads SmolLM2-135M and teaches the included synthetic alert lesson locally. No repository clone required. [Already have your own data?](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/README.md#bring-your-own-data)
+Evolve trains a small set of extra weights called a **LoRA adapter**. The base weights stay frozen. The example downloads SmolLM2-135M and teaches the included synthetic alert lesson locally. No repository clone required. [Already have your own data?](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/README.md#bring-your-own-data)
 
 ~~~sh
 python -m pip install -U "origami-local[evolve]"
@@ -125,7 +171,7 @@ Open **`origami-runs/alerts/index.html`**. Use a new output directory for every 
 
 | If the report says… | What to do |
 |---|---|
-| **Export passed** | Keep `skill.safetensors` and `report.json` together. [Load them in Python](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/README.md#use-it-in-python) with the same base model. |
+| **Export passed** | Keep `skill.safetensors` and `report.json` together. [Load them in Python](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/README.md#use-it-in-python) with the same base model. |
 | **Export blocked** | Check the failed requirement and old answers lost. Keep the original model in service. Get fresh test examples before evaluating a revised approach. |
 
 ### What happens during a round? Where does the self-improvement come from?
@@ -138,7 +184,7 @@ Open **`origami-runs/alerts/index.html`**. Use a new output directory for every 
 
 The loop can improve on its own attempts **within the task you define**. It needs a verifier, examples and a stopping budget. It cannot check a capability you never tested.
 
-[Adaptive rehearsal](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/REHEARSAL.md) · [Write a verifier](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/examples/generative/custom_evolve.py) · [Protect your own skills](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/DEVELOPER_GUIDE.md)
+[Adaptive rehearsal](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/REHEARSAL.md) · [Write a verifier](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/examples/generative/custom_evolve.py) · [Protect your own skills](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/DEVELOPER_GUIDE.md)
 
 ### Already have a model?
 
@@ -167,11 +213,11 @@ origami evolve run --model "$MODEL" --backend mlx --check
 origami evolve run --model "$MODEL" --backend mlx --out stock-run
 ~~~
 
-Omni gets a chat-formatted inventory exercise by default. Open `stock-run/index.html` and check what the model learned and what it forgot. Try `origami evolve init --omni stock.json` to inspect and edit the full lesson. For Hugging Face Datasets install `origami-local[apple,data]`. [Apple setup, batch agent and model limits](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/APPLE.md).
+Omni gets a chat-formatted inventory exercise by default. Open `stock-run/index.html` and check what the model learned and what it forgot. Try `origami evolve init --omni stock.json` to inspect and edit the full lesson. For Hugging Face Datasets install `origami-local[apple,data]`. [Apple setup, batch agent and model limits](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/APPLE.md).
 
-**Would that extra reviewer actually help?** Check the simplest two-prompt agreement first. [ConsensusGate](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/INTEGRATION.md#does-a-verifier-help) can skip a verifier that creates extra reviews. Use `--family` during lesson preparation to hold out entire situations instead of mixing their paraphrases across splits.
+**Would that extra reviewer actually help?** Check the simplest two-prompt agreement first. [ConsensusGate](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/INTEGRATION.md#does-a-verifier-help) can skip a verifier that creates extra reviews. Use `--family` during lesson preparation to hold out entire situations instead of mixing their paraphrases across splits.
 
-[Model setup and memory](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/DEVELOPER_GUIDE.md#set-up) · [Offline installation](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/START.md#installing-offline) · [Run the notebook](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/examples/generative/Evolve.ipynb)
+[Model setup and memory](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/DEVELOPER_GUIDE.md#set-up) · [Offline installation](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/START.md#installing-offline) · [Run the notebook](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/examples/generative/Evolve.ipynb)
 
 ## Use it in Python
 
@@ -230,7 +276,7 @@ origami evolve run --lesson builds.json --model smollm2-135m --out origami-runs/
 
 The two rows for a build share an ID and stay together. The leading space in each answer continues the raw prompt after `Queue:`. These 128 rows become **8 teaching**, **64 practice**, **16 calibration**, **20 validation** and **20 final test** rows. Use `teaching_rows=32` in `prepare` to spend more rows on direct teaching.
 
-[Build-bot walkthrough](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/BUILDS.md) · [Hugging Face datasets](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/LESSONS.md#hugging-face-and-python) · [Custom training in Python](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/DEVELOPER_GUIDE.md#train-from-python)
+[Build-bot walkthrough](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/BUILDS.md) · [Hugging Face datasets](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/LESSONS.md#hugging-face-and-python) · [Custom training in Python](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/DEVELOPER_GUIDE.md#train-from-python)
 
 ### Use your own CSV or JSONL file
 
@@ -250,7 +296,7 @@ The alert adapter trained on two answers. What happens when the severity is **un
 
 ORIGAMI 2.0 can compare two signals from the same base checkpoint. **Evolve** generates an answer using the skill. A **frozen classifier** predicts a label from the numbers inside the unchanged model. You fit that classifier on separate labeled examples, including requests where the right action is review.
 
-![On one storage alert the adapter suggested page now. The frozen classifier at layer 15 chose review. The selected frozen policy returned no answer.](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v2.5.0/docs/art/evidence-trace.svg)
+![On one storage alert the adapter suggested page now. The frozen classifier at layer 15 chose review. The selected frozen policy returned no answer.](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v2.6.0/docs/art/evidence-trace.svg)
 
 In this run, calibration selected the frozen classifier for the task. The adapter still made a suggestion, but it had no vote. **Disagreement alone doesn't trigger review.** On another task calibration can select Evolve or a combination of both.
 
@@ -284,15 +330,15 @@ with EvidenceSession("smollm2-135m", "origami-runs/alerts",
 
 Branch on `result.action` before using `result.answer`. Inspect `result.to_dict()` to see the scores, policy and reason. In a real app, calibrate on representative cases and test on different customers or documents. The repeated wording here only checks the wiring.
 
-If a verified adapter cannot load, use `on_error="review"` to send requests to review. See the [failure handling guide](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/INTEGRATION.md).
+If a verified adapter cannot load, use `on_error="review"` to send requests to review. See the [failure handling guide](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/INTEGRATION.md).
 
-**Budget for two model instances.** The session runs both paths even when one wins calibration. It handles 2–64 answer labels plus review. For a lower-cost alternative, try [single-adapter review](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/REVIEW.md). If you already store predictions and vectors, [fit the controller directly with NumPy](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/INTEGRATION.md).
+**Budget for two model instances.** The session runs both paths even when one wins calibration. It handles 2–64 answer labels plus review. For a lower-cost alternative, try [single-adapter review](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/REVIEW.md). If you already store predictions and vectors, [fit the controller directly with NumPy](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/INTEGRATION.md).
 
 ## What changed on real support requests?
 
 We tested three routing tasks on **713 held-out BANKING77 requests** using SmolLM2-135M. A correct decision could be a supported intent or a correct referral to review. Below, each small bar counts one request that went from wrong to right or vice versa.
 
-![Compared with the frozen classifier, the adaptive policy fixed 24 errors, introduced 15 and improved from 618 to 627 correct decisions out of 713.](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v2.5.0/docs/art/paired-outcomes.svg)
+![Compared with the frozen classifier, the adaptive policy fixed 24 errors, introduced 15 and improved from 618 to 627 correct decisions out of 713.](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v2.6.0/docs/art/paired-outcomes.svg)
 
 | Approach | Correct / 713 | Wrongly assigned instead of reviewed / 237 |
 |---|---:|---:|
@@ -303,7 +349,7 @@ We tested three routing tasks on **713 held-out BANKING77 requests** using SmolL
 
 **Which would you ship?** The adaptive policy tied the fixed blend and made three fewer unwanted assignments. A frozen classifier with more labels beat both. The nine-decision gain over the first row was uncertain. Reading both paths on CPU took about 58 seconds across the test set, versus 32 seconds for frozen features alone, before training and calibration costs. If a wrong assignment costs more than a review, measure that cost directly.
 
-[Data, timing, uncertainty and reproduction steps](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/INTEGRATION.md#local-evaluation-on-support-requests) · [Benchmark code](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/benchmarks/evidence_integration.py)
+[Data, timing, uncertainty and reproduction steps](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/INTEGRATION.md#local-evaluation-on-support-requests) · [Benchmark code](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/benchmarks/evidence_integration.py)
 
 ## Look inside a frozen model
 
@@ -311,13 +357,13 @@ We tested three routing tasks on **713 held-out BANKING77 requests** using SmolL
 
 Open `origami ui` → **Direction lab → Recorded → SmolLM3 → Color shift**. The model reads `The boat is red. Color:`. We're going to try to make it say *blue* without changing the prompt or its weights.
 
-![Measure red to blue changes on a door, car and cup. Turn the last prompt state toward that direction. At strength 0.5, only the edit at layer 27 makes blue win.](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v2.5.0/docs/art/geometry.svg)
+![Measure red to blue changes on a door, car and cup. Turn the last prompt state toward that direction. At strength 0.5, only the edit at layer 27 makes blue win.](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v2.6.0/docs/art/geometry.svg)
 
 1. **Measure.** Give ORIGAMI three before-and-after examples. In each pair, keep the object and change the color. The boat never appears in those examples.
 2. **Intervene.** At one layer, nudge the internal vector at the last prompt token toward the measured change. Restore its original length.
 3. **Read.** Let the rest of the model finish. We call those remaining layers and the output head the **receiver**. Can they use the change?
 
-![Recorded SmolLM3 layer 27 sweep. Blue overtakes red between strengths 0.2 and 0.3. At 0.5, blue has 55.43 percent probability and red has 0.29 percent.](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v2.5.0/docs/art/boat.svg)
+![Recorded SmolLM3 layer 27 sweep. Blue overtakes red between strengths 0.2 and 0.3. At 0.5, blue has 55.43 percent probability and red has 0.29 percent.](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v2.6.0/docs/art/boat.svg)
 
 Try layer **27**. Move strength from **0.2** to **0.3** and watch the leading token switch. At **0.5**, blue wins with **55.43%**. Now try layer **9** at the same strength. Red still wins.
 
@@ -361,7 +407,7 @@ Our SmolLM2-135M CPU run exposed layers `(7, 15, 22)` with **576 numbers per vec
 - **`reconstruct`** estimates a target vector at each measured layer from the starting text and the transformation. **`match`** then compares those targets with candidates. You can inspect the ranking in `match.order` even when the result is ambiguous.
 - **`sweep`** tests multiple strengths. Choose a layer and strength on calibration prompts, then check new prompts and unrelated skills before using the edit in your app.
 
-[Direction math](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/src/origami/portable/direction.py) · [Session implementation](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/src/origami/portable/session.py) · [Guided calibration](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/CALIBRATION.md) · [What a receiver can use](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/SENSITIVITY.md)
+[Direction math](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/src/origami/portable/direction.py) · [Session implementation](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/src/origami/portable/session.py) · [Guided calibration](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/CALIBRATION.md) · [What a receiver can use](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/SENSITIVITY.md)
 
 ## Run a relationship without an LLM
 
@@ -384,13 +430,13 @@ for event in ["traded belongings", "stayed put", "glorpified belongings"]:
 | Stayed put | `compiled key` | June kept the key. |
 | Glorpified belongings | `abstain None` | The profile doesn't know what “glorpified” does. Fair enough. |
 
-Use this when your problem fits a [supported transformation](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/DEVELOPER_GUIDE.md#compile-a-relationship). The bundled profile has limited vocabulary and sentence patterns. It can't execute arbitrary instructions.
+Use this when your problem fits a [supported transformation](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/DEVELOPER_GUIDE.md#compile-a-relationship). The bundled profile has limited vocabulary and sentence patterns. It can't execute arbitrary instructions.
 
 ## Test a model change before shipping
 
 Your assistant should change its answer when the **live** region changes. It should keep its answer when someone renames the ticket or swaps the order of the choices.
 
-![Paired test cases separate changes that should flip the answer from unrelated changes that should leave it alone.](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v2.5.0/docs/art/switches.svg)
+![Paired test cases separate changes that should flip the answer from unrelated changes that should leave it alone.](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v2.6.0/docs/art/switches.svg)
 
 Create a test file with the base install. Read the questions and expected answers in `switches.json` before running the live check. Replace `./my-model` with a supported local checkpoint and install its backend.
 
@@ -406,31 +452,31 @@ Open `run.html` to inspect the errors. The last command rechecks saved predictio
 
 For `accept run` and `accept check`, exit `0` means passed, `1` means the report is complete but requirements failed, and `2` means the check is invalid or incomplete. In CI, block on either nonzero result.
 
-[Write an acceptance suite](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/ACCEPTANCE.md) · [Audit an intervention](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/AUDITING.md) · [Inspect a reconstructed answer](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/READOUT.md)
+[Write an acceptance suite](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/ACCEPTANCE.md) · [Audit an intervention](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/AUDITING.md) · [Inspect a reconstructed answer](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/READOUT.md)
 
 ## Real projects to borrow from
 
-These are runnable examples with invented cases. [Get the example files](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/START.md#scripts-and-notebooks) and [choose your PyTorch or MLX setup](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/USE_CASES.md).
+These are runnable examples with invented cases. [Get the example files](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/START.md#scripts-and-notebooks) and [choose your PyTorch or MLX setup](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/USE_CASES.md).
 
 | Build this | Question worth testing |
 |---|---|
-| [Shelf Finder](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/examples/shelf_finder/README.md) | Can “I need both hands free while filming” find a **tripod** in a lending library without naming it? |
-| [Support assistant](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/USE_CASES.md#1-debug-a-support-bot) | Did the customer **request** a refund, or was it actually **sent**? Can you show the passage? |
-| [Roleplaying journal](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/USE_CASES.md#5-switch-the-narrator) | Can the narrator switch from “I” to “we” and keep the party at Cedar Keep? |
-| [Coding assistant](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/USE_CASES.md#6-propose-an-api-migration) | Can it change `client.fetch` to `client.retrieve` and keep the invoice arguments intact? |
-| [Cross-model experiment](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/examples/field/interoperability.py) | Can a classifier built for one model use another model's internal vectors after alignment? |
+| [Shelf Finder](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/examples/shelf_finder/README.md) | Can “I need both hands free while filming” find a **tripod** in a lending library without naming it? |
+| [Support assistant](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/USE_CASES.md#1-debug-a-support-bot) | Did the customer **request** a refund, or was it actually **sent**? Can you show the passage? |
+| [Roleplaying journal](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/USE_CASES.md#5-switch-the-narrator) | Can the narrator switch from “I” to “we” and keep the party at Cedar Keep? |
+| [Coding assistant](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/USE_CASES.md#6-propose-an-api-migration) | Can it change `client.fetch` to `client.retrieve` and keep the invoice arguments intact? |
+| [Cross-model experiment](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/examples/field/interoperability.py) | Can a classifier built for one model use another model's internal vectors after alignment? |
 
 ## Developer toolbox
 
 | I need to… | Open |
 |---|---|
-| Find supported models and backends | [Setup](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/START.md) · [Checkpoints](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/PORTABLE.md) · [Release status and limits](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/ENGINES.md) |
-| Build a training pipeline | [Developer guide](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/DEVELOPER_GUIDE.md) · [Evolve](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/EVOLVE.md) · [Datasets](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/LESSONS.md) · [Selective review](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/REVIEW.md) |
-| Inspect hidden states and steer generation | [Field guide](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/FIELD_GUIDE.md) · [Inside the model](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/INSIDE.md) · [Calibration](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/CALIBRATION.md) |
-| Add memory, evidence and feedback | [Autonomous runtime](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/AUTONOMOUS.md) · [Receiver control](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/RECEIVER.md) · [Evidence integration](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/INTEGRATION.md) |
-| Compare methods and diagnose errors | [Workbench](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/WORKBENCH.md) · [Benchmarks](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/BENCHMARKS.md) · [Acceptance tests](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/ACCEPTANCE.md) |
-| Study training that **does update model weights** | [Adaptive training](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/LEARNING.md) · [Generative fine-tuning](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/GENERATION.md) · [Preservation experiments](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/PRESERVATION.md) |
-| Look up a method or default | [API reference](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/API.md) · [Python signatures](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/SYMBOLS.md) · [Guide for coding agents](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/llms.txt) |
+| Find supported models and backends | [Setup](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/START.md) · [Checkpoints](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/PORTABLE.md) · [Release status and limits](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/ENGINES.md) |
+| Build a training pipeline | [Developer guide](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/DEVELOPER_GUIDE.md) · [Evolve](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/EVOLVE.md) · [Datasets](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/LESSONS.md) · [Selective review](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/REVIEW.md) |
+| Inspect hidden states and steer generation | [Field guide](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/FIELD_GUIDE.md) · [Inside the model](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/INSIDE.md) · [Calibration](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/CALIBRATION.md) |
+| Add memory, evidence and feedback | [Autonomous runtime](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/AUTONOMOUS.md) · [Receiver control](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/RECEIVER.md) · [Evidence integration](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/INTEGRATION.md) |
+| Compare methods and diagnose errors | [Workbench](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/WORKBENCH.md) · [Benchmarks](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/BENCHMARKS.md) · [Acceptance tests](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/ACCEPTANCE.md) |
+| Study training that **does update model weights** | [Adaptive training](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/LEARNING.md) · [Generative fine-tuning](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/GENERATION.md) · [Preservation experiments](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/PRESERVATION.md) |
+| Look up a method or default | [API reference](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/API.md) · [Python signatures](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/SYMBOLS.md) · [Guide for coding agents](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/llms.txt) |
 
 ### Quick fixes
 
@@ -439,6 +485,6 @@ These are runnable examples with invented cases. [Get the example files](https:/
 - **No adapter to load?** Open the run's `index.html` and check the export decision. A completed training process can still fail its audit.
 - **Running out of memory?** Start with the 135M example and one model path. A combined session holds two model instances. Weight-size limits exclude activation memory.
 
-Keep prompts, model paths, predictions and private reports out of public issues. [Troubleshooting](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/docs/START.md#troubleshooting) · [Security](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/SECURITY.md)
+Keep prompts, model paths, predictions and private reports out of public issues. [Troubleshooting](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/docs/START.md#troubleshooting) · [Security](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/SECURITY.md)
 
-[Back to the demo](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/README.md#try-it-without-a-model) · [PyPI](https://pypi.org/project/origami-local/) · [Changelog](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/CHANGELOG.md) · [Contribute](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/CONTRIBUTING.md) · [MIT license](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/LICENSE) · [Notices](https://github.com/severian42/ORIGAMI-AI/blob/v2.5.0/NOTICE.md)
+[Back to the demo](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/README.md#try-it-without-a-model) · [PyPI](https://pypi.org/project/origami-local/) · [Changelog](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/CHANGELOG.md) · [Contribute](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/CONTRIBUTING.md) · [MIT license](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/LICENSE) · [Notices](https://github.com/severian42/ORIGAMI-AI/blob/v2.6.0/NOTICE.md)

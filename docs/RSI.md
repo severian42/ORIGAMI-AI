@@ -12,6 +12,12 @@ Use the [installation guide](../README.md) with the `apple` extra for Apple MLX 
 origami rsi init task.json --wrap omni
 origami rsi inspect task.json
 origami rsi run task.json --model "$MODEL" --backend mlx --check --out preflight
+origami rsi run task.json --model "$MODEL" --backend mlx --baseline --out baseline
+```
+
+Read `baseline/decision.json`. Continue only if the status is `ready` and the protected skill scores make sense for your application.
+
+```sh
 status=0
 origami rsi run task.json --model "$MODEL" --backend mlx --mode search --records --out experiment || status=$?
 if [ -f experiment/decision.json ]; then
@@ -24,6 +30,12 @@ fi
 Use `omni` only for LFM3-Omni. For a plain completion model omit `--wrap omni` and choose `--backend hf` for PyTorch. Python also accepts a callable `wrap` that applies your model's chat template including the assistant prefix. Check the exact prompt on your tokenizer. `inspect` and `task.inspect()` show prompt counts, test groups and action coverage. Check warnings for one-sided panels and synthetic protection. `--check` adds model and split checks. Planning can compute gradients even during checks, with zero optimizer steps.
 
 The sample is deliberately easy. **Blocked** is a valid result, including when the base model already gets everything right. CLI exit 2 can mean blocked, abstained or an error. Check for a new `decision.json` and read its status. Always use a fresh output directory.
+
+## Is the model ready?
+
+`--baseline` runs the frozen model only on validation prompts. `ready` means each protected skill has at least one correct answer. Look at the denominators before interpreting preservation. `missing_baseline` returns exit 2. Check the chat wrapper and stop tokens, then rerun in a new directory. Add `--samples 3` to save up to three private misses, protected skills first. This is separate from `--check` and never scores the test set. Call `task.run(model, out="baseline", baseline=True, samples=3)` in Python. Errors during model opening, preflight, fitting or audit leave `failure.json` with a stage and error type when the directory is writable. Invalid arguments can fail before reservation.
+
+For a complete free-response example with executable supervision, see [Git as an independent verifier](../examples/git_rules/README.md).
 
 ## Replace the sample
 
@@ -106,6 +118,16 @@ The planner simulates a local update, then removes each reference pair in turn f
 
 ## Read the decision
 
+**A round promotion and a release are different decisions.** A promotion lets the next round practice with that update. Only a passing final audit allows export. [The Git example](../examples/git_rules/README.md#how-to-read-the-results) promoted all four rounds on one seed and still refused the final adapter.
+
+| Status | What to do |
+|---|---|
+| `checked` or `preview` | Review compatibility or the forecast. No update was applied. |
+| `ready` or `missing_baseline` | Inspect frozen validation scores. Fix prompts or stop tokens if a protected skill has no correct answers. |
+| `abstained` | The requested planning check stopped training. Review the forecast. |
+| `blocked` | Inspect `reasons` and keep the original model. The audited candidate is unavailable for serving. |
+| `accepted` | Review the audit, then load the matching adapter and base model. |
+
 - `decision.json` records the mode, work, timing and decision. `groups` requires every primary answer in a group to succeed. `actions` counts primary prompts per semantic answer across both orderings. With strict protection, `actions_by_layout` breaks these counts down by wording and `all_layout_groups` requires every answer across all layouts. `layout_changes` counts letter flips for identical cases and choice order, excluding unreadable outputs from the denominator. If moving the choices flips which action succeeds, a single average can hide the failure. These summarize the audited branch, including blocked branches.
 - `report.json` records completed audits. Check `rounds` for rollbacks and review diagnostics. A positive A/B margin can still produce another token or fail to stop. Compare conditional errors with `wrong_first` and `wrong_stopped` on reviewed pairs.
 - `--records` writes private `predictions.jsonl`, including the group and layout for binary test records. Primary rows carry text and stopped answers. Alternate rows carry token IDs, margins, routing and, with the strict guard, stopped answers. Keep it local. Treat identifiers and model outputs as sensitive.
@@ -116,6 +138,16 @@ With alternate layouts `RSI` defaults to `transfer_guard="stopped"`. This retain
 ## Reproduce a decision
 
 `origami rsi verify task.json experiment` or `task.verify_run("experiment")` needs a completed run with `--records`. Verification checks the task fingerprint, report constraints, trace digest, primary and protected counts, alternate outcome patterns, grouped scores and export presence. A successful recount of a blocked run still means the adapter was refused. This local consistency check cannot authenticate the author, prove labels correct or rerun model inference.
+
+### What actually happened?
+
+Compare `decision.learning.rounds` with `decision.work` and `seconds`. Each round records search attempts, greedy successes, recoveries, reviewed and confirmed pairs, archive size, total archive draws, distinct examples actually drawn, retained validation gains and losses against the original, and promotion. A growing archive can coexist with zero replay or repeated rollback. Planning gradients, optimizer updates and processed positions measure different work. Elapsed time includes model setup and training through the export decision, excluding final receipt writes. External evaluation needs its own budget.
+
+For a binary task, `task.layout("bracket")` returns a copy of that layout's test prompts and labels. Keep it sealed until scoring. `outputs` remaps A/B through each choice ordering. A constant semantic action can look balanced in letters. Invalid answers and constant letters are counted separately. These are warnings, not new promotion criteria.
+
+On alternate layouts `exact.first` and the private `*_scored_token` measure a separate first-position scoring pass. `first` and `stopped` also record `*_emitted_token` and `*_stopped` from actual generation and veto losses of previously correct emitted tokens. `margin` keeps the inexpensive score-only path. `score_batch` and `*_decode` are [batch size, input width, logits dtype] before each argmax, not the weight precision. `emission.mismatches` and `near_ties` count both forwards across original and candidate (absolute conditional margin at most 0.1 for the latter). A near tie is a reason to inspect the run, not proof of a batch effect. Pre-2.6 `*_token` was the scored ID.
+
+`manifest.json` binds canonical decision and report data and any exported adapter bytes. The report covers the trace digest and identity. Recount checks the model fingerprint recorded by the backend, package version and budget for consistency with the receipt, not against a reloaded checkpoint. Previous receipts are labeled `legacy_unbound`. These hashes detect inconsistency, not coordinated replacement, forged model identities, incorrect wall times or a faulty verifier.
 
 To serve a passing adapter, load the exact original checkpoint with its report and exported skill. Replace the example prompt with the same form your application will send.
 

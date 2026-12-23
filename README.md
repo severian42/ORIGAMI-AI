@@ -18,9 +18,35 @@ This replays a saved success and a rejected update. No model download or GPU nee
 
 [Train a real adapter](#train-your-first-adapter) · [Use your own data](#bring-your-own-data) · [Inspect a frozen model](#look-inside-a-frozen-model) · [Python API](docs/API.md) · [2.4 features](#earlier-additions-in-24)
 
-## One task, several ways to learn
+## What does Evolve actually do?
 
-**[New in 2.5 · Unified RSI](docs/RSI.md)** Bring your own short-answer lesson or labeled two-choice cases. Compare ordinary training, verified retries and guided corrections. Check the answer the model actually finishes on different layouts. Keep the original if the update fails.
+Imagine asking a coding assistant to ignore every `build` directory. It suggests `/build/`. That works at the repository root and misses `src/build/output`. A checker can catch the mistake before it becomes a training example.
+
+| You supply | Evolve does |
+|---|---|
+| Example requests and correct answers | Trains a small adapter and keeps the original model available. |
+| Practice requests and a trusted checker | Tries answers, screens verified attempts and mixes eligible ones into later training batches. |
+| Validation examples and existing skills to protect | Keeps or reverses each update, then practices again with the retained model. |
+| A separate final test | Compares against the original and exports a skill only if every required check passes. |
+
+**New in 2.6** · [Check old skills before training](docs/RSI.md#is-the-model-ready) · [Inspect practice and generation](docs/RSI.md#what-actually-happened) · [Verify a saved decision](docs/RSI.md#reproduce-a-decision)
+
+### Let Git grade an answer
+
+With Git installed, this runs in a throwaway repository using the base package. It leaves your checkout alone.
+
+~~~python
+from origami.evolve import GitVerifier
+
+request = "Ignore build directories anywhere."
+paths = {"build/app": True, "src/build/app": True, "src/main.py": False}
+with GitVerifier({request: paths}) as check:
+    print(check(request, "/build/"))  # False, misses the nested directory
+    print(check(request, "build/"))   # True, covers both
+    print(check(request, "*"))        # False, also hides source code
+~~~
+
+Pass a checker like this to `task.run(..., verify=check)` with contracts for the teaching and practice prompts. [Run the full .gitignore experiment](examples/git_rules/README.md) or start with an editable sample.
 
 ~~~sh
 origami rsi init task.json
@@ -92,6 +118,22 @@ Both trained approaches scored 24/24 on validation. The difference showed up on 
 
 [Methods, controls and failures](docs/EVOLVE.md#what-happened) · [All 15 recorded runs](benchmarks/evolve.json) · [How to compare on your own task](#test-the-loop-on-your-own-task)
 
+### When a better score still fails
+
+We asked LFM3-Omni-2B (8-bit MLX, text only) for working `.gitignore` rules on 30 new, synthetic requests. Git checked the behavior. A pair passed only if the model handled both variants of a request, such as “anywhere” and “root only.”
+
+| Method | Correct requests out of 30, seeds 42 / 73 | Complete pairs out of 15, seeds 42 / 73 |
+|---|---:|---:|
+| Frozen model | 2 / 2 | 0 / 0 |
+| Supervised LoRA | 21 / 22 | 6 / 9 |
+| Practice checked by exact text | 21 / 24 | 7 / 10 |
+| Practice checked by Git | 25 / 20 | 10 / 5 |
+| Handwritten parser for these templates | 30 / 30 | 15 / 15 |
+
+**No adapter shipped from this experiment.** The strongest candidate handled 25 requests but completed only 10 pairs. The 70% release floor required 11. Git and exact-match practice tied on average for individual requests. All training methods used 96 optimizer updates. Search cost extra. For this narrow grammar, the parser won.
+
+[See what Git missed, how we corrected it and how to reproduce the comparison](examples/git_rules/README.md#how-to-read-the-results).
+
 ## Try it without a model
 
 Run `origami evolve demo` after [installing in a fresh Python environment](docs/START.md#install-and-open-the-workbench). The demo replays two earlier experiments. Look for the incident result.
@@ -142,7 +184,7 @@ The tools below help with two-choice tasks. In 2.4, the guide, planner and optio
 
 **Start with the audit.** The forecast and training penalty are experimental. In our [two-model test](docs/ENGINES.md), neither proposed adapter passed all the checks. The penalty is off by default.
 
-From a [matching source checkout](https://github.com/severian42/ORIGAMI-AI/tree/v2.5.0), try the sample reviews with the base install. No model download or training required.
+From a [matching source checkout](https://github.com/severian42/ORIGAMI-AI/tree/v2.6.0), try the sample reviews with the base install. No model download or training required.
 
 ~~~sh
 python examples/v22/guided.py

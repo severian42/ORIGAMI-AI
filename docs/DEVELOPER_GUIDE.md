@@ -1,8 +1,8 @@
 # The ORIGAMI developer guide
 
-**[Unified RSI · 2.5](RSI.md)** — `RSI.binary(records, instruction=..., labels=...)`, `RSI(lesson)` or `RSI.from_json(path)`. Start with `origami rsi --help`. After a blocked audit use `generate(prompts, original=True)` or close the session. A rejected branch cannot serve or export.
+**[Unified RSI · 2.6](RSI.md)** — `RSI.binary(records, instruction=..., labels=...)`, `RSI(lesson)` or `RSI.from_json(path)`. Start with `origami rsi --help`. After a blocked audit use `generate(prompts, original=True)` or close the session. A rejected branch cannot serve or export.
 
-**For ORIGAMI 2.5.0** · [API contracts](API.md) · [Exact Python signatures](SYMBOLS.md) · [Quickstart](../README.md#train-your-first-adapter) · [Coding assistant context](../llms.txt)
+**For ORIGAMI 2.6.0** · [API contracts](API.md) · [Exact Python signatures](SYMBOLS.md) · [Quickstart](../README.md#train-your-first-adapter) · [Coding assistant context](../llms.txt)
 
 Already have verified corrections? [Preview what each lesson might change](PREDICTIVE_LEARNING.md) and protect a second phrasing of the same decision. For a queue of unverified cases, [review uncertain answers first](DECISION_GUIDE.md).
 
@@ -31,7 +31,7 @@ When working from source, install from the repository root with `python -m pip i
 Use a clean Python 3.11 or 3.12 environment. [Activation commands for macOS, Linux and Windows](START.md#install-and-open-the-workbench). These examples run from an empty directory with the PyPI package.
 
 ~~~sh
-python -m pip install "origami-local[evolve]==2.5.0"
+python -m pip install "origami-local[evolve]==2.6.0"
 origami --version
 origami evolve run --model smollm2-135m --download --check
 ~~~
@@ -39,6 +39,12 @@ origami evolve run --model smollm2-135m --download --check
 The last command caches the dense SmolLM2-135M checkpoint and checks the starter lesson without training. For offline use, replace `smollm2-135m` everywhere with your local folder containing the tokenizer, config and safetensors. Omit `--download`. Python Evolve uses local files or a cached ID. A pinned Hub revision is easiest to reuse through its exact local snapshot directory.
 
 [Apple developers can run the full Evolve workflow in MLX](APPLE.md). The PyTorch backend uses dense PyTorch causal decoders with Llama, Mistral, Qwen2 or Qwen3 layouts. Choose `auto`, `cpu`, `mps` or `cuda`. The 4 GB default guard estimates weight storage alone. Allow extra memory for activations, reference distributions and optimizer state. GGUF, adapter-only folders and remote chat endpoints cannot train here. Use `backend="mlx"` for supported MLX checkpoints.
+
+## Choose a checker before training
+
+Use an answer key for short labels. When two different outputs can be correct, check the behavior that matters. For example, [Git can test a proposed ignore rule](../examples/git_rules/README.md) against both files to hide and files to protect. Include a plausible wrong answer as a negative control. Keep test cases out of the practice checker.
+
+Start with [the unified RSI workflow](RSI.md#first-run) when you want one command for practice, validation, audit and export. Use the lower-level Evolve examples below when your application owns those stages. For either path, compare with supervised training on the same lesson. Count generation attempts and verifier time alongside optimizer updates.
 
 ## Design the lesson
 

@@ -92,7 +92,7 @@ A routed decision is an estimate of task membership. It may apply the wrong skil
 
 ## Check the official validation split
 
-The 21-row check from the training split is a gate. For a separate check, train the sentiment recipe above. From a [matching checkout](https://github.com/severian42/ORIGAMI-AI/tree/v2.5.0), run the following once.
+The 21-row check from the training split is a gate. For a separate check, train the sentiment recipe above. From a [matching checkout](https://github.com/severian42/ORIGAMI-AI/tree/v2.6.0), run the following once.
 
 ~~~sh
 python examples/generative/evaluate_sst2.py --model smollm2-135m --lesson reviews.json --run origami-runs/reviews --download-validation

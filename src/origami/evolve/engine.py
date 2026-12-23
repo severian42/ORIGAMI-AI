@@ -600,6 +600,8 @@ class Evolve(Scope, ResponseOps):
             )
         stats = []
         peak = 0.0
+        sampled = Counter()
+        practice_ids = {id(r) for r in pool}
         contractions = 0
         for step in range(cfg.steps):
             draws = 0
@@ -624,6 +626,7 @@ class Evolve(Scope, ResponseOps):
                     else:
                         n = round(size * cfg.frontier)
                         batch += rng.choices(hard, k=n) + rng.choices(easy, k=size - n)
+            sampled.update(id(row) for row in batch if id(row) in practice_ids)
             j = rng.randrange(len(pairs))
             stats.append(self._step(batch, pairs[j], teacher[j], sampler, draws, opt))
             if cfg.step_projection:
@@ -639,6 +642,7 @@ class Evolve(Scope, ResponseOps):
         from .signal import training_summary
 
         return dict(
+            practice=dict(draws=sum(sampled.values()), distinct=len(sampled)),
             **({"preservation": training_summary(stats)} if cfg.interference else {}),
             **({"rehearsal": sampler.report()} if sampler else {}),
             **(
@@ -1199,9 +1203,13 @@ class Evolve(Scope, ResponseOps):
             )
         if panel.keys() != self._report["baseline"].keys():
             raise ValueError("Audit every validation skill")
+        from .layouts import Paths
+
+        before, after = Paths(), Paths()
+        capture = record_context is not None
         with self._original():
-            base = self._measure(panel)
-        final = self._measure(panel)
+            base = self._measure(panel, **({"paths": before} if capture else {}))
+        final = self._measure(panel, **({"paths": after} if capture else {}))
         active = final
         flags = {k: [True] * len(v) for k, v in panel.items()}
         if self.config.scoped:
@@ -1226,6 +1234,10 @@ class Evolve(Scope, ResponseOps):
         self._records = None
         if records:
             self._records = records_for(tests, base, final, active, flags)
+            if capture:
+                for i, item in enumerate(self._records):
+                    before.attach(item, "original", i)
+                    after.attach(item, "deployed", i)
         if outside:
             switches = self._switches(outside).tolist()
             with self._original():

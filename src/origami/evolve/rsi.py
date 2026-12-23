@@ -7,6 +7,7 @@ from time import perf_counter
 import json
 
 from .artifacts import write_once
+from .receipts import distribution, learning, manifest, warnings, record_failures
 from .engine import Evolve, EvolveConfig
 from .evidence import validate_report
 from .guide import DecisionGuide
@@ -164,6 +165,12 @@ class RSI:
         """Return a copy of the primary Evolve lesson, without transfer or plan panels."""
         return deepcopy(self._lesson)
 
+    def layout(self, name):
+        """Return a copy of the named test target prompts, with answers and pair IDs."""
+        if name == (self._binary["primary"] if self._binary else "primary"):
+            return deepcopy(self._lesson["test"]["target"])
+        return deepcopy((self._transfer or {})[name])
+
     def inspect(self):
         """Describe primary and alternate workloads and warn about misleading coverage."""
         warnings = []
@@ -219,7 +226,7 @@ class RSI:
 
         try:
             return verify(self, directory)
-        except (TypeError, KeyError, IndexError, AttributeError) as exc:
+        except (TypeError, KeyError, IndexError, AttributeError, OverflowError) as exc:
             raise ValueError("Malformed private evidence") from exc
 
     def _score(self, rows, cfg):
@@ -228,6 +235,9 @@ class RSI:
         if self._binary:
             meta["primary_layout"] = self._binary["primary"]
             meta["actions"] = _actions(rows, self._binary["labels"])
+            meta["outputs"] = {
+                self._binary["primary"]: distribution(rows, self._binary["labels"])
+            }
             if cfg.transfer_guard == "stopped":
                 combined = [v for v in rows if v["panel"] == "target"]
                 views = {self._binary["primary"]: meta["actions"]}
@@ -237,6 +247,9 @@ class RSI:
                         for v in rows
                         if v["panel"] == "transfer" and v["layout"] == layout
                     ]
+                    meta["outputs"][layout] = distribution(
+                        alternate, self._binary["labels"]
+                    )
                     views[layout] = _actions(alternate, self._binary["labels"])
                     pairs = list(
                         zip(
@@ -283,6 +296,8 @@ class RSI:
         d1=None,
         records=False,
         check=False,
+        baseline=False,
+        samples=0,
         preview=False,
         require_stable=True,
         progress=None,
@@ -292,7 +307,16 @@ class RSI:
         dest = Path(out)
         if dest.exists():
             raise FileExistsError("Use a fresh output directory")
-        if not all(type(v) is bool for v in (records, check, preview, require_stable)):
+        if (
+            type(samples) is not int
+            or not 0 <= samples <= 10
+            or (samples and not baseline)
+            or (baseline and (preview or check or d1 is not None))
+        ):
+            raise ValueError("Use baseline alone with 0 to 10 private samples")
+        if not all(
+            type(v) is bool for v in (records, check, preview, require_stable, baseline)
+        ):
             raise ValueError("Use boolean flags")
         if verify is not None and not callable(verify):
             raise TypeError("Supply a callable verifier")
@@ -411,13 +435,68 @@ class RSI:
                 dest / name, json.dumps(data, allow_nan=False, indent=2).encode()
             )
 
-        with Evolve(
-            model,
-            config=cfg,
-            backend=backend,
-            device=device,
-            max_weight_gb=max_weight_gb,
-        ) as e:
+        with (
+            record_failures(dest) as state,
+            Evolve(
+                model,
+                config=cfg,
+                backend=backend,
+                device=device,
+                max_weight_gb=max_weight_gb,
+            ) as e,
+        ):
+            from .. import __version__
+            from .evidence import digest_report
+
+            meta["identity"] = dict(
+                version=__version__,
+                model=e.profile,
+                backend=e.backend,
+                seed=cfg.seed,
+                mode=mode,
+                review_budget=budget if guided else 0,
+                steps=cfg.steps,
+                rounds=cfg.rounds,
+                candidates=cfg.candidates,
+            )
+            state.update(
+                stage="baseline" if baseline else "planning",
+                work=e.work,
+                identity=meta["identity"],
+            )
+            if baseline:
+                panel = e._sets(data["validation"], set(), panel="validation")
+                with e._original():
+                    results = e._measure(panel)
+                scores = e._report_scores(panel, results, results)
+                ready = all(v["correct"] for k, v in scores.items() if k != "target")
+                meta["validation"] = scores
+                if samples:
+                    misses = []
+                    for name, rows in sorted(
+                        panel.items(), key=lambda pair: pair[0] == "target"
+                    ):
+                        for i, row in enumerate(rows):
+                            if row[2] != results[name][i] and len(misses) < samples:
+                                misses.append(
+                                    dict(
+                                        skill=name,
+                                        prompt=data["validation"][name][i]["prompt"],
+                                        expected=row[2],
+                                        answer=results[name][i],
+                                    )
+                                )
+                    meta["misses"] = misses
+                status = "ready" if ready else "missing_baseline"
+                summary = dict(
+                    **meta,
+                    status=status,
+                    accepted=False,
+                    seconds=perf_counter() - start,
+                    work=e.work.copy(),
+                )
+                save("decision.json", summary)
+                return dict(**summary, report=None)
             plan = None
             if planned:
                 plan = e.plan_corrections(
@@ -428,13 +507,13 @@ class RSI:
                 meta["alternatives"] = {p: plan.stability(p) for p in PLANS.values()}
                 meta["forecast_seconds"] = plan.seconds
                 job.update(plan.job(policy))
+            state["stage"] = "preflight"
             e.preflight(
                 **job,
                 tests=data["test"],
                 transfer=self._transfer,
                 unsupported_test=outside.get("test"),
             )
-            dest.mkdir(mode=0o700, parents=True, exist_ok=False)
 
             def finish(status, report=None):
                 summary = dict(
@@ -445,6 +524,8 @@ class RSI:
                     work=e.work.copy(),
                 )
                 save("decision.json", summary)
+                if report is not None:
+                    save("manifest.json", manifest(dest, summary, report))
                 return dict(**summary, report=report)
 
             if check:
@@ -453,7 +534,9 @@ class RSI:
                 return finish("preview")
             if planned and require_stable and not meta["forecast"]["supported"]:
                 return finish("abstained")
+            state["stage"] = "fit"
             e.fit(**job, verify=verify, progress=progress)
+            state["stage"] = "audit"
             if planned and self._binary:
                 from .predictive import _margins, transfer_rows
                 import numpy as np
@@ -486,13 +569,12 @@ class RSI:
                     (self._binary["primary"], self._groups) if self._binary else None
                 ),
             )
+            e._report["rsi_identity_sha256"] = digest_report(meta["identity"])
+            report = e.report()
             validate_report(report)
             meta.update(self._score(e._records, cfg))
-            for name, stat in report["audit"].items():
-                if name != "target" and stat["initial"] < stat["n"]:
-                    meta["warnings"].append(
-                        f"Frozen baseline for {name} covered {stat['initial']} of {stat['n']} prompts. Inspect the misses before claiming preservation."
-                    )
+            meta["warnings"] = warnings(self, meta, report)
+            meta["learning"] = learning(report)
             meta["reasons"] = report["reasons"].copy()
             meta["promoted_rounds"] = sum(r["promoted"] for r in report["rounds"])
             if planned:
@@ -500,6 +582,7 @@ class RSI:
                     report["rounds"][-1]["retained"]["target"]["correct"]
                     - report["baseline"]["target"]["correct"]
                 )
+            state["stage"] = "save"
             e.save_report(dest / "report.json")
             if records:
                 e.save_predictions(dest / "predictions.jsonl")

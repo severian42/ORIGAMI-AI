@@ -52,9 +52,10 @@ def load_verified(
 
 __all__ += ["load_verified", "validate_report"]
 
+from .git_rules import GitVerifier
 from .omni import omni_lesson, omni_prompt
 
-__all__ += ["omni_lesson", "omni_prompt"]
+__all__ += ["GitVerifier", "omni_lesson", "omni_prompt"]
 
 from .lesson import prepare, from_source, save_lesson, starter, validate, review_lesson
 
@@ -72,7 +73,9 @@ from .guide import DecisionGuide
 __all__ += ["DecisionGuide"]
 
 from .predictive import LearningPlan, CorrectionForecast
+
 __all__ += ["LearningPlan", "CorrectionForecast"]
 
 from .rsi import RSI
+
 __all__ += ["RSI"]

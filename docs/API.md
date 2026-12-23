@@ -1,8 +1,8 @@
 # ORIGAMI Python API
 
-**[Unified RSI · 2.5](RSI.md)** — `RSI.binary(records, instruction=..., labels=...)`, `RSI(lesson)` or `RSI.from_json(path)`. Start with `origami rsi --help`. After a blocked audit use `generate(prompts, original=True)` or close the session. A rejected branch cannot serve or export.
+**[Unified RSI · 2.6](RSI.md)** — `RSI.binary(records, instruction=..., labels=...)`, `RSI(lesson)` or `RSI.from_json(path)`. Start with `origami rsi --help`. After a blocked audit use `generate(prompts, original=True)` or close the session. A rejected branch cannot serve or export.
 
-**v2.5.0** · [Complete integration](DEVELOPER_GUIDE.md#train-from-python) · [All public exports and call signatures](SYMBOLS.md) · [CLI](#cli) · [RC1 compatibility](RC1.md)
+**v2.6.0** · [Complete integration](DEVELOPER_GUIDE.md#train-from-python) · [All public exports and call signatures](SYMBOLS.md) · [CLI](#cli) · [RC1 compatibility](RC1.md)
 
 Install `origami-local`. Import `origami`. The base package provides NumPy tools, local lesson utilities, report validation, the bundled Compiler reader and the offline Workbench. Add `[apple]` for native MLX training, Compiler fitting and serving, `[evolve]` for PyTorch Evolve training and serving, `[hf]` or `[apple]` for [portable inference](#frozen-inference), or `[compiler]` for [Compiler fitting](#compiler).
 
@@ -33,6 +33,9 @@ from origami.evolve import (
 | `RSI.from_json(path)`, `RSI.example(wrap="plain")` | Load a local task or generate an editable synthetic example. |
 | `task.inspect()`, `task.lesson()` | Show counts, action coverage and warnings, or copy the primary Evolve lesson. |
 | `task.run(model, out=..., mode="search", **options)` | Use a fresh directory. Returns `status`, `accepted`, `work`, `seconds` and `report`. Only a completed audit has a non-null report. `records=True` enables local recount. |
+| `task.run(model, out=..., baseline=True, samples=0)` | Frozen validation only. Up to 10 opt-in private misses. |
+| `task.layout(name)` | Copy one target test layout, including answers. |
+| `origami.evolve.GitVerifier(contracts, existing="", limit=4096)` | [Git behavior verifier](../examples/git_rules/README.md) as a context manager. |
 | `task.verify_run(directory)` | Check the saved task fingerprint and recount completed private evidence without a loaded model. |
 | `plan.stability(strategy="relational")` | Estimate sensitivity of a fixed plan to dropping one reference at a time. |
 | `development` and `transfer` | Name each alternate layout and map it to a list of paired rows. Development is for preflight and fit. Transfer is for preflight and final audit. `record_context=(layout, groups)` adds binary layout and group identifiers to private audit records. |
