@@ -1,7 +1,7 @@
 """Verified recursive learning with separate discovery, selection and final testing."""
 
 from collections import Counter
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass, asdict
 import copy, json, math, random
 from time import perf_counter
@@ -56,6 +56,12 @@ class EvolveConfig:
     transfer_guard: str = "margin"
     review_output: bool = False
     preserve_target: bool = False
+    format_objective: str = "off"
+    format_weight: float = 0.35
+    preserve_format: bool = False
+    curriculum: str = "off"
+    geometry_weight: float = 2.0
+    receiver_weight: float = 0.0
 
     def __post_init__(self):
         if (
@@ -121,6 +127,7 @@ class EvolveConfig:
             ("min_accuracy", 0, 1),
             ("min_pairs", 0, 1),
             ("counterfactual", 0, 2),
+            ("receiver_weight", 0, 10),
             ("interference", 0, 2),
             ("min_class_recall", 0, 1),
         ]:
@@ -132,6 +139,41 @@ class EvolveConfig:
         ):
             raise ValueError(
                 "Interference control requires candidates=0 and paired or adaptive rehearsal"
+            )
+        from .invariant import OBJECTIVES
+        from .curriculum import check_config
+
+        check_config(self)
+        if self.receiver_weight and (
+            self.candidates
+            or self.rehearsal != "paired"
+            or self.format_objective != "off"
+            or self.interference
+            or self.curriculum != "off"
+            or self.counterfactual
+            or self.selective
+        ):
+            raise ValueError(
+                "Receiver training requires supervised paired lessons and no competing pair objective"
+            )
+
+        if (
+            type(self.preserve_format) is not bool
+            or (self.preserve_format and self.format_objective == "off")
+            or self.format_objective not in OBJECTIVES
+            or type(self.format_weight) not in (int, float)
+            or not 0 <= self.format_weight <= 2
+        ):
+            raise ValueError("Check format objective or weight")
+        if self.format_objective != "off" and (
+            self.candidates
+            or self.rehearsal != "paired"
+            or self.batch % 4
+            or self.counterfactual
+            or self.interference
+        ):
+            raise ValueError(
+                "Use supervised paired batches divisible by four and no additional pair loss"
             )
         if self.policy not in ("replay", "invariant") or self.stop not in (
             "line",
@@ -258,6 +300,7 @@ class Evolve(Scope, ResponseOps):
             raise ValueError("Check weight limit")
         base, Fold = self._open(model, device, int(1e9 * max_weight_gb))
         self.profile = base.fingerprint
+        self.job_context = base.context
         self.config = config
         self.cfg = GenerationSettings(
             tokens=config.tokens,
@@ -341,6 +384,115 @@ class Evolve(Scope, ResponseOps):
                 seen.update(keys)
             rows.append((ids, [], None, None))
         return rows
+
+    def bind_dynamics(
+        self, receiver, *, train, development, verification, protected, probe,
+    ):
+        """Learn a command reader from the effects of phrases on known short programs."""
+        from .dynamics_language import bind
+
+        return bind(
+            self, receiver, train=train, development=development, verification=verification,
+            protected=protected, probe=probe,
+        )
+
+    def crossed_receiver(
+        self, *, train, development, verification, protected, labels, exclusive,
+    ):
+        """Resolve a two-by-two assignment with one positive per row and column."""
+        if exclusive is not True:
+            raise ValueError("The task must guarantee one positive per row and column")
+        from .context_session import synthesize
+
+        return synthesize(
+            self, train=train, development=development, verification=verification,
+            protected=protected, labels=labels, crossed=True,
+        )
+
+    def contextual_receiver(
+        self, *, train, development, verification, protected, labels,
+    ):
+        """Learn from matched orders, verify on fresh sources, then answer one prompt at a time."""
+        from .context_session import synthesize
+
+        return synthesize(
+            self, train=train, development=development, verification=verification,
+            protected=protected, labels=labels,
+        )
+
+    def synthesize_receiver(
+        self, *, train, development, verification, protected, labels, inverse, selective=False,
+    ):
+        """Build a frozen paired readout with separate confirmation and protection gates."""
+        from .synthesis_session import synthesize
+
+        return synthesize(
+            self, train=train, development=development, verification=verification,
+            protected=protected, labels=labels, inverse=inverse, selective=selective,
+        )
+
+    def engineer_receiver(
+        self, *, train, development, labels, inverse, protected=(),
+        epochs=(1, 4, 8), policy=None,
+    ):
+        """Diagnose, calibrate or train a reversible paired classifier in this session."""
+        from .receiver_session import engineer
+
+        return engineer(
+            self, train=train, development=development, labels=labels,
+            inverse=inverse, protected=protected, epochs=epochs, policy=policy,
+        )
+
+    def discover(
+        self, *, train, development, labels, inverse, protected=(), holdout=(), plan=None,
+        sweeps=1, strategies=("plain", "hard", "active"), keep_evidence=False,
+    ):
+        """Compare paired first-token training strategies, then restore the starting fold."""
+        from .paired_search import discover
+
+        return discover(
+            self, train=train, development=development, labels=labels, inverse=inverse,
+            protected=protected, holdout=holdout, plan=plan, sweeps=sweeps, strategies=strategies,
+            keep_evidence=keep_evidence,
+        )
+
+    def relation_states(self, prompts, *, original=False):
+        """Measure last-prompt residuals before the final block. Direct, unrouted diagnostic."""
+        from .curriculum import hidden_forward
+
+        self._require("ready", "audited", "mounted")
+        if type(original) is not bool:
+            raise ValueError("Use a boolean original flag")
+        if self._phase == "audited" and not self._report["accepted"] and not original:
+            raise RuntimeError("Audit blocked this branch. Use original=True")
+        if (
+            not original
+            and (self.config.selective or self.config.scoped)
+            and self._phase != "ready"
+        ):
+            raise ValueError("Use original=True for routed adapters")
+        rows = self._prompts(prompts, set())
+        width = min(self.config.batch, 16384 // max(len(r[0]) for r in rows))
+        if self.backend == "hf":
+            import torch
+
+            context = torch.no_grad()
+        else:
+            context = nullcontext()
+        out = []
+        with self._original() if original else nullcontext(), context:
+            for i in range(0, len(rows), width):
+                # A one-token placeholder sets the projection width. No target enters the prompt.
+                batch = [
+                    (q, [self.tok.eos_token_id], None, None)
+                    for q, *_ in rows[i : i + width]
+                ]
+                _, _, h = hidden_forward(self, batch)
+                out.append(h.cpu().numpy() if self.backend == "hf" else np.asarray(h))
+        value = np.vstack(out)
+        if not np.isfinite(value).all():
+            raise FloatingPointError("Nonfinite hidden states")
+        return value
 
     def generate(self, prompts, *, original=False, fallback=False):
         """Greedy completions. None means review or no stop within budget.
@@ -539,15 +691,34 @@ class Evolve(Scope, ResponseOps):
         kl = kl.masked_select(mask).mean()
         _, pos, u, v = divergence(pair)[0]
         interaction = paired_drift(old, ref, pos, u, v)
-        logits, y = self._forward(batch)
+        geometry = old.new_zeros(())
+        if cfg.curriculum != "off":
+            from .curriculum import curriculum_forward
+
+            logits, y, geometry, alignment = curriculum_forward(self, batch)
+        else:
+            logits, y = self._forward(batch)
         if sampler:
             sampler.observe(logits, batch, interaction.item())
         ce = F.cross_entropy(logits.flatten(0, 1), y.flatten())
         rehearsal = F.cross_entropy(old.flatten(0, 1), labels.flatten())
         paired_loss = ce.new_zeros(())
-        extra = []
+        extra = [geometry.item(), alignment.item()] if cfg.curriculum != "off" else []
         penalty = ce.new_zeros(())
-        if cfg.interference:
+        form = ce.new_zeros(())
+        if cfg.receiver_weight:
+            geometry = self._reversal.loss(logits, batch, "hf")
+            extra = [geometry.item()]
+        if cfg.format_objective != "off":
+            from .invariant import components
+
+            i, j, u, v = torch.tensor(divergence(batch), device=logits.device).T
+            a = logits[i, j, u] - logits[i, j, v]
+            b = logits[i + 1, j, v] - logits[i + 1, j, u]
+            values = components(a, b, cfg.format_objective, "hf")
+            form = values[0]
+            extra = [x.item() for x in values]
+        elif cfg.interference:
             from .signal import components
 
             i, j, u, v = torch.tensor(
@@ -565,6 +736,8 @@ class Evolve(Scope, ResponseOps):
             paired_loss = contrast(logits, divergence(batch[: draws * 2]))
         loss = (
             ce
+            + (cfg.receiver_weight or cfg.geometry_weight) * geometry
+            + cfg.format_weight * form
             + cfg.counterfactual * paired_loss
             + cfg.interference * penalty
             + 0.1 * rehearsal
@@ -598,6 +771,29 @@ class Evolve(Scope, ResponseOps):
                 self._discovery_pairs,
                 random.Random(rng.getrandbits(64)),
             )
+        plan = None
+        if cfg.receiver_weight:
+            from .mastery import Reversal
+
+            if archive:
+                raise ValueError("Mastery requires only verified lessons")
+            self._reversal = Reversal(lessons)
+        if cfg.curriculum != "off":
+            from .curriculum import CurriculumBatches
+
+            if archive:
+                raise ValueError("Curriculum needs verified paired lessons only")
+            plan = CurriculumBatches(lessons, cfg, sampler.rng)
+        if cfg.format_objective != "off":
+            from .invariant import FormatBatches
+            from .signal import verify_endpoints
+
+            if archive:
+                raise ValueError(
+                    "Format rehearsal requires verified lesson groups only"
+                )
+            verify_endpoints(self.tok, lessons)
+            plan = FormatBatches(lessons, cfg, sampler.rng)
         stats = []
         peak = 0.0
         sampled = Counter()
@@ -605,7 +801,9 @@ class Evolve(Scope, ResponseOps):
         contractions = 0
         for step in range(cfg.steps):
             draws = 0
-            if sampler:
+            if plan:
+                batch, draws = plan.draw()
+            elif sampler:
                 batch, draws = sampler.draw()
             else:
                 # Both policies use the same sampling rule. Later archives may diverge.
@@ -640,8 +838,20 @@ class Evolve(Scope, ResponseOps):
                         raise FloatingPointError("Could not enforce step projection")
             self.work["updates"] += 1
         from .signal import training_summary
+        from .invariant import summarize
 
         return dict(
+            **(
+                {"formats": summarize(stats, plan)}
+                if cfg.format_objective != "off"
+                else {}
+            ),
+            **({"curriculum": plan.summary(stats)} if cfg.curriculum != "off" else {}),
+            **(
+                {"receiver_loss": float(np.mean(stats, axis=0)[4])}
+                if cfg.receiver_weight
+                else {}
+            ),
             practice=dict(draws=sum(sampled.values()), distinct=len(sampled)),
             **({"preservation": training_summary(stats)} if cfg.interference else {}),
             **({"rehearsal": sampler.report()} if sampler else {}),
@@ -725,6 +935,10 @@ class Evolve(Scope, ResponseOps):
         """
         self._require("ready")
         check_inputs(self.config, lessons, questions, discovery_pairs)
+        if self.config.format_objective != "off" and (
+            not transfer or self.config.transfer_guard != "stopped" or guide
+        ):
+            raise ValueError("Need supervised training with stopped transfer checks")
         self._reviewer(guide, discovery_pairs, scaffold)
         seen = self._seen.copy()
         if getattr(self, "_plan", None) is not None:
@@ -739,7 +953,41 @@ class Evolve(Scope, ResponseOps):
             ("anchors", anchors, True),
             ("calibration", calibration, False),
         ]:
-            encoded = encode_rows(self.tok, rows, seen, self.cfg, 256, panel=panel)
+            encoded = encode_rows(
+                self.tok,
+                rows,
+                seen,
+                self.cfg,
+                (
+                    4096
+                    if panel == "lessons"
+                    and (
+                        self.config.format_objective != "off"
+                        or self.config.curriculum != "off"
+                        or self.config.receiver_weight
+                    )
+                    else 256
+                ),
+                panel=panel,
+            )
+            if self.config.receiver_weight and panel == "lessons":
+                from .mastery import Reversal
+
+                Reversal(
+                    [[encoded[i] for i in g] for g in group_examples(encoded, True)]
+                )
+            if self.config.curriculum != "off" and panel == "lessons":
+                from .curriculum import CurriculumBatches
+
+                items = [[encoded[i] for i in g] for g in group_examples(encoded, True)]
+                CurriculumBatches(items, self.config, random.Random(0))
+            if self.config.format_objective != "off" and panel == "lessons":
+                from .invariant import FormatBatches
+                from .signal import verify_endpoints
+
+                pairs = [[encoded[i] for i in g] for g in group_examples(encoded, True)]
+                verify_endpoints(self.tok, pairs)
+                FormatBatches(pairs, self.config, random.Random(0))
             if self.config.interference and panel == "lessons":
                 from .signal import verify_endpoints
 
@@ -863,9 +1111,17 @@ class Evolve(Scope, ResponseOps):
             )
         elif guide is not None and guide.strategy.startswith("planned_"):
             raise ValueError("Use plan_corrections in this session first")
+        if guide is not None and (
+            self.config.format_objective != "off"
+            or self.config.curriculum != "off"
+            or self.config.receiver_weight
+        ):
+            raise ValueError("Use supervised mode for structured lessons")
         if reviewer is not None:
             self._report["guidance"] = dict(
-                strategy=guide.strategy, budget=guide.budget
+                strategy=guide.strategy,
+                budget=guide.budget,
+                **(dict(inquiry=guide.inquiry.describe()) if guide.inquiry else {}),
             )
         from .evidence import digest_report
 
@@ -936,7 +1192,19 @@ class Evolve(Scope, ResponseOps):
         if lessons is not None:
             if cfg.batch < 2 or cfg.batch % 2:
                 raise ValueError("Use an even batch with paired lessons")
-            seed_rows = encode_rows(self.tok, lessons, self._seen, self.cfg, 256)
+            seed_rows = encode_rows(
+                self.tok,
+                lessons,
+                self._seen,
+                self.cfg,
+                (
+                    4096
+                    if cfg.format_objective != "off"
+                    or cfg.curriculum != "off"
+                    or cfg.receiver_weight
+                    else 256
+                ),
+            )
             unpaired = cfg.min_pairs == 0 and all(row[3] is None for row in seed_rows)
             pairs_for_training = [
                 [seed_rows[i] for i in g]
@@ -1041,7 +1309,9 @@ class Evolve(Scope, ResponseOps):
             if cfg.refresh and r > 1 and self._report["rounds"][-1]["promoted"]:
                 prism = [Prism(self._score(v, True)[1], cfg.seed) for v in refs]
             if reviewer is not None:
-                review = reviewer.collect(self, questions, queries, verify, archive)
+                inquiry = reviewer.guide.inquiry
+                with self._original() if inquiry and inquiry.frozen else nullcontext():
+                    review = reviewer.collect(self, questions, queries, verify, archive)
             discovery = self._discover(
                 questions, queries, hinted, verify, archive, prism, r, original
             )
@@ -1078,6 +1348,21 @@ class Evolve(Scope, ResponseOps):
                         )
                     ]
                 candidate = self._report_scores(panel, current, base)
+                if cfg.receiver_weight:
+                    from .mastery import receiver_action
+
+                    taught = self._measure({"target": seed_rows})
+                    labels = [r[2] for r in seed_rows]
+                    hit = sum(a == b for a, b in zip(taught["target"], labels))
+                    both = sum(
+                        all(taught["target"][i] == labels[i] for i in g)
+                        for g in group_examples(seed_rows, True)
+                    )
+                    measured = dict(pairs=len(seed_rows) // 2, both=both, correct=hit)
+                    report["mastery"] = dict(
+                        teaching=measured,
+                        action=receiver_action(measured, candidate["target"]),
+                    )
                 drift = math.expm1(float(self._score(guards)[0].mean()) - base_loss)
                 reasons = []
                 if relative > cfg.max_relative:
@@ -1119,6 +1404,9 @@ class Evolve(Scope, ResponseOps):
                 from .layouts import compare_development
 
                 report["development"], _ = compare_development(self, extra, dev_best)
+            if "mastery" in report:
+                step = report["mastery"]
+                step["next"] = step["action"] if report["promoted"] else "preserve"
             report.update(retained=best, identifier=self.fold.identifier())
             self._report["rounds"].append(report)
             emit(
@@ -1179,6 +1467,9 @@ class Evolve(Scope, ResponseOps):
                 raise ValueError("Supply the same transfer panels as preflight")
         if transfer is None and self.config.transfer_guard != "margin":
             raise ValueError("Explicit transfer protection requires transfer panels")
+        formatted = self.config.format_objective != "off"
+        if formatted and (not transfer or self.config.transfer_guard != "stopped"):
+            raise ValueError("Format export requires a stopped alternate panel")
         self._phase = "sealed"
         start = perf_counter()
         if type(records) is not bool:
@@ -1188,7 +1479,7 @@ class Evolve(Scope, ResponseOps):
         ):
             raise ValueError("Missing counterfactual test pairs")
         panel = self._panel(tests)
-        transfer_records = [] if records else None
+        transfer_records = [] if records or formatted else None
         outside = self._negatives(unsupported, self._seen, "unsupported test", 1024)
         if transfer is not None:
             from .predictive import transfer_rows, transfer_check
@@ -1280,6 +1571,15 @@ class Evolve(Scope, ResponseOps):
             for line in self._prediction_lines():
                 digest.update(line)
             self._report["predictions_sha256"] = digest.hexdigest()
+        if formatted:
+            from .invariant import joint_audit
+
+            primary = records_for(tests, base, final, active, flags)
+            self._report["format_audit"] = joint_audit(
+                primary + transfer_records,
+                transfer,
+                preserve_format=self.config.preserve_format,
+            )
         reasons = release_reasons(stats, self.config) + extra_reasons(
             self._report, self.config
         )

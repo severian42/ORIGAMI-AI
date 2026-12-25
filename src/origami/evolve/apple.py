@@ -346,13 +346,29 @@ class AppleEvolve(Evolve):
             gap = old[:, pos, u] - old[:, pos, v]
             a, b = gap - (reference[:, pos, u] - reference[:, pos, v])
             drift = ((a - b) / 2) ** 2 + 0.25 * ((a + b) / 2) ** 2
-            z, y = self._forward(batch)
+            geometry = mx.array(0.0)
+            if cfg.curriculum != "off":
+                from .curriculum import curriculum_forward
+
+                z, y, geometry, alignment = curriculum_forward(self, batch)
+            else:
+                z, y = self._forward(batch)
             ce = _ce(z, y)
             paired = mx.array(0.0)
             need = mx.zeros((0,))
-            extra = []
+            extra = [geometry, alignment] if cfg.curriculum != "off" else []
             penalty = mx.array(0.0)
-            if cfg.interference:
+            form = mx.array(0.0)
+            if cfg.receiver_weight:
+                geometry = self._reversal.loss(z, batch, "mlx")
+                extra = [geometry]
+            if cfg.format_objective != "off":
+                from .invariant import components
+
+                a, b = _fork(z, batch)
+                extra = components(a, b, cfg.format_objective, "mlx")
+                form = extra[0]
+            elif cfg.interference:
                 from .signal import components
 
                 a, b = _fork(z, batch[: draws * 2])
@@ -366,6 +382,8 @@ class AppleEvolve(Evolve):
                 need = mx.sigmoid(-mx.minimum(a, b))
             total = (
                 ce
+                + (cfg.receiver_weight or cfg.geometry_weight) * geometry
+                + cfg.format_weight * form
                 + cfg.counterfactual * paired
                 + cfg.interference * penalty
                 + 0.1 * _ce(old, labels)

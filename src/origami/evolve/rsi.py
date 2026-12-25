@@ -28,6 +28,7 @@ MODES = (
     "inconsistency",
     "random",
     "opposition",
+    "inquiry",
     *PLANS,
 )
 
@@ -135,6 +136,77 @@ class RSI:
         return obj
 
     @classmethod
+    def mastery(cls, lesson, *, weight=1.0, **panels):
+        """Add reciprocal answer supervision and inspect candidate mastery in each round."""
+        data = deepcopy(lesson)
+        if (
+            not isinstance(data, dict)
+            or not isinstance(data.get("settings"), dict)
+            or not weight
+        ):
+            raise ValueError("Supply an Evolve lesson and a positive receiver weight")
+        opts = data["settings"]
+        opts.update(receiver_weight=weight, rehearsal="paired", candidates=0)
+        opts.setdefault("step_projection", not opts.get("project", False))
+        opts.setdefault("preserve_target", True)
+        return cls(data, **panels)
+
+    @classmethod
+    def curriculum(
+        cls,
+        lesson,
+        *,
+        rows,
+        coordinates,
+        objective="intrinsic",
+        geometry_weight=2.0,
+        **panels,
+    ):
+        """Teach verified relationships. Only replace the teaching split of a complete lesson."""
+        from .curriculum import curriculum_rows
+
+        if objective == "off":
+            raise ValueError("Use staged or shuffle for ordinary training")
+        data = deepcopy(lesson)
+        if not isinstance(data, dict) or not isinstance(data.get("settings"), dict):
+            raise ValueError(
+                "Supply an Evolve lesson with protected and held-out panels"
+            )
+        data["lessons"] = curriculum_rows(rows, coordinates)
+        opts = data["settings"]
+        opts.update(
+            curriculum=objective,
+            geometry_weight=geometry_weight,
+            rehearsal="paired",
+            candidates=0,
+        )
+        opts.setdefault("depth", 2)
+        opts.setdefault("preserve_target", True)
+        opts.setdefault("step_projection", not opts.get("project", False))
+        return cls(data, **panels)
+
+    @classmethod
+    def invariant(
+        cls,
+        records,
+        *,
+        instruction,
+        labels,
+        teaching_layouts=("lines", "inline", "list", "short"),
+        **options,
+    ):
+        """Learn across linked training views and guard stopped answers across separate layouts."""
+        if teaching_layouts is None:
+            raise ValueError("Supply separate training layouts")
+        return cls.binary(
+            records,
+            instruction=instruction,
+            labels=labels,
+            teaching_layouts=teaching_layouts,
+            **options,
+        )
+
+    @classmethod
     def example(cls, *, wrap="plain"):
         """Synthetic render handoff task, including synthetic protection panels."""
         return cls.binary(**example_spec(), wrap=wrap)
@@ -156,6 +228,7 @@ class RSI:
                 "wrap",
                 "layouts",
                 "protection",
+                "teaching_layouts",
             }:
                 raise ValueError("Unexpected binary task settings")
             return cls.binary(**d)
@@ -229,6 +302,53 @@ class RSI:
         except (TypeError, KeyError, IndexError, AttributeError, OverflowError) as exc:
             raise ValueError("Malformed private evidence") from exc
 
+    def adapt(
+        self,
+        model,
+        *,
+        out,
+        objectives=("augment", "consistency", "worst", "relational"),
+        rates=None,
+        settings=None,
+        backend="auto",
+        device="auto",
+        max_weight_gb=8,
+        rule="adaptive",
+        progress=None,
+    ):
+        """Select a retained branch from development trials and audit just the winner."""
+        from .strategy import adapt
+
+        return adapt(
+            self,
+            model,
+            out,
+            objectives=objectives,
+            rates=rates,
+            settings=settings,
+            backend=backend,
+            device=device,
+            max_weight_gb=max_weight_gb,
+            rule=rule,
+            progress=progress,
+        )
+
+    def verify_adaptation(self, directory):
+        """Recalculate a local strategy choice and recount any final audit."""
+        from .strategy import verify_adaptation
+
+        try:
+            return verify_adaptation(self, directory)
+        except (
+            TypeError,
+            KeyError,
+            IndexError,
+            AttributeError,
+            OverflowError,
+            OSError,
+        ) as exc:
+            raise ValueError("Missing or malformed adaptation record") from exc
+
     def _score(self, rows, cfg):
         meta = {}
         meta["groups"] = _ledger(rows, self._groups)
@@ -284,7 +404,7 @@ class RSI:
         model,
         *,
         out,
-        mode="search",
+        mode=None,
         budget=2,
         settings=None,
         backend="auto",
@@ -301,6 +421,10 @@ class RSI:
         preview=False,
         require_stable=True,
         progress=None,
+        inquiry=None,
+        development_only=False,
+        expected_model=None,
+        expected_adapter=None,
     ):
         """Train and seal a local run, or return after a check, preview or abstention."""
         start = perf_counter()
@@ -320,8 +444,38 @@ class RSI:
             raise ValueError("Use boolean flags")
         if verify is not None and not callable(verify):
             raise TypeError("Supply a callable verifier")
+        if (settings or {}).get("receiver_weight"):
+            settings = {"rehearsal": "paired", "preserve_target": True, **settings}
+        if mode is None:
+            mode = (
+                "supervised"
+                if (settings or {}).get("receiver_weight")
+                or self._lesson["settings"].get("receiver_weight")
+                or any(
+                    self._lesson["settings"].get(k, "off") != "off"
+                    for k in ("format_objective", "curriculum")
+                )
+                else "search"
+            )
         if mode not in MODES:
             raise ValueError(f"Choose a mode from {MODES}")
+        from .inquiry import Inquiry
+
+        if mode == "inquiry":
+            if not isinstance(inquiry, Inquiry):
+                raise ValueError("Supply a ProbeSpace inquiry")
+            recipe = inquiry.strategy.settings()
+            if any(
+                k in (settings or {}) and settings[k] != v for k, v in recipe.items()
+            ):
+                raise ValueError("Conflicting strategy settings")
+            settings = dict(settings or {}) | recipe
+        elif inquiry is not None:
+            raise ValueError("Use mode='inquiry'")
+        if type(development_only) is not bool or (
+            development_only and (preview or check or baseline or records)
+        ):
+            raise ValueError("Development only cannot include audits or previews")
         guided = mode not in ("search", "supervised")
         planned = mode in PLANS
         if preview and (not planned or check):
@@ -353,6 +507,30 @@ class RSI:
             opts.setdefault("preserve_target", True)
         opts.update(settings or {})
         cfg = EvolveConfig(**opts)
+        if (
+            self._lesson["settings"].get("format_objective", "off") != "off"
+            and cfg.format_objective == "off"
+        ):
+            raise ValueError("Use augment or random for a matched baseline")
+        if (
+            self._lesson["settings"].get("curriculum", "off") != "off"
+            and cfg.curriculum == "off"
+        ):
+            raise ValueError("Use staged or shuffle for a matched baseline")
+        if self._lesson["settings"].get("receiver_weight") and not cfg.receiver_weight:
+            raise ValueError("Use the original lesson for a control")
+        if cfg.receiver_weight and mode != "supervised":
+            raise ValueError("Use supervised mode for mastery")
+        if cfg.curriculum != "off" and mode != "supervised":
+            raise ValueError("Use supervised mode for a relational curriculum")
+        if cfg.format_objective != "off" and (
+            mode != "supervised"
+            or not self._transfer
+            or cfg.transfer_guard != "stopped"
+        ):
+            raise ValueError(
+                "Format training requires supervised mode and stopped transfer panels"
+            )
         if (mode == "search") != bool(cfg.candidates):
             raise ValueError("Use candidates>0 for search only")
         if cfg.transfer_guard != "margin" and not self._transfer:
@@ -428,6 +606,7 @@ class RSI:
                 budget,
                 scores,
                 mode,
+                inquiry=inquiry,
             )
 
         def save(name, data):
@@ -448,6 +627,8 @@ class RSI:
             from .. import __version__
             from .evidence import digest_report
 
+            if expected_model is not None and e.profile != expected_model:
+                raise ValueError("Base model differs from source model")
             meta["identity"] = dict(
                 version=__version__,
                 model=e.profile,
@@ -459,6 +640,8 @@ class RSI:
                 rounds=cfg.rounds,
                 candidates=cfg.candidates,
             )
+            if inquiry:
+                meta["identity"]["inquiry"] = inquiry.describe()
             state.update(
                 stage="baseline" if baseline else "planning",
                 work=e.work,
@@ -536,6 +719,24 @@ class RSI:
                 return finish("abstained")
             state["stage"] = "fit"
             e.fit(**job, verify=verify, progress=progress)
+            if expected_adapter is not None and e.fold.identifier() != expected_adapter:
+                raise ValueError(
+                    "Refit differs from selected adapter. Stopped before final audit."
+                )
+            if development_only:
+                if cfg.format_objective != "off":
+                    from .strategy import observe_development
+
+                    meta["strategy"] = observe_development(
+                        e, data["validation"], self._development
+                    )
+                    meta["adaptive_settings"] = dict(settings or {})
+                # Only validation outcomes and work leave a source skill. No test decoding or export.
+                src = e.report()
+                meta["development"] = dict(
+                    baseline=src["baseline"], rounds=src["rounds"]
+                )
+                return finish("developed")
             state["stage"] = "audit"
             if planned and self._binary:
                 from .predictive import _margins, transfer_rows

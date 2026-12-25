@@ -2,11 +2,13 @@
 
 [Developer guide](DEVELOPER_GUIDE.md) · [API reference](API.md) · [Python signatures](SYMBOLS.md)
 
+**[Run an Evolve 5.0 job](UNIFIED50.md)** · For a local model and several skills, install `origami-local[hf]` for PyTorch or `origami-local[apple]` for MLX. Run `origami job init lesson.json`, then `origami job inspect lesson.json`. Follow the guide to try the live Workbench, [map your own records](UNIFIED50.md#try-your-own-data-without-a-model) or deploy a verified skill.
+
 **[Train your first skill](LESSONS.md)** · Install `python -m pip install -U "origami-local[evolve]"` for local adapter training, Hugging Face datasets and offline reports. No checkout needed. For a recording only, start below.
 
 [PyPI package](https://pypi.org/project/origami-local/) · [Live model](#use-a-pretrained-model) · [Local weights](#already-have-weights) · [Examples](#scripts-and-notebooks) · [Troubleshooting](#troubleshooting)
 
-For a full 2.0 workflow, [train the bundled alert example](../README.md#train-your-first-adapter) and then [compare the adapter with the frozen model](INTEGRATION.md). The Python session needs `[evolve]` or `[apple]`. The recording below needs only the base install.
+For the single-adapter workflow, [train the bundled alert example](../README.md#train-your-first-adapter) and then [compare the adapter with the frozen model](INTEGRATION.md). The Python session needs `[evolve]` or `[apple]`. The recording below needs only the base install.
 
 ## Install and open the Workbench
 

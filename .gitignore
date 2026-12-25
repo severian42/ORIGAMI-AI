@@ -45,3 +45,7 @@ origami-runs/
 lesson.json
 private-answers.json
 private.json
+
+# Private directories in the Evolve job walkthrough
+private-run/
+approved-v1/

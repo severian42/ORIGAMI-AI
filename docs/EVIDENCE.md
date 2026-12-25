@@ -1,5 +1,25 @@
 # What the demos establish
 
+[Does practice compound?](UNIFIED50_RESULTS.md) compares four local dispatch runs, independent grading, wrong writes, branch transfer, routing and teaching strategies.
+
+[Discovering which measurements work together](OBSERVATION41_RESULTS.md) compares synchronized joint measurements, single sensors, direct task learning and spectral discovery. Includes label-free checks, noisy failures and costs for diagnosing unknown starting states.
+
+[Reconstructing unfamiliar systems](IDENTIFICATION40_RESULTS.md) covers clean and noisy observations, irreversible transitions, new scalar laws, paid command grounding and a failed check on long sequences.
+
+[Learning commands from endpoint checks](DYNAMICS39_RESULTS.md) tests symbolic composition, the number of questions needed, and held-out language on two frozen models. Includes the cost of a separate interactive fallback.
+
+[Same words, different answer](CONTEXT38_RESULTS.md) tests four kinds of order dependence on Qwen3 and SmolLM3. Includes matched ridge and a post-hoc text-only control.
+
+[Can a new receiver help?](SYNTHESIS37_RESULTS.md) compares hidden-state probes and selective corrections on frozen models. Includes every rejected proposal and every protected loss.
+
+[Preserve, calibrate or train](RECEIVER36_RESULTS.md) compares automatic choices on frozen and adapted receivers with a matched conventional selector, including protected completions.
+
+[Choosing a training strategy](DISCOVERY_RESULTS.md) compares fixed training and budgeted pilots on longer spatial paths and sentiment reviews. Read the preservation checks alongside accuracy.
+
+[Receiver-guided mastery](MASTERY_RESULTS.md) separates learning a sentence, using its inverse, composing known steps in the model and composing them in an external solver.
+
+[Composing unseen spatial relationships](CURRICULUM_RESULTS.md) tests the difference between what an adapter writes, what a simple readout recovers and what the model answers unaided.
+
 [Public SuperGLUE results](BENCHMARKS.md) cover the opt-in SmolLM2 training pipeline. The frozen-model studies below answer different questions.
 
 ## Two similar scores can hide different problems

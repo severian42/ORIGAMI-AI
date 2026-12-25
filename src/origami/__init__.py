@@ -241,7 +241,7 @@ def train(
 
 from .integrated import Model, Trainer, Policy, Report, Memory, paired, recommend
 
-__version__ = "2.6.0"
+__version__ = "5.0.0"
 
 
 def predict(path, x, **kwargs):
@@ -385,5 +385,9 @@ __all__ += ["ConsensusGate"]
 from .evolve.predictive import LearningPlan, CorrectionForecast
 __all__ += ["LearningPlan", "CorrectionForecast"]
 
-from .evolve import RSI
-__all__ += ["RSI"]
+from .evolve import RSI, RecursiveLearner, ProbeSpace, Strategy, Inquiry
+__all__ += ["RSI", "RecursiveLearner", "ProbeSpace", "Strategy", "Inquiry"]
+
+from .evolve import EvolveJob
+
+__all__ += ["EvolveJob"]

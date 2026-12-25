@@ -5,7 +5,7 @@
 
 # Recursive self-improvement for local LLMs
 
-**ORIGAMI lets a local model learn from its own verified answers.** You define what counts as correct and which skills to protect. **Evolve** runs the practice rounds, trains a removable LoRA adapter and rolls back updates that fail your checks.
+**ORIGAMI lets a local model learn from its own verified answers.** You define what counts as correct and which skills to protect. **Evolve** checks whether examples or a small reader of the model’s internal states already solve the problem. When training is useful, it can practice, train a removable LoRA adapter and roll back failed updates.
 
 Suppose your model gets a task right only after you show it an example. **Can it get the next one right without the hint?** That's the loop Evolve automates on your machine with PyTorch or Apple MLX. The base weights stay frozen.
 
@@ -16,7 +16,39 @@ origami evolve demo
 
 This replays a saved success and a rejected update. No model download or GPU needed.
 
-[Train a real adapter](#train-your-first-adapter) · [Use your own data](#bring-your-own-data) · [Inspect a frozen model](#look-inside-a-frozen-model) · [Python API](docs/API.md) · [2.4 features](#earlier-additions-in-24)
+[Pick a workflow](#pick-your-starting-point) · [Evolve jobs](docs/UNIFIED50.md) · [Bring your own data](#bring-your-own-data) · [Python API](docs/API.md) · [Guide for coding agents](llms.txt)
+
+## One model, several skills, one audit
+
+A dispatch assistant needs to tell **“cancel Alex’s pickup”** from **“cancel Jo’s pickup”** even when both names appear. Give Evolve both versions. It checks which customer would actually change in a disposable simulator. A correct action with an extra cancellation fails.
+
+**[Evolve 5.0](docs/UNIFIED50.md)** brings those checks, training and deployment into one local job. Evolve tries the frozen model, examples in the prompt and a small reader of its hidden states. If those fall short, it can train a removable adapter. The final test can block the entire update.
+
+~~~sh
+# Pick one backend in a fresh environment. Python 3.12 is a good starting point.
+python -m pip install -U 'origami-local[hf]==5.0.0'     # PyTorch
+# python -m pip install -U 'origami-local[apple]==5.0.0'  # Apple MLX
+origami job init lesson.json
+origami job inspect lesson.json
+origami job ui lesson.json --model /path/to/local/checkpoint --out private-run
+~~~
+
+Replace `/path/to/local/checkpoint` with a supported model directory. Open the local address printed in your terminal. Choose **Check inputs**, then **Run through audit**. Training can finish with zero updates if a simpler solution qualifies. Keep the job and exports private.
+
+Prefer Python? After `origami job init lesson.json`, inspect the lesson without loading a model.
+
+~~~python
+from origami import EvolveJob
+
+job = EvolveJob.from_json("lesson.json")
+print(job.inspect()["skills"])
+~~~
+
+**Upgrading from 2.6?** Existing `origami rsi` and `origami evolve` workflows stay available. `origami job` uses a new manifest and run directory. Keep old reports with the workflow that produced them.
+
+[Python and CLI](docs/UNIFIED50.md) · [Run the dispatch study](examples/operations50/README.md) · [When history helped and hurt](docs/UNIFIED50_RESULTS.md)
+
+**What worked?** In a controlled dispatch study, a previous adapter plus one rehearsal pair solved 99 of 160 later request pairs, compared with 44 for fresh recursive training. The strategy chooser scored 41. A hand-built parser got all 160. Use explicit routing and check for interference. We have evidence of skill transfer in this simulator. Compounding remains an open question.
 
 ## What does Evolve actually do?
 
@@ -29,7 +61,57 @@ Imagine asking a coding assistant to ignore every `build` directory. It suggests
 | Validation examples and existing skills to protect | Keeps or reverses each update, then practices again with the retained model. |
 | A separate final test | Compares against the original and exports a skill only if every required check passes. |
 
-**New in 2.6** · [Check old skills before training](docs/RSI.md#is-the-model-ready) · [Inspect practice and generation](docs/RSI.md#what-actually-happened) · [Verify a saved decision](docs/RSI.md#reproduce-a-decision)
+### Can the model learn how to practice?
+
+<details>
+<summary>Explore the research APIs behind Evolve, from learning strategies to hidden relationships</summary>
+
+
+**[Evolve 4.1 · Which lights should I watch?](docs/OBSERVATION41.md)** Five lights flicker on a mystery device. Two look random alone, but their agreement reveals what the device is holding. ORIGAMI discovers which lights to combine, learns what the buttons do and chooses the next experiment when the initial state is unknown. [Try the buffer demo](examples/observation41/README.md) or [inspect the study and its failures](docs/OBSERVATION41_RESULTS.md). Experimental. Requires repeatable experiments and binary readings.
+
+**[Evolve 4.0 · Can you learn what a system does from its answers?](docs/IDENTIFICATION40.md)** Imagine a legacy filter whose rules went missing. Give ORIGAMI a way to try inputs and a spending limit. It runs experiments, learns a small program and checks whether it can predict new sequences. [Try it with a wildcard matcher](examples/identification40/README.md) using only NumPy. [See the evidence](docs/IDENTIFICATION40_RESULTS.md), including a case where every long prediction was wrong. Experimental, for resettable systems with one observable outcome.
+
+**[Evolve 3.9 · Can you learn a command by trying it?](docs/DYNAMICS39.md)** A simulator has three mystery buttons. You can try a sequence and ask one yes/no question at the end. ORIGAMI chooses short experiments, learns a tiny program and checks it on longer sequences. [Run the demo without a model](examples/dynamics39/README.md). [See where it worked](docs/DYNAMICS39_RESULTS.md), including the tie with an independent solver and the failed language checks. Experimental, for a restricted family of reversible commands.
+
+**[Evolve 3.8 · Same words, different answer](docs/CONTEXT38.md)** “Eric warned Owen” and “Owen warned Eric” have exactly the same words. Who got the warning? Teach a small reader to look for the difference inside a frozen model. [Try four tasks locally](examples/context38/README.md). [See the results](docs/CONTEXT38_RESULTS.md) for the surprising gap between reading the latest update and tracking a sequence of turns. Experimental, binary tasks only.
+
+**[Evolve 3.7 · Can a new reader recover the answer?](docs/SYNTHESIS37.md)** Two support requests end up in the same queue. Did the model confuse them, or did the last step throw away a useful distinction? `Evolve.synthesize_receiver()` looks inside the frozen model and tries a different way to read its signals. A separate check can reject the change. Try the [ticket example](examples/synthesis37/local.py) or see [what broke when we changed the question format](docs/SYNTHESIS37_RESULTS.md). Experimental, paired classification only.
+
+**[Evolve 3.6 · Does it even need training?](docs/RECEIVER36.md)** A support model always picks A. Swap the queues. Can it still follow the order? Try a new question format, correct a bias in how answers are read, or try a small adapter. `Evolve.engineer_receiver()` compares those options and can leave a working model alone. Try the [queue example](examples/receiver36/local.py) or see [what the experiment found](docs/RECEIVER36_RESULTS.md). Experimental, paired classification only.
+
+In our paired classification study, 21 of 24 decisions used frozen calibration. Only three skipped the training trial. Average accuracy was 73.04% for adaptive selection, 73.12% for conventional selection and 63.55% for plain training with fallback.
+
+
+**[Evolve 3.5 · Which practice routine is worth the time?](docs/DISCOVERY.md)** Try three ways of teaching the same skill. Ask both versions of a question twice. Continue one trial, count the work spent on all three, then see what transferred. A confident answer that disappears when you swap the options is a useful warning. Try the [local invoice example](examples/discovery/local.py) or inspect the [two-model comparison](docs/DISCOVERY_RESULTS.md). Experimental and off by default.
+
+**[Evolve 3.4 · Can it do the reverse?](docs/MASTERY.md)** Suppose your robot goes east twice and west once. It ends up east. A model that forgets the second step might say it’s back at the start. Teach both directions, check for that mistake and let a small planner ask which missing rule would settle it. [Try the offline demo](examples/mastery/demo.py) · [See what the models actually learned](docs/MASTERY_RESULTS.md).
+
+If you already have a classifier, try the smallest piece first. Ask the same question in reverse and use both sets of scores. Here the model reads “left of” and “right of” in opposite directions.
+
+~~~python
+from origami.evolve import reciprocal_readout
+
+# Class order is left, center, right. These scores illustrate two model calls.
+scores = [[[3., 0., 1.], [1., 0., 4.]]]
+answer = reciprocal_readout(scores, inverse=[2, 1, 0])
+print(answer["classes"].tolist())  # [[0, 2]]
+~~~
+
+Use this only for a known reversal. In our spatial tests, combining the two views helped several ordinary training methods. Training with the new reciprocal loss remains experimental. [How it works](docs/MASTERY.md#pool-the-views-with-any-trainer)
+
+**[Evolve 3.3 · Teach the relationship inside the model](docs/CURRICULUM.md)** One step east and two steps east both mean “east.” If the next move is west, that lost distance matters. Give `RSI.curriculum` verified paths, train small adapters and check whether the model uses that distinction on a new route. **Experimental.** Neither model beat its control on unseen pairs. [Experiment and limits](docs/CURRICULUM_RESULTS.md).
+
+**[Evolve 3.2 · Choose a teaching strategy](docs/ADAPTIVE32.md)** Give your local model the same verified lesson in several ways. `task.adapt(...)` compares the results on separate practice exams. It can keep the original model. Only the selected recipe reaches the final audit. [What changed inside two models?](docs/ADAPTIVE32_RESULTS.md)
+
+**[Evolve 3.1 · Will it survive a change of format?](docs/INVARIANT.md)** Try moving a question below its choices or swapping A and B. Give Evolve the correct meaning once. It builds paired examples, trains a small adapter and checks whether the answer survives every required layout. [See the two-model comparison with ordinary augmentation](docs/INVARIANT_RESULTS.md). The extra loss remains experimental.
+
+**[Evolve 3.0 · Three learning loops](docs/RECURSIVE.md)** lets you try it locally. The first loop trains a skill. The second picks a question that can separate competing explanations for a mistake. The third compares ways of learning across earlier tasks and saves a recipe for a fresh model. You still control the answer key and release gates.
+
+For example, give `GitVerifier.suggest_probe` two ignore rules that pass your tests. It can invent a file path where they disagree. With a family of labelled tasks, `RecursiveLearner.fit` can learn how much to favor such questions during training. In our six-task SmolLM2 study the controller identified the right rule in 12 of 12 runs. Zero of those 12 adapters passed on a new question format. Treat this as experimental. [See what transferred and what failed](docs/RECURSIVE_RESULTS.md).
+
+**Earlier in 2.6** · [Check old skills before training](docs/RSI.md#is-the-model-ready) · [Inspect practice and generation](docs/RSI.md#what-actually-happened) · [Verify a saved decision](docs/RSI.md#reproduce-a-decision)
+
+</details>
 
 ### Let Git grade an answer
 
@@ -184,7 +266,7 @@ The tools below help with two-choice tasks. In 2.4, the guide, planner and optio
 
 **Start with the audit.** The forecast and training penalty are experimental. In our [two-model test](docs/ENGINES.md), neither proposed adapter passed all the checks. The penalty is off by default.
 
-From a [matching source checkout](https://github.com/severian42/ORIGAMI-AI/tree/v2.6.0), try the sample reviews with the base install. No model download or training required.
+From a [matching source checkout](https://github.com/severian42/ORIGAMI-AI/tree/v5.0.0), try the sample reviews with the base install. No model download or training required.
 
 ~~~sh
 python examples/v22/guided.py
@@ -198,6 +280,7 @@ Evolve handles training. You can also inspect a frozen model, change its behavio
 
 | Your problem | Start here | What you get |
 |---|---|---|
+| I need several skills with separate on/off switches. | [Evolve jobs](docs/UNIFIED50.md) | Verified routes, resumable runs and a local Workbench |
 | My bot keeps making the same mistake. | [Evolve](#train-your-first-adapter) | A removable skill and a report of gains and losses |
 | The right answer depends on who did what. | [Compiler](#run-a-relationship-without-an-llm) | A small standalone decision or an abstention |
 | I want to see why a model responds differently. | [Frozen inference](#look-inside-a-frozen-model) | Layer measurements and a reversible experiment |

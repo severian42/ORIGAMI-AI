@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "origami-local"
-version = "2.6.0"
+version = "5.0.0"
 description = "Teach a local language model a skill, check what changed and decide when to use the adapter or ask for review."
 requires-python = ">=3.10"
 license = "MIT"
@@ -21,9 +21,11 @@ dependencies = ["numpy>=1.24,<3"]
 
 [project.urls]
 "Combine predictions" = "https://github.com/severian42/ORIGAMI-AI/blob/main/docs/INTEGRATION.md"
-Evolve = "https://github.com/severian42/ORIGAMI-AI/blob/main/docs/EVOLVE.md"
+Evolve = "https://github.com/severian42/ORIGAMI-AI/blob/v5.0.0/docs/UNIFIED50.md"
+"Python API" = "https://github.com/severian42/ORIGAMI-AI/blob/v5.0.0/docs/API.md"
+"Coding agents" = "https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/llms.txt"
 Homepage = "https://github.com/severian42/ORIGAMI-AI"
-Documentation = "https://github.com/severian42/ORIGAMI-AI/blob/main/docs/START.md"
+Documentation = "https://github.com/severian42/ORIGAMI-AI/blob/v5.0.0/docs/START.md"
 Source = "https://github.com/severian42/ORIGAMI-AI"
 Issues = "https://github.com/severian42/ORIGAMI-AI/issues"
 Changelog = "https://github.com/severian42/ORIGAMI-AI/blob/main/CHANGELOG.md"

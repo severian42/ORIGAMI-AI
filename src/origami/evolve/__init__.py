@@ -79,3 +79,74 @@ __all__ += ["LearningPlan", "CorrectionForecast"]
 from .rsi import RSI
 
 __all__ += ["RSI"]
+
+from .inquiry import ProbeSpace, Strategy, Inquiry
+
+__all__ += ["ProbeSpace", "Strategy", "Inquiry"]
+
+from .recursive import RecursiveLearner
+
+__all__ += ["RecursiveLearner"]
+
+from .invariant import FormatCase, format_rows, order_readout, format_diagnostics
+
+__all__ += ["FormatCase", "format_rows", "order_readout", "format_diagnostics"]
+
+from .adaptive import StrategyEvidence, select_strategy
+
+__all__ += ["StrategyEvidence","select_strategy"]
+
+from .curriculum import curriculum_rows, predict_coordinates
+
+__all__ += ["curriculum_rows", "predict_coordinates"]
+
+from .mastery import MasteryGate, MasterySchedule, reciprocal_loss, reciprocal_readout
+from .composition import RelationSpace
+
+__all__ += ["MasteryGate", "MasterySchedule", "reciprocal_loss", "reciprocal_readout", "RelationSpace"]
+
+from .discovery import DiscoveryFrame, StrategyDiscovery
+
+__all__ += ["DiscoveryFrame", "StrategyDiscovery"]
+
+from .receiver import ReceiverFrame, ReceiverPolicy
+
+__all__ += ["ReceiverFrame", "ReceiverPolicy"]
+
+from .receiver_session import ReceiverTrial
+
+__all__ += ["ReceiverTrial"]
+
+from .synthesis_session import SynthesizedReceiver
+
+__all__ += ["SynthesizedReceiver"]
+
+from .context_session import ContextualReceiver
+
+__all__ += ["ContextualReceiver"]
+
+from .crossed import CrossedReceiver
+
+__all__ += ["CrossedReceiver"]
+
+from .dynamics import DynamicsReceiver, discover_dynamics
+from .dynamics_language import CommandReader
+
+__all__ += ["DynamicsReceiver", "discover_dynamics", "CommandReader"]
+
+from .dynamics_probe import ProbedCommands, resolve_commands
+
+__all__ += ["ProbedCommands", "resolve_commands"]
+
+from .identification import SystemModel, identify_system
+from .system_grounding import GroundingTrial
+
+__all__ += ["SystemModel", "identify_system", "GroundingTrial"]
+
+from .observations import ObservationModel, discover_observations
+
+__all__ += ["ObservationModel", "discover_observations"]
+
+from .job import EvolveJob
+
+__all__ += ["EvolveJob"]

@@ -2,6 +2,8 @@
 
 [Developer guide](DEVELOPER_GUIDE.md) · [API reference](API.md) · [Python signatures](SYMBOLS.md)
 
+**New to Evolve?** Start with [EvolveJob](UNIFIED50.md) for resumable skills, comparison with prompting, auditing and explicit serving. This page covers the lower-level adapter workflow. Use its own lesson format.
+
 **Which entry point?** [RSI](RSI.md) runs the whole Evolve workflow and writes the decision, cost breakdown and verification manifest. Use `Evolve` directly when you need to control the individual stages. [Try an executable checker with Git](../examples/git_rules/README.md) or [compare a successful and a refused update](../README.md#does-recursive-practice-help).
 
 [Preview verified corrections](PREDICTIVE_LEARNING.md) · [Choose what to verify](DECISION_GUIDE.md)

@@ -13,6 +13,7 @@ from ..learning.generative import encode_rows, divergence
 POLICIES = ("relational", "alignment", "uncertainty", "random")
 PLANNED = tuple("planned_" + k for k in POLICIES)
 STRATEGIES = (
+    "inquiry",
     "output",
     "opposition",
     "uncertainty",
@@ -36,7 +37,15 @@ class DecisionGuide:
     strategy: str = "opposition"
     choices: tuple[str, str] = ("A", "B")
 
+    inquiry: object = field(default=None, repr=False)
+
     def __post_init__(self):
+        from .inquiry import Inquiry
+
+        if (self.strategy == "inquiry") != isinstance(self.inquiry, Inquiry) or (
+            self.strategy != "inquiry" and self.inquiry is not None
+        ):
+            raise ValueError("Supply an Inquiry for the inquiry strategy only")
         if (
             not callable(self.review)
             or type(self.budget) is not int
@@ -109,6 +118,18 @@ class DecisionGuide:
             raise ValueError(
                 "Each choice must round-trip through a single distinct token"
             )
+        if self.inquiry is not None:
+            if (
+                set(self.inquiry.space._keys) != set(groups)
+                or not cfg.review_output
+                or any(
+                    getattr(cfg, k) != v
+                    for k, v in self.inquiry.strategy.settings().items()
+                )
+            ):
+                raise ValueError(
+                    "Inquiry requires matching probes, recipe and output review"
+                )
         return _Review(self, groups, [v[0] for v in ids], cfg.seed)
 
     def priority(self, key, first, second):
@@ -134,6 +155,7 @@ class _Review:
         self.pending = groups
         self.ids = ids
         self.rng = random.Random(seed)
+        self.experiment = guide.inquiry.space.experiment() if guide.inquiry else None
 
     def collect(self, engine, questions, queries, verify, archive):
         guide = self.guide
@@ -155,6 +177,8 @@ class _Review:
             corrected_pairs=0,
             wrong_choices=0,
         )
+        if self.experiment:
+            trace["probes"] = []
         inspect = guide.strategy == "output" or getattr(
             getattr(engine, "config", None), "review_output", False
         )
@@ -196,8 +220,18 @@ class _Review:
                     return (invalid, int(stopped[0] == stopped[1]), value)
                 return (value,)
 
-            keys.sort(key=priority, reverse=True)
-            for key in keys[: guide.budget]:
+            if not self.experiment:
+                keys.sort(key=priority, reverse=True)
+            for _ in range(min(guide.budget, len(keys))):
+                if self.experiment:
+                    key, item = self.experiment.select(
+                        keys, by_key, outputs, guide.inquiry.strategy
+                    )
+                    item.update(confirmed=False, after=self.experiment.remaining)
+                    trace["probes"].append(item)
+                    keys.remove(key)
+                else:
+                    key = keys.pop(0)
                 a, b = self.pending.pop(key)
                 trace["reviewed"] += 1
                 answer = guide.review(key)
@@ -217,6 +251,9 @@ class _Review:
                     raise ValueError(
                         "Independent verification failed for the reviewed pair"
                     )
+                if self.experiment:
+                    self.experiment.observe(key, first == 0)
+                    item.update(confirmed=True, after=self.experiment.remaining)
                 encoded = encode_rows(engine.tok, items, set(), engine.cfg, 2)
                 divergence(encoded)
                 for i, row in zip((a, b), encoded):
@@ -256,6 +293,9 @@ def validate_guidance(report, cfg, check, count):
         and cfg.rehearsal in ("paired", "adaptive")
         and not cfg.selective
     )
+    from .inquiry import validate_inquiry
+
+    validate_inquiry(report, cfg, check, count)
     remaining = report["questions"] // 2
     check(2 * remaining == report["questions"] and not report["scaffolded"])
     check(("planning" in report) == (g["strategy"] in PLANNED))

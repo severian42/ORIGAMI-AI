@@ -19,7 +19,9 @@ def render_binary(text, instruction, labels, layout):
         return f"Choose A) {a} or B) {b}. {instruction}\n{text}\nReply with the letter only."
     if layout == "bracket":
         return f"{instruction}\n{text}\n[A] {a} [B] {b}\nAnswer A or B only."
-    raise ValueError("Use last, first or bracket, or supply a custom renderer")
+    from .invariant import layouts
+
+    return layouts(text, instruction, labels, layout)
 
 
 def example_protection(wrap):
@@ -52,6 +54,7 @@ def compile_binary(
     layouts=LAYOUTS,
     render=render_binary,
     protection=None,
+    teaching_layouts=None,
 ):
     if (
         not isinstance(instruction, str)
@@ -77,6 +80,21 @@ def compile_binary(
         raise ValueError(
             "Supply one primary and up to eight distinct alternate layouts"
         )
+    if teaching_layouts is not None:
+        if (
+            not isinstance(teaching_layouts, (list, tuple))
+            or not 2 <= len(teaching_layouts) <= 16
+            or any(
+                not isinstance(x, str) or not x.strip() or len(x) > 24 or "~" in x
+                for x in teaching_layouts
+            )
+            or len(set(teaching_layouts)) != len(teaching_layouts)
+            or set(teaching_layouts).intersection(layouts)
+            or len(layouts) < 2
+        ):
+            raise ValueError(
+                "Use 2–16 unique training layouts and at least two separate audit layouts"
+            )
     if wrap == "omni":
         wrap = omni_prompt
     elif wrap == "plain":
@@ -133,11 +151,23 @@ def compile_binary(
             groups[key] = family
         if part == "practice":
             states[key] = text
-        for form in layouts if part in ("validation", "test") else layouts[:1]:
+        teaching = part == "teach" and teaching_layouts is not None
+        if teaching and (len(key) > 75 or "~" in key):
+            raise ValueError("Use teaching IDs with at most 75 characters and no tilde")
+        forms = (
+            teaching_layouts
+            if teaching
+            else (layouts if part in ("validation", "test") else layouts[:1])
+        )
+        for form in forms:
             for ordering in [tuple(labels), tuple(reversed(labels))]:
                 prompt = wrap(render(text, instruction, ordering, form))
                 data[part, form].append(
-                    dict(prompt=prompt, answer="AB"[ordering.index(answer)], pair=key)
+                    dict(
+                        prompt=prompt,
+                        answer="AB"[ordering.index(answer)],
+                        pair=key + "~" + form if teaching else key,
+                    )
                 )
 
     def primary(part):
@@ -172,6 +202,17 @@ def compile_binary(
         validation={**p["validation"], "target": primary("validation")},
         test={**p["test"], "target": primary("test")},
     )
+    if teaching_layouts is not None:
+        lesson["lessons"] = [
+            row for form in teaching_layouts for row in data["teach", form]
+        ]
+        lesson["settings"].update(
+            format_objective="relational",
+            rehearsal="paired",
+            candidates=0,
+            transfer_guard="stopped",
+            preserve_target=True,
+        )
     validate(lesson)
     return dict(
         lesson=lesson,

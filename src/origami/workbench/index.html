@@ -116,6 +116,11 @@
       <div id="evoCase" aria-live="polite"></div>
     </div>
   </div>
+  <details><summary>Run a live Evolve job</summary>
+    <p>Bind one local model and a private output directory from your terminal. The job window can check data, teach one skill at a time, verify decisions and test enabled skills.</p>
+    <pre>origami job init lesson.json
+origami job ui lesson.json --model /path/to/model --out private-run</pre>
+  </details>
   <p class="calHelp">A fold stores the adapter weights and any prompt switch. The base weights stay frozen. Open a local Evolve report here to inspect your own results. This view never starts training.</p>
 </section>
 <section id="preservePanel" hidden>

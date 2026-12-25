@@ -1,3 +1,84 @@
+# 5.0.0 · Unified recursive learning engine
+
+This release brings the 3.x and 4.x research milestones below into the public package alongside a unified job API. Upgrading from 2.6.0 keeps the existing RSI and Evolve interfaces. Start a fresh run directory for `origami job`.
+
+- `EvolveJob`, `origami job` and a local Workbench share one lesson, budget, checkpoint and decision format. Resume at skill boundaries. Replay decisions offline and export only enabled skills.
+- Compare prompting, a receiver fitted to frozen representations, supervised LoRA, verified practice and transfer. Run controlled comparisons explicitly. Prior strategy estimates remain experimental.
+- [Walkthrough](docs/UNIFIED50.md) · [Example](examples/operations50/README.md) · [Measured limitations](docs/UNIFIED50_RESULTS.md). Older Evolve and RSI APIs remain available. A successful audit covers explicitly selected routes only.
+
+# 4.1.0 · Autonomous Observation Discovery
+
+- Add `origami.evolve.discover_observations`. Find reproducible combinations of simultaneous binary readings, learn an executable finite model and optionally attach a task using trusted answers.
+- `ObservationModel.diagnose` plans paid experiments from the same unknown starting condition. `audit` tests alternate paths and returns a counterexample or a refusal when appropriate.
+- Include a [buffer demo](examples/observation41/README.md), [guide](docs/OBSERVATION41.md) and [controlled results](docs/OBSERVATION41_RESULTS.md). Experimental NumPy API. No change to LLM training or inference defaults.
+
+# 4.0.0 · Experimental system identification
+
+- Add `origami.evolve.identify_system` to learn an executable predictor from resettable, scalar observations. Track cost, test longer sequences, inspect operations and decline predictions outside the checked horizon.
+- Support finite transitions that merge or reset states, continuous coordinates, noisy measurements and optional scalar response curves. Extend accepted finite and polynomial models with externally grounded commands.
+- Include a [no-model demo](examples/identification40/README.md), [API](docs/IDENTIFICATION40.md) and [study with controls](docs/IDENTIFICATION40_RESULTS.md). Existing training and inference defaults stay unchanged.
+
+# 3.9.0 · Compositional Relational Dynamics
+
+- Learn a small interpreter from terminal answers with `discover_dynamics`. Choose short diagnostic sequences, inspect the recovered matrices and abstain when the evidence is ambiguous or inconsistent.
+- Resolve new command descriptions with an optional frozen `Evolve.bind_dynamics` reader or pay for explicit external checks with `resolve_commands`. Unknown commands fail closed.
+- Add a [local demo](examples/dynamics39/README.md), [API and equivalence argument](docs/DYNAMICS39.md) and [controlled results](docs/DYNAMICS39_RESULTS.md). Experimental, limited to a reversible two-coordinate grammar. No changes to training defaults or model weights.
+
+# 3.8.0 · Contextual Relational Synthesis
+
+- Test whether reordering exactly the same tokens changes a frozen model's answer. Fit `Evolve.contextual_receiver` for individual questions or `Evolve.crossed_receiver` for a known exclusive assignment.
+- Check decisions on independent groups, preserve a fallback and count regressions. Both receivers are experimental, session-only and opt-in.
+- Add a [local example](examples/context38/README.md), [API guide](docs/CONTEXT38.md) and [controlled study](docs/CONTEXT38_RESULTS.md) including simple text baselines and failures.
+
+# 3.7.0 · Receiver Synthesis
+
+- Fit a task-specific readout to paired frozen activations with `Evolve.synthesize_receiver` on PyTorch and MLX.
+- Diagnose answer collisions, test format changes and optionally keep the previous decision on uncertain examples. Reject candidates that fail independent verification or lose protected answers.
+- Add a [local support exercise](examples/synthesis37/local.py), [guide](docs/SYNTHESIS37.md) and [two studies](docs/SYNTHESIS37_RESULTS.md). Opt-in and session-only. No changes to existing training or export defaults.
+
+# 3.6.0 · Adaptive Receiver Engineering
+
+- Compare unchanged responses, calibrated first-token decisions and temporary paired adapter training in a single session on PyTorch or MLX. Existing training defaults stay unchanged.
+- Use `ReceiverFrame` and `ReceiverPolicy` with your own logits. Keep trial costs and action costs separate, check previous successes and replay a decision.
+- Add [a queue routing example](examples/receiver36/local.py), [API guide](docs/RECEIVER36.md) and [paired controls](docs/RECEIVER36_RESULTS.md). No automatic shipping of experimental weights.
+
+# 3.5.0 · Adaptive Learning Strategy Discovery
+
+- Compare paired training strategies with a single budget through `Evolve.discover` on PyTorch or MLX. Resume the selected optimizer, measure optional untouched pairs and restore the original model.
+- Add `DiscoveryFrame` and `StrategyDiscovery` for custom streams, protection checks, explicit work accounting and decision replay.
+- Include a [local example](examples/discovery/local.py), [reproduction guide](examples/discovery/README.md) and [paired evidence](docs/DISCOVERY_RESULTS.md). Existing Evolve training and promotion defaults remain unchanged.
+
+# 3.4.0 · Receiver-Guided Relational Mastery
+
+- Add opt-in `RSI.mastery` training on PyTorch and MLX with reciprocal competition across declared labels. Keep the ordinary generation and preservation checks.
+- Expose `MasterySchedule` for bounded weak-pair review and `MasteryGate` for acquisition and transfer checkpoints. Add `RelationSpace` with ambiguity witnesses, budgeted verification and compiled path execution.
+- Include an [offline example](examples/mastery/demo.py), [finite verification](examples/mastery/certificate.py) and [language and composition comparisons](docs/MASTERY_RESULTS.md). No new default optimizer or automatic deployment.
+
+# 3.3.0 · Intrinsic Relational Curriculum
+
+- Teach relations inside a frozen backbone using `RSI.curriculum` on PyTorch or MLX. Supervise endpoints or additive paths with bounded adapter training. These objectives are opt-in.
+- Inspect representations with `Evolve.relation_states` and decode them with `predict_coordinates`. Recount curriculum coverage, review loss consistency and retain the usual promotion gates.
+- Add a [StepGame workflow](docs/CURRICULUM.md) and [matched comparisons](docs/CURRICULUM_RESULTS.md) with new combinations, longer paths and separate noisy questions.
+
+# 3.2.0 · Adaptive Relational Learning
+
+- Add [bounded strategy selection](docs/ADAPTIVE32.md) for supervised invariant tasks on PyTorch and MLX. Compare up to 16 configurations on development only and check the winning refit before the final audit.
+- Preserve valid response formats and protected development hits. Recount choices, work and the final decision with `origami rsi verify-adaptation`.
+- Add [measurements on three new public tasks](docs/ADAPTIVE32_RESULTS.md), including activation probes, frozen-layer controls and comparisons at matched training budgets. The selector remains experimental.
+
+# 3.1.0 · Relational Invariant Learning
+
+- Train on linked question layouts and reversed answer orders through `RSI.invariant`, the CLI, PyTorch and MLX. Ordinary Evolve defaults stay unchanged.
+- Recount cases that pass every layout and block regressions on the same cases. Inspect order effects with `order_readout` and `format_diagnostics`.
+- Include a [gated sentiment lesson](examples/invariant/lesson.py) and [controlled augmentation comparison](docs/INVARIANT_RESULTS.md) on four public validation sets. The relational penalty is opt-in.
+
+# 3.0.0 · Recursive Learning Architecture
+
+- Fit and replay a bounded cross-skill recipe with `RecursiveLearner`. Use source validation only and seal each new skill with the existing export gates.
+- Add finite decision-value inquiry, live model review, a frozen reviewer control and Git-generated separating paths.
+- Add `origami rsi learn`, `transfer`, `verify-sources` and `run --mode inquiry --probes`. Existing single-task workflow defaults remain unchanged.
+- Include the [three-loop walkthrough](docs/RECURSIVE.md), a reproducible SmolLM2 study and a model-free recount. Strategy learning is experimental.
+
 # 2.6.0 · Auditable recursive learning
 
 - Add frozen validation preflight, opt-in private misses and structured failure records.

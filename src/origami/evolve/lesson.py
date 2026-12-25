@@ -151,14 +151,30 @@ def validate(lesson):
             ):
                 raise ValueError(f"Invalid pair identifier on {key} row {i + 1}")
             examples.append((None, None, row["answer"].strip(), row.get("pair")))
-        group_examples(examples, paired)
+        groups = group_examples(examples, paired)
+        if key == "lessons" and cfg.receiver_weight:
+            from .mastery import _pairs
+
+            _pairs([[examples[i] for i in g] for g in groups])
+        if key == "lessons" and cfg.curriculum != "off":
+            from .curriculum import CurriculumBatches
+
+            CurriculumBatches(
+                [[examples[i] for i in g] for g in groups], cfg, random.Random(0)
+            )
 
     check("discover", lesson["discover"], 1, 1024)
     check(
         "lessons",
         lesson["lessons"],
         1,
-        256,
+        (
+            4096
+            if cfg.format_objective != "off"
+            or cfg.curriculum != "off"
+            or cfg.receiver_weight
+            else 256
+        ),
         cfg.min_pairs > 0 or any("pair" in r for r in lesson["lessons"]),
     )
     check("calibration", lesson["calibration"], 12, 256)

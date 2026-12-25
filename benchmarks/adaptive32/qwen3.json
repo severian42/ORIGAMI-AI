@@ -1,0 +1,899 @@
+{
+  "architecture": "q3",
+  "readout": {
+    "preserve": {
+      "invalid_by_layout": [
+        0,
+        33,
+        7
+      ],
+      "accuracy_by_layout": [
+        0.51,
+        0.49166666666666664,
+        0.555
+      ],
+      "forced": 0.525,
+      "recovered": 20,
+      "ties": 15,
+      "evidence": 0.5733333333333334,
+      "both_orders": 0.2088888888888889
+    },
+    "relational-2": {
+      "invalid_by_layout": [
+        18,
+        255,
+        49
+      ],
+      "accuracy_by_layout": [
+        0.5016666666666667,
+        0.3016666666666667,
+        0.5083333333333333
+      ],
+      "forced": 0.5266666666666666,
+      "recovered": 165,
+      "ties": 9,
+      "evidence": 0.5633333333333334,
+      "both_orders": 0.13333333333333333
+    },
+    "early": {
+      "invalid_by_layout": [
+        1,
+        139,
+        26
+      ],
+      "accuracy_by_layout": [
+        0.5016666666666667,
+        0.4116666666666667,
+        0.55
+      ],
+      "forced": 0.5344444444444445,
+      "recovered": 88,
+      "ties": 15,
+      "evidence": 0.5744444444444444,
+      "both_orders": 0.19111111111111112
+    },
+    "late": {
+      "invalid_by_layout": [
+        1,
+        104,
+        26
+      ],
+      "accuracy_by_layout": [
+        0.52,
+        0.43166666666666664,
+        0.5483333333333333
+      ],
+      "forced": 0.5388888888888889,
+      "recovered": 75,
+      "ties": 11,
+      "evidence": 0.5711111111111111,
+      "both_orders": 0.19666666666666666
+    }
+  },
+  "passed": false,
+  "policies": {
+    "adaptive": {
+      "augment": {
+        "keys": [
+          "augment-3"
+        ],
+        "joint": 0.006666666666666667,
+        "ordinary": 0.533888888888889,
+        "familiar": 0.6,
+        "by_task": {
+          "paws": 0.0,
+          "wic": 0.02,
+          "wino": 0.0
+        },
+        "fixed": 2.0,
+        "broken": 1.0,
+        "lost": [
+          0
+        ],
+        "gained": [
+          0
+        ]
+      },
+      "consistency": {
+        "keys": [
+          "consistency-2"
+        ],
+        "joint": 0.0,
+        "ordinary": 0.45166666666666666,
+        "familiar": 0.5966666666666667,
+        "by_task": {
+          "paws": 0.0,
+          "wic": 0.0,
+          "wino": 0.0
+        },
+        "fixed": 0.0,
+        "broken": 1.0,
+        "lost": [
+          0
+        ],
+        "gained": [
+          0
+        ]
+      },
+      "worst": {
+        "keys": [
+          "worst-2"
+        ],
+        "joint": 0.0,
+        "ordinary": 0.4272222222222223,
+        "familiar": 0.6066666666666667,
+        "by_task": {
+          "paws": 0.0,
+          "wic": 0.0,
+          "wino": 0.0
+        },
+        "fixed": 0.0,
+        "broken": 1.0,
+        "lost": [
+          0
+        ],
+        "gained": [
+          0
+        ]
+      },
+      "relational": {
+        "keys": [
+          "relational-2"
+        ],
+        "joint": 0.0,
+        "ordinary": 0.4372222222222222,
+        "familiar": 0.6033333333333334,
+        "by_task": {
+          "paws": 0.0,
+          "wic": 0.0,
+          "wino": 0.0
+        },
+        "fixed": 0.0,
+        "broken": 1.0,
+        "lost": [
+          0
+        ],
+        "gained": [
+          0
+        ]
+      },
+      "all": {
+        "keys": [
+          "relational-2"
+        ],
+        "joint": 0.0,
+        "ordinary": 0.4372222222222222,
+        "familiar": 0.6033333333333334,
+        "by_task": {
+          "paws": 0.0,
+          "wic": 0.0,
+          "wino": 0.0
+        },
+        "fixed": 0.0,
+        "broken": 1.0,
+        "lost": [
+          0
+        ],
+        "gained": [
+          0
+        ]
+      },
+      "matched": {
+        "keys": [
+          "worst-2",
+          "consistency-2",
+          "augment-2",
+          "relational-2"
+        ],
+        "joint": 0.0,
+        "ordinary": 0.4427777777777778,
+        "familiar": 0.6033333333333334,
+        "by_task": {
+          "paws": 0.0,
+          "wic": 0.0,
+          "wino": 0.0
+        },
+        "fixed": 0.0,
+        "broken": 1.0,
+        "lost": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "gained": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "joint": {
+      "augment": {
+        "keys": [
+          "augment-2"
+        ],
+        "joint": 0.0,
+        "ordinary": 0.455,
+        "familiar": 0.6066666666666667,
+        "by_task": {
+          "paws": 0.0,
+          "wic": 0.0,
+          "wino": 0.0
+        },
+        "fixed": 0.0,
+        "broken": 1.0,
+        "lost": [
+          0
+        ],
+        "gained": [
+          0
+        ]
+      },
+      "consistency": {
+        "keys": [
+          "consistency-2"
+        ],
+        "joint": 0.0,
+        "ordinary": 0.45166666666666666,
+        "familiar": 0.5966666666666667,
+        "by_task": {
+          "paws": 0.0,
+          "wic": 0.0,
+          "wino": 0.0
+        },
+        "fixed": 0.0,
+        "broken": 1.0,
+        "lost": [
+          0
+        ],
+        "gained": [
+          0
+        ]
+      },
+      "worst": {
+        "keys": [
+          "worst-2"
+        ],
+        "joint": 0.0,
+        "ordinary": 0.4272222222222223,
+        "familiar": 0.6066666666666667,
+        "by_task": {
+          "paws": 0.0,
+          "wic": 0.0,
+          "wino": 0.0
+        },
+        "fixed": 0.0,
+        "broken": 1.0,
+        "lost": [
+          0
+        ],
+        "gained": [
+          0
+        ]
+      },
+      "relational": {
+        "keys": [
+          "relational-2"
+        ],
+        "joint": 0.0,
+        "ordinary": 0.4372222222222222,
+        "familiar": 0.6033333333333334,
+        "by_task": {
+          "paws": 0.0,
+          "wic": 0.0,
+          "wino": 0.0
+        },
+        "fixed": 0.0,
+        "broken": 1.0,
+        "lost": [
+          0
+        ],
+        "gained": [
+          0
+        ]
+      },
+      "all": {
+        "keys": [
+          "relational-2"
+        ],
+        "joint": 0.0,
+        "ordinary": 0.4372222222222222,
+        "familiar": 0.6033333333333334,
+        "by_task": {
+          "paws": 0.0,
+          "wic": 0.0,
+          "wino": 0.0
+        },
+        "fixed": 0.0,
+        "broken": 1.0,
+        "lost": [
+          0
+        ],
+        "gained": [
+          0
+        ]
+      },
+      "matched": {
+        "keys": [
+          "worst-2",
+          "consistency-2",
+          "augment-2",
+          "relational-2"
+        ],
+        "joint": 0.0,
+        "ordinary": 0.4427777777777778,
+        "familiar": 0.6033333333333334,
+        "by_task": {
+          "paws": 0.0,
+          "wic": 0.0,
+          "wino": 0.0
+        },
+        "fixed": 0.0,
+        "broken": 1.0,
+        "lost": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "gained": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "mean": {
+      "augment": {
+        "keys": [
+          "augment-2"
+        ],
+        "joint": 0.0,
+        "ordinary": 0.455,
+        "familiar": 0.6066666666666667,
+        "by_task": {
+          "paws": 0.0,
+          "wic": 0.0,
+          "wino": 0.0
+        },
+        "fixed": 0.0,
+        "broken": 1.0,
+        "lost": [
+          0
+        ],
+        "gained": [
+          0
+        ]
+      },
+      "consistency": {
+        "keys": [
+          "consistency-3"
+        ],
+        "joint": 0.0,
+        "ordinary": 0.5338888888888889,
+        "familiar": 0.6033333333333334,
+        "by_task": {
+          "paws": 0.0,
+          "wic": 0.0,
+          "wino": 0.0
+        },
+        "fixed": 0.0,
+        "broken": 1.0,
+        "lost": [
+          0
+        ],
+        "gained": [
+          0
+        ]
+      },
+      "worst": {
+        "keys": [
+          "worst-2"
+        ],
+        "joint": 0.0,
+        "ordinary": 0.4272222222222223,
+        "familiar": 0.6066666666666667,
+        "by_task": {
+          "paws": 0.0,
+          "wic": 0.0,
+          "wino": 0.0
+        },
+        "fixed": 0.0,
+        "broken": 1.0,
+        "lost": [
+          0
+        ],
+        "gained": [
+          0
+        ]
+      },
+      "relational": {
+        "keys": [
+          "relational-2"
+        ],
+        "joint": 0.0,
+        "ordinary": 0.4372222222222222,
+        "familiar": 0.6033333333333334,
+        "by_task": {
+          "paws": 0.0,
+          "wic": 0.0,
+          "wino": 0.0
+        },
+        "fixed": 0.0,
+        "broken": 1.0,
+        "lost": [
+          0
+        ],
+        "gained": [
+          0
+        ]
+      },
+      "all": {
+        "keys": [
+          "relational-2"
+        ],
+        "joint": 0.0,
+        "ordinary": 0.4372222222222222,
+        "familiar": 0.6033333333333334,
+        "by_task": {
+          "paws": 0.0,
+          "wic": 0.0,
+          "wino": 0.0
+        },
+        "fixed": 0.0,
+        "broken": 1.0,
+        "lost": [
+          0
+        ],
+        "gained": [
+          0
+        ]
+      },
+      "matched": {
+        "keys": [
+          "worst-2",
+          "consistency-2",
+          "consistency-3",
+          "relational-2"
+        ],
+        "joint": 0.0,
+        "ordinary": 0.4625,
+        "familiar": 0.6025,
+        "by_task": {
+          "paws": 0.0,
+          "wic": 0.0,
+          "wino": 0.0
+        },
+        "fixed": 0.0,
+        "broken": 1.0,
+        "lost": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "gained": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "no_margin": {
+      "augment": {
+        "keys": [
+          "augment-2"
+        ],
+        "joint": 0.0,
+        "ordinary": 0.455,
+        "familiar": 0.6066666666666667,
+        "by_task": {
+          "paws": 0.0,
+          "wic": 0.0,
+          "wino": 0.0
+        },
+        "fixed": 0.0,
+        "broken": 1.0,
+        "lost": [
+          0
+        ],
+        "gained": [
+          0
+        ]
+      },
+      "consistency": {
+        "keys": [
+          "consistency-2"
+        ],
+        "joint": 0.0,
+        "ordinary": 0.45166666666666666,
+        "familiar": 0.5966666666666667,
+        "by_task": {
+          "paws": 0.0,
+          "wic": 0.0,
+          "wino": 0.0
+        },
+        "fixed": 0.0,
+        "broken": 1.0,
+        "lost": [
+          0
+        ],
+        "gained": [
+          0
+        ]
+      },
+      "worst": {
+        "keys": [
+          "worst-2"
+        ],
+        "joint": 0.0,
+        "ordinary": 0.4272222222222223,
+        "familiar": 0.6066666666666667,
+        "by_task": {
+          "paws": 0.0,
+          "wic": 0.0,
+          "wino": 0.0
+        },
+        "fixed": 0.0,
+        "broken": 1.0,
+        "lost": [
+          0
+        ],
+        "gained": [
+          0
+        ]
+      },
+      "relational": {
+        "keys": [
+          "relational-2"
+        ],
+        "joint": 0.0,
+        "ordinary": 0.4372222222222222,
+        "familiar": 0.6033333333333334,
+        "by_task": {
+          "paws": 0.0,
+          "wic": 0.0,
+          "wino": 0.0
+        },
+        "fixed": 0.0,
+        "broken": 1.0,
+        "lost": [
+          0
+        ],
+        "gained": [
+          0
+        ]
+      },
+      "all": {
+        "keys": [
+          "relational-2"
+        ],
+        "joint": 0.0,
+        "ordinary": 0.4372222222222222,
+        "familiar": 0.6033333333333334,
+        "by_task": {
+          "paws": 0.0,
+          "wic": 0.0,
+          "wino": 0.0
+        },
+        "fixed": 0.0,
+        "broken": 1.0,
+        "lost": [
+          0
+        ],
+        "gained": [
+          0
+        ]
+      },
+      "matched": {
+        "keys": [
+          "worst-2",
+          "consistency-2",
+          "augment-2",
+          "relational-2"
+        ],
+        "joint": 0.0,
+        "ordinary": 0.4427777777777778,
+        "familiar": 0.6033333333333334,
+        "by_task": {
+          "paws": 0.0,
+          "wic": 0.0,
+          "wino": 0.0
+        },
+        "fixed": 0.0,
+        "broken": 1.0,
+        "lost": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "gained": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "matched_comparisons": {
+    "augment": {
+      "delta": -0.006666666666666667,
+      "interval": [
+        -0.016666666666666666,
+        0.0
+      ]
+    },
+    "consistency": {
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ]
+    },
+    "worst": {
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ]
+    },
+    "relational": {
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ]
+    },
+    "preserve": {
+      "delta": -0.0033333333333333335,
+      "interval": [
+        -0.01,
+        0.0
+      ]
+    }
+  },
+  "oracle": {
+    "keys": [
+      "augment-3"
+    ],
+    "joint": 0.006666666666666667,
+    "ordinary": 0.533888888888889,
+    "familiar": 0.6,
+    "by_task": {
+      "paws": 0.0,
+      "wic": 0.02,
+      "wino": 0.0
+    },
+    "fixed": 2.0,
+    "broken": 1.0,
+    "lost": [
+      0
+    ],
+    "gained": [
+      0
+    ]
+  },
+  "ablation": {
+    "preserve": {
+      "keys": [
+        "preserve"
+      ],
+      "joint": 0.0033333333333333335,
+      "ordinary": 0.5188888888888888,
+      "familiar": 0.5633333333333334,
+      "by_task": {
+        "paws": 0.0,
+        "wic": 0.0,
+        "wino": 0.01
+      },
+      "fixed": 0.0,
+      "broken": -0.0,
+      "lost": [
+        0
+      ],
+      "gained": [
+        0
+      ]
+    },
+    "relational-2": {
+      "keys": [
+        "relational-2"
+      ],
+      "joint": 0.0,
+      "ordinary": 0.4372222222222222,
+      "familiar": 0.6033333333333334,
+      "by_task": {
+        "paws": 0.0,
+        "wic": 0.0,
+        "wino": 0.0
+      },
+      "fixed": 0.0,
+      "broken": 1.0,
+      "lost": [
+        0
+      ],
+      "gained": [
+        0
+      ]
+    },
+    "early": {
+      "keys": [
+        "early"
+      ],
+      "joint": 0.0,
+      "ordinary": 0.4877777777777778,
+      "familiar": 0.6,
+      "by_task": {
+        "paws": 0.0,
+        "wic": 0.0,
+        "wino": 0.0
+      },
+      "fixed": 0.0,
+      "broken": 1.0,
+      "lost": [
+        0
+      ],
+      "gained": [
+        0
+      ]
+    },
+    "late": {
+      "keys": [
+        "late"
+      ],
+      "joint": 0.0,
+      "ordinary": 0.5,
+      "familiar": 0.5866666666666667,
+      "by_task": {
+        "paws": 0.0,
+        "wic": 0.0,
+        "wino": 0.0
+      },
+      "fixed": 0.0,
+      "broken": 1.0,
+      "lost": [
+        0
+      ],
+      "gained": [
+        0
+      ]
+    },
+    "interaction": 0.0033333333333333335
+  },
+  "geometry": {
+    "relative_rms": 0.09575603157281876,
+    "probe": {
+      "preserve": {
+        "transfer": {
+          "macro": 0.5388532999004224,
+          "by_task": {
+            "paws": 0.633578431372549,
+            "wic": 0.5043489896962398,
+            "wino": 0.4786324786324786
+          }
+        },
+        "shuffled": {
+          "macro": 0.546541507235668,
+          "by_task": {
+            "paws": 0.6749387254901961,
+            "wic": 0.5044828047638164,
+            "wino": 0.4602029914529915
+          }
+        },
+        "permuted_band": [
+          0.43472897636367747,
+          0.5644342162737338
+        ],
+        "permutation_p": 0.20958083832335328
+      },
+      "relational-2": {
+        "transfer": {
+          "macro": 0.5349689038070151,
+          "by_task": {
+            "paws": 0.6286764705882353,
+            "wic": 0.5008028904054597,
+            "wino": 0.4754273504273504
+          }
+        },
+        "shuffled": {
+          "macro": 0.546826140722993,
+          "by_task": {
+            "paws": 0.6727941176470589,
+            "wic": 0.5013381506757661,
+            "wino": 0.46634615384615385
+          }
+        },
+        "permuted_band": [
+          0.43551059158096517,
+          0.5623369291013343
+        ],
+        "permutation_p": 0.23353293413173654
+      }
+    }
+  },
+  "protected_initial": 96,
+  "development": {
+    "adaptive": {
+      "rotate0": "worst-2",
+      "rotate1": "consistency-2",
+      "rotate2": "augment-2",
+      "rotate3": "relational-2",
+      "augment": "augment-3",
+      "consistency": "consistency-2",
+      "worst": "worst-2",
+      "relational": "relational-2",
+      "all": "relational-2"
+    },
+    "joint": {
+      "rotate0": "worst-2",
+      "rotate1": "consistency-2",
+      "rotate2": "augment-2",
+      "rotate3": "relational-2",
+      "augment": "augment-2",
+      "consistency": "consistency-2",
+      "worst": "worst-2",
+      "relational": "relational-2",
+      "all": "relational-2"
+    },
+    "mean": {
+      "rotate0": "worst-2",
+      "rotate1": "consistency-2",
+      "rotate2": "consistency-3",
+      "rotate3": "relational-2",
+      "augment": "augment-2",
+      "consistency": "consistency-3",
+      "worst": "worst-2",
+      "relational": "relational-2",
+      "all": "relational-2"
+    },
+    "no_margin": {
+      "rotate0": "worst-2",
+      "rotate1": "consistency-2",
+      "rotate2": "augment-2",
+      "rotate3": "relational-2",
+      "augment": "augment-2",
+      "consistency": "consistency-2",
+      "worst": "worst-2",
+      "relational": "relational-2",
+      "all": "relational-2"
+    }
+  },
+  "costs": {
+    "per_fit": {
+      "fit_positions": 40760,
+      "vocab_rows": 948,
+      "decode_positions": 0,
+      "candidates": 0,
+      "updates": 24,
+      "embedding_positions": 0,
+      "scope_positions": 0
+    },
+    "fit_seconds": 66.67655083304271,
+    "setup_seconds": 10.742226667003706,
+    "dev_seconds": 21.614113625138998,
+    "test_seconds": 117.78896279097535,
+    "prefix_positions": [
+      40688,
+      33296,
+      188872
+    ],
+    "checks": 31,
+    "trial_seconds": {
+      "rotate0": 13.918130208970979,
+      "rotate1": 13.911783709190786,
+      "rotate2": 14.013866250868887,
+      "rotate3": 14.059211457846686,
+      "augment": 13.903850791975856,
+      "consistency": 14.024238416925073,
+      "worst": 14.018945584073663,
+      "relational": 13.955956833902746,
+      "all": 55.90299162687734
+    }
+  }
+}

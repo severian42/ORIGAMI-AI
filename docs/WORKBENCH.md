@@ -1,5 +1,9 @@
 # A tour of the workbench
 
+## Live jobs in 5.0
+
+`origami job ui lesson.json --model /path/to/local/model --out private-run` opens a live, loopback-only job window. It can start training. Use the [job guide](UNIFIED50.md) to prepare the file, verify decisions and export approved routes. The rest of this tour covers `origami ui`, including its recorded Evolve viewer.
+
 ## Training
 
 **Evolve** opens a recorded 135M incident policy. Switch between the passed alert run and blocked inventory run. **Candidate validation** shows what the proposed update could do. **Kept validation** shows the retained model after the decision. Changing rounds only affects those two views and the attempt counts. **Final audit** uses separate prompts. **Force adapter on** asks what the same weights would have done without the switch. Lost counts previously correct responses that broke, even when the total rose.

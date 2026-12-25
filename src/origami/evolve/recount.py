@@ -159,6 +159,13 @@ def verify(task, directory):
                     _check(row[key + "_stopped"] is (row[key] is not None))
             _check(emissions(data) == report["transfer"][name]["emission"])
         _check(dict(counts) == report["transfer"][name]["exact"]["patterns"])
+    if cfg.format_objective != "off":
+        from .invariant import joint_audit
+
+        _check(
+            joint_audit(rows, task._transfer, preserve_format=cfg.preserve_format)
+            == report["format_audit"]
+        )
     for k, v in task._score(rows, cfg).items():
         if current or k != "outputs":
             _check(decision[k] == v)

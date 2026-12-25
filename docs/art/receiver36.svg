@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 526" width="1080" height="526" role="img" aria-labelledby="title description">
+  <title id="title">Why ask the same question in reverse?</title>
+  <desc id="description">Synthetic logit example from the receiver demo. A wins both times. After swapping the answer identities back, the two readings give average scores of eight for North and five for South. Eight paired questions go from half to all individual answers correct without a weight update.</desc>
+  <defs>
+    <style>
+      text{font-family:"Helvetica Neue",Arial,sans-serif;fill:#faf8ef}
+      .eyebrow{font-family:"SFMono-Regular",Consolas,monospace;font-size:15px;font-weight:bold;letter-spacing:1.4px;fill:#8beda9}
+      .title{font-size:36px;font-weight:bold}
+      .label{font-size:20px;font-weight:bold}
+      .body{font-size:18px;fill:#ced8f4}
+      .number{font-family:"SFMono-Regular",Consolas,monospace;font-size:20px;font-weight:bold}
+      .card{fill:#1b294b;stroke:#334368;stroke-width:1.5}
+      .low{fill:#ffac94}
+      .high{fill:#88efce}
+    </style>
+  </defs>
+  <rect width="1080" height="526" rx="24" fill="#111931"/>
+  <g transform="translate(971 30)">
+    <path fill="#86ecd0" d="M0 0L75 5 41 33 24 25 7 34Z"/>
+    <path fill="#d4fff3" d="M0 0L75 5 24 25Z"/>
+    <path fill="#756fdb" d="M7 34L24 25 35 39Z"/>
+  </g>
+  <text x="36" y="41" class="eyebrow">EVOLVE 3.6   /   SYNTHETIC CONTROL</text>
+  <text x="36" y="91" class="title">The model picked A twice. Did it mean North?</text>
+  <rect class="card" x="36" y="121" width="426" height="140" rx="13"/>
+  <text x="58" y="154" class="label">Original order</text>
+  <text x="58" y="194" class="body">A   North</text><text x="58" y="231" class="body">B   South</text>
+  <rect x="175" y="179" width="195" height="17" rx="4" fill="#88efce"/>
+  <rect x="175" y="216" width="2" height="17" fill="#ffac94"/>
+  <text x="433" y="195" text-anchor="end" class="number high">13</text>
+  <text x="433" y="232" text-anchor="end" class="number low">0</text>
+  <rect class="card" x="36" y="273" width="426" height="140" rx="13"/>
+  <text x="58" y="306" class="label">Swapped order</text>
+  <text x="58" y="346" class="body">A   South</text><text x="58" y="383" class="body">B   North</text>
+  <rect x="175" y="331" width="150" height="17" rx="4" fill="#ffac94"/>
+  <rect x="175" y="368" width="45" height="17" rx="4" fill="#88efce"/>
+  <text x="433" y="347" text-anchor="end" class="number low">10</text>
+  <text x="433" y="384" text-anchor="end" class="number high">3</text>
+  <path d="M462 188C530 188 515 218 580 218M462 376C532 376 516 226 580 226" fill="none" stroke="#88efce" stroke-width="3"/>
+  <path d="M462 225C516 225 538 288 580 288M462 339C514 339 541 296 580 296" stroke="#ffac94" stroke-width="3" fill="none" stroke-dasharray="6 4"/>
+  <rect class="card" x="580" y="121" width="464" height="292" rx="13"/>
+  <text x="606" y="157" class="label">Average by meaning</text>
+  <text x="606" y="192" class="body">Pair the raw scores for each direction.</text>
+  <text x="606" y="231" class="number high">North</text><text x="1009" y="231" text-anchor="end" class="number high">(13 + 3) / 2 = 8</text>
+  <text x="606" y="300" class="number low">South</text><text x="1009" y="300" text-anchor="end" class="number low">(0 + 10) / 2 = 5</text>
+  <path d="M605 327H1018" stroke="#425578"/>
+  <text x="606" y="363" class="label">North wins in both orders</text>
+  <text x="606" y="391" class="body">Choose A in the first and B in the second.</text>
+  <text x="37" y="457" class="eyebrow">ACROSS ALL EIGHT DEMO PAIRS</text>
+  <text x="37" y="493" class="label">8 of 16 correct before calibration</text>
+  <text x="420" y="493" class="label high">16 of 16 after calibration</text>
+  <text x="810" y="493" class="label">0 optimizer updates</text>
+</svg>

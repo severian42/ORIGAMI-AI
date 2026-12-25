@@ -114,6 +114,56 @@ class GitVerifier:
         if self._dir is None:
             raise RuntimeError("Open GitVerifier with 'with'")
         paths = self.contracts[question]
+        return self._probe_paths(paths, text)
+
+    def suggest_probe(self, question, candidates):
+        """Generate a missing behavior check. Return a path for the task owner to label, or None.
+
+        Only candidates consistent with the original contract participate. Git computes
+        predictions, never the desired behavior. Charge one call per candidate.
+        """
+        from .inquiry import ProbeSpace
+
+        if self._dir is None:
+            raise RuntimeError("Open GitVerifier with 'with'")
+        if not isinstance(candidates, (list, tuple)) or not 2 <= len(candidates) <= 128:
+            raise ValueError("Supply 2–128 proposed rules")
+        known = self.contracts[question]
+        # File/directory, depth, suffix and sibling mutations of real fixture paths.
+        novel = {}
+        for path in known:
+            leaf = path.split("/")[-1]
+            for new in (
+                f"src/{path}",
+                leaf,
+                path.split("/")[0],
+                f"{path}/item",
+                f"lib/{leaf}",
+                f"tmp/{path}",
+                path + ".bak",
+                f"other/{path}/file",
+            ):
+                if new not in known and len(new) <= 240:
+                    novel[new] = None
+                if len(novel) >= 256:
+                    break
+            if len(novel) >= 256:
+                break
+        if not novel:
+            return None
+        fixture = known | novel
+        eligible = []
+        for rule in candidates:
+            hit = self._probe_paths(fixture, rule)
+            if hit is not None and all((k in hit) == v for k, v in known.items()):
+                eligible.append(tuple(p in hit for p in novel))
+        # Duplicate spellings should not give one behavior extra votes.
+        distinct = list(dict.fromkeys(eligible))
+        if len(distinct) < 2:
+            return None
+        return ProbeSpace(dict(zip(novel, zip(*distinct)))).experiment().ask()
+
+    def _probe_paths(self, paths, text):
         if self.calls >= self.limit:
             raise RuntimeError("Git verification budget exhausted")
         self.calls += 1

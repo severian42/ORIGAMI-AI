@@ -13,3 +13,18 @@ recursive-include tools *.py
 global-exclude *.pyc .DS_Store *.npz *.origami
 recursive-include src/origami/workbench *.css *.html *.js *.json
 include examples/git_rules/README.md
+include examples/mastery/README.md
+include examples/discovery/README.md
+include examples/receiver36/README.md
+
+include examples/synthesis37/README.md
+
+include examples/context38/README.md
+
+include examples/dynamics39/README.md
+
+include examples/identification40/README.md
+
+include examples/observation41/README.md
+
+include examples/operations50/README.md

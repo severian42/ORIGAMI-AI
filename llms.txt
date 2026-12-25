@@ -1,33 +1,42 @@
 # ORIGAMI
 
-**[Unified RSI · 2.6](docs/RSI.md)** — `RSI.binary(records, instruction=..., labels=...)`, `RSI(lesson)` or `RSI.from_json(path)`. Start with `origami rsi --help`. After a blocked audit use `generate(prompts, original=True)` or close the session. A rejected branch cannot serve or export.
+> Local relational intelligence for pretrained language models. Package `origami-local`, Python import and CLI `origami`. Examples target 5.0.0. Match the user's installed version and checkpoint before generating code.
 
-> Local relational intelligence for pretrained language models. Package `origami-local`, Python import and CLI `origami`. Examples target 2.6.0. Match the user's installed version and checkpoint before generating code.
+**[Unified Evolve jobs · 5.0](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/UNIFIED50.md)** · Start with `origami.EvolveJob` or `origami job init lesson.json`. Import paired records, try frozen fixes and verified practice, resume skills and audit once. Use `job.export` and `EvolveJob.open_bundle` for explicit serving. [Transfer and interference](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/UNIFIED50_RESULTS.md).
+
+## Start a job
+
+- Use `python -m pip install 'origami-local==5.0.0'` for inspection or install one extra, `origami-local[hf]==5.0.0` for PyTorch or `origami-local[apple]==5.0.0` for native MLX. Check `origami --version`. A supported local checkpoint is required for training.
+- Run `origami job init lesson.json` and `origami job inspect lesson.json`. Read the [5.0 job contract](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/UNIFIED50.md) for data mapping, exact commands and budgets. `origami job ui` runs a live job. `origami ui` can replay a saved Evolve report.
+- Python entry point `from origami import EvolveJob`. Use `EvolveJob.from_json(path)` or `EvolveJob.from_rows(rows, kinds={"my_skill": "exact"})`. Rows contain exactly skill, role, group, prompt and answer. Preserve adjacent opposing pairs. Use separate teach, practice, dev and test rows plus protected rows with skill=None. Never convert an old RSI report into a new job by changing only its schema.
+- Check `job.run(model, out=folder, backend="hf", preflight=True)` before fitting. Use the same arguments without preflight to train or resume. Verify with `job.verify(folder)`. Inspect `decision["released"]` and `job.disabled(folder)`. CLI exit 2 on a completed blocked audit means no skill qualified. A partial release can exit 0.
+- Export to a new private directory with `job.export(folder, destination)`. Use `with EvolveJob.open_bundle(model, destination) as answer:` then `answer(skill_name, [prompt])`. Pass None for the original model. A missing completion needs review. Do not execute unverified actions. Never promise that practice always helps.
+- Use the [API index](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/SYMBOLS.md) for exact installed names. For frozen inference, standalone compilation and custom adapter loops see the links below.
 
 ## Read first
 
-- [Executable verification](https://github.com/severian42/ORIGAMI-AI/blob/main/examples/git_rules/README.md) uses `origami.evolve.GitVerifier` with positive and negative path examples. Use `baseline=True` before training and `records=True` for a recount. A promoted round does not authorize export. Require `accepted` and validate the matching adapter and report.
+- [Executable verification](https://github.com/severian42/ORIGAMI-AI/blob/v5.0.0/examples/git_rules/README.md) uses `origami.evolve.GitVerifier` with positive and negative path examples. Use `baseline=True` before training and `records=True` for a recount. A promoted round does not authorize export. Require `accepted` and validate the matching adapter and report.
 
-- [Predictive learning](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/PREDICTIVE_LEARNING.md) — call Evolve.plan_corrections before fit on verified binary pairs and disjoint references. Use plan.job() in the same session. Protect held-out phrasings with transfer panels. Never accept an adapter from a forecast alone.
+- [Predictive learning](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/PREDICTIVE_LEARNING.md) — call Evolve.plan_corrections before fit on verified binary pairs and disjoint references. Use plan.job() in the same session. Protect held-out phrasings with transfer panels. Never accept an adapter from a forecast alone.
 
-- [Decision-guided learning](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/DECISION_GUIDE.md) — use DecisionGuide for budgeted complementary pairs with a trusted reviewer. D1 is an optional scorer. Never use its probabilities as ground truth.
+- [Decision-guided learning](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/DECISION_GUIDE.md) — use DecisionGuide for budgeted complementary pairs with a trusted reviewer. D1 is an optional scorer. Never use its probabilities as ground truth.
 
-- [Developer guide](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/DEVELOPER_GUIDE.md) — install, prepare data, customize verification, audit and serve.
-- [API contracts](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/API.md) — inputs, limits, defaults, reports, errors and return types.
-- [Python signatures](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/SYMBOLS.md) — both export lists and selected session methods.
-- [Local Python integration](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/examples/generative/custom_evolve.py) — adapt the train_skill example. It is a repository example, not a package import.
+- [Developer guide](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/DEVELOPER_GUIDE.md) — install, prepare data, customize verification, audit and serve.
+- [API contracts](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/API.md) — inputs, limits, defaults, reports, errors and return types.
+- [Python signatures](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/SYMBOLS.md) — both export lists and selected session methods.
+- [Local Python integration](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/examples/generative/custom_evolve.py) — adapt the train_skill example. It is a repository example, not a package import.
 
 ## Choose an interface
 
-- [Apple Silicon](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/APPLE.md) — `origami-local[apple]`, `backend="mlx"` for native Evolve, Compiler and evidence integration. LFM3-Omni text only. Use `origami evolve init --omni` and `--family` for grouped data preparation.
-- [Evolve](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/EVOLVE.md) — install `origami-local[evolve]`. Use `from origami import Evolve, EvolveConfig` and `from origami.evolve import load_verified, validate_report`.
-- [Evidence integration](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/INTEGRATION.md) — use `EvidenceSession` with a verified run and separate labeled calibration requests. An answer of `None` means review. `prepare(teaching_rows=8)` controls supervised allocation.
+- [Apple Silicon](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/APPLE.md) — `origami-local[apple]`, `backend="mlx"` for native Evolve, Compiler and evidence integration. LFM3-Omni text only. Use `origami evolve init --omni` and `--family` for grouped data preparation.
+- [Evolve](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/EVOLVE.md) — install `origami-local[evolve]`. Use `from origami import Evolve, EvolveConfig` and `from origami.evolve import load_verified, validate_report`.
+- [Evidence integration](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/INTEGRATION.md) — use `EvidenceSession` with a verified run and separate labeled calibration requests. An answer of `None` means review. `prepare(teaching_rows=8)` controls supervised allocation.
 
-- [Paired rehearsal](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/REHEARSAL.md) — requires paired teaching examples. Use `legacy` for independent labels. Choose at most one projection mode.
-- [Selective review](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/REVIEW.md) — set aside separate unsupported examples. Use `decide` to surface the reason for review.
-- [Portable inference](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/PORTABLE.md) — use `origami.from_pretrained` with `hf` or `mlx` for reversible edits. Its `generate` takes a single string. Evolve takes a list of prompts.
-- [Shelf Finder](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/examples/shelf_finder/README.md) — use `session.layers` to discover valid depths and `session.states(texts, layer=session.layers[0], pooled=True)` for a matrix of shape `(len(texts), session.width)`. The defaults use the middle measured block and final token.
-- [Engine status](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/main/docs/ENGINES.md) — supported tasks, experimental features and alternative training paths.
+- [Paired rehearsal](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/REHEARSAL.md) — requires paired teaching examples. Use `legacy` for independent labels. Choose at most one projection mode.
+- [Selective review](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/REVIEW.md) — set aside separate unsupported examples. Use `decide` to surface the reason for review.
+- [Portable inference](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/PORTABLE.md) — use `origami.from_pretrained` with `hf` or `mlx` for reversible edits. Its `generate` takes a single string. Evolve takes a list of prompts.
+- [Shelf Finder](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/examples/shelf_finder/README.md) — use `session.layers` to discover valid depths and `session.states(texts, layer=session.layers[0], pooled=True)` for a matrix of shape `(len(texts), session.width)`. The defaults use the middle measured block and final token.
+- [Engine status](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/ENGINES.md) — supported tasks, experimental features and alternative training paths.
 
 ## Integration rules
 
@@ -35,4 +44,32 @@ Keep data local by default. Use separate teaching, validation and test prompts. 
 
 ## Relational Signal Preservation
 
-[Train and audit swapped-choice pairs](docs/SIGNAL_PRESERVATION.md) with `EvolveConfig(interference=0.4, counterfactual=0.4, candidates=0, rehearsal="paired")`. Experimental on PyTorch and MLX. The penalty targets unequal margins. Test transfer on unseen formats before export.
+[Train and audit swapped-choice pairs](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/SIGNAL_PRESERVATION.md) with `EvolveConfig(interference=0.4, counterfactual=0.4, candidates=0, rehearsal="paired")`. Experimental on PyTorch and MLX. The penalty targets unequal margins. Test transfer on unseen formats before export.
+
+## Earlier interfaces and experimental capabilities
+
+**[Autonomous Observation Discovery · 4.1](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/OBSERVATION41.md)** · `origami.evolve.discover_observations` learns a finite program from simultaneous binary sensors. `ObservationModel.diagnose` selects experiments from an unknown, repeatable start. `audit` tests alternate paths against a trusted task. [Scope, costs and controls](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/OBSERVATION41_RESULTS.md).
+
+**[Experimental system identification · 4.0](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/IDENTIFICATION40.md)** · `origami.evolve.identify_system` fits and checks an executable predictor for a resettable scalar interface. `SystemModel.operations()` exposes transitions, `predict()` can abstain and `ground()` tests new commands with paid observations. NumPy only. [Evidence and limitations](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/IDENTIFICATION40_RESULTS.md).
+
+**[Compositional Relational Dynamics · 3.9](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/DYNAMICS39.md)** · `origami.evolve.discover_dynamics` identifies a small reversible program from binary outcomes. `resolve_commands` pays for new probe answers. `Evolve.bind_dynamics` learns phrase mappings with frozen MLX or PyTorch features. Always handle `answer=None`. [Measured scope](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/DYNAMICS39_RESULTS.md).
+
+**[Contextual Relational Synthesis · 3.8](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/CONTEXT38.md)** · `Evolve.contextual_receiver` answers one binary question from a single prompt. `Evolve.crossed_receiver` requires a known exclusive assignment and four prompts per decision. Check `reader.accepted` and `reader.explain()` for fallback. Frozen model, opt-in, session-only. [Evidence and failure cases](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/CONTEXT38_RESULTS.md).
+
+**[Receiver Synthesis · 3.7](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/SYNTHESIS37.md)** · `Evolve.synthesize_receiver` compares frozen readouts of paired questions. `selective=True` enables a per-example fallback. Supply disjoint teaching, selection, verification and protected data. Check `receiver.accepted` before attributing predictions to a new readout. No export. [Measured limits](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/SYNTHESIS37_RESULTS.md).
+
+**[Adaptive Receiver Engineering · 3.6](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/RECEIVER36.md)** · `Evolve.engineer_receiver` compares the original behavior, changing the readout and training a reversible classifier. `ReceiverTrial.predict` tests new pairs within the same session. `ReceiverPolicy` also accepts your own scores. [Measured limits](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/RECEIVER36_RESULTS.md). Opt-in with no automatic promotion.
+
+**[Adaptive Learning Strategy Discovery · 3.5](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/DISCOVERY.md)** · Use `Evolve.discover` for an experimental, reversible paired classification study on PyTorch or MLX. `StrategyDiscovery.run` accepts custom lazy training streams. Review [evidence and costs](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/DISCOVERY_RESULTS.md) before spending a training budget. This API cannot export or serve an adapter.
+
+**[Receiver-Guided Relational Mastery · 3.4](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/MASTERY.md)** · `RSI.mastery` trains both directions of a verified pair. `MasteryGate` checks readiness and `RelationSpace` requests a separating observation before composing. [Experimental scope and evidence](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/MASTERY_RESULTS.md).
+
+**[Intrinsic Relational Curriculum · 3.3](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/CURRICULUM.md)** · `RSI.curriculum` supervises hidden relationships on PyTorch and MLX. Use `relation_states` and `predict_coordinates` to probe transfer independently of the model's own answers. [Experimental evidence](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/CURRICULUM_RESULTS.md).
+
+**[Adaptive relational learning · 3.2](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/ADAPTIVE32.md)** · Call `task.adapt` on an invariant task to compare supervised strategies with complete development answers. Use `task.verify_adaptation` for local recounts. [Evidence and limitations](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/ADAPTIVE32_RESULTS.md).
+
+**[Relational invariant learning · 3.1](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/INVARIANT.md)** · `RSI.invariant` compiles verified binary cases across layouts. Train with PyTorch or MLX. A joint gate checks both orders of every required view. See [measurements and limits](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/INVARIANT_RESULTS.md) before enabling the experimental loss.
+
+**[Recursive learning · 3.0](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/RECURSIVE.md)** · Use `RecursiveLearner.fit` on separate source skills, `ProbeSpace` for active model review and `learner.run` for a fresh skill with a locked recipe. This experimental path requires complementary A/B practice. The verifier and release gates stay outside the learned procedure.
+
+**[Unified RSI · 2.6](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/RSI.md)** — `RSI.binary(records, instruction=..., labels=...)`, `RSI(lesson)` or `RSI.from_json(path)`. Start with `origami rsi --help`. After a blocked audit use `generate(prompts, original=True)` or close the session. A rejected branch cannot serve or export.

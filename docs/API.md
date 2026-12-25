@@ -1,8 +1,36 @@
 # ORIGAMI Python API
 
+**[Unified Evolve jobs · 5.0](UNIFIED50.md)** · Start with `origami.EvolveJob` or `origami job init lesson.json`. Import paired records, try frozen fixes and verified practice, resume skills and audit once. Use `job.export` and `EvolveJob.open_bundle` for explicit serving. [Transfer and interference](UNIFIED50_RESULTS.md).
+
+[Map a dataset](UNIFIED50.md#try-your-own-data-without-a-model) · [Pick another workflow](../README.md#pick-your-starting-point) · [Job signatures](SYMBOLS.md#evolvejob-methods) · [Instructions for coding agents](../llms.txt)
+
+**[Autonomous Observation Discovery · 4.1](OBSERVATION41.md)** · `origami.evolve.discover_observations` learns a finite program from simultaneous binary sensors. `ObservationModel.diagnose` selects experiments from an unknown, repeatable start. `audit` tests alternate paths against a trusted task. [Scope, costs and controls](OBSERVATION41_RESULTS.md).
+
+**[Experimental system identification · 4.0](IDENTIFICATION40.md)** · `origami.evolve.identify_system` fits and checks an executable predictor for a resettable scalar interface. `SystemModel.operations()` exposes transitions, `predict()` can abstain and `ground()` tests new commands with paid observations. NumPy only. [Evidence and limitations](IDENTIFICATION40_RESULTS.md).
+
+**[Compositional Relational Dynamics · 3.9](DYNAMICS39.md)** · `origami.evolve.discover_dynamics` identifies a small reversible program from binary outcomes. `resolve_commands` pays for new probe answers. `Evolve.bind_dynamics` learns phrase mappings with frozen MLX or PyTorch features. Always handle `answer=None`. [Measured scope](DYNAMICS39_RESULTS.md).
+
+**[Contextual Relational Synthesis · 3.8](CONTEXT38.md)** · `Evolve.contextual_receiver` answers one binary question from a single prompt. `Evolve.crossed_receiver` requires a known exclusive assignment and four prompts per decision. Check `reader.accepted` and `reader.explain()` for fallback. Frozen model, opt-in, session-only. [Evidence and failure cases](CONTEXT38_RESULTS.md).
+
+**[Receiver Synthesis · 3.7](SYNTHESIS37.md)** · `Evolve.synthesize_receiver` compares frozen readouts of paired questions. `selective=True` enables a per-example fallback. Supply disjoint teaching, selection, verification and protected data. Check `receiver.accepted` before attributing predictions to a new readout. No export. [Measured limits](SYNTHESIS37_RESULTS.md).
+
+**[Adaptive Receiver Engineering · 3.6](RECEIVER36.md)** · `Evolve.engineer_receiver` compares the original behavior, changing the readout and training a reversible classifier. `ReceiverTrial.predict` tests new pairs within the same session. `ReceiverPolicy` also accepts your own scores. [Measured limits](RECEIVER36_RESULTS.md). Opt-in with no automatic promotion.
+
+**[Adaptive Learning Strategy Discovery · 3.5](DISCOVERY.md)** · Use `Evolve.discover` for an experimental, reversible paired classification study on PyTorch or MLX. `StrategyDiscovery.run` accepts custom lazy training streams. Review [evidence and costs](DISCOVERY_RESULTS.md) before spending a training budget. This API cannot export or serve an adapter.
+
+**[Receiver-Guided Relational Mastery · 3.4](MASTERY.md)** · `RSI.mastery` trains both directions of a verified pair. `MasteryGate` checks readiness and `RelationSpace` requests a separating observation before composing. [Experimental scope and evidence](MASTERY_RESULTS.md).
+
+**[Intrinsic Relational Curriculum · 3.3](CURRICULUM.md)** · `RSI.curriculum` supervises hidden relationships on PyTorch and MLX. Use `relation_states` and `predict_coordinates` to probe transfer independently of the model's own answers. [Experimental evidence](CURRICULUM_RESULTS.md).
+
+**[Adaptive relational learning · 3.2](ADAPTIVE32.md)** · Call `task.adapt` on an invariant task to compare supervised strategies with complete development answers. Use `task.verify_adaptation` for local recounts. [Evidence and limitations](ADAPTIVE32_RESULTS.md).
+
+**[Relational invariant learning · 3.1](INVARIANT.md)** · `RSI.invariant` compiles verified binary cases across layouts. Train with PyTorch or MLX. A joint gate checks both orders of every required view. See [measurements and limits](INVARIANT_RESULTS.md) before enabling the experimental loss.
+
+**[Recursive learning · 3.0](RECURSIVE.md)** · Use `RecursiveLearner.fit` on separate source skills, `ProbeSpace` for active model review and `learner.run` for a fresh skill with a locked recipe. This experimental path requires complementary A/B practice. The verifier and release gates stay outside the learned procedure.
+
 **[Unified RSI · 2.6](RSI.md)** — `RSI.binary(records, instruction=..., labels=...)`, `RSI(lesson)` or `RSI.from_json(path)`. Start with `origami rsi --help`. After a blocked audit use `generate(prompts, original=True)` or close the session. A rejected branch cannot serve or export.
 
-**v2.6.0** · [Complete integration](DEVELOPER_GUIDE.md#train-from-python) · [All public exports and call signatures](SYMBOLS.md) · [CLI](#cli) · [RC1 compatibility](RC1.md)
+**v5.0.0** · [Complete integration](DEVELOPER_GUIDE.md#train-from-python) · [All public exports and call signatures](SYMBOLS.md) · [CLI](#cli) · [RC1 compatibility](RC1.md)
 
 Install `origami-local`. Import `origami`. The base package provides NumPy tools, local lesson utilities, report validation, the bundled Compiler reader and the offline Workbench. Add `[apple]` for native MLX training, Compiler fitting and serving, `[evolve]` for PyTorch Evolve training and serving, `[hf]` or `[apple]` for [portable inference](#frozen-inference), or `[compiler]` for [Compiler fitting](#compiler).
 
@@ -31,6 +59,9 @@ from origami.evolve import (
 | `RSI(lesson, *, transfer=None, development=None, references=None, groups=None)` | Copy a short-answer lesson and optional disjoint binary panels. The group map covers all test pair IDs. |
 | `RSI.binary(records, instruction=..., labels=..., wrap="plain", layouts=("last","first","bracket"), render=..., protection=...)` | Build the primary lesson, review pool, alternate layouts and test groups from labeled cases. |
 | `RSI.from_json(path)`, `RSI.example(wrap="plain")` | Load a local task or generate an editable synthetic example. |
+| `origami.evolve.reciprocal_readout(scores, inverse)` | Pool both directional views. Return class IDs, agreement flags and the weaker margin. A tie yields -1 for both. [Usage](MASTERY.md#pool-the-views-with-any-trainer) |
+| `RSI.mastery(lesson, weight=1.0)` | Opt into supervised reciprocal training on paired reversible labels. Returns an RSI task. Inspect `report["rounds"][i]["mastery"]` and the final export decision separately. [Planner and scheduler](MASTERY.md) |
+| `RSI.curriculum(lesson, rows=..., coordinates=..., objective="intrinsic", geometry_weight=2.0)` | Replace the teaching rows with staged linked pairs. Optional lists of additive path keys. Use `origami.evolve.curriculum_rows(rows, coordinates)` for the low-level compiler. |
 | `task.inspect()`, `task.lesson()` | Show counts, action coverage and warnings, or copy the primary Evolve lesson. |
 | `task.run(model, out=..., mode="search", **options)` | Use a fresh directory. Returns `status`, `accepted`, `work`, `seconds` and `report`. Only a completed audit has a non-null report. `records=True` enables local recount. |
 | `task.run(model, out=..., baseline=True, samples=0)` | Frozen validation only. Up to 10 opt-in private misses. |
@@ -119,6 +150,12 @@ A row contains `prompt: str`, `answer: str` and optional `pair: str`. Text must 
 | `rehearsal` | `"legacy"` | Retry-weighted draws. Alternatives `"uniform"`, `"paired"` and `"adaptive"` require paired teaching data |
 | `frontier` | 0.8 | Fraction favoring retry discoveries in legacy sampling, 0–1 |
 | `policy` | `"invariant"` | `"replay"` rehearses old answers and matches teacher distributions. Invariant adds a paired drift penalty |
+| `curriculum` | `off` | Use `RSI.curriculum` to prepare `shuffle`, `staged`, `category`, `output` or `intrinsic`. Requires supervised paired training and at least two adapted blocks. |
+| `receiver_weight` | `0.0` | Reciprocal first-token loss in [0, 10]. Positive values require supervised paired training without other pair losses. |
+| `geometry_weight` | `2.0` | Additional alignment loss weight in [0, 10]. Ignored for ordinary cross-entropy controls. |
+| `format_objective` | `off` | Opt in via `RSI.invariant`. Use `random`, `augment`, `consistency`, `worst` or `relational` with supervised paired batches divisible by four. |
+| `format_weight` | `0.35` | Multiplier on the extra format loss, from 0 through 2. Both augmentation controls ignore it. |
+| `preserve_format` | `False` | Required by `adapt`. Reject a stopped A/B response becoming invalid in any target layout, even if the previous letter was wrong. Requires a format objective. |
 | `transfer_guard` | `margin` | Protect conditional pairs, add individual first-token retention with `first`, or also require correct stopped answers to survive with `stopped`. Explicit guards require transfer panels. |
 | `review_output` | False | Decode pending guided examples to compare conditional, first-token and full response errors. Always enabled in output mode. |
 | `preserve_target` | False | Reject any previously correct target answer lost on validation or final audit. |
@@ -142,6 +179,8 @@ A row contains `prompt: str`, `answer: str` and optional `pair: str`. Text must 
 **Preset differences.** `starter()` enables scope and uses 24 steps, 6 tokens and learning rate 0.001. `prepare` enables scope, uses replay, 24 steps, 16 tokens and 0.001, and disables the pair floor for unpaired data. `review_lesson()` uses scope, selective review, replay, 32 steps and supervised practice. Inspect `lesson["settings"]` or `report["settings"]` before comparing runs. [Rehearsal mechanics](REHEARSAL.md)
 
 ## Training session
+
+`Evolve.relation_states(prompts, original=False)` returns last-prompt residuals before the final decoder block for direct, unrouted diagnostics. `origami.evolve.predict_coordinates(primitive_states, primitive_targets, query_states, ridge=0.1)` estimates coordinates from a separate labelled panel. [Scope, limits and worked example](CURRICULUM.md).
 
 `Evolve(model, *, config=EvolveConfig(), device="auto", max_weight_gb=4, backend="auto")` opens a local PyTorch (`hf`) or MLX (`mlx`) causal decoder from a folder or cached ID. Use a context manager for one job. `device` supports `auto`, `cpu`, `cuda` and `mps`. `max_weight_gb` is greater than 0 and at most 64. Total runtime memory may exceed that value. Prompts plus generation budget must fit the smaller of model context and 1,024 tokens.
 

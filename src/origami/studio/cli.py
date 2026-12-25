@@ -45,6 +45,7 @@ def parser():
         prog="origami",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         description="""Start here
+  origami job --help             Learn and verify a sequence of skills
   origami rsi --help             Run a verified learning task with format checks
   origami evolve demo            See a verified skill and a blocked update
   origami ui                     Replay the local Workbench
@@ -263,6 +264,9 @@ def run(opts):
 def main(argv=None):
     import sys
     args = list(sys.argv[1:] if argv is None else argv)
+    if args and args[0] == "job":
+        from ..evolve.job_cli import main as job_main
+        return job_main(args[1:])
     if args and args[0] == "rsi":
         from .evolve.rsi_cli import main as rsi_main
         return rsi_main(args[1:])

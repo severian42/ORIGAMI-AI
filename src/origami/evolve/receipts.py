@@ -90,6 +90,7 @@ def check_metadata(task, d, r, cfg, check):
                 type(identity[field]) is int and identity[field] == getattr(cfg, field)
             )
         check(identity["review_budget"] == r.get("guidance", {}).get("budget", 0))
+        check(identity.get("inquiry") == r.get("guidance", {}).get("inquiry"))
         check(r["rsi_identity_sha256"] == digest_report(identity))
         check(
             all(

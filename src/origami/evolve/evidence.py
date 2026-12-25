@@ -54,6 +54,14 @@ def records_for(tests, base, final, forced, flags):
 
 def extra_reasons(report, cfg):
     reasons = []
+    if cfg.format_objective != "off":
+        f = report["format_audit"]
+        if cfg.preserve_format and f["invalidated"]:
+            reasons.append("lost valid answer format")
+        if f["correct"] < f["pairs"] * cfg.min_pairs:
+            reasons.append("all-format pair floor")
+        if f["lost"]:
+            reasons.append("lost all-format pairs")
     if cfg.selective:
         outside = report["unsupported"]
         if outside["activated"] > outside["n"] * cfg.max_false_activation:
@@ -210,6 +218,48 @@ def _validate(d):
         from .signal import check_training
 
         check_training(train, cfg, check, finite)
+        check(
+            ("mastery" in r) == ("receiver_loss" in train) == bool(cfg.receiver_weight)
+        )
+        if cfg.receiver_weight:
+            from .mastery import receiver_action
+
+            q = r["mastery"]["teaching"]
+            numbers(q, "pairs", "both", "correct")
+            numbers(d, "lesson_pairs")
+            check(r["mastery"]["next"] == (r["mastery"]["action"] if r["promoted"] else "preserve"))
+            check(
+                1 <= q["pairs"] == d["lesson_pairs"] <= 2048
+                and 2 * q["both"] <= q["correct"] <= q["pairs"] + q["both"]
+            )
+            check(finite(train["receiver_loss"]) and train["receiver_loss"] >= 0)
+            check(
+                r["mastery"]["action"] == receiver_action(q, r["candidate"]["target"])
+            )
+        from .invariant import check_receipt
+
+        check_receipt(train, cfg, check, finite)
+        check(("curriculum" in train) == (cfg.curriculum != "off"))
+        if cfg.curriculum != "off":
+            g = train["curriculum"]
+            numbers(g, "distinct", "stages", "dimension", "pairs")
+            check(
+                1 <= g["dimension"] <= 16
+                and 1 <= g["stages"] <= min(100, g["pairs"])
+                and 1 <= g["pairs"] <= 2048
+            )
+            check(g["distinct"] == min(g["pairs"], cfg.steps * cfg.batch // 2))
+            check(g["target"] in ("sum", "answer"))
+            check(
+                all(
+                    finite(g[k]) and -1e-5 <= g[k] <= 1.00001
+                    for k in ("alignment", "loss")
+                )
+            )
+            if cfg.curriculum == "intrinsic":
+                check(math.isclose(g["alignment"] + g["loss"], 1.0, abs_tol=1e-5))
+            elif cfg.curriculum in ("shuffle", "staged"):
+                check(g["loss"] == 0.0)
         if "practice" in train:
             practice = train["practice"]
             numbers(practice, "draws", "distinct")
@@ -374,6 +424,9 @@ def _validate(d):
             and u["answered"] <= u["activated"] <= u["n"]
             and u["answered"] <= u["forced_answers"] <= u["n"]
         )
+    from .invariant import check_joint_audit
+
+    check_joint_audit(d, cfg, check, count)
     reasons = release_reasons(audit, cfg) + extra_reasons(d, cfg)
     if not any(r["promoted"] for r in d["rounds"]):
         reasons.append("no promoted branch")
