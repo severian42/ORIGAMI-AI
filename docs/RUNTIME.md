@@ -1,12 +1,18 @@
-# Evolve 9 · Unified recursive learning runtime
+# Evolve 9 · Bounded RSI for local models
+
+[Evolve 9.1](MASTERY91.md) adds optional whole-family tests to the same runtime. Existing courses keep their original rules.
 
 [Installation](../README.md#pick-your-starting-point) · [Forge walkthrough](../examples/forge/README.md) · [Results](RUNTIME_RESULTS.md) · [Signatures](SYMBOLS.md)
+
+**Where the recursion happens.** A model answers a practice question. If it struggles, a retry can receive a worked example. Evolve checks the answer, trains on verified pairs without the hint, then tests the candidate. A retained adapter changes what the model can do in the next round. A rejected update rolls back. That is bounded recursive self-improvement (Bounded RSI).
+
+**Where you stay in control.** You supply the target decision, checker and examples of old behavior. Set `rounds`, `steps` and `max_updates` for training, `review_budget` for diagnostic groups and `max_lost` for previously correct answers on qualification. Set `max_forced_loss` separately to limit harm when a skill is used outside its scope. Keep a fresh external assessment outside the course.
 
 **Start with one decision the model gets wrong.** Collect related requests where one detail changes the correct decision, and requests where a wording change should leave it alone. Define a way to grade the answer and a small set of old skills you can check again. Decide in advance what counts as unacceptable harm.
 
 ## Run a complete course
 
-Install `origami-local[hf]==9.0.0` or `origami-local[apple]==9.0.0`. Set `MODEL` to a local checkpoint directory. Use a private working directory outside the repository. This command group uses built-in verifiers. The original `origami learn FILE --out DIR` compiler remains available.
+Install `origami-local[hf]==9.1.0` or `origami-local[apple]==9.1.0`. Set `MODEL` to a local checkpoint directory. Use a private working directory outside the repository. This command group uses built-in verifiers. The original `origami learn FILE --out DIR` compiler remains available.
 
 ```bash
 origami runtime init course.json
@@ -20,6 +26,8 @@ origami runtime dashboard --run ./learning --out ./review.html
 ```
 
 `init` creates a small, editable pickup task. `inspect` opens the checkpoint and checks layout, lengths and budget. `train` commits one skill at a time and can return exit code 2 when no active skills exist, including on an intentional pause. Check the JSON and the decision reasons. A zero exit status alone never certifies a specific skill. Repeating a finished course returns its report. Resume uses the original course, model, backend, history, settings and verifier versions.
+
+**One real outcome.** In a local SmolLM2-360M test, the starter course finished but failed the development threshold. The dashboard showed `development floor`. The offline check reproduced the decision, and `recheck` returned `{"replayed": {}}` because no skill was active. Treat a verified rejection as a reason to inspect your examples. For a complete application try [Forge](../examples/forge/README.md).
 
 **Read three different results.** The development score chooses which candidate advances. The qualification score decides whether that candidate is retained. An external panel, outside the course, estimates how well the resulting application works. Changing thresholds after looking at qualification or external answers requires a new panel.
 

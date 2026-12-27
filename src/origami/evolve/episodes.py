@@ -146,7 +146,7 @@ def history_choice(history):
 
 
 def fit(
-    net, skill, method, settings, teacher, custom, check, source=None, *, observe=None
+    net, skill, method, settings, teacher, custom, check, source=None, *, observe=None, sampling=None
 ):
     """Checkpoints at each promoted round. A failed round restores all LoRA factors."""
     t = perf_counter()
@@ -240,7 +240,7 @@ def fit(
                 ids = rng.sample(sorted(archive), take)
                 draws.append(ids)
                 groups = [archive[i] for i in ids] + rng.choices(
-                    teach, k=cfg.batch // 2 - take
+                    teach, weights=sampling, k=cfg.batch // 2 - take
                 )
                 rng.shuffle(groups)
                 batch = [row for group in groups for row in group]

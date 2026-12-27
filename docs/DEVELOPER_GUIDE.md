@@ -1,6 +1,13 @@
 # The ORIGAMI developer guide
 
+**Bounded RSI in an application** means the developer owns the goal and the model can contribute checked corrections. Start with [the runtime](RUNTIME.md) if your product needs several skills. For a single adapter, go directly to [designing a lesson](#design-the-lesson). To inspect or steer a frozen model, [skip training](#work-without-training).
+
+[Evolve 9.1 · Relational Mastery Verification](MASTERY91.md) adds opt-in relationship tests, replay and a matched study of whether earlier lessons help. Use [the settings assistant](../examples/mastery91/README.md) as a complete data-to-audit example.
+
 [**Evolve 9 · Build a local learning assistant**](RUNTIME.md) · Start with a paired decision and a verifier. [Forge](../examples/forge/README.md) includes a CLI, interactive session and reproducible full study. The earlier workflows below remain available.
+
+<details>
+<summary>Earlier courses, experimental receivers and research interfaces</summary>
 
 **[Evolve 6 · Continual jobs](EVOLVE60.md)** · Local alpha. Start with `origami job init lesson.json --continual` or `EvolveJob.continual`. Try scenario review, private adapter inheritance and per-request validation. [Measurements and limits](EVOLVE60_RESULTS.md).
 
@@ -34,7 +41,9 @@
 
 **[Unified RSI · 2.6](RSI.md)** — `RSI.binary(records, instruction=..., labels=...)`, `RSI(lesson)` or `RSI.from_json(path)`. Start with `origami rsi --help`. After a blocked audit use `generate(prompts, original=True)` or close the session. A rejected branch cannot serve or export.
 
-**For ORIGAMI 5.0.0** · [API contracts](API.md) · [Exact Python signatures](SYMBOLS.md) · [Quickstart](../README.md#train-your-first-adapter) · [Coding assistant context](../llms.txt)
+</details>
+
+**Developer resources** · [API contracts](API.md) · [Exact Python signatures](SYMBOLS.md) · [Quickstart](../README.md#train-your-first-adapter) · [Coding assistant context](../llms.txt)
 
 Already have verified corrections? [Preview what each lesson might change](PREDICTIVE_LEARNING.md) and protect a second phrasing of the same decision. For a queue of unverified cases, [review uncertain answers first](DECISION_GUIDE.md).
 

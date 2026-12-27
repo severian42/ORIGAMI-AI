@@ -61,8 +61,9 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`InvariantLearner`](../src/origami/evolve/consolidation.py) `(model, *, config=None)`
 - [`InvariantMemory`](../src/origami/evolve/invariant_memory.py) `(model, *, labels=('A', 'B'), backend='auto', device='auto', max_weight_gb=6, mode='invariant', slots=4, steps=24, lr=0.001, strength=0.25, seed=67, gate=True)`
 - [`LatentComposer`](../src/origami/evolve/latent70.py) `(model, *, backend='auto', device='auto', rank=None, ridge=0.03, max_weight_gb=6)`
+- [`LearningOutcome`](../src/origami/evolve/runtime/transfer.py) `(model: 'str', order: 'str', stage: 'int', skill: 'str', history: 'str', panel: 'str', budget: 'str', families: 'int', solved: 'int', wrong: 'int', unanswered: 'int', acquired: 'int', dev_pairs: 'int', inherited: 'bool', emphasis: 'bool', retained: 'bool') -> None`
 - [`LearningPlan`](../src/origami/evolve/predictive.py) `(forecasts: tuple[origami.evolve.predictive.CorrectionForecast, ...], references: int, seconds: float, _orders: tuple, _pool: tuple, _choices: tuple, _effects: tuple, _identifier: str, _review: object, _budget: int) -> None`
-- [`LearningRuntime`](../src/origami/evolve/runtime/engine.py) `(model, *, directory, backend='auto', history='reset')`
+- [`LearningRuntime`](../src/origami/evolve/runtime/engine.py) `(model, *, directory, backend='auto', history='reset', mastery=None)`
 - [`LifecycleIntent`](../src/origami/evolve/lifecycle77.py) `(kind: 'str', target: 'str | None' = None) -> None`
 - [`LifecycleReceiver`](../src/origami/evolve/lifecycle77.py) `(skill, *, scope, terms)`
 - [`LifecycleReview`](../src/origami/evolve/lifecycle77.py) `(memory)`
@@ -93,6 +94,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`reciprocal_loss`](../src/origami/evolve/mastery.py) `(scores, targets, inverse, *, backend)`
 - [`reciprocal_readout`](../src/origami/evolve/mastery.py) `(scores, inverse)`
 - [`RecursiveLearner`](../src/origami/evolve/recursive.py) `(*, budget)`
+- [`RelationalMasteryGate`](../src/origami/evolve/runtime/mastery.py) `(minimum: 'float' = 1.0) -> None`
 - [`RelationalOperator`](../src/origami/evolve/operator71.py) `(composer, left, right, outcome)`
 - [`RelationalTransport`](../src/origami/evolve/transport69.py) `(receiver, *, codes=('1', '3'), blank='0', sites=(1, 2), cap=0.5)`
 - [`RelationalVerifier`](../src/origami/evolve/receiver_verify.py) `(model, *, policy=None, checkpoint=None)`
@@ -126,6 +128,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`validate`](../src/origami/evolve/lesson.py) `(lesson)`
 - [`validate_report`](../src/origami/evolve/evidence.py) `(data)`
 - [`verify_binding`](../src/origami/evolve/binding.py) `(folder)`
+- [`verify_compounding`](../src/origami/evolve/runtime/transfer.py) `(treatment, control, *, warmup=2, minimum_points=5.0, seed=9101, require_emphasis=False)`
 - [`verify_consolidation`](../src/origami/evolve/consolidation.py) `(folder)`
 - [`verify_homeostasis`](../src/origami/evolve/homeostasis_audit.py) `(folder)`
 
@@ -224,8 +227,9 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`InvariantLearner`](../src/origami/evolve/consolidation.py) `(model, *, config=None)`
 - [`InvariantMemory`](../src/origami/evolve/invariant_memory.py) `(model, *, labels=('A', 'B'), backend='auto', device='auto', max_weight_gb=6, mode='invariant', slots=4, steps=24, lr=0.001, strength=0.25, seed=67, gate=True)`
 - [`LatentComposer`](../src/origami/evolve/latent70.py) `(model, *, backend='auto', device='auto', rank=None, ridge=0.03, max_weight_gb=6)`
+- [`LearningOutcome`](../src/origami/evolve/runtime/transfer.py) `(model: 'str', order: 'str', stage: 'int', skill: 'str', history: 'str', panel: 'str', budget: 'str', families: 'int', solved: 'int', wrong: 'int', unanswered: 'int', acquired: 'int', dev_pairs: 'int', inherited: 'bool', emphasis: 'bool', retained: 'bool') -> None`
 - [`LearningPlan`](../src/origami/evolve/predictive.py) `(forecasts: tuple[origami.evolve.predictive.CorrectionForecast, ...], references: int, seconds: float, _orders: tuple, _pool: tuple, _choices: tuple, _effects: tuple, _identifier: str, _review: object, _budget: int) -> None`
-- [`LearningRuntime`](../src/origami/evolve/runtime/engine.py) `(model, *, directory, backend='auto', history='reset')`
+- [`LearningRuntime`](../src/origami/evolve/runtime/engine.py) `(model, *, directory, backend='auto', history='reset', mastery=None)`
 - [`lfm3_adapters`](../src/origami/mlx_placement.py) `(model, plan)`
 - [`lfm3_spectral_step`](../src/origami/mlx_spectrum.py) `(model, strength, *, policy='fixed', tokens=None, answers=None)`
 - [`LifecycleIntent`](../src/origami/evolve/lifecycle77.py) `(kind: 'str', target: 'str | None' = None) -> None`
@@ -270,6 +274,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`relation_probe`](../src/origami/spectral_control.py) `(n, observed, labels, queries)`
 - [`RelationalEngine`](../src/origami/intrinsic/session.py) `(model='smol')`
 - [`RelationalGate`](../src/origami/relational_gate.py) `(model, optimizer, recipe, action_model=None, *, force=None, release='predict', fixed=None)`
+- [`RelationalMasteryGate`](../src/origami/evolve/runtime/mastery.py) `(minimum: 'float' = 1.0) -> None`
 - [`RelationalOperator`](../src/origami/evolve/operator71.py) `(composer, left, right, outcome)`
 - [`RelationalTransport`](../src/origami/evolve/transport69.py) `(receiver, *, codes=('1', '3'), blank='0', sites=(1, 2), cap=0.5)`
 - [`RelationalVerifier`](../src/origami/evolve/receiver_verify.py) `(model, *, policy=None, checkpoint=None)`
@@ -315,6 +320,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`Transport`](../src/origami/relational.py) `(inverse_temperature: float = 30.0, cue_power: float = 1.0, strength: float = 0.65, neighbors: int = 12, floor: float = 0.02) -> None`
 - [`verify`](../src/origami/__init__.py) `(reference, candidate, **kwargs)`
 - [`verify_binding`](../src/origami/evolve/binding.py) `(folder)`
+- [`verify_compounding`](../src/origami/evolve/runtime/transfer.py) `(treatment, control, *, warmup=2, minimum_points=5.0, seed=9101, require_emphasis=False)`
 - [`verify_consolidation`](../src/origami/evolve/consolidation.py) `(folder)`
 - [`verify_homeostasis`](../src/origami/evolve/homeostasis_audit.py) `(folder)`
 - [`WeightController`](../src/origami/weight_control.py) `(*, incoherent=False)`
@@ -322,12 +328,23 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`Workflow`](../src/origami/integrated/workflow.py) `(model, *, policies=(Policy(method='full', k=2, views=1, rule='native'), Policy(method='bm25', k=2, views=1, rule='mean'), Policy(method='expand', k=2, views=1, rule='mean'), Policy(method='graph', k=2, views=1, rule='mean'), Policy(method='relational', k=2, views=1, rule='mean'), Policy(method='relational', k=2, views=2, rule='robust')), protect=(), max_harm=0.0, min_gain=0.0, budget=None)`
 - [`xray`](../src/origami/xray.py) `(x, z, y, *, split, groups, rank=4, penalties=(0.01, 0.1, 1.0, 10.0))`
 
+## RelationalMasteryGate methods
+
+- [`contract`](../src/origami/evolve/runtime/mastery.py) `()`
+- [`evaluate`](../src/origami/evolve/runtime/mastery.py) `(rows, outputs)`
+- [`family`](../src/origami/evolve/runtime/mastery.py) `(group, *, answers, anchor, wording, irrelevant, obsolete, select_left, select_right)`
+- [`validate`](../src/origami/evolve/runtime/mastery.py) `(course, *, adaptive=False)`
+
+## LearningOutcome methods
+
+- [`measure`](../src/origami/evolve/runtime/transfer.py) `(*, model, order, stage, skill, history, budget, rows, outputs, dev_before, dev_after, inherited, emphasis, retained)`
+
 ## LearningRuntime methods
 
 - [`activate`](../src/origami/evolve/runtime/engine.py) `(skill, revision)`
 - [`dashboard`](../src/origami/evolve/runtime/engine.py) `(path)`
 - [`export`](../src/origami/evolve/runtime/engine.py) `(destination)`
-- [`from_pretrained`](../src/origami/evolve/runtime/engine.py) `(model, *, directory, backend='auto', history='reset')`
+- [`from_pretrained`](../src/origami/evolve/runtime/engine.py) `(model, *, directory, backend='auto', history='reset', mastery=None)`
 - [`inspect`](../src/origami/evolve/runtime/engine.py) `(course)`
 - [`learn`](../src/origami/evolve/runtime/engine.py) `(course, *, pause_after=None, progress=None)`
 - [`open_bundle`](../src/origami/evolve/runtime/engine.py) `(model, directory, *, sha256)`

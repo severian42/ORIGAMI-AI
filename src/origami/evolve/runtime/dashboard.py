@@ -5,6 +5,7 @@ from html import escape
 
 from ..artifacts import write_once
 from . import ledger
+from .mastery import VIEWS
 
 HEADER = """<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -67,6 +68,20 @@ def write(root, path):
         Training parent <code>{parent}</code>.</p>
         <table><thead><tr><th>Round</th><th>Practice pairs</th><th>Dev correct</th><th>Kept</th></tr></thead><tbody>"""
         )
+        profile = event.get("mastery")
+        if profile:
+            counts = profile["counts"]
+            n = len(profile["families"])
+            view = event.get("emphasis")
+            focus = "uniform" if view is None else VIEWS[view]
+            label = ", ".join(
+                f"{name} {counts[name]}/{n}"
+                for name in ("wording", "reversal", "irrelevant", "composition")
+            )
+            text.insert(
+                -1,
+                f'<article><strong>{escape(name)} · {counts["complete"]}/{n} complete</strong> {label}. Required {profile["required"]}. Rehearsal emphasis {focus}. Previous skills replayed {len(event["replay"])}.</article>',
+            )
         for step in event["training"]["rounds"]:
             status = "Yes" if step["promoted"] else "No"
             text.append(

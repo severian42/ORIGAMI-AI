@@ -1,6 +1,55 @@
-# ORIGAMI
+# ORIGAMI · Bounded RSI for local models
 
-Install origami-local==9.0.0 for Evolve 9.0. Choose the apple or hf extra for training. Start with README.md, docs/RUNTIME.md, examples/forge/README.md and docs/RUNTIME_RESULTS.md. Import LearningRuntime and compile_course from origami. Use origami runtime for new courses. Keep origami learn FILE for the existing compiler. Bind a local model to an owner-controlled directory. Supply independent checks and disjoint scenarios. Serve only an explicitly active skill or choose the base. Never execute a draft. An approved adapter records a measured qualification gain on its own task. Cross-task compounding requires a separate test.
+ORIGAMI Evolve supports bounded recursive self-improvement. A model tries a task, a trusted checker verifies attempts, and Evolve can train on the verified corrections. A retained adapter changes the next practice round. The application supplies the goal, truth source, budgets, protected cases and scope. The base checkpoint stays frozen. Inference does not silently train the model.
+
+## Start here
+
+- Check `origami --version`. The distribution is `origami-local`. The Python import and CLI are `origami`. Python 3.12 is the tested starting point.
+- For the stable 9.1.0 runtime install `origami-local==9.1.0`, `origami-local[apple]==9.1.0` for Apple MLX or `origami-local[hf]==9.1.0` for PyTorch and Transformers. Quote package extras in shell commands.
+- `origami evolve demo` replays recorded passing and blocked runs. `origami ui` opens the local Workbench. Neither requires a checkpoint for recorded examples.
+- Read [runtime and course schema](https://github.com/severian42/ORIGAMI-AI/blob/v9.1.0/docs/RUNTIME.md), [Python signatures](https://github.com/severian42/ORIGAMI-AI/blob/v9.1.0/docs/SYMBOLS.md) and [Forge](https://github.com/severian42/ORIGAMI-AI/tree/v9.1.0/examples/forge). Use the matching checkout for example scripts.
+
+## Pick the interface
+
+- Multi-skill assistant with explicit routing, resumable training and rollback — `from origami import LearningRuntime, compile_course` or `origami runtime`.
+- Single lesson with a checked deployment decision — `origami.RSI` or `origami rsi`. See docs/RSI.md.
+- Direct adapter training with custom settings — `origami.Evolve`, `origami.EvolveConfig` and `origami evolve`. See docs/EVOLVE.md.
+- Frozen inference, steering, independent compilation — docs/DEVELOPER_GUIDE.md under “Work without training”. The `origami learn` compiler has its own input format.
+
+## Run a 9.1 course
+
+From a new private working directory, set MODEL to a supported local checkpoint. Use a separate directory per model and policy. Replace the sample cases before drawing conclusions about a real task.
+
+```bash
+origami runtime init course.json
+origami runtime inspect course.json --model "$MODEL"
+origami runtime train course.json --model "$MODEL" --run ./learning
+origami runtime status --run ./learning
+origami runtime verify course.json --run ./learning
+origami runtime recheck course.json --model "$MODEL" --run ./learning
+origami runtime dashboard --run ./learning --out review.html
+```
+
+- For custom tasks call `compile_course(records, kinds=...)`. Supply skill, role, group and cases. Each case has prompt and answer. Split whole scenarios before generating variations. Roles are protected, teach, probe, practice, dev and test. Protected groups have skill=None. For probe groups specify which changes should preserve the answer and which should reverse it through reference labels.
+- Supply independent, deterministic verifiers and version IDs for custom checks. Keep their code in the Python application. Separate practice, selection, qualification and an external evaluation. Never promote from self-agreement alone.
+- `history="reset"` retains approved routes while starting the next skill fresh. Opt-in values `weights`, `experience` and `both` change cross-skill inheritance. Prior experience can help or hurt.
+- Training can exit 2 with no active skill. Inspect the report. `verify` recomputes decisions from records. `recheck` reopens the model and compares active answers. An empty `{"replayed": {}}` means no active answers were tested. Read the per-lesson reasons and keep the original model available.
+- Use `runtime.report()["active"]`, then `with runtime.serve() as ask:`. Call `ask(skill, prompts)` for a named approved route or `ask(None, prompts)` for the base. Review drafts before action. Preserve revision IDs for restoration. Keep training logs and serving bundles private.
+- Count both halves of opposing pairs, newly correct answers, lost correct answers and withheld answers. Test forced use alongside intended routing. A saved skill and a growing advantage on future skills are separate claims.
+
+## Relational Mastery Verification in 9.1
+
+The installed 9.1.0 package includes the mastery CLI and Python API. Use the corresponding checkout for the example scripts. Read docs/MASTERY91.md and examples/mastery91/README.md. Use `origami runtime init course.json --mastery` to see the structure. Import `RelationalMasteryGate`, `LearningOutcome` and `verify_compounding` from origami. The older `origami.evolve.MasteryGate` is a different API. Evolve 9.1 adds grouped qualification, older-skill replay, foundation and mastery histories, and matched course comparisons.
+
+## Reading the evidence
+
+- [Incident alerts](https://github.com/severian42/ORIGAMI-AI/blob/v9.1.0/docs/EVOLVE.md#what-happened) — verified practice scored 128/128 at both seeds on new synthetic contexts. Practice consumed extra generation. The separate recorded demo has a different protection panel.
+- [Git study](https://github.com/severian42/ORIGAMI-AI/blob/v9.1.0/docs/RUNTIME_RESULTS.md) — 880 verified retry events, 528 saved outputs reproduced after restart, no evidence of compounding. Reproducing an answer does not establish correctness.
+- docs/MASTERY91_RESULTS.md — useful transfer on SmolLM, no net family gain on Qwen, no general compounding result. Restoring saved routes recovered earlier answers including mistakes.
+
+## Research and compatibility index
+
+The following entries describe earlier workflows. Use the version pins in those entries only to reproduce those releases.
 
 Evolve 8.0.0a1 adds DiagnosisPolicy and Diagnosis. Read docs/EVOLVE80.md, docs/EVOLVE80_RESULTS.md and examples/diagnosis80/README.md. Fit complete verified failure profiles offline. The app supplies permissions, probe costs, isolated repairs and independent verification. Use repair() for one checked retry. diagnose() alone never certifies the answer. Base weights remain frozen.
 
@@ -62,7 +111,7 @@ For Evolve 6.1, read docs/EVOLVE61.md and docs/EVOLVE61_RESULTS.md for predictiv
 
 **[Unified Evolve jobs · 5.0](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/UNIFIED50.md)** · Start with `origami.EvolveJob` or `origami job init lesson.json`. Import paired records, try frozen fixes and verified practice, resume skills and audit once. Use `job.export` and `EvolveJob.open_bundle` for explicit serving. [Transfer and interference](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/UNIFIED50_RESULTS.md).
 
-## Start a job
+## Reproduce a 5.0 job
 
 - Use `python -m pip install 'origami-local==5.0.0'` for inspection or install one extra, `origami-local[hf]==5.0.0` for PyTorch or `origami-local[apple]==5.0.0` for native MLX. Check `origami --version`. A supported local checkpoint is required for training.
 - Run `origami job init lesson.json` and `origami job inspect lesson.json`. Read the [5.0 job contract](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/UNIFIED50.md) for data mapping, exact commands and budgets. `origami job ui` runs a live job. `origami ui` can replay a saved Evolve report.
@@ -71,7 +120,7 @@ For Evolve 6.1, read docs/EVOLVE61.md and docs/EVOLVE61_RESULTS.md for predictiv
 - Export to a new private directory with `job.export(folder, destination)`. Use `with EvolveJob.open_bundle(model, destination) as answer:` then `answer(skill_name, [prompt])`. Pass None for the original model. A missing completion needs review. Do not execute unverified actions. Never promise that practice always helps.
 - Use the [API index](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/SYMBOLS.md) for exact installed names. For frozen inference, standalone compilation and custom adapter loops see the links below.
 
-## Read first
+## 5.0 reference documents
 
 - [Executable verification](https://github.com/severian42/ORIGAMI-AI/blob/v5.0.0/examples/git_rules/README.md) uses `origami.evolve.GitVerifier` with positive and negative path examples. Use `baseline=True` before training and `records=True` for a recount. A promoted round does not authorize export. Require `accepted` and validate the matching adapter and report.
 
@@ -84,7 +133,7 @@ For Evolve 6.1, read docs/EVOLVE61.md and docs/EVOLVE61_RESULTS.md for predictiv
 - [Python signatures](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/SYMBOLS.md) — both export lists and selected session methods.
 - [Local Python integration](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/examples/generative/custom_evolve.py) — adapt the train_skill example. It is a repository example, not a package import.
 
-## Choose an interface
+## 5.0 interfaces
 
 - [Apple Silicon](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/APPLE.md) — `origami-local[apple]`, `backend="mlx"` for native Evolve, Compiler and evidence integration. LFM3-Omni text only. Use `origami evolve init --omni` and `--family` for grouped data preparation.
 - [Evolve](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/EVOLVE.md) — install `origami-local[evolve]`. Use `from origami import Evolve, EvolveConfig` and `from origami.evolve import load_verified, validate_report`.

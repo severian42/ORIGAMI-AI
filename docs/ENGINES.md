@@ -1,5 +1,7 @@
 # Release status by engine
 
+[**Evolve 9.1 · Relational Mastery Verification**](MASTERY91.md) · 9.1.0 · Opt-in checks for exact two-way decisions. Paired transformations, prior-route replay and a cross-course comparison. The task owner supplies semantics and truth. [Two-model study and limits](MASTERY91_RESULTS.md).
+
 [**Evolve 9 · Unified runtime**](RUNTIME.md) · 9.0.0 · Learn LoRA or a frozen reader per skill, verify a course offline and mount approved branches. Explicit routing and application-owned checks. [What transferred](RUNTIME_RESULTS.md).
 
 **[Evolve 8.0 · Autonomous Learning Diagnosis](EVOLVE80.md)** · Fit `DiagnosisPolicy` on verified failure profiles. Call `repair` for one authorized trial or inspect a `Diagnosis` in shadow mode. Application-owned verification, bounded cost and frozen pretrained weights. [Controlled and external tests](EVOLVE80_RESULTS.md) support conditional evidence selection on specific tasks. Greedy or fixed alternatives remain competitive. No change to default deployment.

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="485" viewBox="0 0 1440 485" role="img" aria-labelledby="title desc">
-<title id="title">ORIGAMI Evolve</title><desc id="desc">Ori studies the model layers. Teach a local LLM a skill and see what it forgot.</desc>
+<title id="title">ORIGAMI Evolve · Bounded RSI</title><desc id="desc">Ori studies the model layers. Teach a local LLM a skill and see what it forgot.</desc>
 <defs>
 <style>
 text {font-family:Arial,Helvetica,sans-serif;fill:#f8f6ea}
@@ -200,7 +200,7 @@ text {font-family:Arial,Helvetica,sans-serif;fill:#f8f6ea}
 </g>
 </g></g>
 
-</g><text x="72" y="87" font-size="32" style="fill:#71f4d5" font-weight="700" text-anchor="start" letter-spacing="3" class="mono">O R I G A M I</text>
+</g><text x="72" y="87" font-size="32" style="fill:#71f4d5" font-weight="700" text-anchor="start" letter-spacing="3" class="mono">ORIGAMI   /   BOUNDED RSI</text>
 <text x="64" y="245" font-size="158" style="fill:#f9f6ec" font-weight="700" text-anchor="start" letter-spacing="-6" class="">Evolve</text>
 <text x="70" y="317" font-size="45" style="fill:#bbc9eb" font-weight="500" text-anchor="start" letter-spacing="0" class="">Teach your local model a skill.</text>
 <text x="70" y="371" font-size="45" style="fill:#f7f1e7" font-weight="700" text-anchor="start" letter-spacing="0" class="">See what it forgot.</text>

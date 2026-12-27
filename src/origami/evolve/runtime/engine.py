@@ -23,8 +23,15 @@ from ..job import (
 from ..job_io import check_prompts
 from .acquisition import acquire, synthesize, readout
 from . import ledger
+from .mastery import (
+    RelationalMasteryGate,
+    gate_reasons,
+    choose_rehearsal,
+    rehearsal_weights,
+    replay_guard,
+)
 
-MODES = ("reset", "weights", "experience", "both")
+MODES = ("reset", "weights", "experience", "both", "foundation", "mastery")
 
 
 def _grade(cfg, skill, original, candidate, dev, damage, protected_correct):
@@ -79,6 +86,8 @@ def _summary(key, e):
         after=e["candidate"]["correct"],
         total=e["candidate"]["n"],
         complete_pairs=e["candidate"]["both"],
+        mastery=e.get("mastery"),
+        emphasis=e.get("emphasis"),
         forced_loss=e["forced_loss"],
         work=e["work"],
         seconds=e["seconds"],
@@ -88,7 +97,9 @@ def _summary(key, e):
 class LearningRuntime:
     """Local verified skill registry. Use one trusted directory per model and policy."""
 
-    def __init__(self, model, *, directory, backend="auto", history="reset"):
+    def __init__(
+        self, model, *, directory, backend="auto", history="reset", mastery=None
+    ):
         if history not in MODES or backend not in ("mlx", "hf", "auto"):
             raise ValueError("Invalid backend or learning history")
         if not str(model).strip():
@@ -97,21 +108,40 @@ class LearningRuntime:
         self.root = Path(directory)
         self.backend = backend
         self.history = history
+        if mastery is not None and not isinstance(mastery, RelationalMasteryGate):
+            raise ValueError("Supply a RelationalMasteryGate")
+        if history in ("foundation", "mastery") and mastery is None:
+            raise ValueError("A verified mastery course is required")
+        self.mastery = mastery
 
     @classmethod
-    def from_pretrained(cls, model, *, directory, backend="auto", history="reset"):
+    def from_pretrained(
+        cls, model, *, directory, backend="auto", history="reset", mastery=None
+    ):
         """Bind a model lazily. No download, training or route change."""
-        return cls(model, directory=directory, backend=backend, history=history)
+        return cls(
+            model,
+            directory=directory,
+            backend=backend,
+            history=history,
+            mastery=mastery,
+        )
 
     def inspect(self, course):
         """Validate checkpoint layout, prompt lengths and budget before training."""
         self._validate(course)
+        if self.mastery:
+            self.mastery.validate(course, adaptive=self.history == "mastery")
         with _open(self.model, self.backend, course.settings) as net:
             result = _preflight(net, course.spec)
             result.update(capabilities(net, course, self.model))
             result.pop("inheritance")
             return dict(
-                result, history=self.history, backend=net.backend, base=net.profile
+                result,
+                history=self.history,
+                mastery=self.mastery.contract() if self.mastery else None,
+                backend=net.backend,
+                base=net.profile,
             )
 
     @staticmethod
@@ -146,6 +176,8 @@ class LearningRuntime:
         self._validate(course)
         if pause_after is not None and (type(pause_after) != int or pause_after <= 0):
             raise ValueError("Use a positive number of skills")
+        if self.mastery:
+            self.mastery.validate(course, adaptive=self.history == "mastery")
         job = deepcopy(course.spec)
         cfg = course.settings.copy()
         started = perf_counter()
@@ -159,6 +191,9 @@ class LearningRuntime:
                 settings=cfg,
                 protected=_key(job["protected"]),
             )
+            if self.mastery:
+                binding["mastery"] = self.mastery.contract()
+                binding["curriculum"] = _key([course.fingerprint, course.versions])
             file = self.root / "runtime.json"
             if file.exists() or file.is_symlink():
                 state, entries = ledger.load(self.root)
@@ -182,6 +217,10 @@ class LearningRuntime:
                 raise ValueError(
                     "Cannot splice an interrupted course into later history"
                 )
+            if self.mastery and state["active"] != {
+                e["skill"]: key for key, e in entries.items() if e["approved"]
+            }:
+                raise ValueError("Restore the approved routes before resuming mastery")
             remaining = job["skills"][len(prior) :]
             if len(entries) + len(remaining) > 256:
                 raise ValueError("Runtime history full")
@@ -225,6 +264,17 @@ class LearningRuntime:
                 self._validate(course)
                 if run != _key([course.fingerprint, course.versions]):
                     raise ValueError("Verifier version changed")
+                if self.mastery:
+                    replay_started = perf_counter()
+                    prior_work = dict(net.work)
+                    event["replay"] = replay_guard(
+                        self.root, net, state["active"], entries, course
+                    )
+                    event["replay_work"] = {
+                        k: v - prior_work[k] for k, v in net.work.items()
+                    }
+                    event["seconds"] += perf_counter() - replay_started
+                    check()
                 ledger.append(self.root, state, event)
                 key = state["records"][-1]
                 entries[key] = event
@@ -268,19 +318,38 @@ class LearningRuntime:
         check()
         training["teach"] = training["teach"] + log["admitted"]
         parent = None
-        if self.history in ("weights", "both"):
+        if self.history in ("weights", "both", "mastery", "foundation"):
             parent = next(
                 (
                     k
-                    for k in reversed(entries)
+                    for k in (
+                        list(entries)[:1]
+                        if self.history == "foundation"
+                        else reversed(entries)
+                    )
                     if k in active.values() and entries[k]["method"] == "native"
                 ),
                 None,
             )
         if parent:
             ledger.mount(self.root, net, entries[parent])
+        emphasis = (
+            choose_rehearsal(list(entries.values()))
+            if self.history == "mastery"
+            else None
+        )
+        sampling = rehearsal_weights(training, emphasis)
+        if sampling:
+            sampling[len(skill["teach"]) // 2 :] = [1] * (len(log["admitted"]) // 2)
         result = fit(
-            net, training, "recursive", cfg, skill["teach"][:2], checker, check
+            net,
+            training,
+            "recursive",
+            cfg,
+            skill["teach"][:2],
+            checker,
+            check,
+            sampling=sampling,
         )
         check()
         # Derive a second candidate in the frozen representation space.
@@ -340,6 +409,12 @@ class LearningRuntime:
             reasons.append("active dependents")
         if method == "native" and result["effective_norm"] <= 0:
             reasons.append("empty update")
+        mastery_report = None
+        if self.mastery:
+            mastery_report, blocked = gate_reasons(
+                self.mastery, skill, candidate, missing
+            )
+            reasons.extend(blocked)
         adapter = None
         if not reasons:
             if method == "native":
@@ -371,6 +446,8 @@ class LearningRuntime:
             native=native,
             method=method,
             reader_dev=read_dev,
+            mastery=mastery_report,
+            emphasis=emphasis,
             baseline=baseline,
             incumbent=incumbent,
             protected=before,
@@ -392,6 +469,7 @@ class LearningRuntime:
             active=state["active"],
             history=state["binding"]["history"],
             lessons=[_summary(k, v) for k, v in entries.items()],
+            mastery=state["binding"].get("mastery"),
         )
 
     def verify(self, course):

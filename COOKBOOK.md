@@ -1,5 +1,7 @@
 # ORIGAMI cookbook
 
+**Start with Bounded RSI.** [Replay a training decision](README.md#try-it-without-a-model) · [Train one adapter](#train-your-first-adapter) · [Build a multi-skill assistant](examples/forge/README.md) · [Test a relationship twelve ways in 9.1](docs/MASTERY91.md)
+
 These examples follow the APIs available at each milestone. Start with [the unified runtime](docs/RUNTIME.md) for a new project. Earlier installation commands may pin older packages.
 
 ## Evolve 8.0 · What should the model check next?

@@ -1,8 +1,8 @@
-# Evolve · Practice, check, keep or roll back
+# Evolve · Bounded RSI for one adapter
 
 [Developer guide](DEVELOPER_GUIDE.md) · [API reference](API.md) · [Python signatures](SYMBOLS.md)
 
-**New to Evolve?** Start with [EvolveJob](UNIFIED50.md) for resumable skills, comparison with prompting, auditing and explicit serving. This page covers the lower-level adapter workflow. Use its own lesson format.
+**Bounded recursive self-improvement** lets the model reuse its own checked answers for training. Here you control one adapter directly. For multiple skills, start with [LearningRuntime](RUNTIME.md). The two workflows use different lesson formats. [See the paired experiment](#what-happened).
 
 **Which entry point?** [RSI](RSI.md) runs the whole Evolve workflow and writes the decision, cost breakdown and verification manifest. Use `Evolve` directly when you need to control the individual stages. [Try an executable checker with Git](../examples/git_rules/README.md) or [compare a successful and a refused update](../README.md#does-recursive-practice-help).
 

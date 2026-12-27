@@ -1,4 +1,9 @@
-# One local RSI loop for your own task
+# Bounded RSI for your own task
+
+Use `origami.RSI` to run a single lesson with a verified training loop and a final export decision. For a multi-skill application, use [LearningRuntime](RUNTIME.md). Both support **bounded recursive self-improvement** within a budget you define.
+
+<details>
+<summary>Related research interfaces and earlier Evolve jobs</summary>
 
 **[Unified Evolve jobs · 5.0](UNIFIED50.md)** · Start with `origami.EvolveJob` or `origami job init lesson.json`. Import paired records, try frozen fixes and verified practice, resume skills and audit once. Use `job.export` and `EvolveJob.open_bundle` for explicit serving. [Transfer and interference](UNIFIED50_RESULTS.md).
 
@@ -25,6 +30,8 @@
 **[Relational invariant learning · 3.1](INVARIANT.md)** · `RSI.invariant` compiles verified binary cases across layouts. Train with PyTorch or MLX. A joint gate checks both orders of every required view. See [measurements and limits](INVARIANT_RESULTS.md) before enabling the experimental loss.
 
 **[Recursive learning · 3.0](RECURSIVE.md)** · Use `RecursiveLearner.fit` on separate source skills, `ProbeSpace` for active model review and `learner.run` for a fresh skill with a locked recipe. This experimental path requires complementary A/B practice. The verifier and release gates stay outside the learned procedure.
+
+</details>
 
 Suppose a model reads an export log and ships a broken file because yesterday’s job succeeded. You know which run counts. Give ORIGAMI that rule as checked examples, set a budget and name what the model must still get right. It tries corrections, trains a small adapter, retests the change and keeps the base model available throughout.
 

@@ -241,7 +241,7 @@ def train(
 
 from .integrated import Model, Trainer, Policy, Report, Memory, paired, recommend
 
-__version__ = "9.0.0"
+__version__ = "9.1.0"
 
 
 def predict(path, x, **kwargs):
@@ -484,3 +484,7 @@ __all__ += ["Diagnosis", "DiagnosisPolicy"]
 
 from .evolve import LearningRuntime, compile_course
 __all__ += ["LearningRuntime", "compile_course"]
+
+from .evolve import RelationalMasteryGate, LearningOutcome, verify_compounding
+
+__all__ += ["RelationalMasteryGate", "LearningOutcome", "verify_compounding"]

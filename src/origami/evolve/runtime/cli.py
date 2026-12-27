@@ -6,11 +6,21 @@ from pathlib import Path
 
 from ..job import EvolveJob
 from .engine import LearningRuntime, MODES
+from .mastery import RelationalMasteryGate
+from .transfer import LearningOutcome, verify_compounding
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="origami runtime", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    study = commands.add_parser(
+        "compare", help="Compare matched JSON arrays of LearningOutcome records"
+    )
+    study.add_argument("treatment", type=Path)
+    study.add_argument("control", type=Path)
+    study.add_argument("--warmup", type=int, default=2)
+    study.add_argument("--minimum-points", type=float, default=5)
+    study.add_argument("--require-emphasis", action="store_true")
     course_commands = {"init", "inspect", "train", "verify", "recheck"}
     for action in (
         "init",
@@ -33,7 +43,21 @@ def main(argv=None):
         if action in ("inspect", "train", "ask", "recheck"):
             cmd.add_argument("--model", type=Path, required=True)
             cmd.add_argument("--backend", choices=("mlx", "hf", "auto"), default="auto")
+        if action == "init":
+            cmd.add_argument(
+                "--mastery",
+                action="store_true",
+                help="Create an example with structured transformation panels",
+            )
         if action in ("inspect", "train"):
+            cmd.add_argument(
+                "--mastery",
+                type=float,
+                nargs="?",
+                const=1.0,
+                metavar="FRACTION",
+                help="Require a fraction of complete 12-request families (default 1 when enabled)",
+            )
             cmd.add_argument(
                 "--history",
                 choices=MODES,
@@ -52,6 +76,31 @@ def main(argv=None):
             cmd.add_argument("--out", type=Path, required=True)
     a = parser.parse_args(argv)
     try:
+        if a.command == "compare":
+
+            def outcomes(path):
+                if path.stat().st_size > 16 * 1024 * 1024:
+                    raise ValueError("Limit each study file to 16 MiB")
+                items = json.loads(path.read_text(encoding="utf-8"))
+                if not isinstance(items, list):
+                    raise ValueError("Expected a JSON array of outcomes")
+                return [LearningOutcome(**r) for r in items]
+
+            decision = verify_compounding(
+                outcomes(a.treatment),
+                outcomes(a.control),
+                warmup=a.warmup,
+                minimum_points=a.minimum_points,
+                require_emphasis=a.require_emphasis,
+            )
+            print(json.dumps(decision, allow_nan=False, indent=2))
+            return 0 if decision["passed"] else 2
+        if a.command == "init" and a.mastery:
+            from .starter import starter
+
+            starter().save(a.course)
+            print(a.course)
+            return 0
         if a.command == "init":
             from ..job_cli import continual_starter
 
@@ -64,7 +113,12 @@ def main(argv=None):
             getattr(a, "model", "offline"),
             directory=getattr(a, "run", "."),
             backend=getattr(a, "backend", "auto"),
-            history=getattr(a, "history", "both"),
+            history=getattr(a, "history", "reset"),
+            mastery=(
+                RelationalMasteryGate(a.mastery)
+                if getattr(a, "mastery", None) is not None
+                else None
+            ),
         )
         if a.command in course_commands:
             job = EvolveJob.from_json(a.course)

@@ -1,6 +1,13 @@
 # ORIGAMI Python API
 
+**Bounded RSI** · For multiple skills, use `LearningRuntime` and `compile_course`. For one verified lesson, use [`RSI`](RSI.md) or control training directly with [`Evolve`](EVOLVE.md). These Python names and the `origami runtime`, `origami rsi` and `origami evolve` commands stay the same.
+
+[**Evolve 9.1 · Relational Mastery Verification**](MASTERY91.md) · `RelationalMasteryGate.family` builds paired trials. `LearningRuntime(..., mastery=RelationalMasteryGate())` checks whole families and replays earlier routes. `LearningOutcome.measure` and `verify_compounding` compare matched courses on independent requests.
+
 [**Evolve 9 · LearningRuntime and compile_course**](RUNTIME.md) · Compile a paired course, inspect it, learn across skills and review an answer. Restore, export or reopen a checked revision. [Forge example](../examples/forge/README.md).
+
+<details>
+<summary>Earlier Evolve and NEXUS releases by capability</summary>
 
 **[Evolve 8.0 · Autonomous Learning Diagnosis](EVOLVE80.md)** · Fit `DiagnosisPolicy` on verified failure profiles. Call `repair` for one authorized trial or inspect a `Diagnosis` in shadow mode. Application-owned verification, bounded cost and frozen pretrained weights. [Controlled and external tests](EVOLVE80_RESULTS.md) support conditional evidence selection on specific tasks. Greedy or fixed alternatives remain competitive. No change to default deployment.
 
@@ -90,7 +97,9 @@
 
 **[Unified RSI · 2.6](RSI.md)** — `RSI.binary(records, instruction=..., labels=...)`, `RSI(lesson)` or `RSI.from_json(path)`. Start with `origami rsi --help`. After a blocked audit use `generate(prompts, original=True)` or close the session. A rejected branch cannot serve or export.
 
-**v5.0.0** · [Complete integration](DEVELOPER_GUIDE.md#train-from-python) · [All public exports and call signatures](SYMBOLS.md) · [CLI](#cli) · [RC1 compatibility](RC1.md)
+</details>
+
+**Adapter and inference interfaces** · [Complete integration](DEVELOPER_GUIDE.md#train-from-python) · [All public exports and call signatures](SYMBOLS.md) · [CLI](#cli) · [RC1 compatibility](RC1.md)
 
 Install `origami-local`. Import `origami`. The base package provides NumPy tools, local lesson utilities, report validation, the bundled Compiler reader and the offline Workbench. Add `[apple]` for native MLX training, Compiler fitting and serving, `[evolve]` for PyTorch Evolve training and serving, `[hf]` or `[apple]` for [portable inference](#frozen-inference), or `[compiler]` for [Compiler fitting](#compiler).
 

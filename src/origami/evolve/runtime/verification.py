@@ -154,9 +154,33 @@ def verify(root, course):
         "course settings",
     )
     run = _key([course.fingerprint, course.versions])
+    from .mastery import (
+        RelationalMasteryGate,
+        gate_reasons,
+        choose_rehearsal,
+        verify_replay,
+    )
+
+    binding = state["binding"]
+    gate = None
+    if binding["history"] in ("mastery", "foundation"):
+        require("mastery" in binding, "missing mastery contract")
+    if "mastery" in binding:
+        gate = RelationalMasteryGate(binding["mastery"]["minimum"])
+        require(
+            gate.contract() == binding["mastery"] and binding["curriculum"] == run,
+            "mastery binding",
+        )
+        gate.validate(course, adaptive=binding["history"] == "mastery")
+    previous = {}
     history = []
     verified = []
-    for e in entries.values():
+    for key, e in entries.items():
+        if gate:
+            require(
+                e["run"] == run and len(verified) < len(course.spec["skills"]),
+                "mastery sequence",
+            )
         if e["run"] == run:
             skill = course.spec["skills"][len(verified)]
             name = skill["name"]
@@ -188,14 +212,14 @@ def verify(root, course):
             require(loss == e["forced_loss"], "forced interference")
             dev = e["reader_dev"] if e["method"] == "receiver" else e["training"]["dev"]
 
-            def gate(original):
+            def qualification(original):
                 return _grade(
                     cfg, skill, original, e["candidate"], dev, loss, sum(watch)
                 )
 
-            reasons = gate(e["baseline"])
+            reasons = qualification(e["baseline"])
             if e["incumbent"]:
-                for reason in gate(e["incumbent"]):
+                for reason in qualification(e["incumbent"]):
                     if reason not in reasons:
                         reasons.append("incumbent " + reason)
             if set(e["depends"]) != set(skill.get("depends", [])):
@@ -206,11 +230,36 @@ def verify(root, course):
                 reasons.append("active dependents")
             if e["method"] == "native" and e["training"]["effective_norm"] <= 0:
                 reasons.append("empty update")
+            if gate:
+                missing = [p for p in skill.get("depends", []) if p not in e["depends"]]
+                profile, blocked = gate_reasons(gate, skill, e["candidate"], missing)
+                require(profile == e["mastery"], "relational mastery")
+                reasons.extend(blocked)
+                verify_replay(e, previous, course, run)
+                emphasis = (
+                    choose_rehearsal(list(previous.values()))
+                    if binding["history"] == "mastery"
+                    else None
+                )
+                require(e.get("emphasis") == emphasis, "adaptive rehearsal")
+                chain = [
+                    key
+                    for key, old in previous.items()
+                    if old["approved"] and old["method"] == "native"
+                ]
+                if binding["history"] == "foundation":
+                    chain = [key for key in list(previous)[:1] if key in chain]
+                if binding["history"] in ("reset", "experience"):
+                    chain = []
+                require(
+                    e["parent"] == (chain[-1] if chain else None), "inherited revision"
+                )
             require(
                 reasons == e["reasons"] and e["approved"] == (not reasons),
                 "qualification gate",
             )
             verified.append(name)
+        previous[key] = e
         if state["binding"]["history"] in ("experience", "both"):
             history.append(e["acquisition"])
     require(len(verified) == len(course.spec["skills"]), "complete course")

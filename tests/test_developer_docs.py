@@ -103,3 +103,42 @@ def test_shelf_finder_offline():
         cwd=ROOT / "examples" / "shelf_finder",
         check=True,
     )
+
+
+def test_readme_practice_comparison(monkeypatch, capsys):
+    """Run the public recount against the tracked alert study."""
+    monkeypatch.chdir(ROOT)
+    exec(example("README.md", 'Path("benchmarks/evolve.json")'), {})
+    rows = {line.split()[0]: line.split()[1:] for line in capsys.readouterr().out.splitlines()}
+    expected = {
+        "only-42": (115, 51),
+        "only-73": (73, 20),
+        "invariant-42": (128, 64),
+        "invariant-73": (128, 64),
+        "replay-42": (128, 64),
+        "replay-73": (128, 64),
+    }
+    assert set(rows) == set(expected)
+    for arm, (correct, pairs) in expected.items():
+        assert " ".join(rows[arm]) == f"{correct} correct, {pairs} complete pairs, 0 old answers lost"
+
+
+def test_readme_figures_have_self_contained_mobile_layouts():
+    from xml.etree import ElementTree
+
+    figures = re.findall(r"<picture>(.*?)</picture>", read("README.md"), re.S)
+    assert figures
+    for figure in figures:
+        mobile, = re.findall(r'srcset="([^"]+)"', figure)
+        wide, = re.findall(r'src="([^"]+)"', figure)
+        assert re.search(r'alt="[^"]+"', figure)
+        for filename in (mobile, wide):
+            svg = ElementTree.fromstring(read(filename))
+            assert svg.get("viewBox")
+            for tag in ("title", "desc"):
+                assert svg.findtext("{http://www.w3.org/2000/svg}" + tag)
+            for node in svg.iter():
+                assert node.tag.split("}")[-1] not in {"script", "foreignObject"}
+                for key, value in node.attrib.items():
+                    if key.split("}")[-1] == "href":
+                        assert value.startswith("#")

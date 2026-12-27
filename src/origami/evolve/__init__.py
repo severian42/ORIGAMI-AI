@@ -243,3 +243,7 @@ __all__ += ["Diagnosis", "DiagnosisPolicy"]
 
 from .runtime import LearningRuntime, compile_course
 __all__ += ["LearningRuntime", "compile_course"]
+
+from .runtime import RelationalMasteryGate, LearningOutcome, verify_compounding
+
+__all__ += ["RelationalMasteryGate", "LearningOutcome", "verify_compounding"]

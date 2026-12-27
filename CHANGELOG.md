@@ -1,3 +1,10 @@
+# 9.1.0 · Bounded RSI and Relational Mastery Verification
+
+- Add an opt-in `RelationalMasteryGate` for wording, reversal, distractors and composition. Check earlier routes before every new record and replay the decisions offline.
+- Add `foundation` and `mastery` training histories, `LearningOutcome.measure` and `origami runtime compare`. Existing courses continue to default to a fresh start.
+- Include a [settings assistant](examples/mastery91/README.md), [developer guide](docs/MASTERY91.md) and [matched study](docs/MASTERY91_RESULTS.md). The new checks are optional and limited to exact two-way decisions.
+- Refresh the README, Ori artwork, Workbench walkthrough and agent instructions with reproducible Bounded RSI examples. The study found transfer on SmolLM and no net family gain on Qwen. General compounding remains unproven.
+
 # 9.0.0 · Unified Recursive Learning Runtime
 
 - Added [LearningRuntime](docs/RUNTIME.md), `compile_course` and `origami runtime` for local MLX and PyTorch courses. Keep a revision per approved skill and recheck decisions without a model.

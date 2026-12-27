@@ -1,18 +1,17 @@
 # Get started with ORIGAMI
 
-**New project?** Follow the [local runtime quickstart](../README.md#train-your-first-adapter) or use `origami runtime init course.json` after installing `origami-local>=9.0.0`. [Course guide](RUNTIME.md) · [Forge](../examples/forge/README.md).
+**Want to see Bounded RSI work?** Install the base package below and run `origami evolve demo`. Compare the alert skill with the blocked inventory update. In the Workbench, force the alert adapter on to see what the scope switch protected.
 
-**[Evolve 6 · Continual jobs](EVOLVE60.md)** · Local alpha. Start with `origami job init lesson.json --continual` or `EvolveJob.continual`. Try scenario review, private adapter inheritance and per-request validation. [Measurements and limits](EVOLVE60_RESULTS.md).
+| Your goal | Next step |
+|---|---|
+| Train on a local checkpoint | [First skill with Forge](../README.md#train-your-first-adapter) · [Train the alert lesson](../COOKBOOK.md#train-your-first-adapter) |
+| Bring your own task | [Build a course](RUNTIME.md#bring-application-data) · [Dataset guide](LESSONS.md) |
+| Use frozen representations | [Live model](#use-a-pretrained-model) · [Local weights](#already-have-weights) · [Python integration](INTEGRATION.md) |
+| Check a skill with Evolve 9.1 | [Twelve-request families](MASTERY91.md) · [Results](MASTERY91_RESULTS.md) |
 
-[Developer guide](DEVELOPER_GUIDE.md) · [API reference](API.md) · [Python signatures](SYMBOLS.md)
+[PyPI 9.1](https://pypi.org/project/origami-local/9.1.0/) · [Developer guide](DEVELOPER_GUIDE.md) · [Python signatures](SYMBOLS.md) · [Examples](#scripts-and-notebooks) · [Troubleshooting](#troubleshooting)
 
-**[Run an Evolve 5.0 job](UNIFIED50.md)** · For a local model and several skills, install `origami-local[hf]` for PyTorch or `origami-local[apple]` for MLX. Run `origami job init lesson.json`, then `origami job inspect lesson.json`. Follow the guide to try the live Workbench, [map your own records](UNIFIED50.md#try-your-own-data-without-a-model) or deploy a verified skill.
-
-**[Train your first skill](LESSONS.md)** · Install `python -m pip install -U "origami-local[evolve]"` for local adapter training, Hugging Face datasets and offline reports. No checkout needed. For a recording only, start below.
-
-[PyPI package](https://pypi.org/project/origami-local/) · [Live model](#use-a-pretrained-model) · [Local weights](#already-have-weights) · [Examples](#scripts-and-notebooks) · [Troubleshooting](#troubleshooting)
-
-For the single-adapter workflow, [train the bundled alert example](../COOKBOOK.md#train-your-first-adapter) and then [compare the adapter with the frozen model](INTEGRATION.md). The Python session needs `[evolve]` or `[apple]`. The recording below needs only the base install.
+For an existing [EvolveJob](UNIFIED50.md) or [continual course](EVOLVE60.md), use the original job interface. For new multi-skill projects, use [LearningRuntime](RUNTIME.md).
 
 ## Install and open the Workbench
 

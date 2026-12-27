@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="552" height="729" viewBox="0 0 552 729" role="img" aria-labelledby="title desc">
+<title id="title">48 more right. 100 newly wrong.</title>
+<desc id="desc">The same 2,880 requests with saved skill routes and with the last adapter alone. Of 2,671 correct answers, 100 broke. Of 209 errors, 148 were fixed. Switching back reproduced the previous answers, including their errors.</desc>
+<defs>
+<style>text{font-family:Arial,Helvetica,sans-serif}.mono{font-family:'SFMono-Regular',Consolas,'Liberation Mono',monospace}</style>
+<clipPath id="frame"><rect width="552" height="729" rx="24"/></clipPath>
+</defs>
+<g clip-path="url(#frame)">
+<rect x="0" y="0" width="552" height="729" rx="0" fill="#10162e"/>
+<text x="28" y="40" text-anchor="start" fill="#76f5d6" font-size="19" font-weight="700" letter-spacing="0" class="mono">EVOLVE 9.1   /   2,880 REQUESTS</text>
+<text x="27" y="100" text-anchor="start" fill="#fff9e9" font-size="42" font-weight="700" letter-spacing="0">48 more right.</text>
+<text x="27" y="150" text-anchor="start" fill="#fff9e9" font-size="42" font-weight="700" letter-spacing="0">100 newly wrong.</text>
+<text x="28" y="210" text-anchor="start" fill="#fff9e9" font-size="28" font-weight="600" letter-spacing="0">2,671 correct → 2,719 correct</text>
+<g transform="translate(0 224) scale(1)">
+<text x="28" y="35" text-anchor="start" fill="#bcc8eb" font-size="20" font-weight="700" letter-spacing="0" class="mono">SAVED SKILLS    →    LATEST ADAPTER</text>
+<g transform="translate(0 60) scale(1)">
+<rect x="24" y="0" width="504" height="68" rx="10" fill="#1c2647"/><text x="44" y="44" text-anchor="start" fill="#fff9e9" font-size="25" font-weight="550" letter-spacing="0">Right → Right</text><text x="505" y="45" text-anchor="end" fill="#bcc8eb" font-size="27" font-weight="700" letter-spacing="0">2,571</text>
+</g>
+<g transform="translate(0 138) scale(1)">
+<rect x="24" y="0" width="504" height="68" rx="10" fill="#1c2647"/><text x="44" y="44" text-anchor="start" fill="#fff9e9" font-size="25" font-weight="550" letter-spacing="0">Wrong → Right</text><text x="505" y="45" text-anchor="end" fill="#76f5d6" font-size="27" font-weight="700" letter-spacing="0">148 fixed</text>
+</g>
+<g transform="translate(0 216) scale(1)">
+<rect x="24" y="0" width="504" height="68" rx="10" fill="#1c2647"/><text x="44" y="44" text-anchor="start" fill="#fff9e9" font-size="25" font-weight="550" letter-spacing="0">Right → Wrong</text><text x="505" y="45" text-anchor="end" fill="#ff8775" font-size="27" font-weight="700" letter-spacing="0">100 broke</text>
+</g>
+<g transform="translate(0 294) scale(1)">
+<rect x="24" y="0" width="504" height="68" rx="10" fill="#1c2647"/><text x="44" y="44" text-anchor="start" fill="#fff9e9" font-size="25" font-weight="550" letter-spacing="0">Wrong → Wrong</text><text x="505" y="45" text-anchor="end" fill="#bcc8eb" font-size="27" font-weight="700" letter-spacing="0">61</text>
+</g>
+</g>
+<text x="28" y="646" text-anchor="start" fill="#fff9e9" font-size="27" font-weight="700" letter-spacing="0">Switch back to the saved skills</text>
+<text x="28" y="689" text-anchor="start" fill="#76f5d6" font-size="25" font-weight="550" letter-spacing="0">All 2,880 earlier answers return.</text>
+</g></svg>
