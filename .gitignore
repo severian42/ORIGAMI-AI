@@ -49,3 +49,11 @@ private.json
 # Private directories in the Evolve job walkthrough
 private-run/
 approved-v1/
+
+# Local Evolve histories and experiment ledgers
+private-history/
+next-run/
+history.json
+journal.json
+decision.json
+external.json

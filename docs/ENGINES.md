@@ -1,5 +1,65 @@
 # Release status by engine
 
+[**Evolve 9 · Unified runtime**](RUNTIME.md) · 9.0.0 · Learn LoRA or a frozen reader per skill, verify a course offline and mount approved branches. Explicit routing and application-owned checks. [What transferred](RUNTIME_RESULTS.md).
+
+**[Evolve 8.0 · Autonomous Learning Diagnosis](EVOLVE80.md)** · Fit `DiagnosisPolicy` on verified failure profiles. Call `repair` for one authorized trial or inspect a `Diagnosis` in shadow mode. Application-owned verification, bounded cost and frozen pretrained weights. [Controlled and external tests](EVOLVE80_RESULTS.md) support conditional evidence selection on specific tasks. Greedy or fixed alternatives remain competitive. No change to default deployment.
+
+**[Evolve 7.9 · Relational Credit Assignment](EVOLVE79.md)** · `repair_credit` identifies minimal sufficient changes in a complete measured response profile. `RepairCredit` reports necessity, ambiguity and harmful reversals. `CreditPolicy` predicts a mask, checks a holdout and supports at most one verifier-gated retry. [Evaluation](EVOLVE79_RESULTS.md). Experimental. Service isolation, independent truth and deployment decisions remain external.
+
+**[Evolve 7.8 · Autonomous Relational Scope Discovery](EVOLVE78.md)** · Use `scope_worlds` and `discover_scope` to identify a response's dependencies. Train and reload a `ScopeRouter`, inspect a `ScopeDecision` and ask a `ScopeBank` to check access and read at most two numeric skills or pinned histories. [Local study and limits](EVOLVE78_RESULTS.md). Experimental, read-only and supervised. Application controls identity, scope permissions and confirmation.
+
+**[Evolve 7.7 · Relational Memory Lifecycle](EVOLVE77.md)** · Learn instruction and withdrawal intent with `LifecycleReceiver`, preview overlapping changes with `MemoryLifecycle`, suspend unverified work with `LifecycleReview` and restore individual weight versions with `LifecycleSkills`. Explicit authority, independent checks and task routing required. [What survived](EVOLVE77_RESULTS.md).
+
+**[Evolve 7.6 · Temporal Relational Intelligence](EVOLVE76.md)** · Teach `TemporalReceiver` to infer one-order, two-order, lasting and delayed changes. Inspect a `TemporalProposal` and admit verified changes on `TemporalBranches`. [Cold restart, interference and isolation](EVOLVE76_RESULTS.md). Experimental review mode on dense MLX and PyTorch decoders.
+
+**[Evolve 7.5 · Relational Applicability Learning](EVOLVE75.md)** · Train `ApplicabilityRouter` on two verified outcomes per message. Measure its proposed action, route through a 7.4 preference skill when needed, or ask one bounded `InquiryRequest`. Works with dense MLX and PyTorch receivers. Experimental review mode. [Transfer, errors and correction round](EVOLVE75_RESULTS.md).
+
+**[Evolve 7.4 · Autonomous Evidence Discovery and Internalization](EVOLVE74.md)** · Connect local snapshots with `EvidenceSource`, investigate a binary question with `EvidenceInquiry`, then teach and reload an `EvidenceSkill`. The external checker controls admission. An explicit operation and scope check controls recall. [Cold restart and interference results](EVOLVE74_RESULTS.md). Experimental, unsafe as a general chat override.
+
+**[Evolve 7.3 · Autonomous Concept Resolution](EVOLVE73.md)** · Use `ConceptResolver` with an independently verified operator and reference groups. Diagnose a case, prioritize a batch, ask a budgeted `ResolutionProbe` and validate proposed changes. Experimental [cost and transfer results](EVOLVE73_RESULTS.md).
+
+**[Evolve 7.2 · Relational Concept Grounding](EVOLVE72.md)** · `ConceptGrounder` evaluates a frozen operator against verified concept groups. Use `inspect` for diagnosis. Independent confirmation and a protection check are required before `decide` can edit an answer. Experimental on [two model families](EVOLVE72_RESULTS.md).
+
+**[Evolve 7.1 · Learned Relational Operators](EVOLVE71.md)** · Bind `RelationalOperator` to an open `LatentComposer` with fitted input, context and outcome maps. Call `fit` on verified triples and `predict` to synthesize the outcome before supplying the roster. Use `match` directly or `compose` after calibration. [Tested on both MLX and PyTorch](EVOLVE71_RESULTS.md). Opt-in research use.
+
+**[Evolve 7.0 · Latent Skill Composition](EVOLVE70.md)** · Fit `LatentComposer` on verified text pairs per field. Use `match` for direct cosine ranking or `calibrate` and `compose` for a two-field intervention inside a local decoder. [Measured on Qwen and SmolLM](EVOLVE70_RESULTS.md). The output of the internal route must be a single token. The task structure is supplied by the caller. Research preview.
+
+**[Evolve 6.9 · Relational Transport](EVOLVE69.md)** · Attach `RelationalTransport` to an open `InvariantConsolidator`. Fit a two-code interface, check all operand combinations, select a template and read one native token. [Tested on two models](EVOLVE69_RESULTS.md). Open vocabulary, bounded internal writes and explicit controls. Research use only.
+
+**[Evolve 6.8 · Relational Invariant Consolidation](EVOLVE68.md)** · `InvariantConsolidator` fits a bounded residual intervention before the final transformer block on up to eight verified binary lessons. Use `teach`, `predict`, `audit`, `rollback`, `save_receiver` and `load_receiver`. Earlier checks influence later fits. Fresh evaluation is necessary. [Measured scope](EVOLVE68_RESULTS.md).
+
+**[Evolve 6.7 · Relational Invariant Memory](EVOLVE67.md)** · Python training preview. `InvariantMemory` carries one rank-eight adapter through up to eight verified binary lessons. `boundary_pair` renders a prior cutoff as opposing requests. Native MLX and PyTorch support audit, replay, rollback and standalone research checkpoints. [Retention and limitations](EVOLVE67_RESULTS.md).
+
+**[Evolve 6.6 · Relational Consequence Verification](EVOLVE66.md)** · Local Python preview. Use `Consequence` and `ConsequenceVerifier` to preview a test, verify a difference or construct ordered integer probes. MLX and PyTorch. A trusted observer must confirm a counterexample. Unresolved cases never certify equivalence. [Measured capability and limits](EVOLVE66_RESULTS.md).
+
+**[Evolve 6.5 · Semantic Relational Equivalence](EVOLVE65.md)** · Local Python preview. `RelationCase` and `SemanticEquivalence` compare two named participants in short statements. Requires labeled teaching and calibration. The separate `align_values` operation assumes an existing two-value correspondence. [Measured results and failure cases](EVOLVE65_RESULTS.md).
+
+**[Evolve 6.4 · Relational Boundary Discovery](EVOLVE64.md)** · Python preview. Fit a two-label frozen receiver, review paired cases under old and new policies and inspect a proposed rule, exception or wording change. Use `BoundaryDiscovery.update`, `explain`, `predict` and `rollback`. Requires independent outcomes and checks. [Measured scope, transfer and retention](EVOLVE64_RESULTS.md).
+
+**[Evolve 6.3 · Adaptive Relational Consolidation](EVOLVE63.md)** · Python preview. `origami.AdaptiveConsolidation` fits Dynamic Engram and LoRA, checks their reliability and evaluates whether an update should apply to a request. Supports native MLX and PyTorch. Two labels, up to eight lessons and a separate independent checker. [Evaluation](EVOLVE63_RESULTS.md).
+
+**[Evolve 6.2 · Dynamic Relational Engram](EVOLVE62.md)** · Python preview for two-token decisions. Open `origami.DynamicEngram` on a local decoder, check contrasts with `teach` or `correct`, inspect `predict(..., trace=True)` and replay or roll back the private history. The optional `inherit` method checks selected relationships under a new rule. [Measured acquisition, forgetting and cost](EVOLVE62_RESULTS.md).
+
+**[Evolve 6.1 · Predictive Learning Inheritance](EVOLVE61.md)** · Opt into `settings={"inheritance": "predictive", "mode": "adaptive", "rounds": 4, "steps": 10}` with `EvolveJob.continual`. Include review scenarios or add `"review_budget": 0`. After training, `job.status(out)["choices"]` shows what was inherited, how the trials scored and which candidate won. [Matched comparison](EVOLVE61_RESULTS.md).
+
+**[Evolve 6 · Continual jobs](EVOLVE60.md)** · Local alpha. Start with `origami job init lesson.json --continual` or `EvolveJob.continual`. Try scenario review, private adapter inheritance and per-request validation. [Measurements and limits](EVOLVE60_RESULTS.md).
+
+**[NEXUS 1.7 · Learn which evidence to trust](ADAPTIVE17.md)** · Fit an inspection policy for a frozen model. Compare ten readings of a two-record decision, check a new question and audit exactly which answers a proposed change would repair or damage. Experimental MLX support for SmolLM3-3B and Qwen3-1.7B. Automatic edits are off by default.
+
+**[NEXUS 1.6 · Check a valid answer](VERIFICATION16.md)** · A model returned one of the allowed letters. Did it pick the right person? Inspect the evidence under relabeling, reordering and question removal. Optionally try a bounded internal correction. Experimental MLX verifier for two records. On the scoped role panel the intrinsic rule corrected 92 valid errors and lost zero correct answers across two checkpoints. Forced transfer fixed seven and lost seven. Inspection is the default.
+
+**[NEXUS 1.5 · One-prompt correction](CORRECTION.md)** · Can a model identify the writer regardless of line order and still tell you who is listed first? Calibrate a small controller on labeled cases, then measure which answers an internal edit fixes or breaks. Experimental MLX alpha. The bounded intervention steered the requested score on 297/297 active primary role edits on adapted checkpoints. Neither model passed the joint preservation and shortcut test.
+
+**[NEXUS 1.4 · Relational disentanglement](DISENTANGLEMENT.md)** · If you reverse two lines, who wrote the draft should stay the same. Who appears first should change. Teach both behaviors and measure when a local model confuses them. Experimental Apple MLX workflow.
+
+**[NEXUS 1.3 · Intrinsic relational binding](BINDING.md)** · When two people trade roles, does the answer follow? Train a reversible adapter, inspect the interaction inside the model and check what happens when you reverse it. Local MLX research preview.
+
+**[NEXUS 1.2 · Relational invariant consolidation](CONSOLIDATION.md)** · Can a model keep the right answer when the wording changes and reverse it when the roles change? Use `InvariantLearner` to practice weak transformations and reject damaging updates. Score your own responses with `score_families` on CPU. Local research alpha.
+
+**[NEXUS 1.1 · Relational Homeostasis](HOMEOSTASIS.md)** · Use `HomeostaticLearner` to try shared multi-layer updates on SmolLM3 and Qwen3. Reopen previous visits, verify the decision ledger and test for lost answers before considering deployment. Research only.
+
+**[NEXUS · local alpha](NEXUS.md)** · Use `origami.ContinualLearner` with dense BF16 SmolLM3-3B and MLX for experiments on one shared native matrix. A verified export requires retention on fresh live completions. [Results and limitations](NEXUS_RESULTS.md).
+
 **[Unified Evolve jobs · 5.0](UNIFIED50.md)** · Start with `origami.EvolveJob` or `origami job init lesson.json`. Import paired records, try frozen fixes and verified practice, resume skills and audit once. Use `job.export` and `EvolveJob.open_bundle` for explicit serving. [Transfer and interference](UNIFIED50_RESULTS.md).
 
 **[Autonomous Observation Discovery · 4.1](OBSERVATION41.md)** · `origami.evolve.discover_observations` learns a finite program from simultaneous binary sensors. `ObservationModel.diagnose` selects experiments from an unknown, repeatable start. `audit` tests alternate paths against a trusted task. [Scope, costs and controls](OBSERVATION41_RESULTS.md).

@@ -1,5 +1,9 @@
 # The ORIGAMI developer guide
 
+[**Evolve 9 · Build a local learning assistant**](RUNTIME.md) · Start with a paired decision and a verifier. [Forge](../examples/forge/README.md) includes a CLI, interactive session and reproducible full study. The earlier workflows below remain available.
+
+**[Evolve 6 · Continual jobs](EVOLVE60.md)** · Local alpha. Start with `origami job init lesson.json --continual` or `EvolveJob.continual`. Try scenario review, private adapter inheritance and per-request validation. [Measurements and limits](EVOLVE60_RESULTS.md).
+
 **[Unified Evolve jobs · 5.0](UNIFIED50.md)** · Start with `origami.EvolveJob` or `origami job init lesson.json`. Import paired records, try frozen fixes and verified practice, resume skills and audit once. Use `job.export` and `EvolveJob.open_bundle` for explicit serving. [Transfer and interference](UNIFIED50_RESULTS.md).
 
 [Map a dataset](UNIFIED50.md#try-your-own-data-without-a-model) · [Pick another workflow](../README.md#pick-your-starting-point) · [Job signatures](SYMBOLS.md#evolvejob-methods) · [Instructions for coding agents](../llms.txt)

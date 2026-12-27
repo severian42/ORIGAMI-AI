@@ -1,6 +1,64 @@
 # ORIGAMI
 
+Install origami-local==9.0.0 for Evolve 9.0. Choose the apple or hf extra for training. Start with README.md, docs/RUNTIME.md, examples/forge/README.md and docs/RUNTIME_RESULTS.md. Import LearningRuntime and compile_course from origami. Use origami runtime for new courses. Keep origami learn FILE for the existing compiler. Bind a local model to an owner-controlled directory. Supply independent checks and disjoint scenarios. Serve only an explicitly active skill or choose the base. Never execute a draft. An approved adapter records a measured qualification gain on its own task. Cross-task compounding requires a separate test.
+
+Evolve 8.0.0a1 adds DiagnosisPolicy and Diagnosis. Read docs/EVOLVE80.md, docs/EVOLVE80_RESULTS.md and examples/diagnosis80/README.md. Fit complete verified failure profiles offline. The app supplies permissions, probe costs, isolated repairs and independent verification. Use repair() for one checked retry. diagnose() alone never certifies the answer. Base weights remain frozen.
+
+Evolve 7.9.0a1 adds repair_credit, RepairCredit and CreditPolicy. Read docs/EVOLVE79.md, docs/EVOLVE79_RESULTS.md and examples/credit79/README.md. Define a bit per candidate change and score complete response tables including the original. Fit only on pre-action traces with disjoint groups. Use the demo extra for fitting and NumPy for serving. A failed audit blocks promotion. Keep authorization ahead of any read. Never use a failure-only policy on unverified originals. A verified repair is local to a request.
+
+Evolve 7.8.0a1 adds scope_worlds, discover_scope, ScopeDecision, ScopeRouter and ScopeBank. See docs/EVOLVE78.md, docs/EVOLVE78_RESULTS.md and examples/scope78/README.md. Fit verified response tables for two to six known binary relations. Inspect proposals before approving a read. Pass an authenticated subject separately, pin the actual artifacts and recheck authority. A preserve decision hands off to the original model. An investigate decision supplies no answer. The optional guarded read can veto useful answers. No arbitrary relationship discovery or permission inference.
+
+Evolve 7.7.0a1 adds LifecycleIntent, LifecycleReceiver, MemoryChange, MemoryDecision, MemoryLifecycle, LifecycleReview and LifecycleSkills. Read docs/EVOLVE77.md, docs/EVOLVE77_RESULTS.md and examples/lifecycle77/README.md. Pin subject, operation, order, authority and current version externally. Use verified event histories and a persistent pending queue. An ambiguous instruction is not permission to write. Keep other tasks on their own receiver.
+
+Evolve 7.6.0a1 adds TemporalReceiver, TemporalProposal and TemporalBranches. See docs/EVOLVE76.md, docs/EVOLVE76_RESULTS.md and examples/temporal76/demo.py. Use trusted order counters, per-subject scope, current-version checks and an independent verifier of duration and destination. Prefer isolated revisions. Global revisions broke unseen variations of old skills. No automatic permanent changes.
+
+Evolve 7.5.0a1 adds ApplicabilityRouter and InquiryRequest. Start with docs/EVOLVE75.md, docs/EVOLVE75_RESULTS.md and examples/applicability75/demo.py. Teach paired responses under different defaults. Scope and authorization are trusted application inputs. The router estimates intent from the raw request. Check wrongful commitments, unnecessary investigations and restricted operations separately. Never treat a clarification as a permanent change or automatically execute a proposed action.
+
+Evolve 7.4.0a1 adds EvidenceSource, Discovery, EvidenceInquiry and EvidenceSkill. Read docs/EVOLVE74.md, docs/EVOLVE74_RESULTS.md and examples/internalize74/README.md. Use explicitly approved snapshots and two independent event checks per discovery. Test after a fresh load, including exceptions, missing evidence and unrelated behavior. Use recall with a trusted operation and account policy. Never enable the raw skill on all requests.
+
+Evolve 7.3.0a1 adds ConceptResolver and ResolutionProbe. See docs/EVOLVE73.md and examples/resolution73/demo.py. The caller supplies a separate reference source and verifier. Report pre-verification outcomes, actual questions, checker cost and lost answers.
+
+Evolve 7.2.0a1 adds ConceptGrounder. See docs/EVOLVE72.md, docs/EVOLVE72_RESULTS.md and examples/grounding72/demo.py. State evidence requirements, abstentions and old-answer regressions. Never use a proposal as its own verification.
+
+Evolve 7.1.0a1 adds RelationalOperator. Read docs/EVOLVE71.md and docs/EVOLVE71_RESULTS.md, then examples/operators71/demo.py. Bind an open LatentComposer to ordered left, right and outcome skill names. Fit verified text triples. Predict without answer candidates. Use match by default or compose after receiver calibration. Handle abstention. Save maps and operator separately and restore on the same backend. No automatic deployment or weight changes.
+
+Evolve 7.0.0a1 adds opt-in LatentComposer. Read docs/EVOLVE70.md, docs/EVOLVE70_RESULTS.md and examples/latent70/demo.py. Fit each skill on independently verified text pairs. Supply two fitted fields and 2 to 8 candidate records. Prefer match for direct routing. For an internal experiment, calibrate then compose with distinct single-token identifiers. Handle abstention. Preserve the same model and backend when restoring a map. No automatic field discovery or general open-ended composition.
+
+Evolve 6.9.0a1 adds opt-in RelationalTransport. Read docs/EVOLVE69.md and docs/EVOLVE69_RESULTS.md. See examples/transport69/demo.py. Attach to a live InvariantConsolidator, call fit, check or select templates with an independent verifier and compose with require_check=True. Refit after loading. Keep a separate source audit. The second pass emits one unconstrained token. Use exact execution for known rules.
+
+Evolve 6.8.0a1 is an opt-in research preview. Read docs/EVOLVE68.md and docs/EVOLVE68_RESULTS.md. InvariantConsolidator teaches up to eight binary skills with a pooled, rank-one, pre-final intervention. Use independent verification, separate audit data, strict guards and local paths. The numeric input view is optional. A passed guard does not prove retention. A saved receiver requires the same model, backend, cap, numeric setting and labels.
+
+Evolve 6.7.0a1 is a source preview. Read docs/EVOLVE67.md and docs/EVOLVE67_RESULTS.md. InvariantMemory trains one binary LoRA receiver across lessons. Use independent labels and disjoint audit data. Pass marked adjacent pairs from boundary_pair when available. Separate stored examples from checks. Use save and restore for private training replay, save_receiver and load_receiver for research inference. Zero guard losses do not imply zero forgetting.
+
+Evolve 6.6.0a1 is a local preview. Read docs/EVOLVE66.md and docs/EVOLVE66_RESULTS.md. ConsequenceVerifier ranks paired effects and can search integer thresholds. Supply an independent observer. Only confirmed differences are witnesses. Keep unresolved links pending. Receipts contain private data. No automatic model or memory edits.
+
+Evolve 6.5.0a1 is a source preview. For two named entities in a directed event start with docs/EVOLVE65.md and docs/EVOLVE65_RESULTS.md. SemanticEquivalence.fit requires (RelationCase, judgment) rows and a disjoint calibration split, each containing same, reversed and other. Treat scores as diagnostics. No automatic promotion to memory. Explicit two-value matching requires a known bijection. Keep histories private.
+
+Evolve 6.4.0a1 is a local Python preview. For a changing binary policy read docs/EVOLVE64.md and docs/EVOLVE64_RESULTS.md. origami.BoundaryDiscovery uses pairs in label order only at fit. For update, supply matched before/after cases, separate checks and a reviewer returning both verified labels. Inspect kind and action separately. Explain, pin versions and roll back in a private session. MLX or Hugging Face PyTorch. No base or adapter training. No guarantee outside the checked population.
+
+Evolve 6.3.0a1 is a local source preview. Start with docs/EVOLVE63.md and docs/EVOLVE63_RESULTS.md. origami.AdaptiveConsolidation uses two single-token labels. Supply distinct teaching, calibration, protection and audit pairs. Calls to teach can retain verified evidence for future learning even when deployment is vetoed. Replay logs are private. No automatic export. No general guarantee against forgetting.
+
+Evolve 6.2 introduced DynamicEngram. Read docs/EVOLVE62.md and docs/EVOLVE62_RESULTS.md for origami.DynamicEngram, a supervised two-label memory. Do not promise lossless retention. Replay files contain raw text. This opt-in Python API is separate from continual jobs.
+
+For Evolve 6.1, read docs/EVOLVE61.md and docs/EVOLVE61_RESULTS.md for predictive inheritance. For the paired tutorial run origami job init tickets.json --continual --inheritance predictive. Requires adaptive mode with at least two rounds and ten steps. Trials are charged. A chosen start never authorizes deployment. Read docs/EVOLVE60.md and docs/EVOLVE60_RESULTS.md. Start with origami.EvolveJob.continual or from_feedback. A private training history includes raw examples and differs from a serving export. Use separate qualification and external panels.
+
 > Local relational intelligence for pretrained language models. Package `origami-local`, Python import and CLI `origami`. Examples target 5.0.0. Match the user's installed version and checkpoint before generating code.
+
+**[NEXUS 1.7 · Learn which evidence to trust](docs/ADAPTIVE17.md)** · Fit an inspection policy for a frozen model. Compare ten readings of a two-record decision, check a new question and audit exactly which answers a proposed change would repair or damage. Experimental MLX support for SmolLM3-3B and Qwen3-1.7B. Automatic edits are off by default.
+
+**[NEXUS 1.6 · Check a valid answer](docs/VERIFICATION16.md)** · A model returned one of the allowed letters. Did it pick the right person? Inspect the evidence under relabeling, reordering and question removal. Optionally try a bounded internal correction. Experimental MLX verifier for two records.
+
+**[NEXUS 1.5 · One-prompt correction](docs/CORRECTION.md)** · Can a model identify the writer regardless of line order and still tell you who is listed first? Calibrate a small controller on labeled cases, then measure which answers an internal edit fixes or breaks. Experimental MLX alpha.
+
+**[NEXUS 1.4 · Relational disentanglement](docs/DISENTANGLEMENT.md)** · If you reverse two lines, who wrote the draft should stay the same. Who appears first should change. Teach both behaviors and measure when a local model confuses them. Experimental Apple MLX workflow.
+
+**[NEXUS 1.3 · Intrinsic relational binding](docs/BINDING.md)** · When two people trade roles, does the answer follow? Train a reversible adapter, inspect the interaction inside the model and check what happens when you reverse it. Local MLX research preview.
+
+**[NEXUS 1.2 · Relational invariant consolidation](docs/CONSOLIDATION.md)** · Can a model keep the right answer when the wording changes and reverse it when the roles change? Use `InvariantLearner` to practice weak transformations and reject damaging updates. Score your own responses with `score_families` on CPU. Local research alpha.
+
+**[NEXUS 1.1 · Relational Homeostasis](docs/HOMEOSTASIS.md)** · Use `HomeostaticLearner` to try shared multi-layer updates on SmolLM3 and Qwen3. Reopen previous visits, verify the decision ledger and test for lost answers before considering deployment. Research only.
+
+**[NEXUS · local alpha](docs/NEXUS.md)** · Use `origami.ContinualLearner` with dense BF16 SmolLM3-3B and MLX for experiments on one shared native matrix. A verified export requires retention on fresh live completions. [Results and limitations](docs/NEXUS_RESULTS.md).
 
 **[Unified Evolve jobs · 5.0](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/UNIFIED50.md)** · Start with `origami.EvolveJob` or `origami job init lesson.json`. Import paired records, try frozen fixes and verified practice, resume skills and audit once. Use `job.export` and `EvolveJob.open_bundle` for explicit serving. [Transfer and interference](https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v5.0.0/docs/UNIFIED50_RESULTS.md).
 

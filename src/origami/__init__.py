@@ -241,7 +241,7 @@ def train(
 
 from .integrated import Model, Trainer, Policy, Report, Memory, paired, recommend
 
-__version__ = "5.0.0"
+__version__ = "9.0.0"
 
 
 def predict(path, x, **kwargs):
@@ -391,3 +391,96 @@ __all__ += ["RSI", "RecursiveLearner", "ProbeSpace", "Strategy", "Inquiry"]
 from .evolve import EvolveJob
 
 __all__ += ["EvolveJob"]
+
+from .evolve import ContinualLearner
+
+__all__ += ["ContinualLearner"]
+
+from .evolve import HomeostaticLearner, HomeostasisConfig
+from .evolve import verify_homeostasis
+
+__all__ += ["HomeostasisConfig", "HomeostaticLearner", "verify_homeostasis"]
+
+from .evolve import ConsolidationConfig, InvariantLearner, score_families, verify_consolidation
+
+__all__ += ["ConsolidationConfig", "InvariantLearner", "score_families", "verify_consolidation"]
+
+from .evolve import BindingConfig, BindingLearner, binding_contrast, score_bindings, verify_binding
+__all__ += ["BindingConfig", "BindingLearner", "binding_contrast", "score_bindings", "verify_binding"]
+
+from .evolve import binding_profile
+__all__ += ["binding_profile"]
+
+from .evolve import OrderLearner, order_contrasts, order_event, order_profile
+__all__ += ["OrderLearner", "order_contrasts", "order_event", "order_profile"]
+
+from .evolve import remove_position_bias
+__all__ += ["remove_position_bias"]
+
+from .evolve import ReceiverCorrector
+__all__ += ["ReceiverCorrector"]
+
+from .evolve import RelationalVerifier
+__all__ += ["RelationalVerifier"]
+
+from .evolve import AdaptiveVerifier
+
+__all__ += ["AdaptiveVerifier"]
+
+from .evolve import DynamicEngram
+__all__ += ["DynamicEngram"]
+
+from .evolve import AdaptiveConsolidation
+__all__ += ["AdaptiveConsolidation"]
+
+from .evolve import BoundaryDiscovery
+__all__ += ["BoundaryDiscovery"]
+from .evolve import RelationCase, SemanticEquivalence
+__all__ += ["RelationCase", "SemanticEquivalence"]
+from .evolve import Consequence, ConsequenceVerifier
+__all__ += ["Consequence", "ConsequenceVerifier"]
+from .evolve import InvariantMemory, boundary_pair
+__all__ += ["InvariantMemory", "boundary_pair"]
+
+from .evolve import InvariantConsolidator
+__all__ += ["InvariantConsolidator"]
+
+from .evolve import RelationalTransport
+__all__ += ["RelationalTransport"]
+
+from .evolve import LatentComposer
+__all__ += ["LatentComposer"]
+
+from .evolve import RelationalOperator
+__all__ += ["RelationalOperator"]
+
+from .evolve import ConceptGrounder
+__all__ += ["ConceptGrounder"]
+
+from .evolve import ConceptResolver, ResolutionProbe
+__all__ += ["ConceptResolver", "ResolutionProbe"]
+
+from .evolve.internalize74 import Discovery, EvidenceInquiry, EvidenceSource
+from .evolve.imprint74 import EvidenceSkill
+__all__ += ["Discovery", "EvidenceInquiry", "EvidenceSource", "EvidenceSkill"]
+
+from .evolve import ApplicabilityRouter, InquiryRequest
+__all__ += ["ApplicabilityRouter", "InquiryRequest"]
+
+from .evolve import TemporalReceiver, TemporalProposal, TemporalBranches
+__all__ += ["TemporalReceiver", "TemporalProposal", "TemporalBranches"]
+
+from .evolve import LifecycleIntent, LifecycleReceiver, LifecycleReview, LifecycleSkills, MemoryChange, MemoryDecision, MemoryLifecycle
+__all__ += ["LifecycleIntent", "LifecycleReceiver", "LifecycleReview", "LifecycleSkills", "MemoryChange", "MemoryDecision", "MemoryLifecycle"]
+
+from .evolve import ScopeBank, ScopeDecision, ScopeRouter, discover_scope, scope_worlds
+__all__ += ["ScopeBank", "ScopeDecision", "ScopeRouter", "discover_scope", "scope_worlds"]
+
+from .evolve import CreditPolicy, RepairCredit, repair_credit
+__all__ += ["CreditPolicy", "RepairCredit", "repair_credit"]
+
+from .evolve import Diagnosis, DiagnosisPolicy
+__all__ += ["Diagnosis", "DiagnosisPolicy"]
+
+from .evolve import LearningRuntime, compile_course
+__all__ += ["LearningRuntime", "compile_course"]

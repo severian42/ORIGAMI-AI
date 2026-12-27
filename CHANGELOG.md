@@ -1,3 +1,171 @@
+# 9.0.0 · Unified Recursive Learning Runtime
+
+- Added [LearningRuntime](docs/RUNTIME.md), `compile_course` and `origami runtime` for local MLX and PyTorch courses. Keep a revision per approved skill and recheck decisions without a model.
+- Added paired hidden-state readers, verified rehearsal, diagnosis across lessons and four independent settings for learning history. Explicit skill selection preserves a frozen base path.
+- Added guarded review, offline HTML reports and digest-bound serving exports. Keep the private ledger separate from deployment.
+- Added [Forge](examples/forge/README.md), a proposal-only Git attributes assistant, and a [two-model study](docs/RUNTIME_RESULTS.md). The existing compiler and job interfaces remain available.
+
+# 8.0.0a1 · Autonomous Learning Diagnosis
+
+- Added opt-in `DiagnosisPolicy` and `Diagnosis` for costed evidence selection, conditional paths, stop decisions and one externally verified sandbox retry. Includes fixed and greedy comparators, support thresholds, authorization callbacks and receiver-bound persistence.
+- Added a local worked example, MLX and PyTorch probes, old-skill rechecks and a BANKING77 replay. See [conditions, negative results and costs](docs/EVOLVE80_RESULTS.md). Existing training, inference and promotion defaults stay unchanged.
+
+# 7.9.0a1 · Relational Credit Assignment
+
+- Attribute failures to sufficient changes or interacting sets of changes. Expose missing evidence, multiple solutions and reversals.
+- Fit and reload a numeric intervention policy. Check paired regressions before promotion. Keep a verified answer or try at most one candidate in an application sandbox.
+- Add a [local two-backend workflow](examples/credit79/README.md), a [study of verified and unchecked repair](docs/EVOLVE79_RESULTS.md) and dependency-light unit tests. No changes to existing inference defaults.
+
+# 7.8.0a1 · Autonomous Relational Scope Discovery
+
+- Identify the supported operation from verified counterfactual responses, then teach a portable, receiver-bound readout to propose it on new wording.
+- Authorize at most two reversible native reads, check agreement, compare answers and defer on missing, conflicting or stale skills. Add an optional final-clause veto and support pinned 7.7 histories.
+- Include [local MLX and PyTorch examples](examples/scope78/README.md), [evaluation and costs](docs/EVOLVE78_RESULTS.md) and regression tests. Research alpha. No change to prior default model behavior.
+
+# 7.7.0a1 · Relational Memory Lifecycle
+
+- Adds a model-specific readout for delivery instructions, scope and targeted withdrawals, with development selection and optional response-profile features.
+- Adds bounded event histories, conflict and expiry checks, counterfactual previews, review holds and event-bound reversible numeric skill versions.
+- Adds [offline examples](examples/lifecycle77/README.md) and [MLX and PyTorch evaluation](docs/EVOLVE77_RESULTS.md). Approval and scope remain application responsibilities. No migration of earlier skills or automatic deployment.
+
+# 7.6.0a1 · Temporal Relational Intelligence
+
+- Trains a temporal readout on six checked outcomes per request. Supports fixed lifetimes, immediate and scheduled changes, default recall, clarification and handoff.
+- Adds protected rank-one revisions and per-subject version isolation with explicit admission, digest checks and rollback. Shared writes remain experimental.
+- Includes a [local demo](examples/temporal76/README.md), [integration guide](docs/EVOLVE76.md) and [MLX and PyTorch findings](docs/EVOLVE76_RESULTS.md). The application must verify durable changes.
+
+# 7.5.0a1 · Relational Applicability Learning
+
+- Adds [a conditional readout](docs/EVOLVE75.md) on frozen MLX and PyTorch model states. Learn when to apply, reverse or override a preference, request evidence, or preserve ordinary behavior.
+- Adds scope checks, optional development calibration, a single independently verified clarification, rollback and hash-bound numeric controller files. The 7.4 preference adapter is separately managed.
+- Adds [an offline demo](examples/applicability75/README.md) and [a blind comparison and follow-up](docs/EVOLVE75_RESULTS.md). Use for review. General applicability and error-free routing remain open.
+
+# 7.4.0a1 · Autonomous Evidence Discovery and Internalization
+
+- Adds [local evidence investigation](docs/EVOLVE74.md) with provenance groups, calibrated voting, priced observations, abstention and repeated event verification.
+- Adds a reversible final-MLP Evolve update for two one-token labels on dense MLX and PyTorch decoders. Includes checked persistence, bounded retries and opt-in scoped recall.
+- Adds a [shipping demo](examples/internalize74/README.md), [cold tests and negative findings](docs/EVOLVE74_RESULTS.md). A learned default can override explicit instructions. Prior skills and default inference paths are unchanged.
+
+# 7.3.0a1 · Autonomous Concept Resolution
+
+- Adds [ConceptResolver and ResolutionProbe](docs/EVOLVE73.md) with per-role diagnosis, priced questions, queue ranking, independent decision checks and a scope-bound fact ledger.
+- Adds a [local account example](examples/resolution73/README.md) and [model evidence](docs/EVOLVE73_RESULTS.md) on both backends. Prior APIs and model weights are unchanged.
+
+# 7.2.0a1 · Relational Concept Grounding
+
+- Adds [ConceptGrounder](docs/EVOLVE72.md) for separately affine operators, including 16 counterfactuals, agreement across aligned restatements and protected native calls.
+- Adds [a shipping review](examples/grounding72/README.md) and [evidence](docs/EVOLVE72_RESULTS.md) on Qwen and SmolLM. Single-prompt changes remain experimental and disabled by default. No migration of older skills.
+
+# 7.1.0a1 · Learned Relational Operators
+
+- Adds [RelationalOperator](docs/EVOLVE71.md) on top of three ordered skill references. Fit a continuous conditional outcome on verified triples and synthesize it before looking at any answer candidates.
+- Supports direct matching, calibrated native attention, bounded rank and refinement, rejection of incompatible skill maps and separate local checkpoints.
+- Includes a [shipping example](examples/operators71/README.md) and [two-backend study](docs/EVOLVE71_RESULTS.md). New crossings worked. A tuned conventional bilinear network was competitive. No change to automatic training or serving defaults.
+
+# 7.0.0a1 · Latent Skill Composition
+
+- Adds [LatentComposer](docs/EVOLVE70.md) with independently fitted continuous skill maps, reversible save and reload, an external similarity baseline and a calibrated native attention intervention on PyTorch and MLX.
+- Includes a [travel desk demo](examples/latent70/README.md), replayable comparison and [paired results](docs/EVOLVE70_RESULTS.md) including removed skills, broken pair links and reassigned answers. Both models composed the fields. The internal intervention did not establish an advantage over direct matching.
+- Opt-in research preview. No changes to existing training, inference or publication defaults.
+
+# 6.9.0a1 · Relational Transport
+
+- Adds [RelationalTransport](docs/EVOLVE69.md) to send predictions from a trained source reader into one to four slots in a frozen decoder. Refit small, bounded vectors from isolated code examples on PyTorch or MLX.
+- Includes template verification and selection, explicit token and ablation controls, checked abstention and a [ticket demo](examples/transport69/README.md).
+- Reports the [held-out comparison](docs/EVOLVE69_RESULTS.md). Visible inputs tied or beat internal transport. An exact rule remains preferable when available. No changes to existing training or serving defaults.
+
+# 6.8.0a1 · Relational Invariant Consolidation
+
+- Adds [InvariantConsolidator](docs/EVOLVE68.md), a reversible, single-direction adapter at the input to the last transformer block. Supports local MLX and HF PyTorch decoders.
+- Compares actual label margins and hidden displacement across lessons. Includes individual and pair guards, rollback, counterfactual reversal and standalone research checkpoints.
+- Includes [eight-lesson experiments](examples/consolidate68/README.md) and a [study report](docs/EVOLVE68_RESULTS.md). Existing training, inference and publication defaults stay unchanged.
+
+# 6.7.0a1 · Relational Invariant Memory
+
+- Adds [InvariantMemory and boundary_pair](docs/EVOLVE67.md) for continual binary learning on one LoRA adapter with verified cutoffs or measured neighboring examples.
+- Adds a per-lesson retention audit, strict check vetoes, rollback, exact private replay and weights-only research checkpoints. Existing training and deployment defaults stay unchanged.
+- Includes [reproduction scripts](examples/memory67/README.md) and [results](docs/EVOLVE67_RESULTS.md) for executable policies and public intent tasks.
+
+# 6.6.0a1 · Relational Consequence Verification
+
+- Adds [ConsequenceVerifier and Consequence](docs/EVOLVE66.md) for local MLX and PyTorch. Preview a question, verify competing outcomes, construct integer counterexamples and replay trusted receipts.
+- Adds [reproducible checks](examples/consequence66/README.md) for 6.5 confusions, public effects, SQLite rules and role reversals. [Results](docs/EVOLVE66_RESULTS.md) distinguish question selection from answer prediction. Existing deployment and training defaults stay unchanged.
+
+# 6.5.0a1 · Semantic Relational Equivalence
+
+- Adds [SemanticEquivalence and RelationCase](docs/EVOLVE65.md) for checked two-participant statements on frozen MLX and PyTorch models. Includes four-view interaction measurements, abstention, private replay and one-step rollback.
+- Adds opt-in two-value matching from input embeddings. [Experiments](docs/EVOLVE65_RESULTS.md) cover unseen expressions, changed roles, near misses, a PAWS subset and numerical batch sensitivity. Existing training and inference defaults stay unchanged.
+
+# 6.4.0a1 · Relational Boundary Discovery
+
+- Adds [BoundaryDiscovery](docs/EVOLVE64.md) for selective, independently checked changes to a frozen binary receiver. Active comparisons, scope diagnostics, inspectable conditions and private version replay work with MLX or PyTorch.
+- Includes a [dispatch example](examples/boundary64/tickets.py) and [controlled transfer study](docs/EVOLVE64_RESULTS.md) with matched probes, a CPU-only comparator and independent recount. Existing Evolve, Compiler, Inference and Workbench defaults remain unchanged.
+
+# 6.3.0a1 · Adaptive Relational Consolidation
+
+- Adds [AdaptiveConsolidation](docs/EVOLVE63.md) for two-choice learning on local models. Try a memory readout, LoRA, fitted mixtures and selective preservation of older responses.
+- Includes MLX prefix reuse, a PyTorch implementation, traceable decisions, private replay and rollback. Earlier APIs and Workbench defaults are unchanged.
+- Includes a [ticket tutorial](examples/arc63/tickets.py) and [continual study](docs/EVOLVE63_RESULTS.md) with matched computation and independent training alternatives. Source preview.
+
+# 6.2.0a1 · Dynamic Relational Engram
+
+- Adds [DynamicEngram](docs/EVOLVE62.md) for shared two-label decisions on frozen local models. Combine token and character lookup with native model features, fit compact alternatives and bound a residual edit before the last decoder block.
+- Checks writes, supports transfer under a changed answer rule and replays private histories with rollback. Existing job defaults stay unchanged.
+- Includes a [ticket example](examples/engram62/tickets.py) and [continual study](docs/EVOLVE62_RESULTS.md) against LoRA, an Engram retrofit and simpler controls. Local source preview.
+
+# 6.1.0a1 · Predictive Learning Inheritance
+
+- Adds four reversible starts to adaptive Evolve jobs. Predict which parts of a recent eligible parent to keep, with a token-loss control and fixed alternatives.
+- Charges trial updates to the existing budget. Reports the actual choice, paired evidence, time and abstentions in Python, the CLI and Workbench. Existing job manifests keep their previous behavior.
+- Includes a two-skill [walkthrough](docs/EVOLVE61.md) and [matched local-model comparison](docs/EVOLVE61_RESULTS.md). This is a source preview.
+
+# 6.0.0a1 · Evolve continual learning preview
+
+- Adds `EvolveJob.continual`, `from_feedback` and `origami job init --continual` with preflight, review budgets and named scenario groups.
+- Compares native paired directions for inheritance, builds removable adapters and checks locked choices against regression, side-effect and optional incumbent limits.
+- Adds a private cross-job training archive, guarded serving, Workbench review details and a nine-skill evaluation with frozen comparators. See [the walkthrough](docs/EVOLVE60.md).
+- Existing schema 1 jobs keep their earlier protocol. This preview makes no promise of compounding gains.
+
+# 5.1.0a8 · NEXUS 1.7
+
+- Added [adaptive relational verification](docs/ADAPTIVE17.md) for frozen, local MLX receivers. Separate fit and guard data control a bounded, optional hidden-state intervention.
+- Added a [runnable audit](examples/adaptive17/README.md), an independent replay checker and grouped tests of transfer. Keep automatic correction off until your own held-out cases support it.
+
+# 5.1.0a7 · NEXUS 1.6
+
+- Added `RelationalVerifier` for a local frozen model, with inspection by default, explicit activation changes and a separate format-repair option.
+- Added a model-specific threshold workflow, code-free likelihood checks, layer contrasts and a short-clause reread. See the [guide](docs/VERIFICATION16.md) for tradeoffs.
+- Included a reproducible original-answer audit with independent recovery and damage counts, a transfer stress test, feature comparisons and an offline response inspector.
+
+# 5.1.0a6 · NEXUS 1.5
+
+- Added an experimental MLX `ReceiverCorrector` for two labeled records. A single-continuation policy and an optional second continuation share one input. The default keeps any valid answer. The conventional `invalid_forced` baseline can run without calibration.
+- Added local calibration, receiver checks, bounded activation edits, counterfactual controls and paired reanalysis. See [the guide](docs/CORRECTION.md) for scope and limitations.
+
+# 5.1.0a5 · NEXUS 1.4
+
+- Added paired role and ordinal learning, matched controls and an offline order audit. Each evidence-order change must exchange two adjacent lines verbatim.
+- Added position, role and ordinal activation contrasts, downstream replay controls and a live preservation screen. Candidates remain research-only and the original model is restored.
+- Added a local developer example and a reproducible comparison with a standalone event viewer.
+
+# 5.1.0a4 · NEXUS 1.3
+
+- Added an experimental binding learner, a controlled comparison with ordinary supervised training, and checks for exact answers under role exchange and rewording.
+- Added prompt-only causal replay with erasure, reversal, equal-length rotation, cross-layout transfer and restoration. The unedited path checks the full vocabulary against the model.
+- Added an offline record check and a live preservation screen. Both training and the screen return to the base model. Saved candidates require explicit opt-in.
+
+# 5.1.0a3 · NEXUS 1.2
+
+Local alpha. [Relational invariant consolidation](docs/CONSOLIDATION.md) adds aligned relationship families, weakest-view practice, a shared MLX adapter, separate live confirmation, protected examples and a replayable decision log. Includes a CPU scorer, counterfactual controls and a [reproducible study](examples/consolidation/README.md). Research checkpoints require separate evaluation.
+
+# 5.1.0a2 · Relational Homeostasis
+
+Local alpha for SmolLM3 and Qwen3 on Apple MLX. Adds a shared multi-layer Evolve learner, counterfactual layer checks, staged recovery, live regression audit and CPU-only decision verification. All trajectories remain experimental. See [NEXUS 1.1](docs/HOMEOSTASIS.md).
+
+# 5.1.0a1 · NEXUS research preview
+
+Local alpha. Adds sequential native-projection training, resumable histories, live retention audits and standalone SmolLM3 export on MLX. The original shared model failed retention. See [evidence](docs/NEXUS_RESULTS.md). Existing EvolveJob behavior remains unchanged.
+
 # 5.0.0 · Unified recursive learning engine
 
 This release brings the 3.x and 4.x research milestones below into the public package alongside a unified job API. Upgrading from 2.6.0 keeps the existing RSI and Evolve interfaces. Start a fresh run directory for `origami job`.

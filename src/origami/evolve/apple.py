@@ -390,6 +390,8 @@ class AppleEvolve(Evolve):
                 + 0.4 * kl
                 + (0.2 if cfg.policy == "invariant" else 0.0) * drift
             )
+            if getattr(self, "_plain_sft", False):
+                total = ce
             return total, mx.stack([ce, kl, drift, paired, *extra]), need
 
         params = self.fold.params

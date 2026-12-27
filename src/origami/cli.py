@@ -10,6 +10,9 @@ def main(argv=None):
     import sys
 
     args = list(sys.argv[1:] if argv is None else argv)
+    if args and args[0] == "runtime":
+        from .evolve.runtime.cli import main as runtime_main
+        return runtime_main(args[1:])
     if args and args[0] == "job":
         from .evolve.job_cli import main as job_main
         return job_main(args[1:])

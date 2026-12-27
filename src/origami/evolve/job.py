@@ -12,6 +12,7 @@ import time
 from dataclasses import replace
 from copy import deepcopy
 from .engine import Evolve, EvolveConfig
+from .inheritance import diagnostics
 from .episodes import (
     generate,
     assess,
@@ -92,6 +93,10 @@ def _name(x):
 
 
 def _validate(spec):
+    if isinstance(spec, dict) and spec.get("schema") == "origami.job/2":
+        from .continual import validate
+
+        return validate(spec)
     if (
         not isinstance(spec, dict)
         or set(spec) - {"schema", "settings", "skills", "protected"}
@@ -260,6 +265,10 @@ def _preflight(net, spec):
             raise ValueError(
                 "Prompt demonstration plus stress case exceeds context. Shorten teaching examples or increase context."
             )
+    if spec.get("schema") == "origami.job/2":
+        from .continual import probe_preflight
+
+        maximum = max(maximum, probe_preflight(net, spec, seen))
     return dict(
         rows=len(seen),
         longest_answer=maximum,
@@ -276,6 +285,10 @@ def _eligible(report, cfg):
 
 
 def _develop(net, base, skill, history, cfg, folder, checker, check):
+    if "review_budget" in cfg:
+        from .continual import develop
+
+        return develop(net, base, skill, history, cfg, folder, checker, check)
     # Deliberately take no test rows. A common incumbent and frozen
     # measurements keep the candidate comparison paired.
     net.fold.restore(base)
@@ -388,12 +401,20 @@ def _audit(net, base, folder, skills, events, protected, cfg, verifiers, check):
         arms = {}
         times = {}
         for method in event["arms"]:
-            if cfg["mode"] != "study" and method not in ("preserve", chosen):
+            if cfg["mode"] not in ("study", "benchmark") and method not in (
+                "preserve",
+                chosen,
+            ):
                 continue
             check()
             net.fold.restore(base)
             _mount(net, folder, event, method)
             tick = time.perf_counter()
+            if "review_budget" in cfg and checker and method == "preserve":
+                if any(
+                    checker(r["prompt"], r["answer"]) is not True for r in skill["test"]
+                ):
+                    raise ValueError("Checker rejects a qualification reference")
             preds = predict(net, skill, skill["test"], method)
             times[method] = time.perf_counter() - tick
             arms[method] = assess(skill, skill["test"], preds, checker)
@@ -444,6 +465,23 @@ def _audit(net, base, folder, skills, events, protected, cfg, verifiers, check):
             )
         ):
             reasons.append("forced interference")
+        if "review_budget" in cfg:
+            from .continual import harm
+
+            if harm(skill, candidate) > cfg["max_harm"]:
+                reasons.append("harm budget")
+            if (
+                sum(x and not y for x, y in zip(before["flags"], candidate["flags"]))
+                > cfg["max_lost"]
+            ):
+                reasons.append("previously correct answers lost")
+        extra = {}
+        if "incumbent" in skill:
+            from .continual import compare_incumbent
+
+            extra = compare_incumbent(skill, candidate, cfg, checker)
+            if not extra["beats_incumbent"]:
+                reasons.append("incumbent retained")
         if not reasons:
             released[name] = chosen
             old.append((skill, event, candidate["outputs"]))
@@ -458,6 +496,7 @@ def _audit(net, base, folder, skills, events, protected, cfg, verifiers, check):
                 forced_protected=forced,
                 forced_lost=damage,
                 prior=losses,
+                **extra,
             )
         )
     check()
@@ -527,6 +566,33 @@ class EvolveJob:
         self.fingerprint = _key(self.spec)
 
     @classmethod
+    def continual(cls, rows, *, kinds, settings=None, **kw):
+        """Build a v6 job from split rows, a JSONL file or a Dataset."""
+        from .continual import compile_task
+
+        return cls(compile_task(rows, kinds, settings), **kw)
+
+    @classmethod
+    def from_feedback(cls, items, *, kinds, settings=None, probe=None, **kw):
+        """Map verified paired corrections and scenario logs into a continual job."""
+        from .continual import from_feedback
+
+        return cls.continual(
+            from_feedback(items, probe), kinds=kinds, settings=settings, **kw
+        )
+
+    def archive(self, out, destination):
+        """Create a private training history, separate from the serving export."""
+        from .continual import archive
+
+        return archive(self, Path(out), Path(destination))
+
+    def report(self, out):
+        from .job_cli import summary
+
+        return summary(self, out)
+
+    @classmethod
     def from_rows(cls, rows, *, kinds, settings=None, **kw):
         """Compile a stream of paired, explicitly split records, including HF Dataset rows."""
         from .job_io import compile_rows
@@ -579,6 +645,16 @@ class EvolveJob:
                     skill=a["name"],
                     selected=a["selected"],
                     prior=a["history_choice"],
+                    **(
+                        {
+                            "review": a["decisions"]["full"],
+                            "parents": a["parents"],
+                            "carry": a["arms"]["full"].get("carry"),
+                            "forecast": diagnostics(a["arms"]["full"].get("forecast")),
+                        }
+                        if "decisions" in a
+                        else {}
+                    ),
                     dev={
                         k: dict(
                             correct=v["dev"]["correct"],
@@ -598,7 +674,7 @@ class EvolveJob:
 
     def inspect(self):
         return dict(
-            schema="origami.job/1",
+            schema=self.spec["schema"],
             fingerprint=self.fingerprint,
             settings=self.settings.copy(),
             protected=len(self.spec["protected"]),
@@ -647,9 +723,17 @@ class EvolveJob:
                 if self.versions:
                     binding["versions"] = self.versions
                 previous = []
-                if root.is_symlink() or folder.is_symlink():
+                if "review_budget" in cfg:
+                    from .continual import capabilities
+
+                    checks.update(capabilities(net, self, model))
+                if root.is_symlink() or folder.is_symlink() or not folder.is_dir():
                     raise ValueError("Use a real private directory")
-                if prior is not None:
+                if prior is not None and "review_budget" in cfg:
+                    from .continual import inherit
+
+                    previous = inherit(Path(prior), self, binding, folder, preflight)
+                elif prior is not None:
                     from .job_io import read_bundle
 
                     parent = read_bundle(Path(prior))
@@ -661,6 +745,10 @@ class EvolveJob:
                         raise ValueError("Parent route would be shadowed")
                     binding["prior"] = _key(parent)
                     previous = parent["curves"]
+                if "review_budget" in cfg:
+                    from .continual import validate_replay
+
+                    validate_replay(net, previous, checks)
                 if preflight:
                     return dict(
                         status="checked",
@@ -730,7 +818,11 @@ class EvolveJob:
                         episode = _develop(
                             net,
                             base,
-                            {k: v for k, v in s.items() if k != "test"},
+                            {
+                                k: v
+                                for k, v in s.items()
+                                if k not in ("test", "incumbent")
+                            },
                             previous + events,
                             cfg,
                             folder,
@@ -780,6 +872,10 @@ class EvolveJob:
         path = Path(out)
         j = _load(path / "journal.json")
         d = _load(path / "decision.json")
+        if "review_budget" in self.settings:
+            from .continual import check_previous
+
+            check_previous(path, j)
         if (
             j["phase"] != "done"
             or d["binding"] != j["binding"]
@@ -840,6 +936,14 @@ class EvolveJob:
                 )
 
             yield serve_route
+
+    @contextmanager
+    def guarded(self, model, out, *, validate):
+        """Use approved routes with a request-specific checker. Never executes actions."""
+        from .continual import guard
+
+        with self.serve(model, out) as serve:
+            yield guard(serve, validate)
 
     def disabled(self, out):
         path = Path(out) / "routes.json"

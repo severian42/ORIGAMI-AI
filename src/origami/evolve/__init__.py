@@ -150,3 +150,96 @@ __all__ += ["ObservationModel", "discover_observations"]
 from .job import EvolveJob
 
 __all__ += ["EvolveJob"]
+
+from .nexus import ContinualLearner
+
+__all__ += ["ContinualLearner"]
+
+from .homeostasis import HomeostaticLearner, HomeostasisConfig
+from .homeostasis_audit import verify_homeostasis
+
+__all__ += ["HomeostasisConfig", "HomeostaticLearner", "verify_homeostasis"]
+
+from .consolidation import ConsolidationConfig, InvariantLearner, score_families, verify_consolidation
+
+__all__ += ["ConsolidationConfig", "InvariantLearner", "score_families", "verify_consolidation"]
+
+from .binding import BindingConfig, BindingLearner, binding_contrast, score_bindings, verify_binding
+__all__ += ["BindingConfig", "BindingLearner", "binding_contrast", "score_bindings", "verify_binding"]
+
+from .binding_profile import binding_profile
+__all__ += ["binding_profile"]
+
+from .disentangle import OrderLearner, order_contrasts, order_event, order_profile
+__all__ += ["OrderLearner", "order_contrasts", "order_event", "order_profile"]
+
+from .position_projection import remove_position_bias
+__all__ += ["remove_position_bias"]
+
+from .correction import ReceiverCorrector
+__all__ += ["ReceiverCorrector"]
+
+from .receiver_verify import RelationalVerifier
+__all__ += ["RelationalVerifier"]
+
+from .adaptive_verify import AdaptiveVerifier
+
+__all__ += ["AdaptiveVerifier"]
+
+from .engram import DynamicEngram
+__all__ += ["DynamicEngram"]
+
+from .adaptive_consolidation import AdaptiveConsolidation
+__all__ += ["AdaptiveConsolidation"]
+
+from .boundary_discovery import BoundaryDiscovery
+__all__ += ["BoundaryDiscovery"]
+from .equivalence import RelationCase, SemanticEquivalence
+__all__ += ["RelationCase", "SemanticEquivalence"]
+from .consequence import Consequence, ConsequenceVerifier
+__all__ += ["Consequence", "ConsequenceVerifier"]
+from .invariant_memory import InvariantMemory, boundary_pair
+__all__ += ["InvariantMemory", "boundary_pair"]
+
+from .consolidate68 import InvariantConsolidator
+__all__ += ["InvariantConsolidator"]
+
+from .transport69 import RelationalTransport
+__all__ += ["RelationalTransport"]
+
+from .latent70 import LatentComposer
+__all__ += ["LatentComposer"]
+
+from .operator71 import RelationalOperator
+__all__ += ["RelationalOperator"]
+
+from .ground72 import ConceptGrounder
+__all__ += ["ConceptGrounder"]
+
+from .resolve73 import ConceptResolver, ResolutionProbe
+__all__ += ["ConceptResolver", "ResolutionProbe"]
+
+from .internalize74 import Discovery, EvidenceInquiry, EvidenceSource
+from .imprint74 import EvidenceSkill
+__all__ += ["Discovery", "EvidenceInquiry", "EvidenceSource", "EvidenceSkill"]
+
+from .applicability75 import ApplicabilityRouter, InquiryRequest
+__all__ += ["ApplicabilityRouter", "InquiryRequest"]
+
+from .temporal76 import TemporalReceiver, TemporalProposal, TemporalBranches
+__all__ += ["TemporalReceiver", "TemporalProposal", "TemporalBranches"]
+
+from .lifecycle77 import LifecycleIntent, LifecycleReceiver, LifecycleReview, LifecycleSkills, MemoryChange, MemoryDecision, MemoryLifecycle
+__all__ += ["LifecycleIntent", "LifecycleReceiver", "LifecycleReview", "LifecycleSkills", "MemoryChange", "MemoryDecision", "MemoryLifecycle"]
+
+from .scope78 import ScopeBank, ScopeDecision, ScopeRouter, discover_scope, scope_worlds
+__all__ += ["ScopeBank", "ScopeDecision", "ScopeRouter", "discover_scope", "scope_worlds"]
+
+from .credit79 import CreditPolicy, RepairCredit, repair_credit
+__all__ += ["CreditPolicy", "RepairCredit", "repair_credit"]
+
+from .diagnosis80 import Diagnosis, DiagnosisPolicy
+__all__ += ["Diagnosis", "DiagnosisPolicy"]
+
+from .runtime import LearningRuntime, compile_course
+__all__ += ["LearningRuntime", "compile_course"]

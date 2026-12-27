@@ -1,4 +1,4 @@
-include README.md PYPI.md llms.txt
+include README.md COOKBOOK.md PYPI.md llms.txt
 recursive-include src/origami/evolve *.json
 recursive-include src/origami/auditing *.html
 include LICENSE NOTICE.md AGENTS.md CONTRIBUTING.md SECURITY.md CHANGELOG.md
@@ -28,3 +28,36 @@ include examples/identification40/README.md
 include examples/observation41/README.md
 
 include examples/operations50/README.md
+
+include examples/nexus/README.md
+include examples/homeostasis/README.md
+include examples/consolidation/README.md
+include examples/binding13/README.md
+include examples/disentangle14/README.md
+include examples/correction15/README.md
+include examples/verify16/README.md
+include examples/adaptive17/README.md
+include examples/continual60/README.md
+include examples/inheritance61/README.md
+include examples/engram62/README.md
+
+include examples/arc63/README.md
+
+include examples/boundary64/README.md
+include examples/semantics65/README.md
+include examples/consequence66/README.md
+include examples/memory67/README.md
+include examples/consolidate68/README.md
+include examples/transport69/README.md
+include examples/latent70/README.md
+include examples/operators71/README.md
+include examples/grounding72/README.md
+include examples/resolution73/README.md
+include examples/internalize74/README.md
+include examples/applicability75/README.md
+include examples/temporal76/README.md
+include examples/lifecycle77/README.md
+include examples/scope78/README.md
+include examples/credit79/README.md
+include examples/diagnosis80/README.md
+include examples/forge/README.md

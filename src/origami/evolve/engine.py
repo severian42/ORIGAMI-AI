@@ -744,6 +744,8 @@ class Evolve(Scope, ResponseOps):
             + 0.4 * kl
             + (0.2 if cfg.policy == "invariant" else 0.0) * interaction
         )
+        if getattr(self, "_plain_sft", False):
+            loss = ce
         opt.zero_grad(set_to_none=True)
         loss.backward()
         norm = torch.nn.utils.clip_grad_norm_(

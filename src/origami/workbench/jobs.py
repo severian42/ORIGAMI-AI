@@ -40,6 +40,10 @@ def server(job, model, out, backend="auto", prior=None, port=0):
                     answer = summary(job, out)
             elif op == "verify":
                 answer = summary(job, out)
+            elif op == "archive":
+                answer = dict(
+                    directory="history", parents=job.archive(out, out / "history")
+                )
             elif op == "export":
                 answer = dict(
                     directory="approved", routes=job.export(out, out / "approved")
@@ -108,6 +112,7 @@ def server(job, model, out, backend="auto", prior=None, port=0):
                     "disable",
                     "ask",
                     "export",
+                    "archive",
                 ):
                     raise ValueError("Unknown command")
                 with lock:

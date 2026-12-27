@@ -145,7 +145,9 @@ def history_choice(history):
     )
 
 
-def fit(net, skill, method, settings, teacher, custom, check, source=None):
+def fit(
+    net, skill, method, settings, teacher, custom, check, source=None, *, observe=None
+):
     """Checkpoints at each promoted round. A failed round restores all LoRA factors."""
     t = perf_counter()
     work = dict(net.work)
@@ -158,6 +160,7 @@ def fit(net, skill, method, settings, teacher, custom, check, source=None):
     reference = net._teacher([old])[0]
     methods = ("recursive", "contrast", "warm")
     dev = assess(skill, skill["dev"], predict(net, skill, skill["dev"], method), custom)
+    initial_dev = dev
     best = net.fold.snapshot()
     trace = []
     archive = {}
@@ -257,8 +260,12 @@ def fit(net, skill, method, settings, teacher, custom, check, source=None):
             if promoted:
                 dev = current
                 best = net.fold.snapshot()
-            else:
+            elif "review_budget" not in settings or norm > settings["max_norm"]:
                 net.fold.restore(best)
+            # A quarantined proposal may continue past a flat exact-match round.
+            # Only the best qualifying state can leave this routine.
+            if observe is not None:
+                observe(r + 1, best, dev, perf_counter() - t, delta(net, work))
             trace.append(
                 dict(
                     round=r + 1,
@@ -275,8 +282,11 @@ def fit(net, skill, method, settings, teacher, custom, check, source=None):
             )
     finally:
         net.config = cfg
+        if "review_budget" in settings:
+            net.fold.restore(best)
     return dict(
         dev=dev,
+        initial_dev=initial_dev,
         rounds=trace,
         work=delta(net, work),
         seconds=perf_counter() - t,

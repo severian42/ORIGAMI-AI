@@ -19,7 +19,16 @@ pre{color:var(--mint);font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap;
 <section><h2 id="count">Opening job…</h2><progress id="bar" value="0" max="1"></progress><p id="cost"></p>
 <nav><button data-op="check">Check inputs</button><button data-op="next">Teach next</button><button data-op="run" class="primary" id="run">Run through audit</button><button data-op="verify">Verify again</button></nav>
 <div role="status" id="notice"></div><pre id="answer"></pre></section>
-<section><h2>Teaching plan</h2><p>Each skill gets paired examples. The history column shows the suggested training method before seeing this skill's results.</p>
+<section id="review" hidden><h2>What changed the decision?</h2>
+<p>Each lesson compares the base, a prompt, a frozen readout and a removable adapter. A parent is a candidate. The training column shows what the new adapter actually inherited. The chosen method can still bypass it. Reviews test whether a change in wording or roles matters.</p>
+<table><thead><tr><th>Lesson</th><th>Parent</th><th>Training</th><th>Review cost</th><th>Chosen method</th><th>Lost answers</th><th>Harm</th></tr></thead><tbody id="reviews"></tbody></table>
+<details id="trials" hidden><summary>Why inherit? Compare the four trials</summary>
+<p>Lower loss wins. Each trial starts from scratch or a copy of the previous adapter. All trial changes are discarded. These are estimates on teaching examples. Response measures how much the model switches with the prompt. Bias measures preference for one answer. Their difference is the average margin on the weaker side, in log odds. Token loss includes formatting. Choice loss asks how the model would do if restricted to the two alternatives at the first difference. Lower is better for both losses.</p>
+<pre id="predictions"></pre></details>
+<details><summary>Inspect purchased scenarios</summary><pre id="witnesses"></pre></details>
+<button data-op="archive" hidden id="archive">Save learning history</button>
+<p>History contains private teaching data and approved adapters. Store it separately from serving exports.</p></section>
+<section><h2>Teaching plan</h2><p id="hint">Each skill gets paired examples. The history column shows the suggested training method before seeing this skill's results.</p>
 <table><thead><tr><th>Skill</th><th>Teach / Practice</th><th>Dev / Test</th><th>History</th><th>Dev winner</th><th>Correct</th></tr></thead><tbody id="plan"></tbody></table>
 <details><summary>Compare development scores</summary><pre id="compare"></pre></details></section>
 <section id="results" hidden><h2>What survived?</h2><p id="safe"></p><table><thead><tr><th>Route</th><th>Method</th><th>Base → New</th><th>Pairs</th><th>Forced losses</th><th>Decision</th></tr></thead><tbody id="grades"></tbody></table>
@@ -65,20 +74,40 @@ async function refresh(){
    const now=JSON.stringify(d)
    if(saved===now)return
    saved=now
-   put('key',j.fingerprint.slice(0,10)+' • '+d.backend+' • '+j.settings.mode)
+   put('key',j.fingerprint.slice(0,10)+' • '+d.backend+' • '+j.settings.mode+(j.settings.inheritance?' • '+j.settings.inheritance:''))
    put('phase',d.busy?'Working…':j.phase)
    put('count',j.completed+' of '+size+' skills prepared')
    by('bar').max=size;by('bar').value=j.completed
    put('cost',(j.work?.updates||0)+' / '+j.settings.max_updates+' updates  ·  '+Math.round(j.elapsed||0)+'s recorded  ·  '+j.protected+' protected examples')
    put('notice',d.error||(j.phase==='auditing'&&!d.busy?'Audit interrupted. Use a fresh independent panel.':''))
    put('run',j.completed===size?'Finish final audit':'Run through audit')
+   const continual=j.schema==='origami.job/2'
+   by('review').hidden=!continual
+   if(continual)put('hint','History shows which prior skill informed training. Qualification uses separate examples.')
+   by('archive').hidden=!continual||!done
+   by('reviews').replaceChildren()
+   const details=[], pilots=[]
    by('plan').replaceChildren()
    let lines=[]
    for(const [i,s] of j.skills.entries()){
      const c=j.choices?.[i], w=c?.dev[c.selected]
-     row('plan',[s.name,s.teach+' / '+s.practice,s.dev+' / '+s.test,c?.prior||'—',c?.selected||'—',w?w.correct+' / '+w.n:'—'])
+     row('plan',[s.name,s.teach+' / '+s.practice,s.dev+' / '+s.test,continual?(c?.parents?.full||'Fresh'):(c?.prior||'—'),c?.selected||'—',w?w.correct+' / '+w.n:'—'])
+     if(c?.review){
+       const item=d.response?.skills?.find(t=>t.name===s.name)
+       row('reviews',[s.name,c.parents.full||'Fresh',c.carry||'—',c.review.spent+' / '+j.settings.review_budget,c.selected,item?.lost??'—',item?.harm??'—'])
+       const f=c.forecast
+       if(f?.scores){
+         const scores=Object.entries(f.scores).map(([k,v])=>k+' '+(v===null?'over norm limit':v.toFixed(3))).join('  ·  ')
+         const evidence=Object.entries(f.trials).map(([k,t])=>k+' · token loss '+t.nll.toFixed(2)+' · choice loss '+t.conditional_nll.toFixed(2)+' · response '+t.signal.toFixed(2)+' · bias '+t.bias.toFixed(2)+' · weaker side '+t.weakest.toFixed(2)).join('\n')
+         pilots.push(s.name+' · '+f.rule+' · '+f.work.updates+' trial updates · '+f.seconds.toFixed(2)+'s\n'+scores+'\n'+evidence+'\n'+(f.abstain?'No eligible trial. Started fresh.':'Predicted choice → '+f.action))
+       }
+       for(const p of c.review.reviews)details.push(s.name+' · '+p.group+'   '+Object.entries(p.grades).map(([method,v])=>method+' '+(v.all?'pass':'miss')+' ('+v.harm+' harmful)').join('  '))
+     }
      if(c)lines.push(s.name+'\n'+Object.entries(c.dev).map(([k,v])=>k+'  '+v.correct+'/'+v.n+' correct · '+v.both+'/'+v.n/2+' pairs').join('\n'))
    }
+   by('trials').hidden=!pilots.length
+   put('predictions',pilots.join('\n\n'))
+   put('witnesses',details.join('\n')||'No groups reviewed yet.')
    put('compare',lines.join('\n\n')||'No completed skills yet.')
    if(d.response?.approved)show(d.response)
    put('answer',d.response&&!d.response.approved?JSON.stringify(d.response,null,2):'')

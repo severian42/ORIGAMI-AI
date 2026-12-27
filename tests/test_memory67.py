@@ -1,0 +1,177 @@
+"""6.7 controls on verified memory, the shared adapter and history-free inference."""
+
+import json
+import numpy as np
+import pytest
+from origami import InvariantMemory, Consequence, ConsequenceVerifier, boundary_pair
+from origami.evolve.engram_memory import View
+from origami.evolve.invariant_update import choose, schedule, decide, objective
+
+
+def test_capture_rechecks_alignment():
+    q = Consequence("height", "approved", "refused")
+    snapshot = ConsequenceVerifier.capture_boundaries(
+        "Desk", [q], lambda s, q, x: x >= 9, budget=5, low=0, high=16
+    )
+    assert boundary_pair(snapshot, "height", str) == ("9", "8")
+    for bad in (dict(snapshot, limits=dict(height=4)), dict(snapshot, history=[])):
+        with pytest.raises(ValueError):
+            boundary_pair(bad, "height", str)
+    with pytest.raises(ValueError):
+        boundary_pair(snapshot, "height", lambda v: "same")
+    with pytest.raises(ValueError):
+        boundary_pair(snapshot, "other", str)
+
+
+def test_schedule_and_coverage():
+    rng = np.random.default_rng(62)
+    x = rng.normal(size=(24, 12))
+    x[5] = x[0]
+    v = View(x, x, (), ())
+    assert choose(v, [], "invariant", 4, 2)[0] == (0, 5)
+    assert set(choose(v, [2, 8], "invariant", 4, 2)[:2]) == {(4, 5), (16, 17)}
+    for k in range(8):
+        seq = list(schedule(12, [4] * k, 24, 5, "invariant"))
+        assert seq == list(schedule(12, [4] * k, 24, 5, "distill"))
+        for ix in seq:
+            assert len(set(ix)) == 16
+            assert all(i % 2 == j % 2 for j, i in enumerate(ix))
+            assert max(ix) < 24 + 8 * k
+            if k:
+                assert sum(i >= 24 for i in ix) == 8
+        if k:
+            counts = np.bincount([(i - 24) // 8 for ix in seq for i in ix[8::2]])
+            assert len(counts) == k and max(counts) - min(counts) <= 1
+
+
+def test_no_hiding_losses():
+    old = np.array([1.0, -1.0, -1.0, 1.0])
+    lost = np.array([-1.0, -1.0, 1.0, -1.0])
+    assert not decide(old, lost, 2, True)["eligible"]
+    assert not decide(old, old, 2, True)["eligible"]
+    assert decide(old, lost, 2, False)["eligible"]
+    ok = np.array([1.0, -1.0, 1.0, -1.0])
+    assert decide(old, ok, 2, True)["eligible"]
+
+
+def test_diagnose_checks_distinguishes_interference_from_no_gain():
+    first = dict(version=1, new_checks=4)
+    second = dict(version=2, new_checks=6)
+    latest = dict(
+        version=3,
+        new_checks=4,
+        before=[1, -1] * 5 + [-1, 1] * 2,
+        action="preserve",
+        attempts=[dict(step=1, lost=1, margins=[1, -1] * 2 + [0, -1] + [1, -1] * 4)],
+    )
+    reports = [first, second, latest]
+    d = InvariantMemory.diagnose(reports)
+    assert d["reason"] == "interference" and d["improving"] == 1
+    assert d["attempts"] == [dict(step=1, gain=4, old_losses=[0, 1])]
+    latest["attempts"][0].update(margins=latest["before"], lost=0)
+    assert InvariantMemory.diagnose(reports)["reason"] == "no_new_gain"
+    latest["before"] = [1, -1] * 7
+    assert InvariantMemory.diagnose(reports)["reason"] == "already_correct_on_checks"
+    with pytest.raises(ValueError):
+        InvariantMemory.diagnose(reports[1:])
+
+
+def test_bottleneck_penalty_reaches_weaker_side():
+    torch = pytest.importorskip("torch")
+    z = torch.tensor([3.0, -0.25, 1.0, -3.0], requires_grad=True)
+    y = np.array([3.0, -2.0, 1.0, -3.0], np.float32)
+    extra = objective(z, y, "invariant", 0.25, "torch") - objective(
+        z, y, "boundary_distill", 0.25, "torch"
+    )
+    assert float(extra.detach()) == pytest.approx(0.25 * (2 - 0.25) / 2)
+    extra.backward()
+    assert z.grad.tolist() == pytest.approx([0.0, 0.125, 0.0, 0.0])
+
+
+def _lesson(prefix, book):
+    def pair(i):
+        a, b = f"{prefix} {i} red", f"{prefix} {i} blue"
+        book[a], book[b] = "red", "blue"
+        return a, b
+
+    return dict(
+        pairs=[pair(i) for i in range(8)], checks=[pair(8), pair(9)], edges=[1, 2]
+    ), [pair(11), pair(12)]
+
+
+def test_real_torch_rollback_replay_and_clean_checkpoint(tmp_path):
+    from test_generative import tiny
+
+    path = tiny(tmp_path)
+    settings = dict(
+        backend="hf", device="cpu", steps=4, labels=("red", "blue"), gate=False
+    )
+    log = tmp_path / "log.json"
+    snapshot = tmp_path / "only.safetensors"
+    book = {}
+    verify = lambda p, y: book.get(p) == y
+    t, u = _lesson("green", book)
+    v, w = _lesson("more", book)
+    prompts = list(u[0] + w[1])
+    with InvariantMemory(path, **settings) as m:
+        before = m.predict(prompts, trace=True)
+        with pytest.raises(ValueError):
+            m.save_receiver(snapshot)
+        with pytest.raises(ValueError):
+            m.teach(**t, verify=lambda *a: True)
+        assert m.version == 0
+        a = m.teach(**t, verify=verify)
+        after = m.predict(prompts, trace=True)
+        assert before != after and a["action"] == "learn"
+        assert m.predict(prompts, version=0, trace=True) == before
+        with pytest.raises(ValueError):
+            m.teach(**t, verify=verify)
+        with pytest.raises(ValueError):
+            m.audit([t["checks"]], verify=verify)
+        b = m.teach(**v, verify=verify)
+        assert b["replay_pairs"] == 8 and m.version == 2
+        assert m.diagnose([a, b])["reason"] == "accepted"
+        audit = m.audit([u, w], verify=verify)
+        assert len(audit["margins"]) == 3 and len(audit["lessons"]) == 2
+        final = m.predict(prompts, trace=True)
+        assert final != after
+        m.save_receiver(snapshot)
+        m.save(log)
+        for method, p in ((m.save, log), (m.save_receiver, snapshot)):
+            with pytest.raises(FileExistsError):
+                method(p)
+        assert m.rollback() == 1 and m.predict(prompts, trace=True) == after
+    with pytest.raises(RuntimeError):
+        m.predict(prompts)
+    with InvariantMemory(path, **settings) as m:
+        assert (
+            m.load_receiver(snapshot)
+            and m.version == 0
+            and not m._states
+            and not m._events
+        )
+        assert (
+            m.predict(prompts, trace=True) == final
+            and m.predict(prompts, version=0, trace=True) == before
+        )
+        with pytest.raises(RuntimeError):
+            m.teach(**t, verify=verify)
+        with pytest.raises(RuntimeError):
+            m.save(tmp_path / "blocked.json")
+    with InvariantMemory(path, **dict(settings, labels=("blue", "red"))) as wrong:
+        with pytest.raises(ValueError):
+            wrong.load_receiver(snapshot)
+    with InvariantMemory(path, **settings) as m:
+        bad = tmp_path / "corrupt.json"
+        obj = json.loads(log.read_text())
+        obj["data"]["events"][0]["lesson"]["edges"] = []
+        bad.write_text(json.dumps(obj))
+        with pytest.raises(ValueError):
+            m.restore(bad, verify=verify)
+        with pytest.raises(ValueError):
+            m.restore(log, verify=lambda x, y: False if "more" in x else verify(x, y))
+        assert m.version == 0 and m.predict(prompts, trace=True) == before
+        assert (
+            m.restore(log, verify=verify) == 2
+            and m.predict(prompts, trace=True) == final
+        )

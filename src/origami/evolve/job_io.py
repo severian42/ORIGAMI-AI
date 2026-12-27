@@ -92,7 +92,7 @@ def replay(job, root, j, d):
         custom = job.verifiers.get(name)
         if event["name"] != s["name"] or set(row["arms"]) != (
             set(event["arms"])
-            if cfg["mode"] == "study"
+            if cfg["mode"] in ("study", "benchmark")
             else {"preserve", event["selected"]}
         ):
             raise ValueError("Missing arm")
@@ -101,6 +101,10 @@ def replay(job, root, j, d):
             event["estimates"],
         ):
             raise ValueError("Prior decision cannot be reproduced")
+        if "review_budget" in cfg:
+            from .continual import verify_event
+
+            verify_event(s, event, history, cfg, custom)
         history.append(event)
         for k, arm in event["arms"].items():
             dev = arm["dev"]
@@ -108,9 +112,12 @@ def replay(job, root, j, d):
                 raise ValueError("Development score changed")
             if k not in FROZEN:
                 check_file(root / "branches", arm)
+                pilot = arm.get("forecast") if "review_budget" in cfg else None
+                rounds = cfg["rounds"] - int(bool(pilot))
+                charged = pilot["work"]["updates"] if pilot else 0
                 if (
-                    len(arm["rounds"]) != cfg["rounds"]
-                    or arm["work"]["updates"] != cfg["steps"] * cfg["rounds"]
+                    len(arm["rounds"]) != rounds
+                    or arm["work"]["updates"] != cfg["steps"] * rounds + charged
                 ):
                     raise ValueError("Incomplete round budget")
                 previous = None
@@ -131,7 +138,7 @@ def replay(job, root, j, d):
                 if dev != previous:
                     raise ValueError("Wrong retained development score")
                 for step in arm["rounds"]:
-                    if k in ("recursive", "contrast", "warm"):
+                    if k in ("recursive", "contrast", "warm") or "review_budget" in cfg:
                         for i, text in step["new"]:
                             if (
                                 step["review"]["attempts"][i] != text
@@ -145,6 +152,8 @@ def replay(job, root, j, d):
         order = event.get("order", [*FROZEN, *EXPERTS, "static", "warm"])
         valid = [k for k in order if k in arms and _eligible(arms[k]["dev"], cfg)]
         selected = max(["preserve", *valid], key=lambda k: value(arms[k]["dev"]))
+        if "review_budget" in cfg:
+            selected = event["decisions"]["full"]["choice"]
         if selected != row["selected"]:
             raise ValueError("Different development winner")
         a = row["arms"][selected]
@@ -180,6 +189,22 @@ def replay(job, root, j, d):
             and losses + sum(r["lost"] for r in row["prior"].values()) > limit
         ):
             ok = False
+        if "review_budget" in cfg:
+            from .continual import harm
+
+            ok = (
+                ok
+                and harm(s, a) <= cfg["max_harm"]
+                and sum(x and not y for x, y in zip(b["flags"], a["flags"]))
+                <= cfg["max_lost"]
+            )
+        if "incumbent" in s:
+            from .continual import compare_incumbent
+
+            extra = compare_incumbent(s, a, cfg, custom)
+            if any(row[k] != v for k, v in extra.items()):
+                raise ValueError("Changed incumbent")
+            ok = ok and extra["beats_incumbent"]
         if ok:
             approved[name] = selected
             prior[name] = (s, a)
@@ -279,7 +304,7 @@ def read_bundle(root):
             or not set(r["config"]["depends"]) <= set(b["routes"])
         ):
             raise ValueError("Invalid route")
-        if r["selected"] not in (*FROZEN, *EXPERTS, "warm", "static") or set(
+        if r["selected"] not in (*FROZEN, *EXPERTS, "warm", "static", "full") or set(
             r["arms"]
         ) != ({r["selected"]} if r["selected"] not in FROZEN else set()):
             raise ValueError("Invalid method")
