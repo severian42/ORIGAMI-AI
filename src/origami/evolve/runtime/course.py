@@ -31,18 +31,32 @@ def compile_course(
             if not {"skill", "role", "group", "cases"} <= item.keys():
                 raise ValueError("Missing course fields")
             name, role, cases = item["skill"], item["role"], item["cases"]
+            where = f"{name} {role} group {str(item['group'])[:80]!r}"
+            if role not in (
+                "teach",
+                "dev",
+                "practice",
+                "probe",
+                "test",
+                "protected",
+            ) or (role == "protected" and name is not None):
+                raise ValueError(
+                    f"{where}: Unknown skill or role. Use skill=None for protected"
+                )
             probe = role == "probe"
             if not isinstance(cases, (list, tuple)) or not 2 <= len(cases) <= (
                 16 if probe else 2
             ):
-                raise ValueError("Use pairs or 2–16 probe variations")
+                raise ValueError(f"{where}: Use pairs or 2–16 probe variations")
             if role != "protected" and (not isinstance(name, str) or name not in kinds):
-                raise ValueError("Missing verifier kind")
+                raise ValueError(f"{where}: Missing verifier kind")
             if not probe and item.get("cost") is not None:
-                raise ValueError("Only probes have a review cost")
+                raise ValueError(f"{where}: Only probes have a review cost")
             for i, case in enumerate(cases):
                 if not isinstance(case, dict) or set(case) != {"prompt", "answer"}:
-                    raise ValueError("Each case needs a prompt and verified answer")
+                    raise ValueError(
+                        f"{where}: Each case needs a prompt and verified answer"
+                    )
                 row = dict(skill=name, role=role, group=item["group"], **case)
                 if probe:
                     change = (

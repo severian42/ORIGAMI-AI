@@ -1,6 +1,8 @@
 # Release status by engine
 
-[**Evolve 9.1 · Relational Mastery Verification**](MASTERY91.md) · 9.1.0 · Opt-in checks for exact two-way decisions. Paired transformations, prior-route replay and a cross-course comparison. The task owner supplies semantics and truth. [Two-model study and limits](MASTERY91_RESULTS.md).
+[**9.1.1 application walkthrough**](READINESS.md) · Installed workshop, all runtime settings, gate counts, required skills, external scoring, transfer and single-request replay. Existing 9.1.0 records can be verified and served. Start new training in a fresh directory.
+
+[**Evolve 9.1 · Relational Mastery Verification**](MASTERY91.md) · 9.1.1 · Opt-in checks for exact two-way decisions. Paired transformations, prior-route replay and a cross-course comparison. The task owner supplies semantics and truth. [Two-model study and limits](MASTERY91_RESULTS.md).
 
 [**Evolve 9 · Unified runtime**](RUNTIME.md) · 9.0.0 · Learn LoRA or a frozen reader per skill, verify a course offline and mount approved branches. Explicit routing and application-owned checks. [What transferred](RUNTIME_RESULTS.md).
 

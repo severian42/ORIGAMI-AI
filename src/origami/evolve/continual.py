@@ -168,14 +168,17 @@ def validate(spec):
             prompts.add(normalize(r["prompt"]))
             names.add(normalize(r["group"]))
     for skill in spec["skills"]:
+        at = skill["name"] + " probe"
         pool = skill.get("probe")
         if (
             not isinstance(pool, list)
             or len(pool) > 1024
             or (not pool and extra["review_budget"])
         ):
-            raise ValueError("Provide a probe pool or set review_budget=0")
-        for r in pool:
+            raise ValueError(f"{at}: Provide a probe pool or set review_budget=0")
+        for j, r in enumerate(pool):
+            group = str(r.get("group", "?"))[:80] if isinstance(r, dict) else "?"
+            at = f"{skill['name']} probe row {j+1}, group {group!r}"
             if (
                 not isinstance(r, dict)
                 or set(r) != {"group", "prompt", "answer", "change", "cost"}
@@ -185,7 +188,7 @@ def validate(spec):
                 )
             ):
                 raise ValueError(
-                    "Probe requires group, prompt, answer, change and cost"
+                    f"{at}: Probe requires group, prompt, answer, change and cost"
                 )
             if (
                 type(r["cost"]) is not int
@@ -193,9 +196,10 @@ def validate(spec):
                 or normalize(r["prompt"]) in prompts
                 or not equivalent(skill["verifier"], r["answer"], r["answer"])
             ):
-                raise ValueError("Invalid probe or overlapping prompt")
+                raise ValueError(f"{at}: Invalid probe or overlapping prompt")
             prompts.add(normalize(r["prompt"]))
         for g, ids in groups(pool).items():
+            at = f"{skill['name']} probe group {g[:80]!r}"
             first = pool[ids[0]]
             if (
                 normalize(g) in names
@@ -203,7 +207,7 @@ def validate(spec):
                 or first["change"] != "base"
             ):
                 raise ValueError(
-                    "Distinct scenario groups of 2–16 rows must start with base"
+                    f"{at}: Distinct scenario groups of 2–16 rows must start with base"
                 )
             names.add(normalize(g))
             for i in ids[1:]:
@@ -214,7 +218,7 @@ def validate(spec):
                     else "flip"
                 )
                 if r["change"] != expected or r["cost"] != first["cost"]:
-                    raise ValueError("Contradictory scenario or cost")
+                    raise ValueError(f"{at}: Contradictory scenario or cost")
     return dict(out, mode=mode, **extra)
 
 

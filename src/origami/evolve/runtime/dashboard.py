@@ -4,7 +4,7 @@ from collections import Counter
 from html import escape
 
 from ..artifacts import write_once
-from . import ledger
+from . import ledger, reporting
 from .mastery import VIEWS
 
 HEADER = """<!doctype html><html lang="en"><meta charset="utf-8">
@@ -27,7 +27,7 @@ td,th{text-align:right;padding:7px;border-bottom:1px solid #dce4e1}td:first-chil
 A route opens only after a measured gain and a successful qualification check.</header>"""
 
 
-def write(root, path):
+def write(root, path, *, required=None):
     state, entries = ledger.load(root)
     active = state["active"]
     items = list(entries.values())
@@ -46,6 +46,15 @@ def write(root, path):
     text.append(
         "<p>Expand a decision to see which intervention worked in the lab, what happened on held-out requests and whether the change interfered when forced onto protected prompts.</p>"
     )
+    if required is not None:
+        ready = reporting.coverage(active, entries, required)
+        routes = ", ".join(
+            f"{escape(k)} · {v['status']}" for k, v in ready["fields"].items()
+        )
+        text.insert(
+            2,
+            f"<article><b>Application coverage {ready['available']}/{ready['required']}</b> {routes}</article>",
+        )
     for i, (key, event) in enumerate(entries.items(), 1):
         name = escape(event["skill"])
         live = active.get(event["skill"]) == key
@@ -67,6 +76,30 @@ def write(root, path):
         {event['forced_loss']} previously correct protected answers failed under forced use.
         Training parent <code>{parent}</code>.</p>
         <table><thead><tr><th>Round</th><th>Practice pairs</th><th>Dev correct</th><th>Kept</th></tr></thead><tbody>"""
+        )
+        info = reporting.details(event, state["binding"]["settings"])
+        learn, delta = info["learning"], info["transitions"]
+        outcome = {None: "Unscored", True: "Pass", False: "Blocked"}
+        costs = reporting.costs({key: event})["attempts"][0]
+        parents = info["gates"].get("dependencies", {}).get("missing", [])
+        checks = []
+        for gate, d in info["gates"].items():
+            val = "unknown" if d["actual"] is None else str(d["actual"])
+            count = val if d["total"] is None else f"{val}/{d['total']}"
+            limit = (
+                "off" if d["limit"] is None else escape(f"{d['operator']} {d['limit']}")
+            )
+            checks.append(
+                f"<tr><td>{escape(gate)}</td><td>{escape(count)}</td><td>{limit}</td><td>{outcome[d['passed']]}</td></tr>"
+            )
+        text.insert(
+            -1,
+            f"""<p>Development · {learn['start']} {learn['initial_dev']} → native {learn['native_dev']} · receiver {learn['receiver_dev']} of {learn['total']}.
+        Spent {event['work']['updates']} updates. Kept {len(learn['retained_rounds'])} native rounds.</p>
+        <p>Qualification · fixed {delta['fixed']} · lost {delta['lost']} · wrong {delta['wrong']} ({delta['new_wrong']} new) · withheld {delta['withheld']}.
+        Inspect pairs {escape(str(delta['problem_pairs']))}. Missing prerequisites {escape(str(parents))}.</p>
+        <p>Practice · {costs['practice_attempts']} initial attempts · {costs['retries']} retries · {costs['unretained_updates']} updates in discarded rounds · {costs['lesson_seconds']:.2f} seconds including replay.</p>
+        <table><thead><tr><th>Check</th><th>Measured</th><th>Required</th><th>Decision</th></tr></thead><tbody>{''.join(checks)}</tbody></table>""",
         )
         profile = event.get("mastery")
         if profile:

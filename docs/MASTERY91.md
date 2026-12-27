@@ -1,5 +1,7 @@
 # Evolve 9.1 · Relational Mastery Verification
 
+[**9.1.1 application walkthrough**](READINESS.md) · Installed workshop, all runtime settings, gate counts, required skills, external scoring, transfer and single-request replay. Existing 9.1.0 records can be verified and served. Start new training in a fresh directory.
+
 A preference assistant must respect the latest request. Switching the order of two records should leave its decision alone. Changing which record is current should reverse it. A single accuracy score can hide both failures.
 
 Evolve asks two separate questions. **Should this skill be available?** Use the runtime gate and replay. **Is the learner getting better at acquiring subsequent skills?** Use separate, matched courses and new questions. Passing one decision cannot automatically pass the other.
@@ -13,7 +15,7 @@ The earlier `origami.evolve.MasteryGate` for the reciprocal curriculum retains i
 Install the 9.1 package in a fresh environment. Set `MODEL` to a supported local checkpoint and keep all run records private. The CLI example works directly from PyPI.
 
 ```bash
-python -m pip install 'origami-local[apple]==9.1.0'  # or 'origami-local[hf]==9.1.0' for PyTorch
+python -m pip install 'origami-local[apple]==9.1.1'  # or 'origami-local[hf]==9.1.1' for PyTorch
 LAB=$(mktemp -d)
 origami runtime init "$LAB/course.json" --mastery
 origami runtime inspect "$LAB/course.json" --model "$MODEL" --history mastery --mastery

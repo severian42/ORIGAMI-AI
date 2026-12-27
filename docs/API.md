@@ -1,5 +1,7 @@
 # ORIGAMI Python API
 
+[**Application checks**](READINESS.md) · `LearningRuntime.readiness`, `report(required=...)`, `paired_results`, `audit_serving`, `compare_foundation` and `evaluate_panel`. Use `required=` in `serve`, `export` and `open_bundle` to enforce a full route list.
+
 **Bounded RSI** · For multiple skills, use `LearningRuntime` and `compile_course`. For one verified lesson, use [`RSI`](RSI.md) or control training directly with [`Evolve`](EVOLVE.md). These Python names and the `origami runtime`, `origami rsi` and `origami evolve` commands stay the same.
 
 [**Evolve 9.1 · Relational Mastery Verification**](MASTERY91.md) · `RelationalMasteryGate.family` builds paired trials. `LearningRuntime(..., mastery=RelationalMasteryGate())` checks whole families and replays earlier routes. `LearningOutcome.measure` and `verify_compounding` compare matched courses on independent requests.

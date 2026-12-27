@@ -1,5 +1,7 @@
 # Evolve 9 · Bounded RSI for local models
 
+[**9.1.1 application walkthrough**](READINESS.md) · Installed workshop, all runtime settings, gate counts, required skills, external scoring, transfer and single-request replay. Existing 9.1.0 records can be verified and served. Start new training in a fresh directory.
+
 [Evolve 9.1](MASTERY91.md) adds optional whole-family tests to the same runtime. Existing courses keep their original rules.
 
 [Installation](../README.md#pick-your-starting-point) · [Forge walkthrough](../examples/forge/README.md) · [Results](RUNTIME_RESULTS.md) · [Signatures](SYMBOLS.md)
@@ -12,7 +14,7 @@
 
 ## Run a complete course
 
-Install `origami-local[hf]==9.1.0` or `origami-local[apple]==9.1.0`. Set `MODEL` to a local checkpoint directory. Use a private working directory outside the repository. This command group uses built-in verifiers. The original `origami learn FILE --out DIR` compiler remains available.
+Install `origami-local[hf]==9.1.1` or `origami-local[apple]==9.1.1`. Set `MODEL` to a local checkpoint directory. Use a private working directory outside the repository. This command group uses built-in verifiers. The original `origami learn FILE --out DIR` compiler remains available.
 
 ```bash
 origami runtime init course.json

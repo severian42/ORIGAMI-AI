@@ -13,7 +13,6 @@ from ..episodes import assess, delta, fit, generate, value, features
 from ..job import (
     EvolveJob,
     _commit,
-    _eligible,
     _key,
     _open,
     _preflight,
@@ -22,7 +21,8 @@ from ..job import (
 )
 from ..job_io import check_prompts
 from .acquisition import acquire, synthesize, readout
-from . import ledger
+from . import ledger, reporting
+from .reporting import eligible
 from .mastery import (
     RelationalMasteryGate,
     gate_reasons,
@@ -34,11 +34,13 @@ from .mastery import (
 MODES = ("reset", "weights", "experience", "both", "foundation", "mastery")
 
 
-def _grade(cfg, skill, original, candidate, dev, damage, protected_correct):
+def _grade(
+    cfg, skill, original, candidate, dev, damage, protected_correct, *, legacy=False
+):
     reasons = []
-    if not _eligible(dev, cfg):
+    if not eligible(dev, cfg, legacy):
         reasons.append("development floor")
-    if not _eligible(candidate, cfg):
+    if not eligible(candidate, cfg, legacy):
         reasons.append("qualification floor")
     if (
         candidate["correct"] <= original["correct"]
@@ -72,8 +74,9 @@ def _write_adapter(root, net, receipt):
         return ledger.store(root, path.read_bytes(), ".safetensors"), identifier
 
 
-def _summary(key, e):
+def _summary(key, e, cfg):
     return dict(
+        **reporting.details(e, cfg),
         revision=key,
         skill=e["skill"],
         approved=e["approved"],
@@ -133,6 +136,7 @@ class LearningRuntime:
         if self.mastery:
             self.mastery.validate(course, adaptive=self.history == "mastery")
         with _open(self.model, self.backend, course.settings) as net:
+            net._runtime_single = True
             result = _preflight(net, course.spec)
             result.update(capabilities(net, course, self.model))
             result.pop("inheritance")
@@ -182,10 +186,12 @@ class LearningRuntime:
         cfg = course.settings.copy()
         started = perf_counter()
         with _writer(self.root), _open(self.model, self.backend, cfg) as net:
+            net._runtime_single = True
             _preflight(net, job)
             capabilities(net, course, self.model)
             binding = dict(
                 base=net.profile,
+                serving=reporting.POLICY,
                 backend=net.backend,
                 history=self.history,
                 settings=cfg,
@@ -197,6 +203,10 @@ class LearningRuntime:
             file = self.root / "runtime.json"
             if file.exists() or file.is_symlink():
                 state, entries = ledger.load(self.root)
+                if "serving" not in state["binding"]:
+                    raise ValueError(
+                        "Legacy runs are read-only for training. Start a fresh directory for single-request qualification."
+                    )
                 if state["binding"] != binding:
                     raise ValueError(
                         "Use the original model, settings, protection and history"
@@ -233,7 +243,12 @@ class LearningRuntime:
             correct = [
                 x == r["answer"].strip() for x, r in zip(before, job["protected"])
             ]
-            elapsed = sum(e["seconds"] for e in prior)
+            elapsed = sum(e["seconds"] + e["setup"]["seconds"] for e in prior)
+            setup = dict(
+                seconds=perf_counter() - started,
+                work=dict(net.work),
+                resume=bool(prior),
+            )
 
             def check():
                 if elapsed + perf_counter() - started > cfg["seconds"]:
@@ -264,6 +279,12 @@ class LearningRuntime:
                 self._validate(course)
                 if run != _key([course.fingerprint, course.versions]):
                     raise ValueError("Verifier version changed")
+                zero = {k: 0 for k in net.work}
+                event["setup"] = (
+                    setup if i == 0 else dict(seconds=0.0, work=zero, resume=False)
+                )
+                event["replay_seconds"] = 0.0
+                event["replay_work"] = zero
                 if self.mastery:
                     replay_started = perf_counter()
                     prior_work = dict(net.work)
@@ -273,13 +294,14 @@ class LearningRuntime:
                     event["replay_work"] = {
                         k: v - prior_work[k] for k, v in net.work.items()
                     }
-                    event["seconds"] += perf_counter() - replay_started
+                    event["replay_seconds"] = perf_counter() - replay_started
+                    event["seconds"] += event["replay_seconds"]
                     check()
                 ledger.append(self.root, state, event)
                 key = state["records"][-1]
                 entries[key] = event
                 if progress:
-                    progress(_summary(key, event))
+                    progress(_summary(key, event, cfg))
                 if pause_after == i + 1:
                     break
         return self.report()
@@ -365,7 +387,7 @@ class LearningRuntime:
         read_dev = score(training["dev"])
 
         def rank(report):
-            return _eligible(report, cfg), value(report)
+            return eligible(report, cfg), value(report)
 
         method = "receiver" if rank(read_dev) > rank(result["dev"]) else "native"
         chosen = read_dev if method == "receiver" else result["dev"]
@@ -440,6 +462,11 @@ class LearningRuntime:
             depends=dependencies,
             parent=parent,
             verifier=course.versions.get(name, skill["verifier"]),
+            qualification=dict(
+                kind=skill["verifier"],
+                protected_flags=correct,
+                dependencies=skill.get("depends", []),
+            ),
             acquisition=log,
             training=result,
             candidate=candidate,
@@ -462,13 +489,46 @@ class LearningRuntime:
             work=delta(net, work),
         )
 
-    def report(self):
+    def readiness(self, required):
+        """Check the application's full route contract without opening a model."""
+        if not (self.root / "runtime.json").exists():
+            return reporting.coverage({}, {}, required)
+        state, entries = ledger.load(self.root)
+        return reporting.coverage(state["active"], entries, required)
+
+    def paired_results(self, course=None):
+        """Private per-row transitions and outputs, including rejected attempts."""
+        _, entries = ledger.load(self.root)
+        if course is None:
+            return list(reporting.paired(entries))
+        self.verify(course)
+        run = _key([course.fingerprint, course.versions])
+        groups = {
+            s["name"]: [r["group"] for r in s["test"]] for s in course.spec["skills"]
+        }
+        selected = {k: e for k, e in entries.items() if e["run"] == run}
+        return [
+            dict(row, group=groups[row["skill"]][row["row"] - 1])
+            for row in reporting.paired(selected)
+        ]
+
+    def report(self, *, required=None):
         """Recheck artifact integrity and summarize committed attempts."""
         state, entries = ledger.load(self.root)
         return dict(
             active=state["active"],
             history=state["binding"]["history"],
-            lessons=[_summary(k, v) for k, v in entries.items()],
+            lessons=[
+                _summary(k, v, state["binding"]["settings"]) for k, v in entries.items()
+            ],
+            qualification_shape=state["binding"].get("serving", "legacy batches"),
+            serving_shape=reporting.POLICY,
+            costs=reporting.costs(entries),
+            readiness=(
+                None
+                if required is None
+                else reporting.coverage(state["active"], entries, required)
+            ),
             mastery=state["binding"].get("mastery"),
         )
 
@@ -506,24 +566,42 @@ class LearningRuntime:
                 )
             return matched
 
-    def export(self, destination):
+    def audit_serving(self, course, *, bundle=None, sha256=None, required=None):
+        """Compare singles, mixed, reversed and duplicate calls to saved answers."""
+        from .inspection import audit
+
+        return audit(self, course, bundle=bundle, sha256=sha256, required=required)
+
+    def compare_foundation(self, course):
+        """Measure the saved first native revision on each lesson after selection."""
+        from .inspection import foundation
+
+        return foundation(self, course)
+
+    def evaluate_panel(self, course, panel):
+        """Compare active, frozen and supplied baseline answers on independent prompts."""
+        from .external import evaluate
+
+        return evaluate(self, course, panel)
+
+    def export(self, destination, *, required=None):
         """Export only active serving artifacts. Save the returned digest separately."""
         from .bundle import export
 
-        return export(self.root, destination)
+        return export(self.root, destination, required=required)
 
     @staticmethod
-    def open_bundle(model, directory, *, sha256):
+    def open_bundle(model, directory, *, sha256, required=None):
         """Open a digest-bound serving snapshot without exposing training records."""
         from .bundle import open_bundle
 
-        return open_bundle(model, directory, sha256=sha256)
+        return open_bundle(model, directory, sha256=sha256, required=required)
 
-    def dashboard(self, path):
+    def dashboard(self, path, *, required=None):
         """Write an offline aggregate HTML report to a new file."""
         from .dashboard import write
 
-        return write(self.root, Path(path))
+        return write(self.root, Path(path), required=required)
 
     def activate(self, skill, revision):
         """Atomically restore an approved revision. Pass None to disable a route."""
@@ -541,14 +619,16 @@ class LearningRuntime:
             _commit(self.root / "runtime.json", state)
 
     @contextmanager
-    def serve(self):
+    def serve(self, *, required=None):
         """Bind approved routes to one local model. No permission to execute actions."""
         with _writer(self.root):
             state, entries = ledger.load(self.root)
+            reporting.enforce(state["active"], entries, required)
             binding = state["binding"]
             if self.backend not in ("auto", binding["backend"]):
                 raise ValueError("Wrong backend")
             with _open(self.model, binding["backend"], binding["settings"]) as net:
+                net._runtime_single = True
                 if net.profile != binding["base"]:
                     raise ValueError("Wrong base model")
 
@@ -602,6 +682,7 @@ class LearningRuntime:
                 else []
             )
             with _open(self.model, cfg["backend"], cfg["settings"]) as net:
+                net._runtime_single = True
                 if net.profile != cfg["base"]:
                     raise ValueError("Wrong base model")
                 original = ledger.predict(self.root, net, event, [prompt])[0]

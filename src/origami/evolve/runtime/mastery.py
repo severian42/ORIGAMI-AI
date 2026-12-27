@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from math import ceil
+from fractions import Fraction
 import numpy as np
 
 from ...learning.trainer import normalize
@@ -46,7 +47,7 @@ def _check(rows, kind):
             expected = (first, second)[(j % 2) ^ int(j >= 10)]
             if not equivalent(kind, expected, r["answer"]):
                 raise ValueError(
-                    "Keep answer orientation for five pairs and invert the final selector"
+                    f"Group {r['group'][:80]!r}: Keep answer orientation for five pairs and invert the final selector"
                 )
         if any(family[i]["group"] != family[i + 1]["group"] for i in range(0, 12, 2)):
             raise ValueError("Expected adjacent paired groups")
@@ -72,7 +73,7 @@ class RelationalMasteryGate:
         _fraction(self.minimum)
 
     def contract(self):
-        return {"schema": "origami.mastery/1", "minimum": self.minimum}
+        return {"schema": "origami.mastery/2", "minimum": self.minimum}
 
     @staticmethod
     def family(
@@ -123,12 +124,15 @@ class RelationalMasteryGate:
                 )
             if not prior and parents:
                 raise ValueError("Foundation cannot depend on a later skill")
-            _check(skill["test"], skill["verifier"])
+            for role in ("test", "dev") if adaptive else ("test",):
+                try:
+                    _check(skill[role], skill["verifier"])
+                except ValueError as exc:
+                    raise ValueError(f"{skill['name']} {role}: {exc}") from exc
             if adaptive:
-                _check(skill["dev"], skill["verifier"])
                 if len(skill["teach"]) % 12:
                     raise ValueError(
-                        "Adaptive rehearsal expects six teach pairs per family"
+                        f"{skill['name']} teach: Adaptive rehearsal expects six teach pairs per family"
                     )
                 for i in range(0, len(skill["teach"]), 12):
                     block = skill["teach"][i : i + 12]
@@ -139,7 +143,7 @@ class RelationalMasteryGate:
                         for a, b in zip(block[::2], block[1::2], strict=True)
                     ):
                         raise ValueError(
-                            "Supply six adjacent, opposing teach pairs in view order"
+                            f"{skill['name']} teach group {block[0]['group'][:80]!r}: Supply six adjacent, opposing teach pairs in view order"
                         )
             prior.add(skill["name"])
 
@@ -187,7 +191,7 @@ class RelationalMasteryGate:
             k: sum(g[k] for g in groups)
             for k in ("wording", "reversal", "irrelevant", "composition", "complete")
         }
-        needed = ceil(self.minimum * len(groups))
+        needed = ceil(Fraction(str(self.minimum)) * len(groups))
         return dict(
             families=groups,
             counts=summary,
@@ -196,8 +200,12 @@ class RelationalMasteryGate:
         )
 
 
-def gate_reasons(gate, skill, candidate, missing):
+def gate_reasons(gate, skill, candidate, missing, *, legacy=False):
     report = gate.evaluate(skill["test"], candidate["outputs"])
+    if legacy:
+        # Historical decisions remain auditable under the original float contract.
+        report["required"] = ceil(gate.minimum * len(report["families"]))
+        report["passed"] = report["counts"]["complete"] >= report["required"]
     report["parent"] = next(iter(skill.get("depends", [])), None)
     report["prerequisite_available"] = not missing
     reasons = []

@@ -14,7 +14,7 @@ We tried this with a **135M-parameter model and eight labeled incident alerts**.
 [Read the demo](#try-it-without-a-model) · [Train locally](#train-your-first-adapter) · [Python API](#use-it-in-python) · [Results](#what-did-practice-buy-us) · [For coding agents](llms.txt)
 
 ```bash
-python -m pip install origami-local==9.1.0
+python -m pip install origami-local==9.1.1
 origami evolve demo
 ```
 
@@ -134,19 +134,23 @@ To train a new model, use the [alert recipe](COOKBOOK.md#train-your-first-adapte
 | Build a small independent decision tool | [Compiler and custom workflows](docs/DEVELOPER_GUIDE.md) |
 | Connect an agent or integrate ORIGAMI into an app | [Agent instructions](llms.txt) · [API](docs/API.md) · [Python signatures](docs/SYMBOLS.md) |
 
-**Stable** · [PyPI 9.1.0](https://pypi.org/project/origami-local/9.1.0/) includes the CLI, Workbench and unified learning runtime. [Environment setup and troubleshooting](docs/START.md).
+**Version 9.1.1** · [Package page](https://pypi.org/project/origami-local/9.1.1/) includes the CLI, Workbench and unified learning runtime. [Environment setup and troubleshooting](docs/START.md).
 
 **New in 9.1** · [Relational Mastery Verification](docs/MASTERY91.md) checks whether a decision survives rewording, reverses when it should and follows the right instruction when records conflict. Run `origami runtime init mastery.json --mastery` to create an editable example in a new directory. The checks are opt-in. Existing courses keep their original settings.
 
+**Can my app actually use every field?** Run `origami runtime ready --run ./learning --require print --require courier`. A passing audit can include rejected lessons. A missing route makes this check exit 2. [Try the two-skill print shop](docs/READINESS.md) with a local model, separate unfamiliar requests and an offline report. Everything in the walkthrough comes with the Python package.
+
 ## Train your first adapter
+
+**Already installed the package?** [Train a print shop assistant](docs/READINESS.md#1-start-with-the-installed-package) and [guard two fields in Python](docs/READINESS.md#6-guard-two-fields-in-python) without a checkout. The `deployment` section comes first in the CLI report. A fixed-label reader can confidently choose the wrong label on unknown inputs. Check those cases separately before letting a draft leave the app.
 
 Let's give a local coding assistant a small, checkable job. **Forge** translates “show the patch for this file” into a proposed `.gitattributes` line. It can check Git's interpretation without editing your project.
 
-Download the [9.1 example source](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v9.1.0.zip), unpack it and open the top-level directory. You'll need Git and a supported local checkpoint such as Qwen2.5-0.5B or SmolLM2-360M. Choose one backend in your virtual environment.
+Download the [9.1 example source](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v9.1.1.zip), unpack it and open the top-level directory. You'll need Git and a supported local checkpoint such as Qwen2.5-0.5B or SmolLM2-360M. Choose one backend in your virtual environment.
 
 ```bash
-python -m pip install 'origami-local[apple]==9.1.0'   # Apple Silicon / MLX
-# python -m pip install 'origami-local[hf]==9.1.0'    # PyTorch / Transformers
+python -m pip install 'origami-local[apple]==9.1.1'   # Apple Silicon / MLX
+# python -m pip install 'origami-local[hf]==9.1.1'    # PyTorch / Transformers
 ```
 
 Set `MODEL` to your checkpoint directory. The example creates private run records outside the checkout.

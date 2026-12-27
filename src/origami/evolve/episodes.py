@@ -56,7 +56,11 @@ def prefix(skill):
 
 def features(net, rows):
     prompts = [r["prompt"] for r in rows]
-    block = max(1, min(64, 16384 // net.cfg.max_length))
+    block = (
+        1
+        if getattr(net, "_runtime_single", False)
+        else max(1, min(64, 16384 // net.cfg.max_length))
+    )
     views = np.vstack(
         [
             net.relation_states(prompts[i : i + block], original=True)
@@ -78,10 +82,12 @@ def calibrate(net, skill, rows):
 
 
 def generate(net, prompts, original=False):
+    # A change of batch shape can flip a near-tied token on the same device.
+    width = 1 if getattr(net, "_runtime_single", False) else 512
     return [
         v
-        for j in range(0, len(prompts), 512)
-        for v in net.generate(prompts[j : j + 512], original=original)
+        for j in range(0, len(prompts), width)
+        for v in net.generate(prompts[j : j + width], original=original)
     ]
 
 

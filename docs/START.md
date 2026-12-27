@@ -1,5 +1,7 @@
 # Get started with ORIGAMI
 
+[**9.1.1 application walkthrough**](READINESS.md) · Installed workshop, all runtime settings, gate counts, required skills, external scoring, transfer and single-request replay. Existing 9.1.0 records can be verified and served. Start new training in a fresh directory.
+
 **Want to see Bounded RSI work?** Install the base package below and run `origami evolve demo`. Compare the alert skill with the blocked inventory update. In the Workbench, force the alert adapter on to see what the scope switch protected.
 
 | Your goal | Next step |
@@ -9,11 +11,13 @@
 | Use frozen representations | [Live model](#use-a-pretrained-model) · [Local weights](#already-have-weights) · [Python integration](INTEGRATION.md) |
 | Check a skill with Evolve 9.1 | [Twelve-request families](MASTERY91.md) · [Results](MASTERY91_RESULTS.md) |
 
-[PyPI 9.1](https://pypi.org/project/origami-local/9.1.0/) · [Developer guide](DEVELOPER_GUIDE.md) · [Python signatures](SYMBOLS.md) · [Examples](#scripts-and-notebooks) · [Troubleshooting](#troubleshooting)
+[PyPI 9.1](https://pypi.org/project/origami-local/9.1.1/) · [Developer guide](DEVELOPER_GUIDE.md) · [Python signatures](SYMBOLS.md) · [Examples](#scripts-and-notebooks) · [Troubleshooting](#troubleshooting)
 
 For an existing [EvolveJob](UNIFIED50.md) or [continual course](EVOLVE60.md), use the original job interface. For new multi-skill projects, use [LearningRuntime](RUNTIME.md).
 
 ## Install and open the Workbench
+
+Check `python -c "import sys; print(sys.executable)"` before installing. With uv, explicitly point `--python` at the new virtual environment, especially if Conda is active. On macOS and Linux use `uv pip install --python .venv/bin/python origami-local`.
 
 Use Python **3.11 or 3.12**. If you have an active virtual environment, skip to the two install and launch commands below. The package name is `origami-local`. The command and Python import are both `origami`.
 

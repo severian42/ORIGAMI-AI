@@ -8,17 +8,18 @@ from pathlib import Path
 from ..artifacts import write_once
 from ..job import _open, _name, _writer
 from ..job_io import check_prompts
-from . import ledger
+from . import ledger, reporting
 
 FIELDS = ("method", "identifier", "adapter", "receipt")
 SCHEMA = "origami.skills/1"
 
 
-def export(root, destination):
+def export(root, destination, *, required=None):
     """Return the manifest digest. Retain this value outside the bundle."""
     destination = Path(destination)
     with _writer(root):
         state, entries = ledger.load(root)
+        reporting.enforce(state["active"], entries, required)
         if not state["active"]:
             raise ValueError("No active verified skills")
         destination.mkdir(mode=0o700, parents=True, exist_ok=False)
@@ -33,13 +34,15 @@ def export(root, destination):
             routes[name] = {field: event[field] for field in FIELDS}
         # A partial copy cannot be opened before the final manifest exists.
         manifest = dict(schema=SCHEMA, receiver=state["binding"], routes=routes)
+        if required is not None:
+            manifest["required"] = list(required)
         path = destination / "manifest.json"
         write_once(path, json.dumps(manifest, allow_nan=False, sort_keys=True).encode())
         return ledger.digest(path)
 
 
 @contextmanager
-def open_bundle(model, directory, *, sha256):
+def open_bundle(model, directory, *, sha256, required=None):
     """Open a trusted immutable snapshot. Validate every route before inference."""
     root = Path(directory)
     path = root / "manifest.json"
@@ -48,12 +51,16 @@ def open_bundle(model, directory, *, sha256):
     manifest = json.loads(path.read_text(encoding="utf8"))
     if manifest.get("schema") != SCHEMA or not manifest.get("routes"):
         raise ValueError("Unknown skill bundle")
+    for requested in (manifest.get("required"), required):
+        if requested is not None:
+            reporting.enforce(manifest["routes"], {}, requested)
     for name, entry in manifest["routes"].items():
         if not _name(name) or set(entry) != set(FIELDS):
             raise ValueError("Invalid route")
         ledger.checked(root, entry["adapter"], ledger.suffix(entry))
     binding = manifest["receiver"]
     with _open(str(model), binding["backend"], binding["settings"]) as net:
+        net._runtime_single = True
         if net.profile != binding["base"]:
             raise ValueError("Wrong base model")
 

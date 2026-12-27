@@ -264,9 +264,16 @@ class Evolve(Scope, ResponseOps):
                     raise ValueError("MLX requires device=auto or mlx")
                 try:
                     from .apple import AppleEvolve
-                except ImportError as exc:
-                    raise ImportError(
-                        "For MLX Evolve install origami-local[apple] on Apple Silicon"
+                except (ImportError, RuntimeError, OSError) as exc:
+                    from importlib.util import find_spec
+
+                    if find_spec("mlx") is None:
+                        raise ImportError(
+                            "For MLX Evolve install origami-local[apple] on Apple Silicon"
+                        ) from exc
+                    raise RuntimeError(
+                        "MLX is installed but could not initialize. Check Metal access and binary compatibility "
+                        "with origami runtime doctor --backend mlx. " + str(exc)
                     ) from exc
                 return object.__new__(AppleEvolve)
             if device == "mlx":

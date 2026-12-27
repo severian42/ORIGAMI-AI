@@ -1,3 +1,10 @@
+# 9.1.1 · Application readiness and reproducible serving
+
+- Declare required routes, block incomplete exports and replay live and digest-bound serving calls. Runtime qualification and inference now process prompts individually, including base bypass and receiver readout. Expect lower throughput on large lists.
+- Explain every gate, training gains, retries and recorded costs in status and offline reports. Export private paired outcomes and compare the original native foundation on later lessons.
+- Apply decimal mastery and runtime floor thresholds exactly at whole-count boundaries. Older ledgers retain their historical verification rules. Use a fresh run for new learning.
+- Add a local backend doctor, contextual pair errors and the [installed workshop](docs/READINESS.md). Score complete requests, unfamiliar wording and deferrals outside training. No promotion thresholds were relaxed.
+
 # 9.1.0 · Bounded RSI and Relational Mastery Verification
 
 - Add an opt-in `RelationalMasteryGate` for wording, reversal, distractors and composition. Check earlier routes before every new record and replay the decisions offline.

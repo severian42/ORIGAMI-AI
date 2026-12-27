@@ -342,16 +342,21 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 ## LearningRuntime methods
 
 - [`activate`](../src/origami/evolve/runtime/engine.py) `(skill, revision)`
-- [`dashboard`](../src/origami/evolve/runtime/engine.py) `(path)`
-- [`export`](../src/origami/evolve/runtime/engine.py) `(destination)`
+- [`audit_serving`](../src/origami/evolve/runtime/engine.py) `(course, *, bundle=None, sha256=None, required=None)`
+- [`compare_foundation`](../src/origami/evolve/runtime/engine.py) `(course)`
+- [`dashboard`](../src/origami/evolve/runtime/engine.py) `(path, *, required=None)`
+- [`evaluate_panel`](../src/origami/evolve/runtime/engine.py) `(course, panel)`
+- [`export`](../src/origami/evolve/runtime/engine.py) `(destination, *, required=None)`
 - [`from_pretrained`](../src/origami/evolve/runtime/engine.py) `(model, *, directory, backend='auto', history='reset', mastery=None)`
 - [`inspect`](../src/origami/evolve/runtime/engine.py) `(course)`
 - [`learn`](../src/origami/evolve/runtime/engine.py) `(course, *, pause_after=None, progress=None)`
-- [`open_bundle`](../src/origami/evolve/runtime/engine.py) `(model, directory, *, sha256)`
+- [`open_bundle`](../src/origami/evolve/runtime/engine.py) `(model, directory, *, sha256, required=None)`
+- [`paired_results`](../src/origami/evolve/runtime/engine.py) `(course=None)`
+- [`readiness`](../src/origami/evolve/runtime/engine.py) `(required)`
 - [`recheck`](../src/origami/evolve/runtime/engine.py) `(course)`
-- [`report`](../src/origami/evolve/runtime/engine.py) `()`
+- [`report`](../src/origami/evolve/runtime/engine.py) `(*, required=None)`
 - [`review`](../src/origami/evolve/runtime/engine.py) `(course, skill, prompt, *, verify, authorize)`
-- [`serve`](../src/origami/evolve/runtime/engine.py) `()`
+- [`serve`](../src/origami/evolve/runtime/engine.py) `(*, required=None)`
 - [`verify`](../src/origami/evolve/runtime/engine.py) `(course)`
 
 ## AdaptiveVerifier methods

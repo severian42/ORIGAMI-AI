@@ -41,6 +41,8 @@ def readout(net, head, prompts):
         order = list(dict.fromkeys(prompts))
         table = dict(zip(order, readout(net, head, order), strict=True))
         return [table[p] for p in prompts]
+    if getattr(net, "_runtime_single", False) and len(prompts) > 1:
+        return [readout(net, head, [q])[0] for q in prompts]
     x = features(net, [dict(prompt=q) for q in prompts])
     logits = x @ head["weights"] + head["bias"]
     if not np.isfinite(logits).all():

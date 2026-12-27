@@ -143,14 +143,16 @@ def _validate(spec):
     groups = set()
     prompts = set()
 
-    def rows(items, minimum, kind):
+    def rows(items, minimum, kind, where):
         if (
             not isinstance(items, list)
             or len(items) % 2
             or not minimum <= len(items) <= 8192
         ):
-            raise ValueError("Use complete adjacent pairs, up to 8192 rows")
+            raise ValueError(f"{where}: Use complete adjacent pairs, up to 8192 rows")
         for i, row in enumerate(items):
+            label = str(row.get("group", "?"))[:80] if isinstance(row, dict) else "?"
+            at = f"{where} row {i+1}, group {label!r}"
             if (
                 not isinstance(row, dict)
                 or set(row) != {"prompt", "answer", "group"}
@@ -159,22 +161,24 @@ def _validate(spec):
                     for x in row.values()
                 )
             ):
-                raise ValueError("Provide prompt, answer and group")
+                raise ValueError(f"{at}: Provide prompt, answer and group")
             key = normalize(row["prompt"])
             group = normalize(row["group"])
             if key in prompts or (i % 2 == 0 and group in groups):
-                raise ValueError("Overlapping prompt or group")
+                raise ValueError(f"{at}: Overlapping prompt or group")
             if i % 2 and (
                 group != normalize(items[i - 1]["group"])
                 or equivalent(kind, items[i - 1]["answer"], row["answer"])
             ):
-                raise ValueError("Each pair needs a shared group and distinct outcomes")
+                raise ValueError(
+                    f"{at}: Each pair needs a shared group and distinct outcomes"
+                )
             if not equivalent(kind, row["answer"], row["answer"]):
-                raise ValueError("Invalid reference")
+                raise ValueError(f"{at}: Invalid reference")
             prompts.add(key)
             groups.add(group)
 
-    rows(spec.get("protected"), 2, "exact")
+    rows(spec.get("protected"), 2, "exact", "protected")
     for s in skills:
         if (
             not isinstance(s, dict)
@@ -189,13 +193,14 @@ def _validate(spec):
         if not isinstance(deps, list) or any(
             not _name(x) or x not in names for x in deps
         ):
-            raise ValueError("Dependencies must name earlier skills")
+            raise ValueError(f"{s['name']}: Dependencies must name earlier skills")
         names.add(s["name"])
         for role in ["teach", "practice", "dev", "test"]:
             rows(
                 s.get(role),
                 dict(teach=4, practice=0, dev=2, test=2)[role],
                 s["verifier"],
+                f"{s['name']} {role}",
             )
     return cfg
 

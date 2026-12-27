@@ -5,7 +5,8 @@ from __future__ import annotations
 from ..continual import groups
 from ..credit79 import repair_credit
 from ..episodes import assess, value
-from ..job import _eligible, _key
+from ..job import _key
+from .reporting import POLICY, eligible
 from . import ledger
 from .acquisition import ACTIONS, planner, select
 
@@ -80,7 +81,7 @@ def verify_acquisition(skill, record, checker, cfg, history):
         )
 
 
-def verify_training(skill, event, checker, cfg):
+def verify_training(skill, event, checker, cfg, *, legacy=False):
     record = event["training"]
     prev = record["initial_dev"]
     dev = skill["dev"]
@@ -137,7 +138,7 @@ def verify_training(skill, event, checker, cfg):
     require(prev == record["dev"], "checkpoint choice")
 
     def rank(d):
-        return _eligible(d, cfg), value(d)
+        return eligible(d, cfg, legacy), value(d)
 
     chosen = "receiver" if rank(event["reader_dev"]) > rank(prev) else "native"
     require(event["method"] == chosen, "reader selection")
@@ -163,12 +164,20 @@ def verify(root, course):
 
     binding = state["binding"]
     gate = None
+    legacy = "serving" not in binding
+    require(legacy or binding["serving"] == POLICY, "serving contract")
     if binding["history"] in ("mastery", "foundation"):
         require("mastery" in binding, "missing mastery contract")
     if "mastery" in binding:
         gate = RelationalMasteryGate(binding["mastery"]["minimum"])
         require(
-            gate.contract() == binding["mastery"] and binding["curriculum"] == run,
+            binding["mastery"]
+            == (
+                dict(gate.contract(), schema="origami.mastery/1")
+                if legacy
+                else gate.contract()
+            )
+            and binding["curriculum"] == run,
             "mastery binding",
         )
         gate.validate(course, adaptive=binding["history"] == "mastery")
@@ -189,7 +198,7 @@ def verify(root, course):
                 name == e["skill"] and e["seen"] == ledger.identifiers(skill), "skill"
             )
             verify_acquisition(skill, e["acquisition"], checker, cfg, history)
-            verify_training(skill, e, checker, cfg)
+            verify_training(skill, e, checker, cfg, legacy=legacy)
             for label in ("candidate", "native", "baseline", "incumbent"):
                 r = e[label]
                 if r is None and label == "incumbent":
@@ -209,12 +218,39 @@ def verify(root, course):
                 ok and x != y
                 for ok, x, y in zip(watch, e["protected"], e["forced"], strict=True)
             )
+            if not legacy:
+                require(
+                    e.get("qualification")
+                    == dict(
+                        kind=skill["verifier"],
+                        protected_flags=watch,
+                        dependencies=skill.get("depends", []),
+                    ),
+                    "qualification context",
+                )
+                require(
+                    e["work"]["updates"] == cfg["rounds"] * cfg["steps"], "update count"
+                )
+                for step in e["training"]["rounds"]:
+                    review = step["review"]
+                    if review:
+                        require(
+                            review["retries"] == review["first_pass"].count(False),
+                            "practice retry count",
+                        )
             require(loss == e["forced_loss"], "forced interference")
             dev = e["reader_dev"] if e["method"] == "receiver" else e["training"]["dev"]
 
             def qualification(original):
                 return _grade(
-                    cfg, skill, original, e["candidate"], dev, loss, sum(watch)
+                    cfg,
+                    skill,
+                    original,
+                    e["candidate"],
+                    dev,
+                    loss,
+                    sum(watch),
+                    legacy=legacy,
                 )
 
             reasons = qualification(e["baseline"])
@@ -232,7 +268,13 @@ def verify(root, course):
                 reasons.append("empty update")
             if gate:
                 missing = [p for p in skill.get("depends", []) if p not in e["depends"]]
-                profile, blocked = gate_reasons(gate, skill, e["candidate"], missing)
+                profile, blocked = gate_reasons(
+                    gate,
+                    skill,
+                    e["candidate"],
+                    missing,
+                    legacy=binding["mastery"]["schema"] == "origami.mastery/1",
+                )
                 require(profile == e["mastery"], "relational mastery")
                 reasons.extend(blocked)
                 verify_replay(e, previous, course, run)

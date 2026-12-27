@@ -4,10 +4,10 @@ Can a model follow the current choice when the previous choice is written last? 
 
 ## Try one model
 
-Open the root of the [9.1.0 source archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v9.1.0.zip) for the scripts. Use Python 3.12 and a supported local checkpoint. Set `MODEL` to that directory. This example uses MLX. Use `origami-local[hf]==9.1.0` and `--backend hf` for PyTorch.
+Open the root of the [9.1.1 source archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v9.1.1.zip) for the scripts. Use Python 3.12 and a supported local checkpoint. Set `MODEL` to that directory. This example uses MLX. Use `origami-local[hf]==9.1.1` and `--backend hf` for PyTorch.
 
 ```bash
-python -m pip install 'origami-local[apple]==9.1.0'
+python -m pip install 'origami-local[apple]==9.1.1'
 LAB=$(mktemp -d)
 EX=examples/mastery91
 python "$EX/study.py" "$MODEL" "$LAB/run" --backend mlx --history mastery > "$LAB/run.log"
