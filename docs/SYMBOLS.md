@@ -141,9 +141,9 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`AdaptiveInference`](../src/origami/adaptive/engine.py) `(model, *, policy='orig', context=384, memory_limit='24GB')`
 - [`AdaptiveVerifier`](../src/origami/evolve/adaptive_verify.py) `(model, *, policy=None, checkpoint=None, restrict_invalid=False)`
 - [`agreement`](../src/origami/transition_clock.py) `(n, ids, labels, left, right, readout)`
-- [`analyze`](../src/origami/__init__.py) `(model, dataset, **kwargs)`
+- [`analyze`](../src/origami/_compat.py) `(model, dataset, **kwargs)`
 - [`ApplicabilityRouter`](../src/origami/evolve/applicability75.py) `(skill, *, scope, terms)`
-- [`apply_recipe`](../src/origami/__init__.py) `(model, data, recipe, out, *, device='auto')`
+- [`apply_recipe`](../src/origami/_compat.py) `(model, data, recipe, out, *, device='auto')`
 - [`audit_change`](../src/origami/receiver/audit.py) `(app, question, index, replacement, choices=(), *, mode='auto', budget=None, k=None, history=False)`
 - [`AuditResult`](../src/origami/auditing/result.py) `(answer: str, draft: str, action: str, trace: dict, work: dict) -> None`
 - [`auto_plan`](../src/origami/anchoring.py) `(model, *, top_k=None, names=None, max_anchor_bytes=None)`
@@ -203,7 +203,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`EvolveConfig`](../src/origami/evolve/engine.py) `(rounds: int = 3, steps: int = 16, candidates: int = 3, tokens: int = 32, stop: str = 'line', depth: int = 4, rank: int = 8, batch: int = 8, seed: int = 42, scoped: bool = False, refresh: bool = True, support: float = 0.5, lr: float = 0.0005, policy: str = 'invariant', frontier: float = 0.8, max_relative: float = 0.04, max_drift: float = 0.2, max_ppl: float = 65.0, max_z: float = 4.5, min_accuracy: float = 0.8, min_pairs: float = 0.7, selective: bool = False, max_false_activation: float = 0.0, counterfactual: float = 0.0, min_class_recall: float = 0.0, rehearsal: str = 'legacy', project: bool = False, step_projection: bool = False, interference: float = 0.0, transfer_guard: str = 'margin', review_output: bool = False, preserve_target: bool = False, format_objective: str = 'off', format_weight: float = 0.35, preserve_format: bool = False, curriculum: str = 'off', geometry_weight: float = 2.0, receiver_weight: float = 0.0) -> None`
 - [`EvolveJob`](../src/origami/evolve/job.py) `(spec, *, verifiers=None, verifier_versions=None)`
 - [`FeedbackController`](../src/origami/feedback.py) `(action, threshold=0.75, replay=None)`
-- [`finetune`](../src/origami/__init__.py) `(model, data, out, config=Config(batch=8, pilot=4, steps=24, seed=42, risk=0.25, margin=0.002, max_harm=None, weights=None, pairs=True), *, compare=False, plan_only=False, **kwargs)`
+- [`finetune`](../src/origami/_compat.py) `(model, data, out, config=Config(batch=8, pilot=4, steps=24, seed=42, risk=0.25, margin=0.002, max_harm=None, weights=None, pairs=True), *, compare=False, plan_only=False, **kwargs)`
 - [`fit_bridge`](../src/origami/bridge.py) `(source, native, *, split, groups, receiver=None, min_gain=0.05)`
 - [`fit_clock`](../src/origami/transition_clock.py) `(x, y, penalty=12.0)`
 - [`fit_direction`](../src/origami/intrinsic/session.py) `(train, labels, development, development_labels, *, method='inverse')`
@@ -213,11 +213,12 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`from_torch`](../src/origami/portable/runtime.py) `(model, tokenizer, **options)`
 - [`GateRecipe`](../src/origami/relational_gate.py) `(decay: float, strength: float, period: int = 10) -> None`
 - [`geometry`](../src/origami/geometry.py) `(result)`
+- [`Geometry`](../src/origami/unified/geometry.py) `(states: 'np.ndarray', profile: 'str', revision: 'str | None' = None) -> None`
 - [`GrokController`](../src/origami/grok_control.py) `(actions, calibration=None, *, augmented=True)`
 - [`HiddenGrokController`](../src/origami/transformer_control.py) `(n, calibration=None)`
 - [`HomeostasisConfig`](../src/origami/evolve/homeostasis.py) `(depth: 'int' = 3, rank: 'int' = 16, seed: 'int' = 73, steps: 'int' = 64, lr: 'float' = 0.00038, mode: 'str' = 'paired', strength: 'float' = 0.12, max_norm: 'float' = 0.16) -> None`
 - [`HomeostaticLearner`](../src/origami/evolve/homeostasis.py) `(model, *, config=None)`
-- [`infer`](../src/origami/__init__.py) `(model, question, *, choices=None, **kwargs)`
+- [`infer`](../src/origami/_compat.py) `(model, question, *, choices=None, **kwargs)`
 - [`Inference`](../src/origami/studio/inference.py) `(session)`
 - [`InferenceEngine`](../src/origami/free/engine.py) `(model=None, *, memory=None, context=2048, k=6, cache_bytes=0, memory_limit='24GB')`
 - [`Inquiry`](../src/origami/evolve/inquiry.py) `(space: 'ProbeSpace', strategy: 'Strategy', frozen: 'bool' = False) -> None`
@@ -237,10 +238,10 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`LifecycleReview`](../src/origami/evolve/lifecycle77.py) `(memory)`
 - [`LifecycleSkills`](../src/origami/evolve/lifecycle77.py) `(memory, receiver, *, authorize, limit=32)`
 - [`load_evidence`](../src/origami/auditing/storage.py) `(path)`
-- [`measure`](../src/origami/__init__.py) `(model, dataset, **kwargs)`
+- [`measure`](../src/origami/_compat.py) `(model, dataset, **kwargs)`
 - [`measure_binding`](../src/origami/binding/factorial.py) `(app, question, choices, *, at=None, history=False, token_budget=None)`
 - [`Memory`](../src/origami/integrated/memory.py) `(documents=())`
-- [`memory`](../src/origami/__init__.py) `(documents=())`
+- [`memory`](../src/origami/_compat.py) `(documents=())`
 - [`MemoryChange`](../src/origami/evolve/lifecycle77.py) `(scope: 'str', subject: 'str', event: 'str', order: 'int', priority: 'int', intent: 'LifecycleIntent', reference: 'str | None', message_hash: 'str', parent: 'str') -> None`
 - [`MemoryDecision`](../src/origami/evolve/lifecycle77.py) `(action: 'str', answer: 'str | None', sources: 'tuple[str, ...]') -> None`
 - [`MemoryLifecycle`](../src/origami/evolve/lifecycle77.py) `(*, scope, subject, labels, authorize, limit=256)`
@@ -257,7 +258,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`placement_scores`](../src/origami/placement.py) `(energies, target=0)`
 - [`plan_lfm3`](../src/origami/mlx_placement.py) `(model, token_ids, answers, *, seed, sites=4)`
 - [`Policy`](../src/origami/integrated/assessment.py) `(method: str = 'relational', k: int = 3, views: int = 2, rule: str = 'mean') -> None`
-- [`predict`](../src/origami/__init__.py) `(path, x, **kwargs)`
+- [`predict`](../src/origami/_compat.py) `(path, x, **kwargs)`
 - [`predict_clock`](../src/origami/transition_clock.py) `(model, x)`
 - [`ProbeSpace`](../src/origami/evolve/inquiry.py) `(profiles, *, costs=None, importance=None)`
 - [`Question`](../src/origami/intrinsic/control.py) `(left: str, right: str | int) -> None`
@@ -292,7 +293,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`Runtime`](../src/origami/portable/runtime.py) `(session, *, capacity=96, top_k=2, cache_bytes=67108864, steer=False, geometry=False, own=False)`
 - [`RuntimeResponse`](../src/origami/portable/runtime.py) `(text: str, action: str, evidence: tuple, links: tuple, work: dict, observations: dict, control: dict) -> None`
 - [`SalienceQuantizer`](../src/origami/quantize.py) `(*, bits=3, n_subspaces=2, min_cell_mass=0.0, max_iter=20, seed=0)`
-- [`schedule`](../src/origami/__init__.py) `(recipe, train_rows)`
+- [`schedule`](../src/origami/_compat.py) `(recipe, train_rows)`
 - [`scope_worlds`](../src/origami/evolve/scope78.py) `(relations)`
 - [`ScopeBank`](../src/origami/evolve/scope78.py) `(router, *, authorize)`
 - [`ScopeDecision`](../src/origami/evolve/scope78.py) `(action: 'str', relations: 'tuple[str, ...]', margin: 'float | None' = None) -> None`
@@ -313,20 +314,91 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`TemporalProposal`](../src/origami/evolve/temporal76.py) `(scope: 'str', subject: 'str', order: 'int', event: 'str', parent: 'str | None', message_hash: 'str', kind: 'str', target: 'str | None', margin: 'float') -> None`
 - [`TemporalReceiver`](../src/origami/evolve/temporal76.py) `(skill, *, scope, terms)`
 - [`Timeline`](../src/origami/free/context.py) `(documents=())`
-- [`train`](../src/origami/__init__.py) `(model, data, out, *, steps=24, batch=8, seed=42, policy='balanced', evaluate=True, **kwargs)`
+- [`train`](../src/origami/_compat.py) `(model, data, out, *, steps=24, batch=8, seed=42, policy='balanced', evaluate=True, **kwargs)`
 - [`Train`](../src/origami/studio/training.py) `(app)`
 - [`Trainer`](../src/origami/integrated/training.py) `(model)`
 - [`Transform`](../src/origami/portable/direction.py) `(profile: str, layers: tuple[int, ...], width: int, payload: bytes, examples: int, protected: int, coherence: tuple[float, ...], unique_examples: int | None = None, unique_protected: int | None = None) -> None`
 - [`Transport`](../src/origami/relational.py) `(inverse_temperature: float = 30.0, cue_power: float = 1.0, strength: float = 0.65, neighbors: int = 12, floor: float = 0.02) -> None`
-- [`verify`](../src/origami/__init__.py) `(reference, candidate, **kwargs)`
+- [`verify`](../src/origami/_compat.py) `(reference, candidate, **kwargs)`
+- [`Verify`](../src/origami/unified/session.py) `(kind: 'str' = 'exact', check: 'Callable | None' = None, version: 'str | None' = None) -> None`
 - [`verify_binding`](../src/origami/evolve/binding.py) `(folder)`
 - [`verify_compounding`](../src/origami/evolve/runtime/transfer.py) `(treatment, control, *, warmup=2, minimum_points=5.0, seed=9101, require_emphasis=False)`
 - [`verify_consolidation`](../src/origami/evolve/consolidation.py) `(folder)`
 - [`verify_homeostasis`](../src/origami/evolve/homeostasis_audit.py) `(folder)`
 - [`WeightController`](../src/origami/weight_control.py) `(*, incoherent=False)`
 - [`witness_probe`](../src/origami/witness.py) `(n, observed, labels, queries, *, limit=12)`
+- [`Workbench`](../src/origami/unified/session.py) `(runtime, course=None)`
 - [`Workflow`](../src/origami/integrated/workflow.py) `(model, *, policies=(Policy(method='full', k=2, views=1, rule='native'), Policy(method='bm25', k=2, views=1, rule='mean'), Policy(method='expand', k=2, views=1, rule='mean'), Policy(method='graph', k=2, views=1, rule='mean'), Policy(method='relational', k=2, views=1, rule='mean'), Policy(method='relational', k=2, views=2, rule='robust')), protect=(), max_harm=0.0, min_gain=0.0, budget=None)`
 - [`xray`](../src/origami/xray.py) `(x, z, y, *, split, groups, rank=4, penalties=(0.01, 0.1, 1.0, 10.0))`
+
+## Model methods
+
+- [`analyze`](../src/origami/integrated/model.py) `(dataset, *, capabilities=None, policy=None)`
+- [`answer`](../src/origami/integrated/model.py) `(question, choices, *, documents=(), policy=None, extract=False, abstain=False)`
+- [`detach`](../src/origami/integrated/model.py) `()`
+- [`enable_relational_inference`](../src/origami/integrated/model.py) `(*, memory=True, reconstruction=True, verification=True, compute_budget=2.0, k=3, method=None, chat_mode=True)`
+- [`from_pretrained`](../src/origami/integrated/model.py) `(model, *, backend='mlx', adapter=None, **kwargs)`
+- [`generate`](../src/origami/integrated/model.py) `(question, *, documents=(), max_tokens=64, chat_mode=None, return_details=False, abstain=False)`
+- [`load`](../src/origami/integrated/model.py) `(model, *, directory='origami-run', backend='auto')`
+- [`load_adapter`](../src/origami/integrated/model.py) `(path)`
+- [`measure`](../src/origami/integrated/model.py) `(dataset, *, policy=None)`
+- [`predict`](../src/origami/integrated/model.py) `(dataset, *, policies=None, protect=(), max_harm=0.0, budget=None, min_gain=0.0)`
+- [`use_plan`](../src/origami/integrated/model.py) `(plan)`
+- [`verify`](../src/origami/integrated/model.py) `(base, candidate, *, protect=(), max_harm=0.0)`
+
+## LocalModel methods
+
+- [`course`](../src/origami/unified/session.py) `(experience, *, verifier='exact', settings=None, rounds=None)`
+- [`diagnose`](../src/origami/unified/session.py) `(*, reference, tasks, **options)`
+- [`evolve`](../src/origami/unified/session.py) `(experience, *, strategy='auto', mastery=None, progress=None, pause_after=None, **options)`
+- [`inspect`](../src/origami/unified/session.py) `(experience, *, strategy='auto', mastery=None, **options)`
+- [`measure`](../src/origami/unified/session.py) `(prompts, *, skill=None, weight_gb=10)`
+- [`open_repair`](../src/origami/unified/session.py) `(path, *, sha256)`
+- [`open_run`](../src/origami/unified/session.py) `(experience, **options)`
+- [`open_verified`](../src/origami/unified/session.py) `(directory, *, sha256, required=None)`
+- [`protect`](../src/origami/unified/session.py) `(**skills)`
+- [`repair`](../src/origami/unified/session.py) `(report, **options)`
+- [`serve`](../src/origami/unified/session.py) `(*, required=None)`
+- [`workshop`](../src/origami/unified/session.py) `(*, weight_gb=10)`
+
+## Run methods
+
+- [`evaluate`](../src/origami/unified/session.py) `(panel)`
+- [`report`](../src/origami/unified/session.py) `()`
+- [`review`](../src/origami/unified/session.py) `(skill, prompt, *, verify, authorize)`
+- [`save_verified`](../src/origami/unified/session.py) `(destination, *, required=None)`
+- [`serve`](../src/origami/unified/session.py) `(*, required=None)`
+- [`verify`](../src/origami/unified/session.py) `(*, replay=False)`
+
+## Geometry methods
+
+- [`agreement`](../src/origami/unified/geometry.py) `()`
+- [`reconstruct`](../src/origami/unified/geometry.py) `(answers, queries)`
+
+## Verify methods
+
+- [`accepts`](../src/origami/unified/session.py) `(prompt, expected, actual)`
+- [`artifacts`](../src/origami/unified/session.py) `(rows, *, check)`
+
+## SkillMemory methods
+
+- [`disable`](../src/origami/unified/session.py) `(skill)`
+- [`history`](../src/origami/unified/session.py) `(skill)`
+- [`restore`](../src/origami/unified/session.py) `(skill, revision)`
+
+## Workbench methods
+
+- [`write`](../src/origami/unified/session.py) `(path, *, required=None)`
+
+## DiagnosisReport methods
+
+- [`summary`](../src/origami/unified/diagnosis.py) `()`
+
+## Repair methods
+
+- [`save_verified`](../src/origami/unified/diagnosis.py) `(destination)`
+- [`serve`](../src/origami/unified/diagnosis.py) `()`
+- [`verify`](../src/origami/unified/diagnosis.py) `(*, target, protected, token_tasks=())`
 
 ## RelationalMasteryGate methods
 

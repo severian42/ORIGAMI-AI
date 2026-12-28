@@ -1,3 +1,11 @@
+# 10.0.0 · Unified Bounded RSI
+
+- Use `origami.api` to bind a local checkpoint, protect existing answers, inspect and train paired lessons, evaluate and export approved revisions. Keep earlier root imports available on demand.
+- Replay the exact active set before export. Require all lessons by default and close explicit subsets over their dependencies. Show forced interference by protected task in offline reports.
+- Inspect paired hidden states and fit an experimental reversible one-row repair under separate diagnosis, fitting, qualification and restoration checks. Verify arbitrary paired artifacts through an application checker.
+- Stop greedy single-prompt MLX decoding at the first complete line or stop token. Expose the optional SciPy dependency for permutation fitting.
+- Include a [Qwen3-4B study](docs/PROGRESSIVE.md), [reproduction scripts](examples/progressive/README.md) and [developer walkthrough](docs/UNIFIED.md). No checkpoints or private histories are distributed.
+
 # 9.1.1 · Application readiness and reproducible serving
 
 - Declare required routes, block incomplete exports and replay live and digest-bound serving calls. Runtime qualification and inference now process prompts individually, including base bypass and receiver readout. Expect lower throughput on large lists.

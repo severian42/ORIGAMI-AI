@@ -4,6 +4,7 @@ from collections import Counter
 from html import escape
 
 from ..artifacts import write_once
+from ..job import _key
 from . import ledger, reporting
 from .mastery import VIEWS
 
@@ -23,11 +24,11 @@ small{font-size:13px;display:block;font-weight:500;color:#48616d}span{float:righ
 .good{background:#d5f8ea;color:#105c53}p{max-width:76ch}code{overflow-wrap:anywhere}
 table{width:100%;font-size:14px;border-collapse:collapse}
 td,th{text-align:right;padding:7px;border-bottom:1px solid #dce4e1}td:first-child,th:first-child{text-align:left}
-</style><main><header><b>◩ &nbsp; ORIGAMI / EVOLVE 9</b><h1>What did we keep?</h1>
+</style><main><header><b>◩ &nbsp; ORIGAMI / EVOLVE 10</b><h1>What did we keep?</h1>
 A route opens only after a measured gain and a successful qualification check.</header>"""
 
 
-def write(root, path, *, required=None):
+def write(root, path, *, required=None, course=None):
     state, entries = ledger.load(root)
     active = state["active"]
     items = list(entries.values())
@@ -54,6 +55,23 @@ def write(root, path, *, required=None):
         text.insert(
             2,
             f"<article><b>Application coverage {ready['available']}/{ready['required']}</b> {routes}</article>",
+        )
+    if course is not None:
+        binding = _key([course.fingerprint, course.versions])
+        grid = []
+        for revision, event in entries.items():
+            if event["run"] != binding:
+                continue
+            for group, panel in reporting.protection(
+                event, course.spec["protected"]
+            ).items():
+                grid.append(
+                    f"<tr><td>{escape(event['skill'])} / {escape(group)}</td><td>{panel['baseline']} of {panel['total']}</td><td>{panel['lost']}</td><td>{'Active' if active.get(event['skill'])==revision else 'Inactive'}</td></tr>"
+                )
+        text.append(
+            '<h2>What if the skill fires on the wrong request?</h2><p>These are deliberate interference tests. Ordinary protected requests use the frozen route. A baseline of zero leaves no correct answer to protect.</p><article style="overflow:auto"><table><thead><tr><th>Skill / old task</th><th>Base correct</th><th>Lost if forced</th><th>Route</th></tr></thead><tbody>'
+            + "".join(grid)
+            + "</tbody></table></article>"
         )
     for i, (key, event) in enumerate(entries.items(), 1):
         name = escape(event["skill"])

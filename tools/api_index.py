@@ -5,6 +5,8 @@ import inspect
 from pathlib import Path
 
 import origami
+from origami.unified import LocalModel, Run, SkillMemory
+from origami.unified.diagnosis import DiagnosisReport, Repair
 import origami.evolve as evolve
 from origami.portable.session import Session
 
@@ -45,7 +47,43 @@ def render():
         for name in sorted(module.__all__, key=str.casefold):
             obj = getattr(module, name)
             lines.append(f"- [`{name}`]({source(obj)}) `{signature(obj)}`")
-    for cls in (origami.RelationalMasteryGate, origami.LearningOutcome, origami.LearningRuntime, origami.AdaptiveVerifier, origami.RelationalVerifier, origami.ReceiverCorrector, origami.OrderLearner, origami.BindingLearner, origami.InvariantLearner, origami.HomeostaticLearner, origami.ContinualLearner, origami.EvolveJob, origami.RSI, origami.RecursiveLearner, origami.ProbeSpace, evolve.GitVerifier, origami.ConsensusGate, origami.EvidenceIntegrator, origami.EvidenceSession, origami.EvidenceDecision, origami.Evolve, origami.LearningPlan, Session, origami.Runtime, origami.Compiler, origami.Transform):
+    for cls in (
+        origami.Model,
+        LocalModel,
+        Run,
+        origami.Geometry,
+        origami.Verify,
+        SkillMemory,
+        origami.Workbench,
+        DiagnosisReport,
+        Repair,
+        origami.RelationalMasteryGate,
+        origami.LearningOutcome,
+        origami.LearningRuntime,
+        origami.AdaptiveVerifier,
+        origami.RelationalVerifier,
+        origami.ReceiverCorrector,
+        origami.OrderLearner,
+        origami.BindingLearner,
+        origami.InvariantLearner,
+        origami.HomeostaticLearner,
+        origami.ContinualLearner,
+        origami.EvolveJob,
+        origami.RSI,
+        origami.RecursiveLearner,
+        origami.ProbeSpace,
+        evolve.GitVerifier,
+        origami.ConsensusGate,
+        origami.EvidenceIntegrator,
+        origami.EvidenceSession,
+        origami.EvidenceDecision,
+        origami.Evolve,
+        origami.LearningPlan,
+        Session,
+        origami.Runtime,
+        origami.Compiler,
+        origami.Transform,
+    ):
         lines.extend(("", f"## {cls.__name__} methods", ""))
         for name, obj in inspect.getmembers(cls, callable):
             if not name.startswith("_"):
@@ -61,6 +99,8 @@ if __name__ == "__main__":
     text = render()
     if args.check:
         if output.read_text(encoding="utf-8") != text:
-            raise SystemExit("Stale API index. Regenerate with python tools/api_index.py")
+            raise SystemExit(
+                "Stale API index. Regenerate with python tools/api_index.py"
+            )
     else:
         output.write_text(text, encoding="utf-8")

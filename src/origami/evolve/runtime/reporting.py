@@ -385,3 +385,25 @@ def headline(report):
             for e in attempts
         ],
     )
+
+
+def protection(event, rows):
+    """Count forced losses per protection family, keeping each denominator visible."""
+    result = {}
+    for row, old, new, flag in zip(
+        rows,
+        event["protected"],
+        event["forced"],
+        event["qualification"]["protected_flags"],
+        strict=True,
+    ):
+        group = row["group"]
+        if group.startswith("protect-") and group.rpartition("-")[2].isdecimal():
+            group = group[8:].rsplit("-", 1)[0]
+        counts = result.setdefault(group, dict(total=0, baseline=0, lost=0))
+        counts["total"] += 1
+        counts["baseline"] += int(flag)
+        counts["lost"] += int(flag and old != new)
+    if sum(v["lost"] for v in result.values()) != event["forced_loss"]:
+        raise ValueError("Inconsistent protection counts")
+    return result

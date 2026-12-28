@@ -1,5 +1,7 @@
 # ORIGAMI Python API
 
+**ORIGAMI 10** · [One local workflow](UNIFIED.md) · [Qwen3-4B results](PROGRESSIVE.md) · [Reproduce the course](../examples/progressive/README.md)
+
 [**Application checks**](READINESS.md) · `LearningRuntime.readiness`, `report(required=...)`, `paired_results`, `audit_serving`, `compare_foundation` and `evaluate_panel`. Use `required=` in `serve`, `export` and `open_bundle` to enforce a full route list.
 
 **Bounded RSI** · For multiple skills, use `LearningRuntime` and `compile_course`. For one verified lesson, use [`RSI`](RSI.md) or control training directly with [`Evolve`](EVOLVE.md). These Python names and the `origami runtime`, `origami rsi` and `origami evolve` commands stay the same.

@@ -92,8 +92,13 @@ def public_features(
 
 def fit_links(z, assignment, ridge=12.0):
     """Supervised permutation likelihood, enumerating the 24 matchings."""
-    from scipy.optimize import minimize
-    from scipy.special import softmax, logsumexp
+    try:
+        from scipy.optimize import minimize
+        from scipy.special import softmax, logsumexp
+    except ImportError as exc:
+        raise ImportError(
+            "For permutation fitting install origami-local[inquiry]"
+        ) from exc
 
     scale = z.std((0, 1, 2), dtype=float).clip(1e-4)
     grid = np.einsum("kij,nijf->nkf", MATCH, z / scale)

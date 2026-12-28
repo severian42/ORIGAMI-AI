@@ -1,5 +1,7 @@
 # The ORIGAMI developer guide
 
+**ORIGAMI 10** · [One local workflow](UNIFIED.md) · [Qwen3-4B results](PROGRESSIVE.md) · [Reproduce the course](../examples/progressive/README.md)
+
 **Bounded RSI in an application** means the developer owns the goal and the model can contribute checked corrections. Start with [the runtime](RUNTIME.md) if your product needs several skills. For a single adapter, go directly to [designing a lesson](#design-the-lesson). To inspect or steer a frozen model, [skip training](#work-without-training).
 
 [Evolve 9.1 · Relational Mastery Verification](MASTERY91.md) adds opt-in relationship tests, replay and a matched study of whether earlier lessons help. Use [the settings assistant](../examples/mastery91/README.md) as a complete data-to-audit example.

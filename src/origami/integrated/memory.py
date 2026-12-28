@@ -17,6 +17,14 @@ def words(text):
 class Memory:
     """Each string is one passage. Document IDs are insertion indices. No network access."""
 
+    @staticmethod
+    def skills(model):
+        """Open a local model's revision history without reading document memory."""
+        from ..unified import LocalModel
+        if not isinstance(model, LocalModel):
+            raise TypeError("Use Model.load first")
+        return model.memory
+
     def __init__(self, documents=()):
         if isinstance(documents, (str, bytes)):
             raise TypeError("Supply a list of passages")

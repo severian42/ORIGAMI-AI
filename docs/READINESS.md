@@ -13,14 +13,14 @@ These checks cover explicit routes. Your application owns routing, ground truth 
 
 ## 1. Start with the installed package
 
-Use Python 3.12, an isolated environment and a local checkpoint. Install one extra. When testing a release candidate, substitute the path of the supplied wheel, for example `python -m pip install '/path/to/origami_local-9.1.1-py3-none-any.whl[apple]'`.
+Use Python 3.12, an isolated environment and a local checkpoint. Install one extra. When testing a release candidate, substitute the path of the supplied wheel, for example `python -m pip install '/path/to/origami_local-10.0.0-py3-none-any.whl[apple]'`.
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -c 'import sys; print(sys.executable); assert sys.prefix != sys.base_prefix'
-python -m pip install 'origami-local[apple]==9.1.1'
-# For PyTorch use 'origami-local[hf]==9.1.1' and set BACKEND=hf
+python -m pip install 'origami-local[apple]==10.0.0'
+# For PyTorch use 'origami-local[hf]==10.0.0' and set BACKEND=hf
 export BACKEND=mlx
 export MODEL=/path/to/local/checkpoint
 origami runtime doctor --backend "$BACKEND" --model "$MODEL"
@@ -29,7 +29,7 @@ cd shop
 origami runtime inspect course.json --model "$MODEL" --backend "$BACKEND" --history mastery --mastery 0.5
 ```
 
-If you use uv with Conda active, name the destination explicitly. For example, `uv pip install --python .venv/bin/python 'origami-local[apple]==9.1.1'`. Creating a virtual environment alone does not select it. On Windows see [PowerShell setup](START.md#install-and-open-the-workbench).
+If you use uv with Conda active, name the destination explicitly. For example, `uv pip install --python .venv/bin/python 'origami-local[apple]==10.0.0'`. Creating a virtual environment alone does not select it. On Windows see [PowerShell setup](START.md#install-and-open-the-workbench).
 
 `doctor` first checks packages, then tries a device operation. A checkpoint path adds a local layout check and a model load with the default weight limit. A device error on a Mac with MLX installed means check Metal permissions and binary compatibility. An unsupported checkpoint needs a compatible model or backend. Run `inspect` with the actual settings to check prompt lengths, model support and budget.
 

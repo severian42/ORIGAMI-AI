@@ -4,12 +4,16 @@ ORIGAMI Evolve supports bounded recursive self-improvement. A model tries a task
 
 ## Start here
 
-- Check `origami --version`. The distribution is `origami-local`. The Python import and CLI are `origami`. Python 3.12 is the tested starting point.
-- For the 9.1.1 runtime install `origami-local==9.1.1`, `origami-local[apple]==9.1.1` for Apple MLX or `origami-local[hf]==9.1.1` for PyTorch and Transformers. Quote package extras in shell commands.
-- `origami evolve demo` replays recorded passing and blocked runs. `origami ui` opens the local Workbench. Neither requires a checkpoint for recorded examples.
-- Read [runtime and course schema](https://github.com/severian42/ORIGAMI-AI/blob/v9.1.1/docs/RUNTIME.md), [Python signatures](https://github.com/severian42/ORIGAMI-AI/blob/v9.1.1/docs/SYMBOLS.md) and [Forge](https://github.com/severian42/ORIGAMI-AI/tree/v9.1.1/examples/forge). Use the matching checkout for example scripts.
+- Prefer `origami.api.Model.load` for new work. Use a private run directory and local checkpoint. Follow [the unified guide](https://github.com/severian42/ORIGAMI-AI/blob/v10.0.0/docs/UNIFIED.md). Try model.workshop() for a complete course. Protect existing skills before compiling new grouped records.
+- Inspect before training. Use model.open_run(course) for completed work. Check run.report()["readiness"], run.verify(replay=True) and an independent panel before exporting. Keep the returned digest separately. Declare a subset only when the application explicitly supports the reduced feature set. Routing is application-owned.
+- Use model.serve() with ask(None, prompts) for unrelated requests. Exported bundles accept only approved named skills. Check forced losses and abstention behavior before allowing actions. Diagnosis and repair are experimental. Keep all private inputs, weights, prompts, decisions and unapproved branches out of source control.
 
-Read [application checks](https://github.com/severian42/ORIGAMI-AI/blob/v9.1.1/docs/READINESS.md). Use `origami runtime doctor --backend mlx` or `hf`. Generate a full two-skill course and holdout with `origami runtime workshop DIR`. Use `ready --require NAME` for every mandatory field. A successful `verify` may reproduce a rejection. Inspect gates, learning and costs. Keep missing routes distinct from abstentions. Check cold serving and the export with `audit`. Score separate cases with `evaluate` and `recount`. Keep paired outputs private.
+- Check `origami --version`. The distribution is `origami-local`. The Python import and CLI are `origami`. Python 3.12 is the tested starting point.
+- For the 10.0.0 runtime install `origami-local==10.0.0`, `origami-local[apple]==10.0.0` for Apple MLX or `origami-local[hf]==10.0.0` for PyTorch and Transformers. Quote package extras in shell commands.
+- `origami evolve demo` replays recorded passing and blocked runs. `origami ui` opens the local Workbench. Neither requires a checkpoint for recorded examples.
+- Read [runtime and course schema](https://github.com/severian42/ORIGAMI-AI/blob/v10.0.0/docs/RUNTIME.md), [Python signatures](https://github.com/severian42/ORIGAMI-AI/blob/v10.0.0/docs/SYMBOLS.md) and [Forge](https://github.com/severian42/ORIGAMI-AI/tree/v10.0.0/examples/forge). Use the matching checkout for example scripts.
+
+Read [application checks](https://github.com/severian42/ORIGAMI-AI/blob/v10.0.0/docs/READINESS.md). Use `origami runtime doctor --backend mlx` or `hf`. Generate a full two-skill course and holdout with `origami runtime workshop DIR`. Use `ready --require NAME` for every mandatory field. A successful `verify` may reproduce a rejection. Inspect gates, learning and costs. Keep missing routes distinct from abstentions. Check cold serving and the export with `audit`. Score separate cases with `evaluate` and `recount`. Keep paired outputs private.
 
 ## Pick the interface
 
@@ -41,12 +45,12 @@ origami runtime dashboard --run ./learning --out review.html
 
 ## Relational Mastery Verification in 9.1
 
-The installed 9.1.1 package includes the mastery CLI and Python API. Use the corresponding checkout for the example scripts. Read docs/MASTERY91.md and examples/mastery91/README.md. Use `origami runtime init course.json --mastery` to see the structure. Import `RelationalMasteryGate`, `LearningOutcome` and `verify_compounding` from origami. The older `origami.evolve.MasteryGate` is a different API. Evolve 9.1 adds grouped qualification, older-skill replay, foundation and mastery histories, and matched course comparisons.
+The installed 10.0.0 package includes the mastery CLI and Python API. Use the corresponding checkout for the example scripts. Read docs/MASTERY91.md and examples/mastery91/README.md. Use `origami runtime init course.json --mastery` to see the structure. Import `RelationalMasteryGate`, `LearningOutcome` and `verify_compounding` from origami. The older `origami.evolve.MasteryGate` is a different API. Evolve 9.1 adds grouped qualification, older-skill replay, foundation and mastery histories, and matched course comparisons.
 
 ## Reading the evidence
 
-- [Incident alerts](https://github.com/severian42/ORIGAMI-AI/blob/v9.1.1/docs/EVOLVE.md#what-happened) — verified practice scored 128/128 at both seeds on new synthetic contexts. Practice consumed extra generation. The separate recorded demo has a different protection panel.
-- [Git study](https://github.com/severian42/ORIGAMI-AI/blob/v9.1.1/docs/RUNTIME_RESULTS.md) — 880 verified retry events, 528 saved outputs reproduced after restart, no evidence of compounding. Reproducing an answer does not establish correctness.
+- [Incident alerts](https://github.com/severian42/ORIGAMI-AI/blob/v10.0.0/docs/EVOLVE.md#what-happened) — verified practice scored 128/128 at both seeds on new synthetic contexts. Practice consumed extra generation. The separate recorded demo has a different protection panel.
+- [Git study](https://github.com/severian42/ORIGAMI-AI/blob/v10.0.0/docs/RUNTIME_RESULTS.md) — 880 verified retry events, 528 saved outputs reproduced after restart, no evidence of compounding. Reproducing an answer does not establish correctness.
 - docs/MASTERY91_RESULTS.md — useful transfer on SmolLM, no net family gain on Qwen, no general compounding result. Restoring saved routes recovered earlier answers including mistakes.
 
 ## Research and compatibility index

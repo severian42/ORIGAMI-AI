@@ -57,3 +57,8 @@ history.json
 journal.json
 decision.json
 external.json
+
+# Local course state and private repairs
+origami-run/
+origami-study/
+*.repair.json

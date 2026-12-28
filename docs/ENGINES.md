@@ -1,6 +1,8 @@
 # Release status by engine
 
-[**9.1.1 application walkthrough**](READINESS.md) · Installed workshop, all runtime settings, gate counts, required skills, external scoring, transfer and single-request replay. Existing 9.1.0 records can be verified and served. Start new training in a fresh directory.
+**ORIGAMI 10** · [One local workflow](UNIFIED.md) · [Qwen3-4B results](PROGRESSIVE.md) · [Reproduce the course](../examples/progressive/README.md)
+
+[**10.0.0 application walkthrough**](READINESS.md) · Installed workshop, all runtime settings, gate counts, required skills, external scoring, transfer and single-request replay. Existing 9.1.0 records can be verified and served. Start new training in a fresh directory.
 
 [**Evolve 9.1 · Relational Mastery Verification**](MASTERY91.md) · 9.1.1 · Opt-in checks for exact two-way decisions. Paired transformations, prior-route replay and a cross-course comparison. The task owner supplies semantics and truth. [Two-model study and limits](MASTERY91_RESULTS.md).
 

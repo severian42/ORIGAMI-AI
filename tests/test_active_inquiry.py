@@ -52,6 +52,12 @@ def test_link_recovery_and_permutation():
     z[..., 0] = (
         np.eye(4)[link] * 2 + rng.normal(size=(n, 1, 4)) + rng.normal(size=(n, 4, 1))
     )
+    from importlib.util import find_spec
+
+    if find_spec("scipy") is None:
+        with pytest.raises(ImportError, match="origami-local"):
+            fit_links(z, link)
+        return
     w = fit_links(z, link)
     v, p = queries(z, z, w, "orig")
     np.testing.assert_array_equal(p.argmax(2), link)

@@ -14,17 +14,25 @@ FIELDS = ("method", "identifier", "adapter", "receipt")
 SCHEMA = "origami.skills/1"
 
 
-def export(root, destination, *, required=None):
+def export(root, destination, *, required=None, expected=None, subset=False):
     """Return the manifest digest. Retain this value outside the bundle."""
     destination = Path(destination)
     with _writer(root):
         state, entries = ledger.load(root)
+        if expected is not None and state["active"] != expected:
+            raise ValueError("Active revisions changed after verification")
         reporting.enforce(state["active"], entries, required)
         if not state["active"]:
             raise ValueError("No active verified skills")
+        selected = state["active"]
+        if subset:
+            if required is None:
+                raise ValueError("Specify the verified subset")
+            selected = {name: selected[name] for name in required}
+            ledger.validate_routes({"active": selected}, entries)
         destination.mkdir(mode=0o700, parents=True, exist_ok=False)
         routes = {}
-        for name, key in state["active"].items():
+        for name, key in selected.items():
             event = entries[key]
             code = event["adapter"]
             suffix = ledger.suffix(event)

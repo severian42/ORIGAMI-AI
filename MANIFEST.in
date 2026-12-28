@@ -62,3 +62,4 @@ include examples/credit79/README.md
 include examples/diagnosis80/README.md
 include examples/forge/README.md
 include examples/mastery91/README.md
+include examples/progressive/README.md examples/progressive/PLAN.md

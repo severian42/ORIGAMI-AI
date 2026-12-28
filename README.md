@@ -3,7 +3,7 @@
   <img src="docs/art/origami.svg" width="100%" alt="ORIGAMI · Bounded RSI for local LLMs · PyTorch and MLX">
 </picture>
 
-# ORIGAMI Evolve · Bounded RSI
+# ORIGAMI 10 · Bounded RSI for local models
 
 **Teach a local model a skill, see which old answers broke, and decide which version gets the job.**
 
@@ -14,11 +14,33 @@ We tried this with a **135M-parameter model and eight labeled incident alerts**.
 [Read the demo](#try-it-without-a-model) · [Train locally](#train-your-first-adapter) · [Python API](#use-it-in-python) · [Results](#what-did-practice-buy-us) · [For coding agents](llms.txt)
 
 ```bash
-python -m pip install origami-local==9.1.1
+python -m pip install origami-local==10.0.0
 origami evolve demo
 ```
 
 Why use Evolve alongside LoRA? Evolve adds a way to **find useful mistakes, decide what deserves another training round and undo a change without retraining**. You can also try a lightweight reader that uses the model's existing representations.
+
+## One learning loop
+
+Give the model examples, a way to check its work and a list of things it must keep getting right. **Evolve** spends a fixed budget practicing, compares a small adapter with a reader of the model’s hidden states, then tests the winner on unseen requests. Your app chooses when to use each approved skill. A failed attempt stays in the local report.
+
+With a local checkpoint and the Apple MLX or PyTorch extra installed, try the included print shop. It teaches two decisions from signed orders. See whether an obsolete draft can fool the assistant.
+
+```python
+import os
+from origami.api import Model
+
+model = Model.load(os.environ["MODEL"], directory="origami-run")
+course, panel = model.workshop()
+print(model.inspect(course)["required_updates"])
+run = model.evolve(course)
+run.workbench.write("learning.html")
+print(run.report()["readiness"])
+```
+
+[Install and teach your own task](docs/UNIFIED.md) · [Qwen3-4B study](docs/PROGRESSIVE.md) · [Run all seven lessons](examples/progressive/README.md)
+
+**How did it do on Qwen3-4B?** On seven short-answer tasks, the unchanged model solved **24/84** pairs. Approved skills with frozen fallback solved **58/84**. The independently supervised version solved **63/84**. Starting each recursive lesson fresh tied inheritance. Keeping a single adapter active revealed a different result. [See exactly what survived and what failed](docs/PROGRESSIVE.md).
 
 ## The Music in the Bits
 
@@ -134,9 +156,9 @@ To train a new model, use the [alert recipe](COOKBOOK.md#train-your-first-adapte
 | Build a small independent decision tool | [Compiler and custom workflows](docs/DEVELOPER_GUIDE.md) |
 | Connect an agent or integrate ORIGAMI into an app | [Agent instructions](llms.txt) · [API](docs/API.md) · [Python signatures](docs/SYMBOLS.md) |
 
-**Version 9.1.1** · [Package page](https://pypi.org/project/origami-local/9.1.1/) includes the CLI, Workbench and unified learning runtime. [Environment setup and troubleshooting](docs/START.md).
+**Version 10.0.0** · The [package](https://pypi.org/project/origami-local/) includes the CLI, Workbench and unified learning runtime. [Environment setup and troubleshooting](docs/START.md).
 
-**New in 9.1** · [Relational Mastery Verification](docs/MASTERY91.md) checks whether a decision survives rewording, reverses when it should and follows the right instruction when records conflict. Run `origami runtime init mastery.json --mastery` to create an editable example in a new directory. The checks are opt-in. Existing courses keep their original settings.
+**Also available** · [Relational Mastery Verification](docs/MASTERY91.md) checks whether a decision survives rewording, reverses when it should and follows the right instruction when records conflict. Run `origami runtime init mastery.json --mastery` to create an editable example in a new directory. The checks are opt-in. Existing courses keep their original settings.
 
 **Can my app actually use every field?** Run `origami runtime ready --run ./learning --require print --require courier`. A passing audit can include rejected lessons. A missing route makes this check exit 2. [Try the two-skill print shop](docs/READINESS.md) with a local model, separate unfamiliar requests and an offline report. Everything in the walkthrough comes with the Python package.
 
@@ -146,11 +168,11 @@ To train a new model, use the [alert recipe](COOKBOOK.md#train-your-first-adapte
 
 Let's give a local coding assistant a small, checkable job. **Forge** translates “show the patch for this file” into a proposed `.gitattributes` line. It can check Git's interpretation without editing your project.
 
-Download the [9.1 example source](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v9.1.1.zip), unpack it and open the top-level directory. You'll need Git and a supported local checkpoint such as Qwen2.5-0.5B or SmolLM2-360M. Choose one backend in your virtual environment.
+Download the [matching example source](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v10.0.0.zip), unpack it and open the top-level directory. You'll need Git and a supported local checkpoint such as Qwen2.5-0.5B or SmolLM2-360M. Choose one backend in your virtual environment.
 
 ```bash
-python -m pip install 'origami-local[apple]==9.1.1'   # Apple Silicon / MLX
-# python -m pip install 'origami-local[hf]==9.1.1'    # PyTorch / Transformers
+python -m pip install 'origami-local[apple]==10.0.0'   # Apple Silicon / MLX
+# python -m pip install 'origami-local[hf]==10.0.0'    # PyTorch / Transformers
 ```
 
 Set `MODEL` to your checkpoint directory. The example creates private run records outside the checkout.

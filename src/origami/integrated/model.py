@@ -13,6 +13,15 @@ from .assessment import Report, Policy, evaluate, paired, recommend
 
 
 class Model:
+    """Local bounded learning and the original integrated inference interface."""
+
+    @staticmethod
+    def load(model, *, directory="origami-run", backend="auto"):
+        """Bind a local checkpoint for verified learning. No downloads or training."""
+        from ..unified import LocalModel
+
+        return LocalModel(model, directory=directory, backend=backend)
+
     def __init__(self, engine):
         self.engine = engine
         self.memory = Memory()

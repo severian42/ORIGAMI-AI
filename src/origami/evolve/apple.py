@@ -452,7 +452,15 @@ class AppleEvolve(Evolve):
                         mx.eval(token)
                         pieces.append(token)
                         inputs = token[:, None]
-                    self.work["decode_positions"] += (width + cfg.tokens - 1) * len(
+                        # Stop only a finished deterministic singleton. Preserve sample
+                        # draws and full trace generation in diagnostic calls.
+                        if len(group) == 1 and sample is None and paths is None:
+                            value = token.item()
+                            if value < 0 or value == self.tok.eos_token_id or (
+                                cfg.stop == "line" and "\n" in self.tok.decode([value])
+                            ):
+                                break
+                    self.work["decode_positions"] += (width + len(pieces) - 1) * len(
                         group
                     )
                     for i, ids in zip(idx, mx.stack(pieces, axis=1).tolist()):
