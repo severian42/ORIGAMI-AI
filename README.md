@@ -3,22 +3,39 @@
   <img src="docs/art/origami.svg" width="100%" alt="ORIGAMI · Bounded RSI for local LLMs · PyTorch and MLX">
 </picture>
 
-# ORIGAMI 10 · Bounded RSI for local models
+# ORIGAMI 10.3 · Bounded RSI for local models
 
-**Teach a local model a skill, see which old answers broke, and decide which version gets the job.**
+**Teach your local model a new trick. Find out which old tricks it forgot. Keep the version that passed.**
 
-ORIGAMI is a local learning and inference library for PyTorch and Apple MLX. Its **bounded recursive self-improvement** engine, Evolve, lets a model practice on its own mistakes, train on verified corrections and save the skills that pass your tests. Your original model stays intact.
+ORIGAMI is a Python library for local PyTorch and Apple MLX models. Its learning engine, **Evolve**, runs bounded recursive self-improvement. The model practices, a checker you trust grades its attempts, and verified corrections can become training examples. A retained update starts the next round. Your base model stays intact.
 
-We tried this with a **135M-parameter model and eight labeled incident alerts**. With verified practice, it got **128/128 new alerts right in both runs**. All 114 previously correct answers on our protection test survived when the adapter was routed to its own task. [See the experiment and costs](#what-did-practice-buy-us).
+Imagine adding “move my reminder to Friday” to an assistant that already handles calendars. You want the new command to work. You also want “what’s on Friday?” to stay a read-only request. Evolve tracks both answers, even when the average score goes up.
 
-[Read the demo](#try-it-without-a-model) · [Train locally](#train-your-first-adapter) · [Python API](#use-it-in-python) · [Results](#what-did-practice-buy-us) · [For coding agents](llms.txt)
+[**Try the demo**](#try-it-without-a-model) · [**Train locally**](#train-your-first-adapter) · [**New in 10.3**](#when-should-i-save-the-model) · [**Developer guide**](docs/DEVELOPER_GUIDE.md) · [**For coding agents**](llms.txt)
 
 ```bash
-python -m pip install origami-local==10.0.0
+python -m pip install origami-local==10.3.0
 origami evolve demo
 ```
 
-Why use Evolve alongside LoRA? Evolve adds a way to **find useful mistakes, decide what deserves another training round and undo a change without retraining**. You can also try a lightweight reader that uses the model's existing representations.
+**Why use Evolve alongside LoRA?** LoRA gives you a small, trainable change to a model. Evolve helps decide which mistakes deserve practice, which version to keep, and whether the change broke something worth protecting.
+
+## Two ways to add a skill
+
+<picture>
+  <source media="(max-width: 620px)" srcset="docs/art/two-paths-mobile.svg">
+  <img src="docs/art/two-paths.svg" width="100%" alt="Qwen3-4B assistant, 10.2 study. Starting score 193 of 224. Fast memory corrected 24 errors, relational rehearsal corrected 26. Both kept 189 earlier successes.">
+</picture>
+
+| What you need | What to use | What stays at inference |
+| --- | --- | --- |
+| “Handle these verified commands now.” | [Fast memory](docs/HOMEOSTASIS102.md) · `run.remember()` | The parent adapter and a private table of examples |
+| “Can one adapter learn the command?” | [Relational rehearsal](docs/ADAPTIVE_CONSOLIDATION.md) · `run.consolidate()` | One qualified adapter, with memory disconnected |
+| “Choose for me within my limits.” | [Automatic mode](docs/HOMEOSTASIS102.md#choose-the-behavior-you-want) · `run.homeostasis(..., strategy="auto")` | The approved successor, approved memory with its parent, or the unchanged parent |
+
+**What worked on Qwen3-4B?** In the 10.2 study, fast memory fixed 24 mistakes without an optimizer step. One adapter fixed 26 and worked after memory was removed. Both kept every one of the 189 correct answers on six earlier tasks. The strict controller reversed every update. These were separate paths on a small, controlled test. [Check the scores and costs](docs/HOMEOSTASIS102_RESULTS.md).
+
+**What worked on a much smaller model?** Starting with eight labeled incident alerts, verified practice got **128/128** unfamiliar alerts right in two runs on SmolLM2-135M. [Compare the training recipes](#what-did-practice-buy-us).
 
 ## One learning loop
 
@@ -40,7 +57,67 @@ print(run.report()["readiness"])
 
 [Install and teach your own task](docs/UNIFIED.md) · [Qwen3-4B study](docs/PROGRESSIVE.md) · [Run all seven lessons](examples/progressive/README.md)
 
-**How did it do on Qwen3-4B?** On seven short-answer tasks, the unchanged model solved **24/84** pairs. Approved skills with frozen fallback solved **58/84**. The independently supervised version solved **63/84**. Starting each recursive lesson fresh tied inheritance. Keeping a single adapter active revealed a different result. [See exactly what survived and what failed](docs/PROGRESSIVE.md).
+## When should I save the model?
+
+The best version might be the one you almost trained past. **Adaptive Consolidation Windows** can keep an intermediate adapter, finish the epoch and check that earlier version without running extra training batches.
+
+<picture>
+  <source media="(max-width: 620px)" srcset="docs/art/window-trace-mobile.svg">
+  <img src="docs/art/window-trace.svg" width="100%" alt="A real Qwen3-4B training trace. Evolve saved step 11, resumed at step 12 and eventually blocked the candidate after a failed transfer check.">
+</picture>
+
+Already have a [completed course and verified shared adapter](docs/ADAPTIVE_CONSOLIDATION.md)? Add one option to the consolidation call.
+
+~~~python
+from origami.unified import ConsolidationWindows
+
+result = run.consolidate(
+    **panels,                        # teach, development, audit, transfer, protected
+    parent=(folder, manifest_sha256),
+    windows=ConsolidationWindows(),
+)
+print(result.selected_step, result.passed)
+print(result.window_history())
+result.write_report("checkpoint-review.html")
+~~~
+
+In the example above, the candidate scored **41/42** on the audit and still failed a reworded to-do request. Evolve blocked export. `selected_step` tells you which version it tested. `passed` tells you whether you can save it.
+
+[Use the checkpoint API](docs/WINDOWS103.md) · [Check the equal-budget results](docs/WINDOWS103_RESULTS.md) · [Reproduce the comparison](examples/windows103/README.md)
+
+### Why track individual answers?
+
+On a different shuffle, Evolve caught step 19 between two routine checkpoints. After reloading the adapter **without memory**, Qwen3-4B got **33/40 reminder requests right, up from 4/40**. The calendar score looked unchanged. Look at the two requests that switched.
+
+<picture>
+  <source media="(max-width: 620px)" srcset="docs/art/calendar-swap-mobile.svg">
+  <img src="docs/art/calendar-swap.svg" width="100%" alt="Calendar stayed at 36 of 40. One cancellation was fixed while a previously correct appointment lookup was misclassified as an edit.">
+</picture>
+
+The independent panel exposed a regression after the internal checks passed. Across three shuffles, adaptive windows and lowest training loss picked the same sole approved version. Fixed epoch checks approved none. **Use windows to find candidates. Keep your own regression tests.** We saw no reliable win over ordinary rehearsal.
+
+<details>
+<summary><strong>Where was the better checkpoint?</strong> See the ten-step replay.</summary>
+
+<picture>
+  <source media="(max-width: 620px)" srcset="docs/art/missed-window-mobile.svg">
+  <img src="docs/art/missed-window.svg" width="100%" alt="Additional Qwen3-4B replay. The nominated step 19 lost one earlier answer. Steps 20, 21 and 22 kept all 222. Step 24 lost one and step 36 lost four.">
+</picture>
+
+When we replayed the same training run, steps 20–22 kept all 222 previously correct responses. At step 22 the model answered **268/280** requests correctly. The automatic selectors both missed it. This extra investigation reused the evaluation panel and could never promote a different checkpoint. [Inspect the trace and its limits](docs/WINDOWS103_RESULTS.md#the-window-both-selectors-missed).
+
+</details>
+
+With a checkout, run `python examples/windows103/recount.py` to [check the arithmetic](benchmarks/windows103.json) without installing a model.
+
+<details>
+<summary>How did the earlier shared-adapter studies turn out?</summary>
+
+In a separate six-task Qwen3-4B study, one adapter answered **232/240** requests correctly and kept **155/155** previously correct answers from four named skills. The strongest control got 231/240. No approach passed both consecutive updates. [Results and costs](docs/CONSOLIDATION_RESULTS.md).
+
+In an earlier seven-lesson course, the unchanged model solved **24/84** pairs. Approved skills with frozen fallback solved **58/84**. The independently supervised version solved **63/84**. Starting each recursive lesson fresh tied inheritance. [See exactly what survived](docs/PROGRESSIVE.md).
+
+</details>
 
 ## The Music in the Bits
 
@@ -110,6 +187,11 @@ We tested harder synthetic alerts with unfamiliar wording, new IDs and distracti
 | Add verified practice and replay | **128/128** | **128/128** |
 | Add verified practice and a loss that protects old distinctions | **128/128** | **128/128** |
 
+<picture>
+  <source media="(max-width: 620px)" srcset="docs/art/verified-practice-mobile.svg">
+  <img src="docs/art/verified-practice.svg" width="100%" alt="SmolLM2-135M answered both sides of 51 and 20 of 64 alert pairs with examples alone. Verified practice brought both runs to 64 of 64 at the same 72 optimizer updates.">
+</picture>
+
 All three recipes scored **24/24 on validation**. The difference only showed up when we changed the questions. Each practice recipe got both sides of all 64 new pairs right. That makes verified practice the useful takeaway here. The extra loss wasn't necessary for this win.
 
 Practice had a cost. With the same paired loss, generating and screening attempts added about 5 and 9 seconds respectively. The adapter used **233,472 trainable parameters**. Routing preserved 114 of 114 previously correct answers in this harder exercise, which used a different protection set from the recorded demo above. [Protocol and controls](docs/EVOLVE.md#what-happened) · [Run data](benchmarks/evolve.json)
@@ -149,6 +231,7 @@ To train a new model, use the [alert recipe](COOKBOOK.md#train-your-first-adapte
 
 | I want to… | Start here |
 |---|---|
+| Keep an earlier version of a shared adapter | [Checkpoint guide](docs/WINDOWS103.md) · [Experiment](examples/windows103/README.md) |
 | Train the alert example with one command after installation | [Bundled exercise](COOKBOOK.md#train-your-first-adapter) |
 | Build a local assistant with several removable skills | [Forge walkthrough](#train-your-first-adapter) |
 | Use my own examples, checker or Hugging Face dataset | [Compile a course](docs/RUNTIME.md#bring-application-data) · [Prepare a dataset](docs/LESSONS.md) |
@@ -156,7 +239,7 @@ To train a new model, use the [alert recipe](COOKBOOK.md#train-your-first-adapte
 | Build a small independent decision tool | [Compiler and custom workflows](docs/DEVELOPER_GUIDE.md) |
 | Connect an agent or integrate ORIGAMI into an app | [Agent instructions](llms.txt) · [API](docs/API.md) · [Python signatures](docs/SYMBOLS.md) |
 
-**Version 10.0.0** · The [package](https://pypi.org/project/origami-local/) includes the CLI, Workbench and unified learning runtime. [Environment setup and troubleshooting](docs/START.md).
+**Version 10.3.0** · The [package](https://pypi.org/project/origami-local/) includes the CLI, Workbench and unified learning runtime. [Environment setup and troubleshooting](docs/START.md).
 
 **Also available** · [Relational Mastery Verification](docs/MASTERY91.md) checks whether a decision survives rewording, reverses when it should and follows the right instruction when records conflict. Run `origami runtime init mastery.json --mastery` to create an editable example in a new directory. The checks are opt-in. Existing courses keep their original settings.
 
@@ -168,11 +251,11 @@ To train a new model, use the [alert recipe](COOKBOOK.md#train-your-first-adapte
 
 Let's give a local coding assistant a small, checkable job. **Forge** translates “show the patch for this file” into a proposed `.gitattributes` line. It can check Git's interpretation without editing your project.
 
-Download the [matching example source](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v10.0.0.zip), unpack it and open the top-level directory. You'll need Git and a supported local checkpoint such as Qwen2.5-0.5B or SmolLM2-360M. Choose one backend in your virtual environment.
+Download the [matching example source](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v10.3.0.zip), unpack it and open the top-level directory. You'll need Git and a supported local checkpoint such as Qwen2.5-0.5B or SmolLM2-360M. Choose one backend in your virtual environment.
 
 ```bash
-python -m pip install 'origami-local[apple]==10.0.0'   # Apple Silicon / MLX
-# python -m pip install 'origami-local[hf]==10.0.0'    # PyTorch / Transformers
+python -m pip install 'origami-local[apple]==10.3.0'   # Apple Silicon / MLX
+# python -m pip install 'origami-local[hf]==10.3.0'    # PyTorch / Transformers
 ```
 
 Set `MODEL` to your checkpoint directory. The example creates private run records outside the checkout.

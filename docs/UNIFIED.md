@@ -1,5 +1,11 @@
 # One local model, several verifiable skills
 
+**New in 10.3** · If the model learns a skill and loses it before the end of the epoch, [nominate an earlier checkpoint](WINDOWS103.md). Try it on a verified shared adapter after completing the course below.
+
+To add the next skill to an approved shared adapter, [test fast memory and weight changes separately](HOMEOSTASIS102.md). The controller can preserve the parent, offer a memory or qualify a successor.
+
+For a single adapter that answers across skills, see [Adaptive consolidation](ADAPTIVE_CONSOLIDATION.md). This optional follow-up leaves the approved course intact.
+
 A warehouse assistant learns to read shipment status. Yesterday it copied item numbers correctly. If today's JSON reader grabs every question, even an item number can turn into a valid JSON object with the wrong meaning. ORIGAMI measures both sides of the change. You choose which requests can use each approved skill.
 
 ## Start here

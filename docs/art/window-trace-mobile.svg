@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1026" width="720" height="1026" role="img" aria-labelledby="title desc">
+<title id="title">Catch the skill before the epoch ends</title><desc id="desc">Qwen3-4B. Seed 1031, epoch one. At step nine reminder probability was 99 percent but the weakest old token had only 37 percent support. Step eleven was nominated and later rejected on transfer.</desc>
+<defs><linearGradient id="night" x2=".9" y2="1"><stop stop-color="#0d122c"/><stop offset="1" stop-color="#1c2a59"/></linearGradient>
+<linearGradient id="flare" x2="0" y2="1"><stop stop-color="#ffb566"/><stop offset="1" stop-color="#fe5674"/></linearGradient>
+<style>text{font-family:Arial,Helvetica,sans-serif}.label{font-family:'SFMono-Regular',Consolas,monospace;letter-spacing:1px}.title{letter-spacing:-1.2px}</style></defs>
+<rect width="720" height="1026" rx="28" fill="url(#night)"/>
+<path d="M36 28 l28 7 13 -12 -6 17 10 4 -14 1 -10 15 0 -14Z" fill="#72f0cc" stroke="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M36 28 l21 18 7 -11Z" fill="#88b9ff" stroke="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M57 46 l0 14 10 -15Z" fill="#ff846c" stroke="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<text x="98" y="50" fill="#72f0cc" font-size="19" font-weight="700" class="label" text-anchor="start">EVOLVE   /   CHECKPOINT WINDOWS</text>
+<text x="34" y="117" fill="#fff9e9" font-size="50" font-weight="700" class="title" text-anchor="start">When do you save?</text>
+<text x="36" y="159" fill="#c2ceed" font-size="25" font-weight="400" class="" text-anchor="start">One real epoch on Qwen3-4B  ·  seed 1031</text>
+<rect x="25" y="193" width="670" height="425" rx="22" fill="#162040" stroke="#38496d" stroke-width="2"/>
+<path d="M60 234h30" fill="none" stroke="#72f0cc" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+<text x="102" y="241" fill="#fff9e9" font-size="22" font-weight="600" class="" text-anchor="start">Old skills</text>
+<path d="M235 234h30" fill="none" stroke="#ffd174" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+<text x="277" y="241" fill="#fff9e9" font-size="22" font-weight="600" class="" text-anchor="start">Reminders</text>
+<text x="666" y="241" fill="#a8b8e1" font-size="19" font-weight="500" class="" text-anchor="end">Token support</text>
+<rect x="477.71363636363634" y="271" width="139.41545454545454" height="261" rx="9" fill="#253860" stroke="none" stroke-width="1"/>
+<path d="M106 520 H648.0" fill="none" stroke="#38496d" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<text x="96" y="526" fill="#a8b8e1" font-size="18" font-weight="600" class="" text-anchor="end">0%</text>
+<path d="M106 460.75 H648.0" fill="none" stroke="#38496d" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M106 401.5 H648.0" fill="none" stroke="#a8b8e1" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 7"/>
+<text x="96" y="407.5" fill="#a8b8e1" font-size="18" font-weight="600" class="" text-anchor="end">50%</text>
+<path d="M106 342.25 H648.0" fill="none" stroke="#38496d" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M106 283 H648.0" fill="none" stroke="#38496d" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<text x="96" y="289" fill="#a8b8e1" font-size="18" font-weight="600" class="" text-anchor="end">100%</text>
+<text x="116.0" y="565" fill="#a8b8e1" font-size="20" font-weight="700" class="label" text-anchor="middle">1</text>
+<text x="163.9090909090909" y="565" fill="#a8b8e1" font-size="20" font-weight="700" class="label" text-anchor="middle">2</text>
+<text x="211.8181818181818" y="565" fill="#a8b8e1" font-size="20" font-weight="700" class="label" text-anchor="middle">3</text>
+<text x="259.72727272727275" y="565" fill="#a8b8e1" font-size="20" font-weight="700" class="label" text-anchor="middle">4</text>
+<text x="307.6363636363636" y="565" fill="#a8b8e1" font-size="20" font-weight="700" class="label" text-anchor="middle">5</text>
+<text x="355.5454545454545" y="565" fill="#a8b8e1" font-size="20" font-weight="700" class="label" text-anchor="middle">6</text>
+<text x="403.45454545454544" y="565" fill="#a8b8e1" font-size="20" font-weight="700" class="label" text-anchor="middle">7</text>
+<text x="451.3636363636364" y="565" fill="#a8b8e1" font-size="20" font-weight="700" class="label" text-anchor="middle">8</text>
+<text x="499.27272727272725" y="565" fill="#a8b8e1" font-size="20" font-weight="700" class="label" text-anchor="middle">9</text>
+<text x="547.1818181818181" y="565" fill="#a8b8e1" font-size="20" font-weight="700" class="label" text-anchor="middle">10</text>
+<text x="595.090909090909" y="565" fill="#ff846c" font-size="20" font-weight="700" class="label" text-anchor="middle">11</text>
+<text x="643.0" y="565" fill="#a8b8e1" font-size="20" font-weight="700" class="label" text-anchor="middle">12</text>
+<path d="M595.090909090909 277V533" fill="none" stroke="#ff846c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M643.0 277V533" fill="none" stroke="#a8b8e1" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 6"/>
+<path d="M116.0 512.5 L163.9 518.9 L211.8 444.2 L259.7 401.5 L307.6 517.1 L355.5 416.6 L403.5 372.5 L451.4 290.0 L499.3 284.9 L547.2 386.8 L595.1 335.8" fill="none" stroke="#ffd174" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M116.0 505.50809460612834l7 7 -7 7 -7 -7Z" fill="#ffd174" stroke="#0b1129" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M163.9090909090909 511.8732179614751l7 7 -7 7 -7 -7Z" fill="#ffd174" stroke="#0b1129" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M211.8181818181818 437.15955208484064l7 7 -7 7 -7 -7Z" fill="#ffd174" stroke="#0b1129" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M259.72727272727275 394.5043581093603l7 7 -7 7 -7 -7Z" fill="#ffd174" stroke="#0b1129" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M307.6363636363636 510.056210392554l7 7 -7 7 -7 -7Z" fill="#ffd174" stroke="#0b1129" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M355.5454545454545 409.6263026915037l7 7 -7 7 -7 -7Z" fill="#ffd174" stroke="#0b1129" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M403.45454545454544 365.534932991813l7 7 -7 7 -7 -7Z" fill="#ffd174" stroke="#0b1129" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M451.3636363636364 282.95543661368487l7 7 -7 7 -7 -7Z" fill="#ffd174" stroke="#0b1129" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M499.27272727272725 277.8649388720163l7 7 -7 7 -7 -7Z" fill="#ffd174" stroke="#0b1129" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M547.1818181818181 379.785315359211l7 7 -7 7 -7 -7Z" fill="#ffd174" stroke="#0b1129" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M595.090909090909 326.8236832304226l9 9 -9 9 -9 -9Z" fill="#ffd174" stroke="#0b1129" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M116.0 519.2 L163.9 515.2 L211.8 386.9 L259.7 497.8 L307.6 366.7 L355.5 381.3 L403.5 484.9 L451.4 438.9 L499.3 432.0 L547.2 395.3 L595.1 368.9" fill="none" stroke="#72f0cc" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="116.0" cy="519.1512591157225" r="6" fill="#72f0cc" stroke="#0b1129" stroke-width="2.5"/>
+<circle cx="163.9090909090909" cy="515.2314188962046" r="6" fill="#72f0cc" stroke="#0b1129" stroke-width="2.5"/>
+<circle cx="211.8181818181818" cy="386.86128947422515" r="6" fill="#72f0cc" stroke="#0b1129" stroke-width="2.5"/>
+<circle cx="259.72727272727275" cy="497.7719774516812" r="6" fill="#72f0cc" stroke="#0b1129" stroke-width="2.5"/>
+<circle cx="307.6363636363636" cy="366.6587006038729" r="6" fill="#72f0cc" stroke="#0b1129" stroke-width="2.5"/>
+<circle cx="355.5454545454545" cy="381.3022154444646" r="6" fill="#72f0cc" stroke="#0b1129" stroke-width="2.5"/>
+<circle cx="403.45454545454544" cy="484.917876504893" r="6" fill="#72f0cc" stroke="#0b1129" stroke-width="2.5"/>
+<circle cx="451.3636363636364" cy="438.9250476090499" r="6" fill="#72f0cc" stroke="#0b1129" stroke-width="2.5"/>
+<circle cx="499.27272727272725" cy="431.9912020466634" r="6" fill="#72f0cc" stroke="#0b1129" stroke-width="2.5"/>
+<circle cx="547.1818181818181" cy="395.31154752698757" r="6" fill="#72f0cc" stroke="#0b1129" stroke-width="2.5"/>
+<circle cx="595.090909090909" cy="368.85190816427826" r="9" fill="#72f0cc" stroke="#0b1129" stroke-width="2.5"/>
+<text x="57" y="593" fill="#c2ceed" font-size="19" font-weight="500" class="" text-anchor="start">After update</text>
+<text x="667" y="593" fill="#ff846c" font-size="19" font-weight="700" class="" text-anchor="end">11  nominated     /     12  resume</text>
+<rect x="35" y="643" width="58" height="43" rx="12" fill="#ffd174" stroke="none" stroke-width="1"/>
+<text x="64" y="673" fill="#0b1129" font-size="23" font-weight="700" class="label" text-anchor="middle">09</text>
+<text x="112" y="674" fill="#fff9e9" font-size="26" font-weight="700" class="" text-anchor="start">New skill looks strong</text>
+<text x="36" y="721" fill="#c2ceed" font-size="23" font-weight="400" class="" text-anchor="start">99% on new tokens. Old skills dip to 37%.</text>
+<path d="M35 739 h640" fill="none" stroke="#38496d" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="35" y="741" width="58" height="43" rx="12" fill="#72f0cc" stroke="none" stroke-width="1"/>
+<text x="64" y="771" fill="#0b1129" font-size="23" font-weight="700" class="label" text-anchor="middle">11</text>
+<text x="112" y="772" fill="#fff9e9" font-size="26" font-weight="700" class="" text-anchor="start">Save the candidate</text>
+<text x="36" y="819" fill="#c2ceed" font-size="23" font-weight="400" class="" text-anchor="start">Both clear 50% on this batch. Keep training.</text>
+<path d="M35 837 h640" fill="none" stroke="#38496d" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="35" y="839" width="58" height="43" rx="12" fill="#ff846c" stroke="none" stroke-width="1"/>
+<text x="64" y="869" fill="#0b1129" font-size="23" font-weight="700" class="label" text-anchor="middle">×</text>
+<text x="112" y="870" fill="#fff9e9" font-size="26" font-weight="700" class="" text-anchor="start">Audit the earlier state</text>
+<text x="36" y="917" fill="#c2ceed" font-size="23" font-weight="400" class="" text-anchor="start">41/42 on audit. A transfer test blocks it.</text>
+<text x="36" y="968" fill="#a8b8e1" font-size="23" font-weight="500" class="" text-anchor="start">Each step sees different examples. Values show</text>
+<text x="36" y="998" fill="#a8b8e1" font-size="23" font-weight="500" class="" text-anchor="start">the weakest token given the correct prefix.</text>
+</svg>

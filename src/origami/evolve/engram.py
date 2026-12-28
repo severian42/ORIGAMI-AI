@@ -27,6 +27,56 @@ def _finite(x):
     return x
 
 
+def native_view(n, prompts, ids):
+    """Frozen native cues shared by binary and sequence-level memories."""
+    pools = []
+    lasts = []
+    for i in range(0, len(ids), 16):
+        batch = ids[i : i + 16]
+        lens = np.array(list(map(len, batch)))
+        width = max(map(len, batch))
+        array = np.array([r + [0] * (width - len(r)) for r in batch], np.int32)
+        with n._original():
+            if n.backend == "mlx":
+                import mlx.core as mx
+
+                h = n.net.model(mx.array(array)).astype(mx.float32)
+                lengths = mx.array(lens.astype(np.int32))
+                mask = mx.arange(width)[None, :] < lengths[:, None]
+                pooled = (h * mask[:, :, None]).sum(1) / lengths[:, None]
+                last = h[mx.arange(len(batch)), lengths - 1]
+                mx.eval(last, pooled)
+                pools.append(np.array(pooled, copy=True))
+                lasts.append(np.array(last, copy=True))
+            else:
+                import torch
+
+                with torch.inference_mode():
+                    inp = torch.tensor(array, dtype=torch.long, device=n.device)
+                    h = n.net.model(
+                        input_ids=inp, use_cache=False
+                    ).last_hidden_state.float()
+                    lengths = torch.as_tensor(lens, device=h.device)
+                    mask = (
+                        torch.arange(width, device=h.device)[None, :] < lengths[:, None]
+                    )
+                    pools.append(
+                        ((h * mask[:, :, None]).sum(1) / lengths[:, None]).cpu().numpy()
+                    )
+                    lasts.append(
+                        h[torch.arange(len(batch), device=h.device), lengths - 1]
+                        .cpu()
+                        .numpy()
+                    )
+        n.work["fit_positions"] += int(array.size)
+    return View(
+        _finite(np.vstack(pools)),
+        _finite(np.vstack(lasts)),
+        tuple(cues(p, n.tok.encode(p, add_special_tokens=False)) for p in prompts),
+        tuple(tuple(r) for r in ids),
+    )
+
+
 class DynamicEngram:
     """One shared receiver. Use as a context manager. The verifier must be independent."""
 
@@ -138,55 +188,7 @@ class DynamicEngram:
         n = self._net
         if ids is None:
             ids = self._tokens(prompts)
-        pools = []
-        lasts = []
-        for i in range(0, len(ids), 16):
-            batch = ids[i : i + 16]
-            lens = np.array(list(map(len, batch)))
-            width = max(map(len, batch))
-            array = np.array([r + [0] * (width - len(r)) for r in batch], np.int32)
-            with n._original():
-                if n.backend == "mlx":
-                    import mlx.core as mx
-
-                    h = n.net.model(mx.array(array)).astype(mx.float32)
-                    lengths = mx.array(lens.astype(np.int32))
-                    mask = mx.arange(width)[None, :] < lengths[:, None]
-                    pooled = (h * mask[:, :, None]).sum(1) / lengths[:, None]
-                    last = h[mx.arange(len(batch)), lengths - 1]
-                    mx.eval(last, pooled)
-                    pools.append(np.array(pooled, copy=True))
-                    lasts.append(np.array(last, copy=True))
-                else:
-                    import torch
-
-                    with torch.inference_mode():
-                        inp = torch.tensor(array, dtype=torch.long, device=n.device)
-                        h = n.net.model(
-                            input_ids=inp, use_cache=False
-                        ).last_hidden_state.float()
-                        lengths = torch.as_tensor(lens, device=h.device)
-                        mask = (
-                            torch.arange(width, device=h.device)[None, :]
-                            < lengths[:, None]
-                        )
-                        pools.append(
-                            ((h * mask[:, :, None]).sum(1) / lengths[:, None])
-                            .cpu()
-                            .numpy()
-                        )
-                        lasts.append(
-                            h[torch.arange(len(batch), device=h.device), lengths - 1]
-                            .cpu()
-                            .numpy()
-                        )
-            n.work["fit_positions"] += int(array.size)
-        return View(
-            _finite(np.vstack(pools)),
-            _finite(np.vstack(lasts)),
-            tuple(cues(p, n.tok.encode(p, add_special_tokens=False)) for p in prompts),
-            tuple(tuple(r) for r in ids),
-        )
+        return native_view(n, prompts, ids)
 
     def _logits(self, h):
         z = _finite(h @ self._head.T)

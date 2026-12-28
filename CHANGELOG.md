@@ -1,3 +1,23 @@
+# 10.3.0 · Adaptive Consolidation Windows
+
+First public package since 10.0.0. Includes the 10.1 and 10.2 development work below.
+
+- Add [checkpoint windows](docs/WINDOWS103.md) for inherited relational rehearsal and Homeostasis. Keep the most promising intermediate state in memory, spend one development check per epoch and require an independent audit before export.
+- Inspect `SharedResult.selected_step` and `window_history()`. See the chosen checkpoint, training continuation and signal history in the offline HTML review. Existing calls use their original epoch boundaries.
+- Reproduce the [Qwen3-4B comparison](examples/windows103/README.md) and review [candidate and retained results](docs/WINDOWS103_RESULTS.md). Recount the nine runs without a model using `python examples/windows103/recount.py`. Both intermediate selectors approved the same checkpoint. It gained 29 reminder answers and lost one earlier calendar answer on an outside panel.
+
+## 10.2 · Relational Homeostasis
+
+- Add [memory-only, automatic and shared-weight paths](docs/HOMEOSTASIS102.md) to completed courses with a verified shared parent. Check deployment of each artifact separately.
+- Use verified paired replay, fast memory support, preservation margins, effective DeltaAnchor contraction and private block restoration on MLX and Hugging Face PyTorch.
+- Add an aggregate offline review, replay checks and a [reproducible Qwen3-4B continuation](examples/homeostasis102/README.md). The strict controller can reject every segment. Epoch-level recovery is an explicit experiment.
+
+## 10.1 · Adaptive consolidation
+
+- Rehearse complete verified practice pairs, allocate training weight by paired receiver errors, and optionally compare a fresh start with inheritance within one explicit update budget.
+- Qualify a single adapter against both the earlier shared state and the active named skills. Check protected answers, reload before export and serve every prompt through one fixed adapter.
+- Review [qualification and limits](docs/ADAPTIVE_CONSOLIDATION.md) or [reproduce the experiment](examples/consolidate/README.md). The original named routes stay unchanged.
+
 # 10.0.0 · Unified Bounded RSI
 
 - Use `origami.api` to bind a local checkpoint, protect existing answers, inspect and train paired lessons, evaluate and export approved revisions. Keep earlier root imports available on demand.

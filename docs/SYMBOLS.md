@@ -331,6 +331,11 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`Workflow`](../src/origami/integrated/workflow.py) `(model, *, policies=(Policy(method='full', k=2, views=1, rule='native'), Policy(method='bm25', k=2, views=1, rule='mean'), Policy(method='expand', k=2, views=1, rule='mean'), Policy(method='graph', k=2, views=1, rule='mean'), Policy(method='relational', k=2, views=1, rule='mean'), Policy(method='relational', k=2, views=2, rule='robust')), protect=(), max_harm=0.0, min_gain=0.0, budget=None)`
 - [`xray`](../src/origami/xray.py) `(x, z, y, *, split, groups, rank=4, penalties=(0.01, 0.1, 1.0, 10.0))`
 
+## Consolidation controls
+
+- [`ConsolidationWindows`](../src/origami/unified/windows.py) `(mode: 'str' = 'adaptive', history: 'int' = 3) -> None`
+- [`Homeostasis`](../src/origami/unified/homeostasis.py) `(mode: 'str' = 'full', interval: 'int' = 4, rate: 'float' = 0.15, reserve: 'float' = 0.6, strength: 'float' = 0.08, max_blocks: 'int' = 4) -> None`
+
 ## Model methods
 
 - [`analyze`](../src/origami/integrated/model.py) `(dataset, *, capabilities=None, policy=None)`
@@ -353,8 +358,10 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`evolve`](../src/origami/unified/session.py) `(experience, *, strategy='auto', mastery=None, progress=None, pause_after=None, **options)`
 - [`inspect`](../src/origami/unified/session.py) `(experience, *, strategy='auto', mastery=None, **options)`
 - [`measure`](../src/origami/unified/session.py) `(prompts, *, skill=None, weight_gb=10)`
+- [`open_engram`](../src/origami/unified/session.py) `(path, *, sha256, parent)`
 - [`open_repair`](../src/origami/unified/session.py) `(path, *, sha256)`
 - [`open_run`](../src/origami/unified/session.py) `(experience, **options)`
+- [`open_shared`](../src/origami/unified/session.py) `(directory, *, sha256)`
 - [`open_verified`](../src/origami/unified/session.py) `(directory, *, sha256, required=None)`
 - [`protect`](../src/origami/unified/session.py) `(**skills)`
 - [`repair`](../src/origami/unified/session.py) `(report, **options)`
@@ -363,12 +370,22 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 
 ## Run methods
 
+- [`consolidate`](../src/origami/unified/session.py) `(teach, development, *, audit, protected, parent=None, replay_pairs=0, initialization='inherit', policy='relational', epochs=3, lr=0.0003, seed=811, seconds=1800, max_updates=128, min_pairs=0.5, checkers=None, version=None, observe=None, transfer=None, windows=None)`
 - [`evaluate`](../src/origami/unified/session.py) `(panel)`
+- [`homeostasis`](../src/origami/unified/session.py) `(teach, development, *, parent, audit, protected, transfer, config=None, strategy='consolidate', windows=None, observe=None, replay_pairs=0, epochs=3, lr=0.0003, seed=811, seconds=1800, max_updates=128, min_pairs=0.5, checkers=None, version=None)`
+- [`remember`](../src/origami/unified/session.py) `(teach, development, *, parent, audit, protected, transfer, observe=None, replay_pairs=0, seconds=1800, min_pairs=0.5, checkers=None, version=None)`
 - [`report`](../src/origami/unified/session.py) `()`
 - [`review`](../src/origami/unified/session.py) `(skill, prompt, *, verify, authorize)`
 - [`save_verified`](../src/origami/unified/session.py) `(destination, *, required=None)`
 - [`serve`](../src/origami/unified/session.py) `(*, required=None)`
 - [`verify`](../src/origami/unified/session.py) `(*, replay=False)`
+
+## SharedResult methods
+
+- [`save_engram`](../src/origami/unified/shared.py) `(path)`
+- [`save_verified`](../src/origami/unified/shared.py) `(destination)`
+- [`window_history`](../src/origami/unified/shared.py) `()`
+- [`write_report`](../src/origami/unified/shared.py) `(path)`
 
 ## Geometry methods
 

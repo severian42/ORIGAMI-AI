@@ -133,6 +133,144 @@ class Run:
                 )
         return result
 
+    def consolidate(
+        self,
+        teach,
+        development,
+        *,
+        audit,
+        protected,
+        parent=None,
+        replay_pairs=0,
+        initialization="inherit",
+        policy="relational",
+        epochs=3,
+        lr=0.0003,
+        seed=811,
+        seconds=1800,
+        max_updates=128,
+        min_pairs=0.5,
+        checkers=None,
+        version=None,
+        observe=None,
+        transfer=None,
+        windows=None,
+    ):
+        """Build a single native successor for all active skills and any new tasks."""
+        from .shared import consolidate
+
+        return consolidate(
+            self,
+            teach,
+            development,
+            audit=audit,
+            protected=protected,
+            parent=parent,
+            replay_pairs=replay_pairs,
+            initialization=initialization,
+            policy=policy,
+            epochs=epochs,
+            lr=lr,
+            seed=seed,
+            seconds=seconds,
+            max_updates=max_updates,
+            min_pairs=min_pairs,
+            checkers=checkers,
+            version=version,
+            observe=observe,
+            transfer=transfer,
+            windows=windows,
+        )
+
+    def remember(
+        self,
+        teach,
+        development,
+        *,
+        parent,
+        audit,
+        protected,
+        transfer,
+        observe=None,
+        replay_pairs=0,
+        seconds=1800,
+        min_pairs=0.5,
+        checkers=None,
+        version=None,
+    ):
+        """Test a new fast memory on the shared parent without any optimizer steps."""
+        from .homeostasis import Homeostasis
+
+        return self.homeostasis(
+            teach,
+            development,
+            parent=parent,
+            audit=audit,
+            protected=protected,
+            transfer=transfer,
+            observe=observe,
+            replay_pairs=replay_pairs,
+            seconds=seconds,
+            min_pairs=min_pairs,
+            checkers=checkers,
+            version=version,
+            config=Homeostasis(mode="engram"),
+            strategy="memory",
+            epochs=1,
+        )
+
+    def homeostasis(
+        self,
+        teach,
+        development,
+        *,
+        parent,
+        audit,
+        protected,
+        transfer,
+        config=None,
+        strategy="consolidate",
+        windows=None,
+        observe=None,
+        replay_pairs=0,
+        epochs=3,
+        lr=0.0003,
+        seed=811,
+        seconds=1800,
+        max_updates=128,
+        min_pairs=0.5,
+        checkers=None,
+        version=None,
+    ):
+        """Consolidate against a verified shared adapter with a separate transfer veto."""
+        from .homeostasis import Homeostasis
+        from .shared import consolidate
+
+        if transfer is None:
+            raise ValueError("Require an independent transfer panel")
+        return consolidate(
+            self,
+            teach,
+            development,
+            parent=parent,
+            audit=audit,
+            protected=protected,
+            transfer=transfer,
+            homeostasis=Homeostasis() if config is None else config,
+            strategy=strategy,
+            windows=windows,
+            observe=observe,
+            replay_pairs=replay_pairs,
+            epochs=epochs,
+            lr=lr,
+            seed=seed,
+            seconds=seconds,
+            max_updates=max_updates,
+            min_pairs=min_pairs,
+            checkers=checkers,
+            version=version,
+        )
+
     def review(self, skill, prompt, *, verify, authorize):
         """Check an answer and allow one authorized, read-only investigation."""
         return self.runtime.review(
@@ -181,7 +319,7 @@ class Run:
 
 
 class LocalModel:
-    """A lazy local checkpoint binding. Only evolve() starts training."""
+    """A lazy local checkpoint binding. Training requires evolve() or explicit consolidation."""
 
     def __init__(self, model, *, directory="origami-run", backend="auto"):
         if not str(model).strip() or not str(directory).strip():
@@ -337,6 +475,18 @@ class LocalModel:
 
     def serve(self, *, required=None):
         return self._runtime().serve(required=required)
+
+    def open_engram(self, path, *, sha256, parent):
+        """Serve a verified memory separately from a consolidated model."""
+        from .sequence_memory import open_engram
+
+        return open_engram(self, path, sha256=sha256, parent=parent)
+
+    def open_shared(self, directory, *, sha256):
+        """Open a qualified shared adapter. Every prompt uses identical weights."""
+        from .shared import open_shared
+
+        return open_shared(self, directory, sha256=sha256)
 
     def open_verified(self, directory, *, sha256, required=None):
         """Validate an exported bundle against a separately stored digest and this base."""

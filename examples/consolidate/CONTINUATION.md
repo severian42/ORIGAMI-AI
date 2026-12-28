@@ -1,0 +1,12 @@
+# A separate continuation test
+
+Freeze this follow-up after qualification of the first two relational proposals, before seeing any outside scores. The primary study and its acceptance rule stand unchanged. No earlier failed adapter can be used as a parent.
+
+1. Reproduce the approved second relational fit without the outside probes. Require an identical adapter ID and qualification decision. Recheck the binding, including the new protected-task names. Abort on drift.
+2. Teach reminder read/change decisions. The six previous skills still have to work in one adapter. Replace the final four of twelve canonical training pairs for each original skill with four complete verified attempts from the approved practice ledger. Require all 16 pairs. Retain the two newly taught curricula. Use five fresh calibration pairs and ten fresh outside pairs per task. No previous outside prompt or answer is reused. Freeze both panels before inference.
+3. Use the same rank, optimizer, objective and thresholds, seed 813. Try both inherited and newly initialized adapters on identical data, charging all 72 updates. Rank them using development data only, inherited first on ties. Submit the winner once. A failure restores the previous adapter. No switching on audit or outside results.
+4. Compare the retained adapter to its immediate parent on all 280 outside prompts and 70 complete families. Require more complete reminder families, no previously correct individual answer lost on any of the six prior skills, a successful qualification and an exact cold replay. Show the two branches separately for attribution even if blocked. Each branch gets 36 updates. Selecting both costs twice that training budget. No comparison at equal cost with the primary policies. This is a bounded continuation, not an independent replication or evidence of improved sample efficiency across tasks.
+
+## Isolate the additional weight inheritance
+
+If a first stage passes, repeat that policy's second fit from the original v10 adapter with the exact second-stage teaching data, seed, steps and development questions. The only training change is withholding the first update. Score the two proposals separately regardless of vetoes. The reference used in the development ranking changes with the starting adapter, so also compare the fixed last epoch if the selected epochs differ. Keep this control out of all selection and deployment. Its qualification panels are reused and cannot validate another release.

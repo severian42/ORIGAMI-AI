@@ -5,8 +5,15 @@ import inspect
 from pathlib import Path
 
 import origami
-from origami.unified import LocalModel, Run, SkillMemory
+from origami.unified import (
+    ConsolidationWindows,
+    Homeostasis,
+    LocalModel,
+    Run,
+    SkillMemory,
+)
 from origami.unified.diagnosis import DiagnosisReport, Repair
+from origami.unified.shared import SharedResult
 import origami.evolve as evolve
 from origami.portable.session import Session
 
@@ -47,10 +54,20 @@ def render():
         for name in sorted(module.__all__, key=str.casefold):
             obj = getattr(module, name)
             lines.append(f"- [`{name}`]({source(obj)}) `{signature(obj)}`")
+    lines.extend(
+        (
+            "",
+            "## Consolidation controls",
+            "",
+            f"- [`ConsolidationWindows`]({source(ConsolidationWindows)}) `{signature(ConsolidationWindows)}`",
+            f"- [`Homeostasis`]({source(Homeostasis)}) `{signature(Homeostasis)}`",
+        )
+    )
     for cls in (
         origami.Model,
         LocalModel,
         Run,
+        SharedResult,
         origami.Geometry,
         origami.Verify,
         SkillMemory,

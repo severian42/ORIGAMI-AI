@@ -1,6 +1,6 @@
 # The ORIGAMI developer guide
 
-**ORIGAMI 10** · [One local workflow](UNIFIED.md) · [Qwen3-4B results](PROGRESSIVE.md) · [Reproduce the course](../examples/progressive/README.md)
+**ORIGAMI 10.3** · [Checkpoint selection](#keep-the-right-checkpoint) · [One local workflow](UNIFIED.md) · [Qwen3-4B results](PROGRESSIVE.md) · [Reproduce the course](../examples/progressive/README.md)
 
 **Bounded RSI in an application** means the developer owns the goal and the model can contribute checked corrections. Start with [the runtime](RUNTIME.md) if your product needs several skills. For a single adapter, go directly to [designing a lesson](#design-the-lesson). To inspect or steer a frozen model, [skip training](#work-without-training).
 
@@ -299,6 +299,45 @@ for step in result["rounds"]:
 - Keep the old deployment if the audit fails. Diagnose on validation, freeze the next recipe, then use fresh audit examples. Changing the threshold after seeing test outcomes invalidates that test.
 
 For individual errors, add `--predictions` to a CLI run. In Python, use `records=True` on the **original** audit call and then `session.save_predictions(path)` before closing. Keep the JSONL private. Open the CLI run's `index.html` locally and import its matching file. [Review and replay](REVIEW.md)
+
+## Keep the right checkpoint
+
+**Start with a failure you can recognize.** An assistant that gets 36 of 40 calendar requests right before and after training might still have broken an important lookup. On [the 10.3 panel](WINDOWS103_RESULTS.md) the replacement answer would have requested a write. Test read versus edit as an opposing pair. Compare each previously correct answer on new, independent requests before changing which model serves your users. Do not execute a predicted action as part of verification.
+
+<picture>
+  <source media="(max-width: 620px)" srcset="art/calendar-swap-mobile.svg">
+  <img src="art/calendar-swap.svg" width="100%" alt="A fixed cancellation and a newly broken appointment lookup cancelled each other in the average.">
+</picture>
+
+Once you have a [verified shared adapter](ADAPTIVE_CONSOLIDATION.md), you can add a skill in three ways. Keep verified repeated answers in a [fast memory](HOMEOSTASIS102.md), train one shared adapter, or let development data decide with `strategy="auto"`. For training, pass `windows=ConsolidationWindows()` to evaluate an intermediate checkpoint within each epoch.
+
+~~~python
+from origami.unified import ConsolidationWindows
+
+def review_lesson(run, parent, panels, review_file):
+    result = run.homeostasis(
+        **panels,
+        parent=parent,
+        strategy="auto",
+        windows=ConsolidationWindows(),
+    )
+    result.write_report(review_file)
+    print("Serving recommendation", result.action)
+    print("Candidate step", result.selected_step)
+    for epoch in result.window_history():
+        print(epoch["step"], epoch["reason"], epoch["lost"])
+    return result
+~~~
+
+Supply a verified `(directory, manifest_digest)` parent and [fresh panels](HOMEOSTASIS102.md#what-goes-in-panels). Include old and new skills. Use the same checker version as the parent. For a single adapter without fast memory, use `run.consolidate` with the same arguments except `strategy`.
+
+| Decision | Inspect | Serve |
+| --- | --- | --- |
+| `consolidate` | `result.passed` and the independent application test | `save_verified` then `model.open_shared` |
+| `memory` | `result.memory_passed` and examples that must fall back | `save_engram` then `model.open_engram` with the exact parent |
+| `preserve` | Reasons for rejection or skipped training | Keep the current version |
+
+Store the digest separately from each private artifact. A successful candidate still needs a test against your own scenarios. A memory gate cannot certify how a different adapter will behave. [Complete example with export and reload](HOMEOSTASIS102.md#add-a-lesson-to-your-application) · [Understanding checkpoint signals](WINDOWS103.md#how-the-selection-works).
 
 ## Serve or request review
 

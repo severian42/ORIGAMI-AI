@@ -1,5 +1,11 @@
 # ORIGAMI Python API
 
+**10.3** · [Adaptive Consolidation Windows](WINDOWS103.md) · Import `ConsolidationWindows(mode="adaptive", history=3)` from `origami.unified`. Pass `windows=` to `Run.consolidate` or `Run.homeostasis` with a verified parent and an independent transfer panel. The default `None` keeps epoch-end behavior. Select `"adaptive"`, `"loss"` or `"epoch"`. Inspect `SharedResult.selected_step` and `window_history()`. A checkpoint is exportable only if `result.passed` is true. Empty training returns no selected step.
+
+**Included from 10.2** · [Relational Homeostasis](HOMEOSTASIS102.md) adds `Run.remember`, `Run.homeostasis`, `origami.unified.Homeostasis`, `SharedResult.action`, `SharedResult.memory_passed`, `SharedResult.save_engram` and `LocalModel.open_engram`. Adapter and memory approvals are independent. A memory artifact contains private training text.
+
+**Included from 10.1** · [Adaptive consolidation](ADAPTIVE_CONSOLIDATION.md) adds `Run.consolidate`, `SharedResult.write_report`, `SharedResult.save_verified` and `LocalModel.open_shared`. The [decision replay](../src/origami/unified/qualification.py) checks private reports offline.
+
 **ORIGAMI 10** · [One local workflow](UNIFIED.md) · [Qwen3-4B results](PROGRESSIVE.md) · [Reproduce the course](../examples/progressive/README.md)
 
 [**Application checks**](READINESS.md) · `LearningRuntime.readiness`, `report(required=...)`, `paired_results`, `audit_serving`, `compare_foundation` and `evaluate_panel`. Use `required=` in `serve`, `export` and `open_bundle` to enforce a full route list.

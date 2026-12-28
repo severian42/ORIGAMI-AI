@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "origami-local"
-version = "10.0.0"
+version = "10.3.0"
 description = "ORIGAMI Evolve brings bounded recursive self-improvement (Bounded RSI) to local LLMs with verified practice, reversible skills and regression checks."
 requires-python = ">=3.10"
 license = "MIT"
@@ -20,13 +20,14 @@ classifiers = [
 dependencies = ["numpy>=1.24,<3"]
 
 [project.urls]
+"Checkpoint windows" = "https://github.com/severian42/ORIGAMI-AI/blob/v10.3.0/docs/WINDOWS103.md"
 "Combine predictions" = "https://github.com/severian42/ORIGAMI-AI/blob/main/docs/INTEGRATION.md"
-"Relational mastery" = "https://github.com/severian42/ORIGAMI-AI/blob/v10.0.0/docs/MASTERY91.md"
-Evolve = "https://github.com/severian42/ORIGAMI-AI/blob/v10.0.0/docs/RUNTIME.md"
-"Python API" = "https://github.com/severian42/ORIGAMI-AI/blob/v10.0.0/docs/API.md"
-"Coding agents" = "https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v10.0.0/llms.txt"
+"Relational mastery" = "https://github.com/severian42/ORIGAMI-AI/blob/v10.3.0/docs/MASTERY91.md"
+Evolve = "https://github.com/severian42/ORIGAMI-AI/blob/v10.3.0/docs/RUNTIME.md"
+"Python API" = "https://github.com/severian42/ORIGAMI-AI/blob/v10.3.0/docs/API.md"
+"Coding agents" = "https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v10.3.0/llms.txt"
 Homepage = "https://github.com/severian42/ORIGAMI-AI"
-Documentation = "https://github.com/severian42/ORIGAMI-AI/blob/v10.0.0/docs/START.md"
+Documentation = "https://github.com/severian42/ORIGAMI-AI/blob/v10.3.0/docs/START.md"
 Source = "https://github.com/severian42/ORIGAMI-AI"
 Issues = "https://github.com/severian42/ORIGAMI-AI/issues"
 Changelog = "https://github.com/severian42/ORIGAMI-AI/blob/main/CHANGELOG.md"

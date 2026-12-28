@@ -1,5 +1,11 @@
 # Release status by engine
 
+[10.3 Adaptive Consolidation Windows](WINDOWS103.md) · Optional checkpoint selection on the inherited shared-adapter path. Reads existing training evidence and can reuse Homeostasis probes. [Study outcomes](WINDOWS103_RESULTS.md) · [Comparison scripts](../examples/windows103/README.md). No guarantee of generalization or immunity to forgetting. In three Qwen3-4B shuffles, adaptive and loss selection both approved step 19 once. That adapter improved reminders but lost one previous calendar answer on the outside test.
+
+[10.2 Relational Homeostasis](HOMEOSTASIS102.md) · Available in 10.3, experimental on supported MLX and HF decoder backends. Bounded private rehearsal, effective-update anchoring, forecast probes, single-block rollback trials and separate memory and adapter gates. [Measured gains and limits](HOMEOSTASIS102_RESULTS.md).
+
+[Adaptive consolidation](ADAPTIVE_CONSOLIDATION.md) · Shared adapter training, checked replay, development selection and un-routed serving. The original course remains independently usable.
+
 **ORIGAMI 10** · [One local workflow](UNIFIED.md) · [Qwen3-4B results](PROGRESSIVE.md) · [Reproduce the course](../examples/progressive/README.md)
 
 [**10.0.0 application walkthrough**](READINESS.md) · Installed workshop, all runtime settings, gate counts, required skills, external scoring, transfer and single-request replay. Existing 9.1.0 records can be verified and served. Start new training in a fresh directory.

@@ -4,11 +4,24 @@
 
 **Bounded recursive self-improvement** means the model can learn from its own verified attempts. An accepted correction can enter the next training batch. A retained update starts the next round. You supply the task, a trusted way to check answers, a budget and examples of what must keep working.
 
+## New in 10.3 · Keep a good checkpoint before it disappears
+
+A model can learn a new command midway through training and forget it a few updates later. Evolve can save a promising state, continue training and audit the strongest candidate before you deploy it. This release also includes two ways to add a skill to a shared adapter.
+
+- **Fast memory** can use repeated, verified answers without any optimizer steps.
+- **Relational rehearsal** can move a skill into a single adapter that runs without the memory table.
+
+In a seven-task Qwen3-4B study, automatic memory corrected 24 of 31 mistakes. Relational rehearsal corrected 26. Each kept all 189 previously correct old-skill answers. These are separate paths on one controlled panel. The strict controller rejected every training segment. [Full 10.2 report](https://github.com/severian42/ORIGAMI-AI/blob/v10.3.0/docs/HOMEOSTASIS102_RESULTS.md).
+
+**What the new selector found.** One Qwen3-4B checkpoint raised reminder accuracy from 4/40 to 33/40 on new requests. It passed the internal checks and still broke one previously correct calendar request. Lowest training loss found the same checkpoint. Neither method demonstrated reliable improvement without forgetting. Adaptive windows are opt-in.
+
+[Use the new checkpoint API](https://github.com/severian42/ORIGAMI-AI/blob/v10.3.0/docs/WINDOWS103.md) · [See the separate 10.3 comparison](https://github.com/severian42/ORIGAMI-AI/blob/v10.3.0/docs/WINDOWS103_RESULTS.md)
+
 ## One model, several skills
 
 Start with `from origami.api import Model`. Bind a local directory with `model = Model.load(path)`. Try `course, panel = model.workshop()`, check `model.inspect(course)`, then call `run = model.evolve(course)`. Review `run.report()["readiness"]` and write an offline report with `run.workbench.write("learning.html")`. The learning path requires a supported local checkpoint and the apple or hf extra.
 
-[Unified API](https://github.com/severian42/ORIGAMI-AI/blob/v10.0.0/docs/UNIFIED.md) · [Qwen3-4B experiment](https://github.com/severian42/ORIGAMI-AI/blob/v10.0.0/docs/PROGRESSIVE.md)
+[Unified API](https://github.com/severian42/ORIGAMI-AI/blob/v10.3.0/docs/UNIFIED.md) · [Qwen3-4B experiment](https://github.com/severian42/ORIGAMI-AI/blob/v10.3.0/docs/PROGRESSIVE.md)
 
 ## See a skill pass and another get blocked
 
@@ -20,11 +33,11 @@ origami ui
 
 Open **Training → Evolve**. These are recorded runs. You can inspect them without model weights or an API key.
 
-In the incident exercise, SmolLM2-135M answered all 128 synthetic alerts correctly. Switching the adapter on only for matching requests preserved all 130 previously correct answers. Leaving it on broke three. In the inventory exercise, the candidate missed the requirements and Evolve blocked export. [Inspect the experiments](https://github.com/severian42/ORIGAMI-AI/blob/v10.0.0/docs/EVOLVE.md#what-happened).
+In the incident exercise, SmolLM2-135M answered all 128 synthetic alerts correctly. Switching the adapter on only for matching requests preserved all 130 previously correct answers. Leaving it on broke three. In the inventory exercise, the candidate missed the requirements and Evolve blocked export. [Inspect the experiments](https://github.com/severian42/ORIGAMI-AI/blob/v10.3.0/docs/EVOLVE.md#what-happened).
 
 ## New in 9.1 · Relational Mastery Verification
 
-Does a model still follow the current request when an obsolete instruction is written last? Use `origami runtime init mastery.json --mastery` to create a two-skill example. A complete family requires twelve correct decisions. Evolve also replays earlier skills before recording each new lesson. [Run the mastery course](https://github.com/severian42/ORIGAMI-AI/blob/v10.0.0/docs/MASTERY91.md) · [Read the two-model study](https://github.com/severian42/ORIGAMI-AI/blob/v10.0.0/docs/MASTERY91_RESULTS.md).
+Does a model still follow the current request when an obsolete instruction is written last? Use `origami runtime init mastery.json --mastery` to create a two-skill example. A complete family requires twelve correct decisions. Evolve also replays earlier skills before recording each new lesson. [Run the mastery course](https://github.com/severian42/ORIGAMI-AI/blob/v10.3.0/docs/MASTERY91.md) · [Read the two-model study](https://github.com/severian42/ORIGAMI-AI/blob/v10.3.0/docs/MASTERY91_RESULTS.md).
 
 ## Run your own course
 
@@ -44,8 +57,8 @@ Start with the example, then replace its scenarios. Pair requests that should gi
 
 The base checkpoint stays frozen. Your app can select a saved skill, switch back to an earlier version or use the base. Chat does not train the model. Improvements are task-specific. Faster learning across successive skills remains an open research question.
 
-[Runtime guide](https://github.com/severian42/ORIGAMI-AI/blob/v10.0.0/docs/RUNTIME.md) · [Git assistant](https://github.com/severian42/ORIGAMI-AI/tree/v10.0.0/examples/forge) · [Developer guide](https://github.com/severian42/ORIGAMI-AI/blob/v10.0.0/docs/DEVELOPER_GUIDE.md) · [Source and examples](https://github.com/severian42/ORIGAMI-AI)
+[Runtime guide](https://github.com/severian42/ORIGAMI-AI/blob/v10.3.0/docs/RUNTIME.md) · [Git assistant](https://github.com/severian42/ORIGAMI-AI/tree/v10.3.0/examples/forge) · [Developer guide](https://github.com/severian42/ORIGAMI-AI/blob/v10.3.0/docs/DEVELOPER_GUIDE.md) · [Source and examples](https://github.com/severian42/ORIGAMI-AI)
 
 ### Will the whole application work?
 
-Run `origami runtime workshop shop` for a complete two-skill course and separate test panel. [Walk through training, required routes, gate explanations and cold replay](https://github.com/severian42/ORIGAMI-AI/blob/v10.0.0/docs/READINESS.md). A successful verification can reproduce a rejection.
+Run `origami runtime workshop shop` for a complete two-skill course and separate test panel. [Walk through training, required routes, gate explanations and cold replay](https://github.com/severian42/ORIGAMI-AI/blob/v10.3.0/docs/READINESS.md). A successful verification can reproduce a rejection.

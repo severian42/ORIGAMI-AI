@@ -8,7 +8,7 @@ from ..job import _key
 from . import ledger, reporting
 from .mastery import VIEWS
 
-HEADER = """<!doctype html><html lang="en"><meta charset="utf-8">
+PAGE = """<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline'">
 <title>ORIGAMI · Learning report</title>
@@ -24,7 +24,9 @@ small{font-size:13px;display:block;font-weight:500;color:#48616d}span{float:righ
 .good{background:#d5f8ea;color:#105c53}p{max-width:76ch}code{overflow-wrap:anywhere}
 table{width:100%;font-size:14px;border-collapse:collapse}
 td,th{text-align:right;padding:7px;border-bottom:1px solid #dce4e1}td:first-child,th:first-child{text-align:left}
-</style><main><header><b>◩ &nbsp; ORIGAMI / EVOLVE 10</b><h1>What did we keep?</h1>
+</style><main>"""
+
+HEADER = PAGE + """<header><b>◩ &nbsp; ORIGAMI / EVOLVE 10</b><h1>What did we keep?</h1>
 A route opens only after a measured gain and a successful qualification check.</header>"""
 
 
