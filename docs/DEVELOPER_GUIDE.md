@@ -1,6 +1,8 @@
 # The ORIGAMI developer guide
 
-Install `python -m pip install origami-local==11.3.0`. The CLI and Python API come with the package. To run the scripts below, open the [matching source archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.3.0.zip) and run them from its top-level directory.
+[Bring your own task](TASKS.md) · Use `Evolve.task` with CSV, JSONL, dataset splits and custom model callbacks. Start with `audit=True` to score cases without admitting examples to practice.
+
+Install `python -m pip install origami-local==11.4.0`. The CLI and Python API come with the package. To run the scripts below, open the [matching source archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.4.0.zip) and run them from its top-level directory.
 
 [Coding Engineer](CODING_ENGINEER.md) · Use `Evolve.engineer` to reuse verified programs and distinguishing tests, check new combinations, replay earlier skills and evaluate whether consolidation pays.
 

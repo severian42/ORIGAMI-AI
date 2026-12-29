@@ -17,6 +17,7 @@ def test_api():
         "Nexus",
         "Investigator",
         "CodingEngineer",
+        "TaskSession",
         "Draft",
         "Model",
         "Evolve",

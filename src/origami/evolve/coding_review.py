@@ -47,19 +47,31 @@ def render(path, rows):
     head = """<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline'">
-<title>ORIGAMI · Coding experience</title>
+<title>ORIGAMI · Verified task experience</title>
 <style>body{background:#f4f5ef;margin:4vw auto;max-width:980px;color:#16333a;width:92%;font:16px/1.5 system-ui;overflow-wrap:anywhere}
 header{background:#143a3b;color:#fff;padding:24px;border-radius:15px}small{color:#7de9cd;letter-spacing:.14em}
 h1{line-height:1.1;margin:12px 0}details{padding:16px;margin:.6em 0;background:white;border-radius:12px}
 summary{cursor:pointer}strong{color:#006048}span{float:right;color:#7d341e}
 @media(max-width:620px){span{display:block;float:none}}</style>
-<header><small>ORIGAMI / EVOLVE</small><h1>Coding experience</h1>"""
+<header><small>ORIGAMI / EVOLVE</small><h1>Verified task experience</h1>"""
     cost = totals["totals"]
     text = [
         head,
-        f'{totals["active"]} active · {totals["verified"]} admitted / {totals["attempts"]} attempts · {cost["tokens"]} generated tokens · {cost["reads"]} reference reads</header>',
+        f'{totals["active"]} active · {totals["verified"]} admitted / {totals["attempts"]-totals["audits"]} practice attempts · {totals["audit_passed"]} passed / {totals["audits"]} audit cases · {cost["tokens"]} charged tokens · {cost["reads"]} reference reads</header>',
         "<p>Admission reflects the supplied verifier. Recheck on separate cases before deployment. Costs include failed attempts with reported usage.</p>",
     ]
+    text.append(
+        f'<p>{cost["fresh_calls"]} fresh drafts · {cost["generated_tokens"]} generated tokens · {cost["cache_hits"]} cached drafts · {cost["cached_tokens"]} replayed tokens · {cost["unreported_calls"]} unreported calls · {cost["prediction_batches"]} prediction batches · {cost["units"]} observation units · {cost["legacy_attempts"]} older attempts without a breakdown</p>'
+    )
+    if totals["diagnoses"]:
+        text.append(
+            "<p>Outcomes · "
+            + " · ".join(
+                f"{escape(reason)} ({count})"
+                for reason, count in totals["diagnoses"].items()
+            )
+            + "</p>"
+        )
     for event in rows[1:]:
         label = event["kind"]
         if label == "attempt":
@@ -70,11 +82,15 @@ summary{cursor:pointer}strong{color:#006048}span{float:right;color:#7d341e}
             detail = f'{event["diagnosis"]} · {routes} · evidence {event["evidence"]}'
             if event["parents"]:
                 detail += " · depends on " + ", ".join(event["parents"])
-            if event["observation"]:
-                q = event["observation"]
-                detail += (
-                    f' · {q["key"]} · {c["units"]} units · history {q["from_history"]}'
-                )
+            for q in event.get("observations") or (
+                [event["observation"]] if event["observation"] else []
+            ):
+                detail += f' · {q["key"]} · {q.get("cost",c["units"])} units · history {q["from_history"]}'
+            if event.get("next_question"):
+                nxt = event["next_question"]
+                detail += f' · next {nxt["key"]} ({nxt["cost"]} units)'
+            if event.get("survivors") and len(event["survivors"]) > 1:
+                detail += " · unresolved " + ", ".join(event["survivors"])
         elif label == "retire":
             title = "Withdrawn"
             stats = event["reason"]

@@ -217,6 +217,13 @@ class Evolve(Scope, ResponseOps):
     """Own one local decoder. Only adapter tensors are optimized. Use one job per instance."""
 
     @staticmethod
+    def task(path, *, scope):
+        """Open a bounded, model-independent session for verified task outcomes."""
+        from .task_session import TaskSession
+
+        return TaskSession(path, scope=scope)
+
+    @staticmethod
     def engineer(path, *, scope):
         """Create a local coding session. The host owns inference and verification."""
         from .coding_engineer import CodingEngineer

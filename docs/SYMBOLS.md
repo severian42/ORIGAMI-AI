@@ -39,7 +39,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`discover_scope`](../src/origami/evolve/scope78.py) `(relations, outcomes)`
 - [`Discovery`](../src/origami/evolve/internalize74.py) `(scope: 'str', subject: 'str', answer: 'str | None', reason: 'str', spent: 'int', margin: 'float', trace: 'tuple', snapshot: 'str') -> None`
 - [`DiscoveryFrame`](../src/origami/evolve/discovery.py) `(checkpoint: 'str', keys: 'tuple', targets: 'np.ndarray', scores: 'np.ndarray', protected: 'dict' = <factory>, parent: 'str | None' = None, block: 'int' = 0, work: 'int' = 0) -> None`
-- [`Draft`](../src/origami/evolve/coding_engineer.py) `(source: 'str', tokens: 'int', seconds: 'float' = 0.0) -> None`
+- [`Draft`](../src/origami/evolve/task_session.py) `(source: 'str', tokens: 'int', seconds: 'float' = 0.0, prompt_tokens: 'int' = 0, cached: 'bool' = False, truncated: 'bool' = False) -> None`
 - [`DynamicEngram`](../src/origami/evolve/engram.py) `(model, *, labels=('A', 'B'), backend='auto', device='auto', cap=0.12, max_weight_gb=6, site='block')`
 - [`DynamicsReceiver`](../src/origami/evolve/dynamics.py) `(symbols, report)`
 - [`EvidenceInquiry`](../src/origami/evolve/internalize74.py) `(sources, *, scope, topic, choices, extract=None)`
@@ -125,6 +125,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`StrategyEvidence`](../src/origami/evolve/adaptive.py) `(keys: tuple, views: tuple, hits: numpy.ndarray, margins: numpy.ndarray, protected: numpy.ndarray) -> None`
 - [`SynthesizedReceiver`](../src/origami/evolve/synthesis_session.py) `(engine, reader, report, seen, keys, labels, ids)`
 - [`SystemModel`](../src/origami/evolve/identification.py) `(symbols, record)`
+- [`TaskSession`](../src/origami/evolve/task_session.py) `(path, *, scope)`
 - [`TemporalBranches`](../src/origami/evolve/temporal76.py) `(receiver, *, authorize, limit=128)`
 - [`TemporalProposal`](../src/origami/evolve/temporal76.py) `(scope: 'str', subject: 'str', order: 'int', event: 'str', parent: 'str | None', message_hash: 'str', kind: 'str', target: 'str | None', margin: 'float') -> None`
 - [`TemporalReceiver`](../src/origami/evolve/temporal76.py) `(skill, *, scope, terms)`
@@ -195,7 +196,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`discover_models`](../src/origami/portable/discovery.py) `(root=None)`
 - [`discover_scope`](../src/origami/evolve/scope78.py) `(relations, outcomes)`
 - [`Discovery`](../src/origami/evolve/internalize74.py) `(scope: 'str', subject: 'str', answer: 'str | None', reason: 'str', spent: 'int', margin: 'float', trace: 'tuple', snapshot: 'str') -> None`
-- [`Draft`](../src/origami/evolve/coding_engineer.py) `(source: 'str', tokens: 'int', seconds: 'float' = 0.0) -> None`
+- [`Draft`](../src/origami/evolve/task_session.py) `(source: 'str', tokens: 'int', seconds: 'float' = 0.0, prompt_tokens: 'int' = 0, cached: 'bool' = False, truncated: 'bool' = False) -> None`
 - [`DynamicEngram`](../src/origami/evolve/engram.py) `(model, *, labels=('A', 'B'), backend='auto', device='auto', cap=0.12, max_weight_gb=6, site='block')`
 - [`Evidence`](../src/origami/intrinsic/policy.py) `(records: tuple[tuple[str, origami.intrinsic.native.Desk], ...] = ()) -> None`
 - [`EvidenceDecision`](../src/origami/fusion.py) `(answer: str | None, action: str, reason: str, evolve: str | None, frozen: str | None, policy: str, margin: float, scores: dict, routed: bool, warning: str | None = None, layer: int | None = None) -> None`
@@ -317,6 +318,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`Strategy`](../src/origami/evolve/inquiry.py) `(weights: 'tuple' = (0.35, 0.25, 0.15, 0.1, 0.15), counterfactual: 'float' = 0.2, rehearsal: 'str' = 'adaptive') -> None`
 - [`supervise`](../src/origami/relational.py) `(anchors, targets, pool, cues, channel, *, mode='sphere', cfg=Transport(inverse_temperature=30.0, cue_power=1.0, strength=0.65, neighbors=12, floor=0.02), seed=0)`
 - [`tangent_step_`](../src/origami/tangent.py) `(w, amount, iterations=5, *, reverse=False)`
+- [`TaskSession`](../src/origami/evolve/task_session.py) `(path, *, scope)`
 - [`TemporalBranches`](../src/origami/evolve/temporal76.py) `(receiver, *, authorize, limit=128)`
 - [`TemporalProposal`](../src/origami/evolve/temporal76.py) `(scope: 'str', subject: 'str', order: 'int', event: 'str', parent: 'str | None', message_hash: 'str', kind: 'str', target: 'str | None', margin: 'float') -> None`
 - [`TemporalReceiver`](../src/origami/evolve/temporal76.py) `(skill, *, scope, terms)`
@@ -598,6 +600,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 
 ## Investigator methods
 
+- [`affordable`](../src/origami/evolve/investigator.py) `(units)`
 - [`ask`](../src/origami/evolve/investigator.py) `()`
 - [`candidate`](../src/origami/evolve/investigator.py) `()`
 - [`contrast`](../src/origami/evolve/investigator.py) `(first, second)`
@@ -611,16 +614,35 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 
 ## CodingEngineer methods
 
-- [`assess`](../src/origami/evolve/coding_engineer.py) `(before, after, *, required, setup, old_cost, new_cost, uses, evidence)`
-- [`diagnose`](../src/origami/evolve/coding_engineer.py) `(expected, rival, observed)`
-- [`history`](../src/origami/evolve/coding_engineer.py) `()`
-- [`lessons`](../src/origami/evolve/coding_engineer.py) `(requests)`
-- [`progress`](../src/origami/evolve/coding_engineer.py) `()`
-- [`recall`](../src/origami/evolve/coding_engineer.py) `(key)`
-- [`replay`](../src/origami/evolve/coding_engineer.py) `(check)`
-- [`retire`](../src/origami/evolve/coding_engineer.py) `(key, *, reason)`
-- [`solve`](../src/origami/evolve/coding_engineer.py) `(key, choices, *, draft, verify, evidence, family=None, probes=None, predict=None, observe=None, parts=None, compose=None, policy='learned', known=None, equivalent=False, budget=64, token_limit=2048)`
-- [`workbench`](../src/origami/evolve/coding_engineer.py) `(path)`
+- [`assess`](../src/origami/evolve/task_session.py) `(before, after, *, required, setup, old_cost, new_cost, uses, evidence)`
+- [`diagnose`](../src/origami/evolve/task_session.py) `(expected, rival, observed)`
+- [`generator`](../src/origami/evolve/task_generation.py) `(model, tokenizer, *, backend, prompt=None, max_tokens=128, max_input=4096, chat=True, chat_options=None, delimiter=None)`
+- [`history`](../src/origami/evolve/task_session.py) `()`
+- [`lessons`](../src/origami/evolve/task_session.py) `(requests)`
+- [`progress`](../src/origami/evolve/task_session.py) `()`
+- [`recall`](../src/origami/evolve/task_session.py) `(key)`
+- [`replay`](../src/origami/evolve/task_session.py) `(check, *, required=None)`
+- [`retire`](../src/origami/evolve/task_session.py) `(key, *, reason)`
+- [`run`](../src/origami/evolve/task_data.py) `(rows, *, generate, target=None, verify=None, request='input', key='id', evidence=None, group=None, audit=False, decode=None, choices=('answer',), known=None, family=None, probes=None, predict=None, observe=None, policy='learned', max_reads=1, budget=64, token_limit=2048, limit=128, total_tokens=None, total_units=None)`
+- [`solve`](../src/origami/evolve/task_session.py) `(key, choices, *, draft, verify, evidence, family=None, probes=None, predict=None, observe=None, parts=None, compose=None, policy='learned', known=None, equivalent=False, budget=64, token_limit=2048, max_reads=1, audit=False, group=None, json_mode=None)`
+- [`training_rows`](../src/origami/evolve/task_data.py) `(prompts, *, pairs=None, skill=None)`
+- [`workbench`](../src/origami/evolve/task_session.py) `(path)`
+
+## TaskSession methods
+
+- [`assess`](../src/origami/evolve/task_session.py) `(before, after, *, required, setup, old_cost, new_cost, uses, evidence)`
+- [`diagnose`](../src/origami/evolve/task_session.py) `(expected, rival, observed)`
+- [`generator`](../src/origami/evolve/task_generation.py) `(model, tokenizer, *, backend, prompt=None, max_tokens=128, max_input=4096, chat=True, chat_options=None, delimiter=None)`
+- [`history`](../src/origami/evolve/task_session.py) `()`
+- [`lessons`](../src/origami/evolve/task_session.py) `(requests)`
+- [`progress`](../src/origami/evolve/task_session.py) `()`
+- [`recall`](../src/origami/evolve/task_session.py) `(key)`
+- [`replay`](../src/origami/evolve/task_session.py) `(check, *, required=None)`
+- [`retire`](../src/origami/evolve/task_session.py) `(key, *, reason)`
+- [`run`](../src/origami/evolve/task_data.py) `(rows, *, generate, target=None, verify=None, request='input', key='id', evidence=None, group=None, audit=False, decode=None, choices=('answer',), known=None, family=None, probes=None, predict=None, observe=None, policy='learned', max_reads=1, budget=64, token_limit=2048, limit=128, total_tokens=None, total_units=None)`
+- [`solve`](../src/origami/evolve/task_session.py) `(key, choices, *, draft, verify, evidence, family=None, probes=None, predict=None, observe=None, parts=None, compose=None, policy='learned', known=None, equivalent=False, budget=64, token_limit=2048, max_reads=1, audit=False, group=None, json_mode=None)`
+- [`training_rows`](../src/origami/evolve/task_data.py) `(prompts, *, pairs=None, skill=None)`
+- [`workbench`](../src/origami/evolve/task_session.py) `(path)`
 
 ## Draft methods
 
@@ -685,6 +707,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`save_predictions`](../src/origami/evolve/engine.py) `(path)`
 - [`save_report`](../src/origami/evolve/engine.py) `(path)`
 - [`synthesize_receiver`](../src/origami/evolve/engine.py) `(*, train, development, verification, protected, labels, inverse, selective=False)`
+- [`task`](../src/origami/evolve/engine.py) `(path, *, scope)`
 
 ## LearningPlan methods
 

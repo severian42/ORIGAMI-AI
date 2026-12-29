@@ -82,7 +82,8 @@ __all__ += ["RSI"]
 
 from .investigator import Investigator
 from .coding_engineer import CodingEngineer, Draft
-__all__ += ["Investigator", "CodingEngineer", "Draft"]
+from .task_session import TaskSession
+__all__ += ["Investigator", "CodingEngineer", "Draft", "TaskSession"]
 
 from .inquiry import ProbeSpace, Strategy, Inquiry
 

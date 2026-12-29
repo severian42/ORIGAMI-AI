@@ -11,7 +11,7 @@ Give a local model a question your application can grade. Teach it what changes 
 From the checkout use Python 3.12 in a new virtual environment.
 
 ~~~bash
-python -m pip install origami-local==11.3.0
+python -m pip install origami-local==11.4.0
 python examples/nexus11/demo.py
 ~~~
 
@@ -20,7 +20,7 @@ This first example uses an intentionally transparent two-dimensional sensor with
 For real weights choose the extra that matches your platform. Point MODEL at a supported local safetensors directory. The command creates a new private folder. SQLite owns the inventory records, answers each question and checks four new pairs after training.
 
 ~~~bash
-python -m pip install 'origami-local[apple]==11.3.0'
+python -m pip install 'origami-local[apple]==11.4.0'
 python examples/nexus11/local.py "$MODEL" my-local-run --backend mlx
 ~~~
 

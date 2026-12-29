@@ -201,6 +201,13 @@ class Investigator:
             return None
         return self._choose(self._live, self.remaining)
 
+    def affordable(self, units):
+        """Select a question within a tighter remaining external allowance."""
+        _bounded(units, 0, 10**12, "units")
+        if self._failure or len(self._history) >= self._limit:
+            return None
+        return self._choose(self._live, min(units, self.remaining))
+
     def contrast(self, first, second):
         """Cheapest affordable question on which two live rules differ, if any."""
         names = self.survivors

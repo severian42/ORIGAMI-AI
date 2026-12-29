@@ -122,6 +122,7 @@ EXPORTS = {
     "CorrectionForecast": ("evolve.predictive", "CorrectionForecast"),
     "RSI": ("evolve", "RSI"),
     "RecursiveLearner": ("evolve", "RecursiveLearner"),
+    "TaskSession": ("evolve", "TaskSession"),
     "CodingEngineer": ("evolve", "CodingEngineer"),
     "Draft": ("evolve", "Draft"),
     "Investigator": ("evolve", "Investigator"),

@@ -1,6 +1,7 @@
 """Private, one-scope evidence journal. No pickle, imports or code execution."""
 
 from __future__ import annotations
+from collections import Counter
 from contextlib import closing, contextmanager
 import hashlib
 import json
@@ -114,6 +115,11 @@ def live(history):
 def summary(history):
     trials = [e for e in history if e["kind"] == "attempt"]
     passed = [e for e in trials if e["status"] == "verified"]
+    audited = [e for e in trials if e.get("audit", False)]
+    audit_passed = sum(e["status"] == "passed" for e in audited)
+    training_tokens = sum(
+        e["cost"]["tokens"] for e in trials if not e.get("audit", False)
+    )
     totals = {
         k: sum(e["cost"][k] for e in trials)
         for k in (
@@ -127,13 +133,34 @@ def summary(history):
             "elapsed",
         )
     }
+    # Older journals have logical charges only. Never infer cache use for them.
+    totals["legacy_attempts"] = sum("cache_hits" not in e["cost"] for e in trials)
+    for field in (
+        "prediction_batches",
+        "cache_hits",
+        "cached_tokens",
+        "generated_tokens",
+        "prompt_tokens",
+        "generated_seconds",
+        "unreported_calls",
+    ):
+        totals[field] = sum(e["cost"].get(field, 0) for e in trials)
+    totals["fresh_calls"] = sum(
+        e["cost"]["calls"] - e["cost"]["cache_hits"] - e["cost"]["unreported_calls"]
+        for e in trials
+        if "cache_hits" in e["cost"]
+    )
     return dict(
         attempts=len(trials),
+        passed=len(passed) + audit_passed,
+        audits=len(audited),
+        audit_passed=audit_passed,
+        diagnoses=dict(Counter(e["diagnosis"] for e in trials)),
         verified=len(passed),
         active=len(live(history)),
-        tokens_per_success=totals["tokens"] / len(passed) if passed else None,
+        tokens_per_success=training_tokens / len(passed) if passed else None,
         totals=totals,
-        head=history[-1]["digest"],
+        head=history[-1]["digest"] if history else None,
     )
 
 

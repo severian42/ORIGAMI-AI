@@ -1,3 +1,10 @@
+# 11.4.0 · Verified task sessions
+
+- Connect a local model or Python function to [Evolve.task](docs/TASKS.md). Process bounded slices of CSV, JSONL, dataset splits or iterators with independent labels or a custom verifier.
+- Score held-out cases with `audit=True`. Keep audit outcomes out of reusable answers and lessons, separate declared groups, and prepare reviewed practice pairs for `EvolveJob.from_rows`.
+- Investigate follow-up questions under a read and cost budget. Recheck prices before reusing a question. Replay an exact set of expected keys and distinguish cached drafts, fresh generations and incomplete outputs.
+- Use the [offline walkthrough](examples/verified_tasks.py) or [local model example](examples/model_tasks.py). The task API shares its journal with [Coding Engineer](docs/CODING_ENGINEER.md). Existing journals remain readable. Older receipts lack the new cost breakdown.
+
 # 11.3.0 · Coding Engineer, Investigator and NEXUS
 
 - Use [Coding Engineer](docs/CODING_ENGINEER.md) to keep verified helpers and tests in a scoped SQLite session, check new combinations, replay previous skills and assess consolidation costs. The host supplies generation, isolation and independent verification.

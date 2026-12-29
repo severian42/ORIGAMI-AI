@@ -99,6 +99,7 @@ def render():
         origami.RecursiveLearner,
         origami.Investigator,
         origami.CodingEngineer,
+        origami.TaskSession,
         origami.Draft,
         origami.ProbeSpace,
         evolve.GitVerifier,

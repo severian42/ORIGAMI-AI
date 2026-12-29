@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "origami-local"
-version = "11.3.0"
+version = "11.4.0"
 description = "ORIGAMI Evolve brings bounded recursive self-improvement (Bounded RSI) to local LLMs with verified practice, reversible skills and regression checks."
 requires-python = ">=3.10"
 license = "MIT"
@@ -20,20 +20,21 @@ classifiers = [
 dependencies = ["numpy>=1.24,<3"]
 
 [project.urls]
-"Coding Engineer" = "https://github.com/severian42/ORIGAMI-AI/blob/v11.3.0/docs/CODING_ENGINEER.md"
-Investigator = "https://github.com/severian42/ORIGAMI-AI/blob/v11.3.0/docs/INVESTIGATOR.md"
-NEXUS = "https://github.com/severian42/ORIGAMI-AI/blob/v11.3.0/docs/NEXUS11.md"
-"Checkpoint windows" = "https://github.com/severian42/ORIGAMI-AI/blob/v11.3.0/docs/WINDOWS103.md"
-"Combine predictions" = "https://github.com/severian42/ORIGAMI-AI/blob/v11.3.0/docs/INTEGRATION.md"
-"Relational mastery" = "https://github.com/severian42/ORIGAMI-AI/blob/v11.3.0/docs/MASTERY91.md"
-Evolve = "https://github.com/severian42/ORIGAMI-AI/blob/v11.3.0/docs/RUNTIME.md"
-"Python API" = "https://github.com/severian42/ORIGAMI-AI/blob/v11.3.0/docs/API.md"
-"Coding agents" = "https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v11.3.0/llms.txt"
+"Verified tasks" = "https://github.com/severian42/ORIGAMI-AI/blob/v11.4.0/docs/TASKS.md"
+"Coding Engineer" = "https://github.com/severian42/ORIGAMI-AI/blob/v11.4.0/docs/CODING_ENGINEER.md"
+Investigator = "https://github.com/severian42/ORIGAMI-AI/blob/v11.4.0/docs/INVESTIGATOR.md"
+NEXUS = "https://github.com/severian42/ORIGAMI-AI/blob/v11.4.0/docs/NEXUS11.md"
+"Checkpoint windows" = "https://github.com/severian42/ORIGAMI-AI/blob/v11.4.0/docs/WINDOWS103.md"
+"Combine predictions" = "https://github.com/severian42/ORIGAMI-AI/blob/v11.4.0/docs/INTEGRATION.md"
+"Relational mastery" = "https://github.com/severian42/ORIGAMI-AI/blob/v11.4.0/docs/MASTERY91.md"
+Evolve = "https://github.com/severian42/ORIGAMI-AI/blob/v11.4.0/docs/RUNTIME.md"
+"Python API" = "https://github.com/severian42/ORIGAMI-AI/blob/v11.4.0/docs/API.md"
+"Coding agents" = "https://raw.githubusercontent.com/severian42/ORIGAMI-AI/v11.4.0/llms.txt"
 Homepage = "https://github.com/severian42/ORIGAMI-AI"
-Documentation = "https://github.com/severian42/ORIGAMI-AI/blob/v11.3.0/docs/START.md"
+Documentation = "https://github.com/severian42/ORIGAMI-AI/blob/v11.4.0/docs/START.md"
 Source = "https://github.com/severian42/ORIGAMI-AI"
 Issues = "https://github.com/severian42/ORIGAMI-AI/issues"
-Changelog = "https://github.com/severian42/ORIGAMI-AI/blob/v11.3.0/CHANGELOG.md"
+Changelog = "https://github.com/severian42/ORIGAMI-AI/blob/v11.4.0/CHANGELOG.md"
 
 [project.optional-dependencies]
 evolve = ["torch>=2.8,<2.10", "transformers>=4.57.3,<6", "safetensors>=0.4.5", "sentencepiece>=0.2,<1", "datasets>=4,<6"]
