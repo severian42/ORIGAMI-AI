@@ -17,6 +17,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`BindingLearner`](../src/origami/evolve/binding.py) `(model, *, config=None)`
 - [`boundary_pair`](../src/origami/evolve/invariant_memory.py) `(snapshot, axis, render)`
 - [`BoundaryDiscovery`](../src/origami/evolve/boundary_discovery.py) `(model, *, labels=('A', 'B'), backend='auto', device='auto', max_weight_gb=4, feature_order='short')`
+- [`CodingEngineer`](../src/origami/evolve/coding_engineer.py) `(path, *, scope)`
 - [`CommandReader`](../src/origami/evolve/dynamics_language.py) `(e, receiver, model, report)`
 - [`compile_course`](../src/origami/evolve/runtime/course.py) `(records, *, kinds, settings=None, verifiers=None, verifier_versions=None)`
 - [`ConceptGrounder`](../src/origami/evolve/ground72.py) `(operator)`
@@ -38,6 +39,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`discover_scope`](../src/origami/evolve/scope78.py) `(relations, outcomes)`
 - [`Discovery`](../src/origami/evolve/internalize74.py) `(scope: 'str', subject: 'str', answer: 'str | None', reason: 'str', spent: 'int', margin: 'float', trace: 'tuple', snapshot: 'str') -> None`
 - [`DiscoveryFrame`](../src/origami/evolve/discovery.py) `(checkpoint: 'str', keys: 'tuple', targets: 'np.ndarray', scores: 'np.ndarray', protected: 'dict' = <factory>, parent: 'str | None' = None, block: 'int' = 0, work: 'int' = 0) -> None`
+- [`Draft`](../src/origami/evolve/coding_engineer.py) `(source: 'str', tokens: 'int', seconds: 'float' = 0.0) -> None`
 - [`DynamicEngram`](../src/origami/evolve/engram.py) `(model, *, labels=('A', 'B'), backend='auto', device='auto', cap=0.12, max_weight_gb=6, site='block')`
 - [`DynamicsReceiver`](../src/origami/evolve/dynamics.py) `(symbols, report)`
 - [`EvidenceInquiry`](../src/origami/evolve/internalize74.py) `(sources, *, scope, topic, choices, extract=None)`
@@ -60,6 +62,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`InvariantConsolidator`](../src/origami/evolve/consolidate68.py) `(model, *, labels=('A', 'B'), backend='auto', device='auto', mode='joint', guard='strict', anchor='cone', ridge=0.08, cap=0.16, numeric=None, max_weight_gb=6)`
 - [`InvariantLearner`](../src/origami/evolve/consolidation.py) `(model, *, config=None)`
 - [`InvariantMemory`](../src/origami/evolve/invariant_memory.py) `(model, *, labels=('A', 'B'), backend='auto', device='auto', max_weight_gb=6, mode='invariant', slots=4, steps=24, lr=0.001, strength=0.25, seed=67, gate=True)`
+- [`Investigator`](../src/origami/evolve/investigator.py) `(profiles, *, costs=None, budget=8, max_queries=4)`
 - [`LatentComposer`](../src/origami/evolve/latent70.py) `(model, *, backend='auto', device='auto', rank=None, ridge=0.03, max_weight_gb=6)`
 - [`LearningOutcome`](../src/origami/evolve/runtime/transfer.py) `(model: 'str', order: 'str', stage: 'int', skill: 'str', history: 'str', panel: 'str', budget: 'str', families: 'int', solved: 'int', wrong: 'int', unanswered: 'int', acquired: 'int', dev_pairs: 'int', inherited: 'bool', emphasis: 'bool', retained: 'bool') -> None`
 - [`LearningPlan`](../src/origami/evolve/predictive.py) `(forecasts: tuple[origami.evolve.predictive.CorrectionForecast, ...], references: int, seconds: float, _orders: tuple, _pool: tuple, _choices: tuple, _effects: tuple, _identifier: str, _review: object, _budget: int) -> None`
@@ -165,6 +168,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`check_cache`](../src/origami/cache_check.py) `(model, input_ids, *, steps=4, atol=0.001, rtol=0.0001)`
 - [`Classifier`](../src/origami/ml.py) `(train, probe, gate, test, *, lr=0.18)`
 - [`ClassifierSession`](../src/origami/portable/classifier.py) `(backend, layers)`
+- [`CodingEngineer`](../src/origami/evolve/coding_engineer.py) `(path, *, scope)`
 - [`compile_course`](../src/origami/evolve/runtime/course.py) `(records, *, kinds, settings=None, verifiers=None, verifier_versions=None)`
 - [`compile_readout`](../src/origami/quotient.py) `(net, slopes)`
 - [`Compiler`](../src/origami/compiler/core.py) `(weights, known, *, threshold=0.85, article=None, meta=None)`
@@ -191,6 +195,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`discover_models`](../src/origami/portable/discovery.py) `(root=None)`
 - [`discover_scope`](../src/origami/evolve/scope78.py) `(relations, outcomes)`
 - [`Discovery`](../src/origami/evolve/internalize74.py) `(scope: 'str', subject: 'str', answer: 'str | None', reason: 'str', spent: 'int', margin: 'float', trace: 'tuple', snapshot: 'str') -> None`
+- [`Draft`](../src/origami/evolve/coding_engineer.py) `(source: 'str', tokens: 'int', seconds: 'float' = 0.0) -> None`
 - [`DynamicEngram`](../src/origami/evolve/engram.py) `(model, *, labels=('A', 'B'), backend='auto', device='auto', cap=0.12, max_weight_gb=6, site='block')`
 - [`Evidence`](../src/origami/intrinsic/policy.py) `(records: tuple[tuple[str, origami.intrinsic.native.Desk], ...] = ()) -> None`
 - [`EvidenceDecision`](../src/origami/fusion.py) `(answer: str | None, action: str, reason: str, evolve: str | None, frozen: str | None, policy: str, margin: float, scores: dict, routed: bool, warning: str | None = None, layer: int | None = None) -> None`
@@ -227,6 +232,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`InvariantConsolidator`](../src/origami/evolve/consolidate68.py) `(model, *, labels=('A', 'B'), backend='auto', device='auto', mode='joint', guard='strict', anchor='cone', ridge=0.08, cap=0.16, numeric=None, max_weight_gb=6)`
 - [`InvariantLearner`](../src/origami/evolve/consolidation.py) `(model, *, config=None)`
 - [`InvariantMemory`](../src/origami/evolve/invariant_memory.py) `(model, *, labels=('A', 'B'), backend='auto', device='auto', max_weight_gb=6, mode='invariant', slots=4, steps=24, lr=0.001, strength=0.25, seed=67, gate=True)`
+- [`Investigator`](../src/origami/evolve/investigator.py) `(profiles, *, costs=None, budget=8, max_queries=4)`
 - [`LatentComposer`](../src/origami/evolve/latent70.py) `(model, *, backend='auto', device='auto', rank=None, ridge=0.03, max_weight_gb=6)`
 - [`LearningOutcome`](../src/origami/evolve/runtime/transfer.py) `(model: 'str', order: 'str', stage: 'int', skill: 'str', history: 'str', panel: 'str', budget: 'str', families: 'int', solved: 'int', wrong: 'int', unanswered: 'int', acquired: 'int', dev_pairs: 'int', inherited: 'bool', emphasis: 'bool', retained: 'bool') -> None`
 - [`LearningPlan`](../src/origami/evolve/predictive.py) `(forecasts: tuple[origami.evolve.predictive.CorrectionForecast, ...], references: int, seconds: float, _orders: tuple, _pool: tuple, _choices: tuple, _effects: tuple, _identifier: str, _review: object, _budget: int) -> None`
@@ -246,6 +252,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`MemoryDecision`](../src/origami/evolve/lifecycle77.py) `(action: 'str', answer: 'str | None', sources: 'tuple[str, ...]') -> None`
 - [`MemoryLifecycle`](../src/origami/evolve/lifecycle77.py) `(*, scope, subject, labels, authorize, limit=256)`
 - [`Model`](../src/origami/integrated/model.py) `(engine)`
+- [`Nexus`](../src/origami/nexus/session.py) `(read, *, identity, verify, version, budget=Budget(rounds=3, reviews=4, rehearsal=12, reads=256, max_lessons=64, discovery_reviews=8))`
 - [`order_contrasts`](../src/origami/evolve/disentangle.py) `(states)`
 - [`order_event`](../src/origami/evolve/disentangle.py) `(key, participants, statements, questions, *, ordinal=('Who is first?', 'Who is last?'), prefix='', suffix='\nAnswer:')`
 - [`order_profile`](../src/origami/evolve/disentangle.py) `(events, role_answers, order_answers)`
@@ -333,8 +340,32 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 
 ## Consolidation controls
 
+- [`ReceiverVerification`](../src/origami/unified/equivalence.py) `(selector: 'str' = 'receiver', max_examples: 'int' = 4096, checks_per_step: 'int' = 6, max_generations: 'int' = 256) -> None`
+- [`receiver_change`](../src/origami/unified/equivalence.py) `(target, before, after, checker)`
+- [`receiver_family`](../src/origami/unified/equivalence.py) `(targets, before, after, checker)`
+- [`CapabilityTracking`](../src/origami/unified/tracking.py) `(selector: 'str' = 'relational', max_examples: 'int' = 4096) -> None`
 - [`ConsolidationWindows`](../src/origami/unified/windows.py) `(mode: 'str' = 'adaptive', history: 'int' = 3) -> None`
 - [`Homeostasis`](../src/origami/unified/homeostasis.py) `(mode: 'str' = 'full', interval: 'int' = 4, rate: 'float' = 0.15, reserve: 'float' = 0.6, strength: 'float' = 0.08, max_blocks: 'int' = 4) -> None`
+
+## Nexus methods
+
+- [`check_format`](../src/origami/nexus/session.py) `(pilot, *, formats, generate, min_pairs)`
+- [`compile`](../src/origami/nexus/session.py) `(rows, **kwargs)`
+- [`course`](../src/origami/nexus/session.py) `(model, *, test, settings=None, rounds=None, render=None)`
+- [`decide`](../src/origami/nexus/session.py) `(prompt, *, min_margin=0.0, memory=False)`
+- [`discover`](../src/origami/nexus/session.py) `(pool, *, review, limit=None)`
+- [`discover_views`](../src/origami/nexus/session.py) `(groups, *, review, limit=None)`
+- [`explain`](../src/origami/nexus/session.py) `(prompt)`
+- [`investigate`](../src/origami/nexus/session.py) `(events, *, contrast)`
+- [`isolate`](../src/origami/nexus/session.py) `(evidence)`
+- [`learn`](../src/origami/nexus/session.py) `(experience, *, adapt=None)`
+- [`local`](../src/origami/nexus/session.py) `(model, *, verify, version, backend='auto', limits=Limits(memory_gib=25, reserve_gib=6, disk_gib=4, swap_growth_gib=1.25, seconds=3600, max_reads=2500), budget=Budget(rounds=3, reviews=4, rehearsal=12, reads=256, max_lessons=64, discovery_reviews=8), folder='.', labels=(' no', ' yes'))`
+- [`plan`](../src/origami/nexus/session.py) `(experience, *, adapt=None)`
+- [`qualify`](../src/origami/nexus/session.py) `(test)`
+- [`restore`](../src/origami/nexus/session.py) `(path, *, sha256)`
+- [`save`](../src/origami/nexus/session.py) `(path, *, serving=False)`
+- [`text`](../src/origami/nexus/session.py) `(model, *, directory, backend='auto')`
+- [`undo`](../src/origami/nexus/session.py) `()`
 
 ## Model methods
 
@@ -382,6 +413,10 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 
 ## SharedResult methods
 
+- [`capability_calibration`](../src/origami/unified/shared.py) `(*, teach, development, audit, protected, transfer, checkers=None, version=None)`
+- [`capability_history`](../src/origami/unified/shared.py) `()`
+- [`capability_work`](../src/origami/unified/shared.py) `()`
+- [`equivalence_history`](../src/origami/unified/shared.py) `()`
 - [`save_engram`](../src/origami/unified/shared.py) `(path)`
 - [`save_verified`](../src/origami/unified/shared.py) `(destination)`
 - [`window_history`](../src/origami/unified/shared.py) `()`
@@ -561,6 +596,35 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`run`](../src/origami/evolve/recursive.py) `(model, task, space, *, out, backend='auto', device='auto', seed=42, max_weight_gb=8, control=None, records=True, verify=None, review=None)`
 - [`verify_sources`](../src/origami/evolve/recursive.py) `(directory)`
 
+## Investigator methods
+
+- [`ask`](../src/origami/evolve/investigator.py) `()`
+- [`candidate`](../src/origami/evolve/investigator.py) `()`
+- [`contrast`](../src/origami/evolve/investigator.py) `(first, second)`
+- [`lists`](../src/origami/evolve/investigator.py) `(observations, *, max_items=5, budget=12, max_queries=4)`
+- [`observe`](../src/origami/evolve/investigator.py) `(key, answer)`
+- [`predictions`](../src/origami/evolve/investigator.py) `(key)`
+- [`probe`](../src/origami/evolve/investigator.py) `(key)`
+- [`report`](../src/origami/evolve/investigator.py) `()`
+- [`run`](../src/origami/evolve/investigator.py) `(read: 'Callable')`
+- [`teaching_pair`](../src/origami/evolve/investigator.py) `(key, first, second, *, pair, prompts, replies)`
+
+## CodingEngineer methods
+
+- [`assess`](../src/origami/evolve/coding_engineer.py) `(before, after, *, required, setup, old_cost, new_cost, uses, evidence)`
+- [`diagnose`](../src/origami/evolve/coding_engineer.py) `(expected, rival, observed)`
+- [`history`](../src/origami/evolve/coding_engineer.py) `()`
+- [`lessons`](../src/origami/evolve/coding_engineer.py) `(requests)`
+- [`progress`](../src/origami/evolve/coding_engineer.py) `()`
+- [`recall`](../src/origami/evolve/coding_engineer.py) `(key)`
+- [`replay`](../src/origami/evolve/coding_engineer.py) `(check)`
+- [`retire`](../src/origami/evolve/coding_engineer.py) `(key, *, reason)`
+- [`solve`](../src/origami/evolve/coding_engineer.py) `(key, choices, *, draft, verify, evidence, family=None, probes=None, predict=None, observe=None, parts=None, compose=None, policy='learned', known=None, equivalent=False, budget=64, token_limit=2048)`
+- [`workbench`](../src/origami/evolve/coding_engineer.py) `(path)`
+
+## Draft methods
+
+
 ## ProbeSpace methods
 
 - [`experiment`](../src/origami/evolve/inquiry.py) `()`
@@ -607,6 +671,7 @@ Generated from the installed package with `python tools/api_index.py`. Use the s
 - [`crossed_receiver`](../src/origami/evolve/engine.py) `(*, train, development, verification, protected, labels, exclusive)`
 - [`decide`](../src/origami/evolve/boundary.py) `(prompts)`
 - [`discover`](../src/origami/evolve/engine.py) `(*, train, development, labels, inverse, protected=(), holdout=(), plan=None, sweeps=1, strategies=('plain', 'hard', 'active'), keep_evidence=False)`
+- [`engineer`](../src/origami/evolve/engine.py) `(path, *, scope)`
 - [`engineer_receiver`](../src/origami/evolve/engine.py) `(*, train, development, labels, inverse, protected=(), epochs=(1, 4, 8), policy=None)`
 - [`export`](../src/origami/evolve/engine.py) `(path)`
 - [`fit`](../src/origami/evolve/engine.py) `(questions, validation, *, anchors, verify, scaffold='', calibration=None, lessons=None, unsupported=None, reject_calibration=None, progress=None, discovery_pairs=None, guide=None, development=None)`

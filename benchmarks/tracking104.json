@@ -1,0 +1,651 @@
+{
+  "parent": {
+    "calendar": {
+      "correct": 36,
+      "families": 6,
+      "gained": 0,
+      "lost": 0
+    },
+    "calls": {
+      "correct": 38,
+      "families": 9,
+      "gained": 0,
+      "lost": 0
+    },
+    "python": {
+      "correct": 40,
+      "families": 10,
+      "gained": 0,
+      "lost": 0
+    },
+    "record": {
+      "correct": 40,
+      "families": 10,
+      "gained": 0,
+      "lost": 0
+    },
+    "reminder": {
+      "correct": 3,
+      "families": 0,
+      "gained": 0,
+      "lost": 0
+    },
+    "svg": {
+      "correct": 40,
+      "families": 10,
+      "gained": 0,
+      "lost": 0
+    },
+    "todo": {
+      "correct": 36,
+      "families": 7,
+      "gained": 0,
+      "lost": 0
+    }
+  },
+  "runs": {
+    "1041-relational": {
+      "audit": 55,
+      "candidates": [
+        5,
+        23,
+        29
+      ],
+      "development": 55,
+      "passed": true,
+      "probe_positions": 67728,
+      "probe_rows": 11696,
+      "proposal": {
+        "calendar": {
+          "correct": 33,
+          "families": 6,
+          "gained": 0,
+          "lost": 3
+        },
+        "calls": {
+          "correct": 38,
+          "families": 9,
+          "gained": 0,
+          "lost": 0
+        },
+        "python": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "record": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "reminder": {
+          "correct": 36,
+          "families": 8,
+          "gained": 33,
+          "lost": 0
+        },
+        "svg": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "todo": {
+          "correct": 36,
+          "families": 8,
+          "gained": 1,
+          "lost": 1
+        }
+      },
+      "seconds": 294.51,
+      "selected": 29,
+      "work": {
+        "candidates": 0,
+        "decode_positions": 40774,
+        "embedding_positions": 0,
+        "fit_positions": 88604,
+        "scope_positions": 0,
+        "updates": 36,
+        "vocab_rows": 19108
+      }
+    },
+    "1041-training_loss": {
+      "audit": 55,
+      "candidates": [
+        2,
+        23,
+        29
+      ],
+      "development": 55,
+      "passed": true,
+      "probe_positions": 67728,
+      "probe_rows": 11696,
+      "proposal": {
+        "calendar": {
+          "correct": 33,
+          "families": 6,
+          "gained": 0,
+          "lost": 3
+        },
+        "calls": {
+          "correct": 38,
+          "families": 9,
+          "gained": 0,
+          "lost": 0
+        },
+        "python": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "record": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "reminder": {
+          "correct": 36,
+          "families": 8,
+          "gained": 33,
+          "lost": 0
+        },
+        "svg": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "todo": {
+          "correct": 36,
+          "families": 8,
+          "gained": 1,
+          "lost": 1
+        }
+      },
+      "seconds": 317.77,
+      "selected": 29,
+      "work": {
+        "candidates": 0,
+        "decode_positions": 40774,
+        "embedding_positions": 0,
+        "fit_positions": 88604,
+        "scope_positions": 0,
+        "updates": 36,
+        "vocab_rows": 19108
+      }
+    },
+    "1041-validation_loss": {
+      "audit": 54,
+      "candidates": [
+        5,
+        14,
+        33
+      ],
+      "development": 54,
+      "passed": false,
+      "probe_positions": 67728,
+      "probe_rows": 11696,
+      "proposal": {
+        "calendar": {
+          "correct": 33,
+          "families": 6,
+          "gained": 1,
+          "lost": 4
+        },
+        "calls": {
+          "correct": 36,
+          "families": 7,
+          "gained": 0,
+          "lost": 2
+        },
+        "python": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "record": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "reminder": {
+          "correct": 28,
+          "families": 3,
+          "gained": 25,
+          "lost": 0
+        },
+        "svg": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "todo": {
+          "correct": 38,
+          "families": 9,
+          "gained": 3,
+          "lost": 1
+        }
+      },
+      "seconds": 274.7,
+      "selected": 14,
+      "work": {
+        "candidates": 0,
+        "decode_positions": 36196,
+        "embedding_positions": 0,
+        "fit_positions": 88604,
+        "scope_positions": 0,
+        "updates": 36,
+        "vocab_rows": 19108
+      }
+    },
+    "1042-relational": {
+      "audit": 54,
+      "candidates": [
+        1,
+        23,
+        25
+      ],
+      "development": 55,
+      "passed": true,
+      "probe_positions": 67728,
+      "probe_rows": 11696,
+      "proposal": {
+        "calendar": {
+          "correct": 33,
+          "families": 6,
+          "gained": 0,
+          "lost": 3
+        },
+        "calls": {
+          "correct": 36,
+          "families": 7,
+          "gained": 0,
+          "lost": 2
+        },
+        "python": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "record": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "reminder": {
+          "correct": 35,
+          "families": 7,
+          "gained": 32,
+          "lost": 0
+        },
+        "svg": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "todo": {
+          "correct": 37,
+          "families": 8,
+          "gained": 2,
+          "lost": 1
+        }
+      },
+      "seconds": 317.91,
+      "selected": 23,
+      "work": {
+        "candidates": 0,
+        "decode_positions": 40751,
+        "embedding_positions": 0,
+        "fit_positions": 88618,
+        "scope_positions": 0,
+        "updates": 36,
+        "vocab_rows": 19108
+      }
+    },
+    "1042-training_loss": {
+      "audit": 54,
+      "candidates": [
+        5,
+        23,
+        27
+      ],
+      "development": 55,
+      "passed": true,
+      "probe_positions": 67728,
+      "probe_rows": 11696,
+      "proposal": {
+        "calendar": {
+          "correct": 33,
+          "families": 6,
+          "gained": 0,
+          "lost": 3
+        },
+        "calls": {
+          "correct": 36,
+          "families": 7,
+          "gained": 0,
+          "lost": 2
+        },
+        "python": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "record": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "reminder": {
+          "correct": 35,
+          "families": 7,
+          "gained": 32,
+          "lost": 0
+        },
+        "svg": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "todo": {
+          "correct": 37,
+          "families": 8,
+          "gained": 2,
+          "lost": 1
+        }
+      },
+      "seconds": 303.0,
+      "selected": 23,
+      "work": {
+        "candidates": 0,
+        "decode_positions": 40755,
+        "embedding_positions": 0,
+        "fit_positions": 88618,
+        "scope_positions": 0,
+        "updates": 36,
+        "vocab_rows": 19108
+      }
+    },
+    "1042-validation_loss": {
+      "audit": 54,
+      "candidates": [
+        11,
+        23,
+        25
+      ],
+      "development": 55,
+      "passed": true,
+      "probe_positions": 67728,
+      "probe_rows": 11696,
+      "proposal": {
+        "calendar": {
+          "correct": 33,
+          "families": 6,
+          "gained": 0,
+          "lost": 3
+        },
+        "calls": {
+          "correct": 36,
+          "families": 7,
+          "gained": 0,
+          "lost": 2
+        },
+        "python": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "record": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "reminder": {
+          "correct": 35,
+          "families": 7,
+          "gained": 32,
+          "lost": 0
+        },
+        "svg": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "todo": {
+          "correct": 37,
+          "families": 8,
+          "gained": 2,
+          "lost": 1
+        }
+      },
+      "seconds": 313.97,
+      "selected": 23,
+      "work": {
+        "candidates": 0,
+        "decode_positions": 40755,
+        "embedding_positions": 0,
+        "fit_positions": 88618,
+        "scope_positions": 0,
+        "updates": 36,
+        "vocab_rows": 19108
+      }
+    },
+    "1043-relational": {
+      "audit": 54,
+      "candidates": [
+        4,
+        20,
+        33
+      ],
+      "development": 53,
+      "passed": true,
+      "probe_positions": 67728,
+      "probe_rows": 11696,
+      "proposal": {
+        "calendar": {
+          "correct": 35,
+          "families": 7,
+          "gained": 1,
+          "lost": 2
+        },
+        "calls": {
+          "correct": 38,
+          "families": 9,
+          "gained": 0,
+          "lost": 0
+        },
+        "python": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "record": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "reminder": {
+          "correct": 28,
+          "families": 0,
+          "gained": 26,
+          "lost": 1
+        },
+        "svg": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "todo": {
+          "correct": 37,
+          "families": 8,
+          "gained": 1,
+          "lost": 0
+        }
+      },
+      "seconds": 310.57,
+      "selected": 4,
+      "work": {
+        "candidates": 0,
+        "decode_positions": 40750,
+        "embedding_positions": 0,
+        "fit_positions": 88632,
+        "scope_positions": 0,
+        "updates": 36,
+        "vocab_rows": 19108
+      }
+    },
+    "1043-training_loss": {
+      "audit": 54,
+      "candidates": [
+        2,
+        21,
+        33
+      ],
+      "development": 53,
+      "passed": false,
+      "probe_positions": 67728,
+      "probe_rows": 11696,
+      "proposal": {
+        "calendar": {
+          "correct": 35,
+          "families": 6,
+          "gained": 0,
+          "lost": 1
+        },
+        "calls": {
+          "correct": 37,
+          "families": 8,
+          "gained": 0,
+          "lost": 1
+        },
+        "python": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "record": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "reminder": {
+          "correct": 27,
+          "families": 2,
+          "gained": 24,
+          "lost": 0
+        },
+        "svg": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "todo": {
+          "correct": 36,
+          "families": 7,
+          "gained": 0,
+          "lost": 0
+        }
+      },
+      "seconds": 286.04,
+      "selected": 2,
+      "work": {
+        "candidates": 0,
+        "decode_positions": 36164,
+        "embedding_positions": 0,
+        "fit_positions": 88632,
+        "scope_positions": 0,
+        "updates": 36,
+        "vocab_rows": 19108
+      }
+    },
+    "1043-validation_loss": {
+      "audit": 55,
+      "candidates": [
+        6,
+        22,
+        35
+      ],
+      "development": 55,
+      "passed": true,
+      "probe_positions": 67728,
+      "probe_rows": 11696,
+      "proposal": {
+        "calendar": {
+          "correct": 35,
+          "families": 7,
+          "gained": 1,
+          "lost": 2
+        },
+        "calls": {
+          "correct": 38,
+          "families": 9,
+          "gained": 0,
+          "lost": 0
+        },
+        "python": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "record": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "reminder": {
+          "correct": 35,
+          "families": 6,
+          "gained": 32,
+          "lost": 0
+        },
+        "svg": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "todo": {
+          "correct": 39,
+          "families": 9,
+          "gained": 3,
+          "lost": 0
+        }
+      },
+      "seconds": 311.59,
+      "selected": 22,
+      "work": {
+        "candidates": 0,
+        "decode_positions": 40754,
+        "embedding_positions": 0,
+        "fit_positions": 88632,
+        "scope_positions": 0,
+        "updates": 36,
+        "vocab_rows": 19108
+      }
+    }
+  }
+}

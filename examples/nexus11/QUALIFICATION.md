@@ -1,0 +1,3 @@
+# Additional deployment check
+
+After the locked study revealed losses outside the original confirmation panels, freeze both first-order receivers. Do not refit them. Draw eight new pairs for each of ten desk skills and the protected identity skill, using fresh scenario IDs 80 through 87. Wrap each case as an on-call request. Check labels independently from the text. Run a cold replay first. Count each fresh case once per model. Require zero lost frozen successes on the whole panel and a complete-pair gain on every skill that received a promotion. Decline serving on any failure. This is a subsequent safety test of two candidate artifacts, separate from the original compounding question.

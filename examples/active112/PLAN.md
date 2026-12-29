@@ -1,0 +1,22 @@
+# Evolve 11.2 — protocol before reviewing the new evidence
+
+## Question
+
+Can a bounded learner choose useful checks from previously unseen requests, improve other requests without another check, and preserve earlier skills? Predict the appropriate fraction of the same first-scheduled 11.0 residual on frozen Inkling 2 Mini and Qwen3-4B. Start each active variant from the 11.1 guarded isolation calibrated on the 88 reviewed pairs and 92 earlier gate pairs. Neither this historical calibration nor any direct review is a test success.
+
+## Evidence boundary
+
+- Model features are collected once without labels. Construct and lock 432 independent review candidates, shown as unpaired strings in hash order. No group, domain, answer, counterfactual partner or evaluation input reaches a selector. Verify only the requested answer. Both endpoints of the verifier contract must agree. A blank outcome still consumes a review. Evaluate only after saving the selected policies, traces and hashes.
+- New application decisions comprise **432** untouched examples from the 18 review-eligible tasks, with fresh wording or instances. Never condition performance on whether a task got a review. Also measure **192** examples from eight families without a single review opportunity and **220** new answers across all eleven earlier desk skills. Binary CLINC150 contrasts use held-out test utterances as an application slice. Independent calculation checks executable answers. No claim about checkpoint pretraining.
+- Each arm has one frozen read per prompt, identical old evidence and at most eight review outcomes as the primary resource budget. Secondary curves at 0, 4, 16 and 32. Do not pad with uninformative reviews. Compare equal actual counts where strict conflicts run out. Account separately for inference, review and CPU selection overhead. Include old calibration and direct query costs. No additional decoder calls or partner lookups at evaluation.
+- Seeds, tuning and design checks may use the completed 11.1 study only. The 11.2 prompts, predictions and labels cannot inform parameter choices. Capture may proceed in parallel with implementation. All policies must be fixed before fresh review, then separately locked before scoring. No evaluation-based refit or deployment.
+
+## Mechanism and alternatives
+
+Use the strength needed to switch a disputed answer, and condition a possible affine intervention on earlier disputed rows. Predict the effects of a preserve versus apply verdict on all remaining disputes before requesting the next verdict. Protect historical switch rows by projecting their directions out of the update. Recheck every historical answer and refuse numerical violations. The number of linearly independent directions bounds the number of independent repairs. Match the exact same update with conventional uncertainty, variance reduction, space filling and seeded random disagreement review. Include controls with no projection, zero change, full correction, static guarded isolation, and a regularized supervised classifier. Include a fixed-query projection ablation and separate partner information from decision-aware selection. Freeze final strategy choices in a second methods lock before review. Compare strong arms even if they fail the protection rule.
+
+## Success and failure
+
+The unit is a family, with opposing cases evaluated together. A signed response of zero is wrong. Count frozen errors corrected and frozen successes lost, complete pairs, losses versus the earlier guarded policy, new losses versus full, and knowledge retained without an oracle. Primary utility is fixes minus twice regressions on the 18 eligible families. Demand at least 80% of available fixes, zero regressions and no loss of complete pairs versus frozen. Report cold families separately under the same rule. If there are no opportunities the result is inconclusive. Old retention requires zero losses against frozen, full and the 11.1 guarded parent on the 220 new old-skill prompts. A zero-edit result cannot establish acquisition.
+
+A selection win requires a strictly positive lower 95% percentile bound against the strongest matched non-relational selector on both models and at least one net utility point per 100 requests. Also report the strongest overall rival and all methods. Use 10,000 paired task-family resamples at seed 112. Small-family intervals are descriptive and conditional on the chosen competitor. Keep the independent library qualification veto even if averages rise. Do not export actual study receivers.

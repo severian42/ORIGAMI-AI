@@ -1,5 +1,23 @@
 # The ORIGAMI developer guide
 
+Install `python -m pip install origami-local==11.3.0`. The CLI and Python API come with the package. To run the scripts below, open the [matching source archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.3.0.zip) and run them from its top-level directory.
+
+[Coding Engineer](CODING_ENGINEER.md) · Use `Evolve.engineer` to reuse verified programs and distinguishing tests, check new combinations, replay earlier skills and evaluate whether consolidation pays.
+
+[Find a test that tells two rules apart](INVESTIGATOR.md) · Run `origami investigate demo` or the [SQLite example](../examples/investigator.py) from this checkout.
+
+**11.3** · [Learn from several wordings of one incident](INVARIANT113.md). Run `python examples/invariant113/demo.py` to exercise selection, verification, export and undo. [Check transfer](INVARIANT113_RESULTS.md) on separate incidents.
+
+**11.2** · [Choose which corrections to check](ACTIVE112.md). Run `python examples/active112/demo.py` from this checkout. See [which answers changed](ACTIVE112_RESULTS.md) before using it with real data.
+
+**11.1** · [Measure and repair an overcorrection](ISOLATION111.md). Run `python examples/isolation111/demo.py` from the matching source archive. Verify both earlier and newly learned answers. [See the two-model failure analysis](ISOLATION111_RESULTS.md).
+
+**11.0** · [Learn a decision from verified experience](NEXUS11.md). Run the offline positive control, connect your local decoder, replay the journal and qualify a receiver on fresh cases. See [what transferred](NEXUS11_RESULTS.md).
+
+**10.5** · [Check whether a change actually matters](EQUIVALENCE105.md). Try a receiver-specific comparison on saved answers first. Reuse the same application checker in your inherited training run. [Qwen3-4B results](EQUIVALENCE105_RESULTS.md).
+
+**10.4** · Want to know which old answers a new skill might displace? [Track a fixed set of requests](TRACKING104.md), then verify the candidate on separate data. [Check the head-to-head results](TRACKING104_RESULTS.md).
+
 **ORIGAMI 10.3** · [Checkpoint selection](#keep-the-right-checkpoint) · [One local workflow](UNIFIED.md) · [Qwen3-4B results](PROGRESSIVE.md) · [Reproduce the course](../examples/progressive/README.md)
 
 **Bounded RSI in an application** means the developer owns the goal and the model can contribute checked corrections. Start with [the runtime](RUNTIME.md) if your product needs several skills. For a single adapter, go directly to [designing a lesson](#design-the-lesson). To inspect or steer a frozen model, [skip training](#work-without-training).

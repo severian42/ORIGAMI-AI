@@ -14,6 +14,10 @@ def test_api():
     from origami import api
 
     assert set(api.__all__) == {
+        "Nexus",
+        "Investigator",
+        "CodingEngineer",
+        "Draft",
         "Model",
         "Evolve",
         "Geometry",

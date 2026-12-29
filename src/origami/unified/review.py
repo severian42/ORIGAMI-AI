@@ -74,6 +74,86 @@ def _review_cycle(report):
     return items
 
 
+def _review_tracking(report):
+    """Show every observed state and the selected weights without raw requests."""
+    from .tracking import trajectory, probe_work
+
+    track = trajectory(report)
+    cost = probe_work(report)
+    choice = report["windows"]["selector"]
+    title = {
+        "relational": "Relational capability",
+        "receiver": "Receiver-verified equivalence",
+        "global_validation_loss": "Absolute lowest development loss",
+        "validation_loss": "Lowest development loss",
+        "training_loss": "Lowest training loss",
+        "accuracy": "Positive answer margins",
+    }[choice]
+    items = ["<h2>Relational capability tracking</h2>"]
+    if not track:
+        return items + ["<p>Training skipped. No checkpoints probed.</p>"]
+    chosen = next(row for row in track if row["selected"])
+    items.extend(
+        [
+            f"<article><strong>{title} · step {chosen['step']}</strong>"
+            f"{len(track)} candidate states · {cost['examples']:,} example reads including the parent · "
+            f"{cost['fit_positions']:,} additional forward positions · {cost['vocab_rows']:,} vocabulary projections.</article>",
+            "<p>Each column follows the same requests. A positive margin means the expected token beat every alternative at every tested position under the expected prefix. The audit below checks actual generation.</p>",
+            "<p>Green shows earlier positive answers still positive. Blue shows the weakest new skill’s share of complete families. A family requires both opposing requests in both wordings. An outline marks a nomination. A star marks the final candidate.</p>",
+        ]
+    )
+    if "checks_per_step" in report["windows"]:
+        from .equivalence import history
+
+        rows = history(report)
+        item = next(r for r in rows if r["selected"])
+        items[-1] = items[-1].replace(
+            "earlier positive answers still positive",
+            "estimated retention of actual parent successes",
+        )
+        items.append(
+            f"<article><strong>Receiver checks · {sum(r['checked'] for r in rows):,} answers · {sum(r['decode_positions'] for r in rows):,} decode positions</strong>At the selected step, {item['checked']} checked, {item['equivalent']} changed but valid, {item['old_lost']} earlier answers lost, {item['cleared_alerts']} old alerts cleared. Other rows use margin estimates. These checks cannot certify unseen requests.</article>"
+        )
+    if not chosen["old_tracked"]:
+        items.append(
+            "<p><b>No protected successes in the reference observations.</b> Old-skill retention cannot be estimated from these probes.</p>"
+        )
+    for ep in report["trace"]["rounds"]:
+        rows = [r for r in track if r["epoch"] == ep["epoch"]]
+        dev = ep["dev"]
+        pick = next(r for r in rows if r["nominated"])
+        items.append(
+            f"<h3>Epoch {ep['epoch']} · step {ep['window']['step']} nominated</h3>"
+            f"<p>Tracker estimated {pick['hits']}/{pick['total']} answers and {pick['old_lost']} earlier losses. "
+            f"Generation verified {pick['generated_correct']}/{sum(d['n'] for d in dev.values())} answers and {pick['generated_old_lost']} earlier losses.</p>"
+            '<div style="overflow:auto"><div style="display:flex;gap:4px;min-width:max-content;padding:6px">'
+        )
+        for row in rows:
+            kept = row["old_tracked"] - row["old_lost"]
+            total = row["old_tracked"]
+            kept_label = f"{kept}/{total}" if total else "n/a"
+            outline = "2px solid #15333d" if row["nominated"] else "1px solid #d4deda"
+            star = " ★" if row["selected"] else ""
+            items.append(
+                f'<div style="text-align:center;font-size:13px;min-width:63px;padding:7px 4px;border:{outline};border-radius:8px">'
+                f'<b>{row["step"]}{star}</b><div style="background:#d8f1e7;color:#124f40;padding:5px 1px">{kept_label}</div>'
+                f'<div style="background:#dfebff;color:#173b6d;padding:5px 1px">{row["weakest_new"]:.0%}</div></div>'
+            )
+        items.append("</div></div>")
+    items.append(
+        '<details><summary>Compare all observations</summary><div style="overflow:auto"><table>'
+        "<tr><th>Step</th><th>Estimated old losses</th><th>Estimated correct</th><th>Families</th><th>Old margin reserve</th><th>Dev loss</th><th>Training loss</th></tr>"
+    )
+    for row in track:
+        items.append(
+            f"<tr><td>{row['step']}</td><td>{row['old_lost']}</td><td>{row['hits']}/{row['total']}</td>"
+            f"<td>{row['complete']}/{row['total']//4}</td><td>{row['reserve']:.1%}</td>"
+            f"<td>{row['validation_loss']:.5f}</td><td>{row['training_loss']:.5f}</td></tr>"
+        )
+    items.append("</table></div></details>")
+    return items
+
+
 def _review_windows(report):
     from .windows import history
 
@@ -162,7 +242,10 @@ def write(report, path):
         + "</section>"
     )
     if "windows" in report:
-        items.extend(_review_windows(report))
+        if "selector" in report["windows"]:
+            items.extend(_review_tracking(report))
+        else:
+            items.extend(_review_windows(report))
     if "homeostasis" in report:
         items.extend(_review_cycle(report))
     if report["reasons"] and report["epochs"]:

@@ -1,6 +1,7 @@
 """Public import map. Keep old spellings and module identity across releases."""
 
 EXPORTS = {
+    "Nexus": ("nexus", "Nexus"),
     "Config": ("core", "Config"),
     "run": ("core", "run"),
     "forecast": ("core", "forecast"),
@@ -121,6 +122,9 @@ EXPORTS = {
     "CorrectionForecast": ("evolve.predictive", "CorrectionForecast"),
     "RSI": ("evolve", "RSI"),
     "RecursiveLearner": ("evolve", "RecursiveLearner"),
+    "CodingEngineer": ("evolve", "CodingEngineer"),
+    "Draft": ("evolve", "Draft"),
+    "Investigator": ("evolve", "Investigator"),
     "ProbeSpace": ("evolve", "ProbeSpace"),
     "Strategy": ("evolve", "Strategy"),
     "Inquiry": ("evolve", "Inquiry"),

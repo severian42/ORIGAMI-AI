@@ -1,5 +1,21 @@
 # Release status by engine
 
+[Coding Engineer](CODING_ENGINEER.md) · Use `Evolve.engineer` to reuse verified programs and distinguishing tests, check new combinations, replay earlier skills and evaluate whether consolidation pays.
+
+[Investigator](INVESTIGATOR.md) · Exact finite rules, bounded observations, explicit ambiguity, candidate list programs and Evolve teaching pairs. [Regression tests](../tests/test_investigator.py) cover all 130 emitters. Independent validation remains required.
+
+**[11.3 · Transformation-Invariant Active Learning](INVARIANT113.md)** · Experimental grouped review, constrained decision fit and verification across different wordings. [Two-model evidence](INVARIANT113_RESULTS.md). The base checkpoint remains frozen.
+
+**[11.2 · Active Interference Discovery](ACTIVE112.md)** · Experimental review selection and protected binary correction. [The independent gate blocked both models](ACTIVE112_RESULTS.md). Old switch protection was effective on recorded cases only.
+
+**[11.1 · Predictive Interference Isolation](ISOLATION111.md)** · Experimental control over the strength of the learned NEXUS decision. [Both application exports were refused](ISOLATION111_RESULTS.md).
+
+**[11.0 · Generalized Bounded RSI](NEXUS11.md)** · Experimental shared decision receiver, verified experience, adaptive rehearsal, fresh qualification and artifact replay. [Evidence](NEXUS11_RESULTS.md) covers two frozen local MLX decoders. General compounding remains unverified.
+
+**[10.5 · Receiver-Verified Relational Equivalence](EQUIVALENCE105.md)** · Opt-in, bounded extra generations on the inherited shared path. Distinguishes receiver-approved alternatives from actual lost responses on checked cases. Qwen3-4B cleared 48 false alarms on development, but independent transfer vetoed all three receiver-selected revisions. Use the diagnostic and keep the selector experimental. [Matched study and limits](EQUIVALENCE105_RESULTS.md).
+
+**[10.4 · Relational Capability Tracking](TRACKING104.md)** · Opt-in development selector for inherited relational adapters. MLX and PyTorch support, one development nomination per epoch, private offline report and separately counted probe work. [Validation against lowest loss](TRACKING104_RESULTS.md). Three internal passes, zero outside captures with full retention. The strict margin probe missed all nine observed old regressions on one repeated development example.
+
 [10.3 Adaptive Consolidation Windows](WINDOWS103.md) · Optional checkpoint selection on the inherited shared-adapter path. Reads existing training evidence and can reuse Homeostasis probes. [Study outcomes](WINDOWS103_RESULTS.md) · [Comparison scripts](../examples/windows103/README.md). No guarantee of generalization or immunity to forgetting. In three Qwen3-4B shuffles, adaptive and loss selection both approved step 19 once. That adapter improved reminders but lost one previous calendar answer on the outside test.
 
 [10.2 Relational Homeostasis](HOMEOSTASIS102.md) · Available in 10.3, experimental on supported MLX and HF decoder backends. Bounded private rehearsal, effective-update anchoring, forecast probes, single-block rollback trials and separate memory and adapter gates. [Measured gains and limits](HOMEOSTASIS102_RESULTS.md).

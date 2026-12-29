@@ -6,6 +6,10 @@ from pathlib import Path
 
 import origami
 from origami.unified import (
+    CapabilityTracking,
+    ReceiverVerification,
+    receiver_change,
+    receiver_family,
     ConsolidationWindows,
     Homeostasis,
     LocalModel,
@@ -59,11 +63,16 @@ def render():
             "",
             "## Consolidation controls",
             "",
+            f"- [`ReceiverVerification`]({source(ReceiverVerification)}) `{signature(ReceiverVerification)}`",
+            f"- [`receiver_change`]({source(receiver_change)}) `{signature(receiver_change)}`",
+            f"- [`receiver_family`]({source(receiver_family)}) `{signature(receiver_family)}`",
+            f"- [`CapabilityTracking`]({source(CapabilityTracking)}) `{signature(CapabilityTracking)}`",
             f"- [`ConsolidationWindows`]({source(ConsolidationWindows)}) `{signature(ConsolidationWindows)}`",
             f"- [`Homeostasis`]({source(Homeostasis)}) `{signature(Homeostasis)}`",
         )
     )
     for cls in (
+        origami.Nexus,
         origami.Model,
         LocalModel,
         Run,
@@ -88,6 +97,9 @@ def render():
         origami.EvolveJob,
         origami.RSI,
         origami.RecursiveLearner,
+        origami.Investigator,
+        origami.CodingEngineer,
+        origami.Draft,
         origami.ProbeSpace,
         evolve.GitVerifier,
         origami.ConsensusGate,

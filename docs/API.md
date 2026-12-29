@@ -1,5 +1,21 @@
 # ORIGAMI Python API
 
+[Coding Engineer](CODING_ENGINEER.md) · Use `Evolve.engineer` to reuse verified programs and distinguishing tests, check new combinations, replay earlier skills and evaluate whether consolidation pays.
+
+[Investigator](INVESTIGATOR.md) · Compare exact response profiles and hand checked contrasts to Evolve. Import from `origami`, `origami.api` or `origami.evolve`.
+
+**11.3** · [Transformation-Invariant Active Learning](INVARIANT113.md). Call `Nexus.discover_views(groups, review=callback, limit=8)` after isolation. The callback receives a tuple of two to four equivalent prompts. Return yes, no or None. Qualify with disjoint opposing cases containing `views` and `answer`. Inspect `across_views` for losses, opposite actions and unreachable pairs.
+
+**11.2** · [Active Interference Discovery](ACTIVE112.md). After successful isolation, call `Nexus.discover(pool, review=callback, limit=8)` with fresh strings. Set `Budget(discovery_reviews=8)`. Inspect `Nexus.explain(prompt)["review_range"]` on the private candidate. Use a separate qualification set before export.
+
+**11.1** · [Predictive Interference Isolation](ISOLATION111.md). After learning, call `Nexus.isolate(evidence)` on explicit repair pairs. Inspect `Nexus.explain(prompt)`, then qualify on disjoint tests. Each call to explain or decide makes one read. An isolated candidate must preserve correct answers from both endpoints.
+
+**11.0** · Import `Nexus` from `origami.api` and `Budget`, `Limits` from `origami.nexus`. [NEXUS contract](NEXUS11.md) · [Method signatures](SYMBOLS.md#nexus-methods). Use `plan`, `learn` or `investigate`, then `decide`. Call `qualify` on independent data before `save(..., serving=True)`. Private journals contain evidence.
+
+**10.5** · [Receiver checks](EQUIVALENCE105.md) in `origami.unified` include `receiver_change(target, before, after, checker)`, `receiver_family(targets, before, after, checker)` and `windows=ReceiverVerification(selector="receiver", checks_per_step=6, max_generations=256, max_examples=4096)`. `SharedResult.equivalence_history()` returns counts for directly queried rows and an empty list if unavailable. `capability_history()` also includes estimates. Inspect both before interpreting a loss.
+
+**10.4** · [Relational Capability Tracking](TRACKING104.md) · Pass `windows=CapabilityTracking(selector="relational", max_examples=4096)` from `origami.unified` to inherited consolidation. `SharedResult.capability_history()` shows per-step development measurements. `capability_work()` separates their cost. Both methods return empty or zero summaries for untracked runs.
+
 **10.3** · [Adaptive Consolidation Windows](WINDOWS103.md) · Import `ConsolidationWindows(mode="adaptive", history=3)` from `origami.unified`. Pass `windows=` to `Run.consolidate` or `Run.homeostasis` with a verified parent and an independent transfer panel. The default `None` keeps epoch-end behavior. Select `"adaptive"`, `"loss"` or `"epoch"`. Inspect `SharedResult.selected_step` and `window_history()`. A checkpoint is exportable only if `result.passed` is true. Empty training returns no selected step.
 
 **Included from 10.2** · [Relational Homeostasis](HOMEOSTASIS102.md) adds `Run.remember`, `Run.homeostasis`, `origami.unified.Homeostasis`, `SharedResult.action`, `SharedResult.memory_passed`, `SharedResult.save_engram` and `LocalModel.open_engram`. Adapter and memory approvals are independent. A memory artifact contains private training text.

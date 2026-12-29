@@ -135,7 +135,14 @@ def verify_decisions(
                 _step(step, batch, r["policy"])
             score = _assess(development, trial["start"], epoch["outputs"], checks)
             _require(score == epoch["dev"], "development answers")
-            metrics.append(_rank(score))
+            metric = _rank(score)
+            if "selector" in r.get("windows", {}):
+                from .tracking import rank_nominee
+
+                metric = rank_nominee(
+                    metric, epoch, set(r["previous_skills"]), r["windows"]["selector"]
+                )
+            metrics.append(metric)
         if skipped:
             _require(trial["selected"] == 0, "no checkpoint")
             ranks[key] = ()
@@ -206,7 +213,7 @@ def verify_decisions(
         )
     from .windows import verify_windows
 
-    verify_windows(r, trace)
+    verify_windows(r, trace, development, checks)
     return r["passed"]
 
 

@@ -113,10 +113,13 @@ class Capture:
             probes = evidence(
                 cycle.log["segments"][-1:], cycle.log["reference"], self.old
             )
-        offer = nomination(self.cfg, self.readings, self.offset, probes)
+        offer = self.offer(probes)
         if offer is not None and (self.winner is None or offer[2] > self.winner[2]):
             self.winner = offer
             self.snapshot = before
+
+    def offer(self, probes):
+        return nomination(self.cfg, self.readings, self.offset, probes)
 
     def choose(self, net):
         end = net.fold.snapshot()
@@ -138,7 +141,7 @@ class Capture:
         )
 
 
-def verify_windows(report, trace):
+def verify_windows(report, trace, development=None, checks=None):
     """Reconstruct every nomination using the recorded pre-update evidence."""
     from .qualification import _require
 
@@ -148,11 +151,41 @@ def verify_windows(report, trace):
             all("window" not in e for e in trace["rounds"]), "unconfigured windows"
         )
         return
-    _require(
-        isinstance(settings, dict) and set(settings) == {"mode", "history"},
-        "window settings",
-    )
-    cfg = ConsolidationWindows(**settings)
+    from .tracking import CapabilityTracking, validate, replay
+
+    _require(isinstance(settings, dict), "window configuration")
+    from .equivalence import ReceiverVerification, replay_checks
+
+    tracking = "selector" in settings
+    receiver = "checks_per_step" in settings
+    if tracking:
+        _require(
+            set(settings)
+            == (
+                {"selector", "max_examples", "checks_per_step", "max_generations"}
+                if receiver
+                else {"selector", "max_examples"}
+            )
+            and development
+            and checks,
+            "tracking settings",
+        )
+        cfg = (
+            ReceiverVerification(**settings)
+            if receiver
+            else CapabilityTracking(**settings)
+        )
+        if trace["rounds"]:
+            validate(
+                development,
+                checks,
+                cfg,
+                len(trace["rounds"][0]["steps"]),
+                len(trace["rounds"]),
+            )
+    else:
+        _require(set(settings) == {"mode", "history"}, "window settings")
+        cfg = ConsolidationWindows(**settings)
     old = set(report["previous_skills"])
     _require(
         report["initialization"] == "inherit"
@@ -185,17 +218,42 @@ def verify_windows(report, trace):
                 _require(x == probes[offset + i][0], "proposal state")
         reads = [reading(step, old) for step in steps[1:]]
         _require(reads == window["readings"], "window signals")
-        offers = (
-            nomination(cfg, reads[:i], offset, probes) for i in range(1, len(steps))
-        )
-        best = max(
-            (o for o in offers if o is not None), key=lambda o: o[2], default=None
-        )
-        local, reason = (
-            best[:2]
-            if best
-            else (len(steps), "epoch" if cfg.mode == "epoch" else "fallback")
-        )
+        if tracking:
+            ref = trace["rounds"][0]["window"]["reference"]
+            _require(
+                window["reference"] == ref
+                and {k: len(v) for k, v in ref["values"].items()}
+                == {k: len(v) for k, v in development.items()},
+                "tracking baseline",
+            )
+            standard = {"values", "fit_positions", "vocab_rows"}
+            _require(
+                set(ref) == standard | ({"accepted"} if receiver else set())
+                and all(
+                    set(sample)
+                    == standard
+                    | ({"queries", "decode_positions"} if receiver else set())
+                    for sample in window["samples"]
+                ),
+                "tracking fields",
+            )
+            local, reason = replay(window, reads, old, cfg.selector)
+        else:
+            _require(
+                not {"reference", "local", "samples"}.intersection(window),
+                "unexpected tracking",
+            )
+            offers = (
+                nomination(cfg, reads[:i], offset, probes) for i in range(1, len(steps))
+            )
+            best = max(
+                (o for o in offers if o is not None), key=lambda o: o[2], default=None
+            )
+            local, reason = (
+                best[:2]
+                if best
+                else (len(steps), "epoch" if cfg.mode == "epoch" else "fallback")
+            )
         _require(
             window["step"] == offset + local
             and window["reason"] == reason
@@ -205,6 +263,18 @@ def verify_windows(report, trace):
             "window selection",
         )
         offset += len(steps)
+    if tracking and offset:
+        if receiver:
+            replay_checks(
+                cfg, trace, development, checks, old, report["work"]["decode_positions"]
+            )
+        samples = [ref] + [s for e in trace["rounds"] for s in e["window"]["samples"]]
+        for key in ("fit_positions", "vocab_rows"):
+            _require(
+                all(sample[key] == ref[key] for sample in samples)
+                and sum(s[key] for s in samples) < report["work"][key],
+                "tracking work",
+            )
 
 
 def history(report):

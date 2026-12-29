@@ -80,6 +80,10 @@ from .rsi import RSI
 
 __all__ += ["RSI"]
 
+from .investigator import Investigator
+from .coding_engineer import CodingEngineer, Draft
+__all__ += ["Investigator", "CodingEngineer", "Draft"]
+
 from .inquiry import ProbeSpace, Strategy, Inquiry
 
 __all__ += ["ProbeSpace", "Strategy", "Inquiry"]

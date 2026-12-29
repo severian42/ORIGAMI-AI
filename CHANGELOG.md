@@ -1,3 +1,50 @@
+# 11.3.0 · Coding Engineer, Investigator and NEXUS
+
+- Use [Coding Engineer](docs/CODING_ENGINEER.md) to keep verified helpers and tests in a scoped SQLite session, check new combinations, replay previous skills and assess consolidation costs. The host supplies generation, isolation and independent verification.
+- Run `origami investigate demo` offline. [Investigator](docs/INVESTIGATOR.md) finds a separating observation among supplied possibilities, records independent evidence and can abstain.
+- Protect NEXUS evaluation history across failed callbacks and rollback. Older journals remain readable for inspection. They need fresh evidence in a new session before qualification. [Migration guidance](docs/NEXUS11.md).
+- Track the usability of intermediate model checkpoints and review changes across multiple question formats. These features are opt-in. The controlled demos and model studies have separate outcomes.
+
+The development milestones below ship together in this release.
+
+## 11.3 · Transformation-Invariant Active Learning
+
+- Ask for one verified outcome across several phrasings. Fit a bounded decision adjustment while constraining drift on historical disputes.
+- Require correct decisions across unfamiliar phrasings and opposing cases before deployment. Inspect which errors exceed the range of the existing correction.
+- [API](docs/INVARIANT113.md) · [Two-model results](docs/INVARIANT113_RESULTS.md) · [Protocol and reproduction](examples/invariant113/README.md).
+
+## 11.2 · Active Interference Discovery
+
+- Choose informative disagreements under an explicit review budget. Project verified changes away from historical switches. Replay the exact review order and roll back the complete intervention.
+- Inspect the range of answers reachable with a fixed set of reviewed questions. Enforce an independent check against the earlier isolated receiver as well as the frozen and full endpoints.
+- [API](docs/ACTIVE112.md) · [Measured transfer and limitations](docs/ACTIVE112_RESULTS.md) · [Reproduction](examples/active112/README.md). Both study exports remained blocked.
+
+## 11.1 · Predictive Interference Isolation
+
+- Measure the correction strength at which a binary answer changes. Fit a constant or one additional hidden-state direction using verified repair pairs and previous gates.
+- Block isolated exports on losses against either endpoint. Replay calibration and undo without editing base weights.
+- [Walkthrough](docs/ISOLATION111.md) · [Two-model study](docs/ISOLATION111_RESULTS.md) · [Recount](examples/isolation111/README.md). Both real candidates failed independent qualification.
+
+## 11.0 · Generalized Bounded RSI
+
+- Compile paired corrections from application events, documents, single-turn conversations and dataset iterables. Request decisive answers from an external verifier.
+- Learn one shared binary receiver with a bounded rehearsal loop. Replay private journals, undo lessons and require separate qualification before exporting a prompt-free receiver.
+- Observe short text with the experimental mixed Inkling Mini reader or supported MLX and Hugging Face backends. Hand approved evidence to the separate text trainer with fresh evaluation.
+- [Walkthrough](docs/NEXUS11.md) · [Flagship study and limitations](docs/NEXUS11_RESULTS.md).
+
+## 10.5 · Receiver-Verified Relational Equivalence
+
+- Anchor earlier skills to actual parent successes. Use bounded extra decodes to check risky development answers and compare checkpoints under matched access.
+- Audit a single answer or a four-request family offline. Inspect per-state counts, generation work and corrected alerts in Python and local reviews.
+- Replay the query schedule, grades, nominations and decision. Existing modes keep their original defaults.
+- [Usage](docs/EQUIVALENCE105.md) · [Study and limitations](docs/EQUIVALENCE105_RESULTS.md).
+
+## 10.4 · Relational Capability Tracking
+
+- Add opt-in fixed development probes to inherited shared-adapter training on MLX and PyTorch. Check earlier answers, opposing requests and changes in presentation.
+- Compare matched training-loss, validation-loss and positive-margin selectors. Inspect every measured step and its additional cost in Python or the offline HTML review. Preserve existing defaults and separate export gates.
+- [Development guide](docs/TRACKING104.md) · [Experiment and limitations](docs/TRACKING104_RESULTS.md).
+
 # 10.3.0 · Adaptive Consolidation Windows
 
 First public package since 10.0.0. Includes the 10.1 and 10.2 development work below.

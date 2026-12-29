@@ -1,5 +1,9 @@
 # One local model, several verifiable skills
 
+**10.5** · [Check risky changes with real generations](EQUIVALENCE105.md) during inherited consolidation. Compare candidate and parent answers under your task contract. Keep the independent transfer check separate.
+
+**10.4** · [Track the same old and new requests through training](TRACKING104.md). Compare a preserved answer with its own earlier response and test whether both directions of a new skill survive rewording.
+
 **New in 10.3** · If the model learns a skill and loses it before the end of the epoch, [nominate an earlier checkpoint](WINDOWS103.md). Try it on a verified shared adapter after completing the course below.
 
 To add the next skill to an approved shared adapter, [test fast memory and weight changes separately](HOMEOSTASIS102.md). The controller can preserve the parent, offer a memory or qualify a successor.
@@ -31,10 +35,11 @@ if run.report()["readiness"]["ready"]:
 
 The installed workshop teaches two decisions from signed print tickets. Use fresh output paths for reports and exports. The weight cap is a file size limit. Training, activations and caches require additional RAM. Choose an explicit backend if both are available. This example may block either lesson. Read the reasons and check each target and protected task in the HTML file. Compare against the frozen model and a small incumbent on the separate panel with `run.evaluate(panel)`. Keep application evaluation out of training and selection. The library enforces exact disjointness in these checks. You must separate related scenarios, documents and near duplicates.
 
-## The six entry points
+## Workflow entry points
 
 | Import from origami.api | Job |
 |---|---|
+| Nexus | [Learn a verified binary decision](NEXUS11.md) and check a shared receiver for losses on new inputs |
 | Model | Bind a local checkpoint, inspect a course, learn, measure, diagnose and serve |
 | Evolve | Control individual rounds and adapters in the existing low-level trainer |
 | Geometry | Compare measured states and reconstruct a label from teaching pairs |

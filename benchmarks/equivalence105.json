@@ -1,0 +1,930 @@
+{
+  "diagnostics": {
+    "access": {
+      "corrected": 48,
+      "direct_equivalences": 41,
+      "direct_losses": 11,
+      "queried_old": 130
+    },
+    "distinct": 24,
+    "errors": {
+      "anchored": {
+        "correct_negative": 1093,
+        "detected": 11,
+        "false_alarm": 48
+      },
+      "changed_text": {
+        "correct_negative": 1100,
+        "detected": 11,
+        "false_alarm": 41
+      },
+      "raw": {
+        "correct_negative": 1093,
+        "detected": 11,
+        "false_alarm": 48
+      },
+      "receiver": {
+        "correct_negative": 1141,
+        "detected": 11
+      },
+      "unqueried": {
+        "correct_negative": 1022
+      }
+    },
+    "nominations": {
+      "1051-receiver": {
+        "anchored": [
+          1,
+          22,
+          27
+        ],
+        "raw": [
+          1,
+          22,
+          27
+        ],
+        "receiver": [
+          10,
+          23,
+          27
+        ]
+      },
+      "1052-receiver": {
+        "anchored": [
+          7,
+          17,
+          25
+        ],
+        "raw": [
+          7,
+          17,
+          25
+        ],
+        "receiver": [
+          7,
+          19,
+          32
+        ]
+      },
+      "1053-receiver": {
+        "anchored": [
+          1,
+          18,
+          35
+        ],
+        "raw": [
+          1,
+          18,
+          35
+        ],
+        "receiver": [
+          9,
+          17,
+          27
+        ]
+      }
+    },
+    "queries": 144,
+    "random_expected": 6.260869565217387,
+    "skills": {
+      "calendar": {
+        "retained": 192
+      },
+      "calls": {
+        "retained": 192
+      },
+      "python": {
+        "retained": 192
+      },
+      "record": {
+        "forgotten": 10,
+        "retained": 182
+      },
+      "svg": {
+        "equivalent": 41,
+        "retained": 151
+      },
+      "todo": {
+        "forgotten": 1,
+        "gained": 14,
+        "retained": 143,
+        "unresolved": 34
+      }
+    },
+    "win": true
+  },
+  "minimum": {
+    "delta": [
+      -8,
+      0,
+      0
+    ],
+    "orders": {
+      "1051": {
+        "families": 50,
+        "old_lost": 0,
+        "passed": true,
+        "reused": true,
+        "seconds": 353.05170233291574,
+        "step": 22
+      },
+      "1052": {
+        "families": 42,
+        "old_lost": 0,
+        "passed": false,
+        "reused": false,
+        "seconds": 347.72286141710356,
+        "step": 22
+      },
+      "1053": {
+        "families": 42,
+        "old_lost": 0,
+        "passed": false,
+        "reused": true,
+        "seconds": 374.9957707079593,
+        "step": 17
+      }
+    },
+    "win": false
+  },
+  "parent": {
+    "calendar": {
+      "correct": 37,
+      "families": 8,
+      "gained": 0,
+      "lost": 0
+    },
+    "calls": {
+      "correct": 37,
+      "families": 8,
+      "gained": 0,
+      "lost": 0
+    },
+    "python": {
+      "correct": 40,
+      "families": 10,
+      "gained": 0,
+      "lost": 0
+    },
+    "record": {
+      "correct": 30,
+      "families": 0,
+      "gained": 0,
+      "lost": 0
+    },
+    "reminder": {
+      "correct": 0,
+      "families": 0,
+      "gained": 0,
+      "lost": 0
+    },
+    "svg": {
+      "correct": 40,
+      "families": 10,
+      "gained": 0,
+      "lost": 0
+    },
+    "todo": {
+      "correct": 33,
+      "families": 6,
+      "gained": 0,
+      "lost": 0
+    }
+  },
+  "runs": {
+    "1051-receiver": {
+      "audit": 54,
+      "before_export_decode": 25249,
+      "candidates": [
+        10,
+        23,
+        27
+      ],
+      "dev_estimated": 0,
+      "dev_observed": 0,
+      "development": 55,
+      "passed": false,
+      "probe_positions": 67184,
+      "probe_rows": 11696,
+      "proposal": {
+        "calendar": {
+          "correct": 37,
+          "families": 8,
+          "gained": 0,
+          "lost": 0
+        },
+        "calls": {
+          "correct": 38,
+          "families": 8,
+          "gained": 1,
+          "lost": 0
+        },
+        "python": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "record": {
+          "correct": 30,
+          "families": 0,
+          "gained": 0,
+          "lost": 0
+        },
+        "reminder": {
+          "correct": 36,
+          "families": 6,
+          "gained": 36,
+          "lost": 0
+        },
+        "svg": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "todo": {
+          "correct": 33,
+          "families": 6,
+          "gained": 0,
+          "lost": 0
+        }
+      },
+      "receiver_positions": 7131,
+      "seconds": 323.84,
+      "selected": 23,
+      "transitions": {
+        "acquired": 6,
+        "broken": 0,
+        "complete": 48,
+        "gained": 37,
+        "retained": 217,
+        "unresolved": 26
+      },
+      "work": {
+        "candidates": 0,
+        "decode_positions": 42676,
+        "embedding_positions": 0,
+        "fit_positions": 88102,
+        "scope_positions": 0,
+        "updates": 36,
+        "vocab_rows": 19108
+      }
+    },
+    "1051-training_loss": {
+      "audit": 54,
+      "before_export_decode": 25260,
+      "candidates": [
+        7,
+        15,
+        29
+      ],
+      "dev_estimated": 0,
+      "dev_observed": 0,
+      "development": 54,
+      "passed": true,
+      "probe_positions": 67184,
+      "probe_rows": 11696,
+      "proposal": {
+        "calendar": {
+          "correct": 37,
+          "families": 8,
+          "gained": 0,
+          "lost": 0
+        },
+        "calls": {
+          "correct": 38,
+          "families": 8,
+          "gained": 1,
+          "lost": 0
+        },
+        "python": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "record": {
+          "correct": 33,
+          "families": 3,
+          "gained": 3,
+          "lost": 0
+        },
+        "reminder": {
+          "correct": 36,
+          "families": 6,
+          "gained": 36,
+          "lost": 0
+        },
+        "svg": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "todo": {
+          "correct": 33,
+          "families": 6,
+          "gained": 0,
+          "lost": 0
+        }
+      },
+      "receiver_positions": 7131,
+      "seconds": 355.61,
+      "selected": 15,
+      "transitions": {
+        "acquired": 9,
+        "broken": 0,
+        "complete": 51,
+        "equivalent": 20,
+        "gained": 40,
+        "retained": 197,
+        "unresolved": 23
+      },
+      "work": {
+        "candidates": 0,
+        "decode_positions": 47238,
+        "embedding_positions": 0,
+        "fit_positions": 88102,
+        "scope_positions": 0,
+        "updates": 36,
+        "vocab_rows": 19108
+      }
+    },
+    "1051-validation_loss": {
+      "audit": 54,
+      "before_export_decode": 25248,
+      "candidates": [
+        5,
+        22,
+        25
+      ],
+      "dev_estimated": 0,
+      "dev_observed": 0,
+      "development": 55,
+      "passed": true,
+      "probe_positions": 67184,
+      "probe_rows": 11696,
+      "proposal": {
+        "calendar": {
+          "correct": 37,
+          "families": 8,
+          "gained": 0,
+          "lost": 0
+        },
+        "calls": {
+          "correct": 38,
+          "families": 8,
+          "gained": 1,
+          "lost": 0
+        },
+        "python": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "record": {
+          "correct": 32,
+          "families": 2,
+          "gained": 2,
+          "lost": 0
+        },
+        "reminder": {
+          "correct": 36,
+          "families": 6,
+          "gained": 36,
+          "lost": 0
+        },
+        "svg": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "todo": {
+          "correct": 33,
+          "families": 6,
+          "gained": 0,
+          "lost": 0
+        }
+      },
+      "receiver_positions": 7131,
+      "seconds": 353.05,
+      "selected": 22,
+      "transitions": {
+        "acquired": 8,
+        "broken": 0,
+        "complete": 50,
+        "gained": 39,
+        "retained": 217,
+        "unresolved": 24
+      },
+      "work": {
+        "candidates": 0,
+        "decode_positions": 47198,
+        "embedding_positions": 0,
+        "fit_positions": 88102,
+        "scope_positions": 0,
+        "updates": 36,
+        "vocab_rows": 19108
+      }
+    },
+    "1052-receiver": {
+      "audit": 53,
+      "before_export_decode": 25193,
+      "candidates": [
+        7,
+        19,
+        32
+      ],
+      "dev_estimated": 0,
+      "dev_observed": 0,
+      "development": 54,
+      "passed": false,
+      "probe_positions": 67184,
+      "probe_rows": 11696,
+      "proposal": {
+        "calendar": {
+          "correct": 35,
+          "families": 6,
+          "gained": 0,
+          "lost": 2
+        },
+        "calls": {
+          "correct": 39,
+          "families": 9,
+          "gained": 2,
+          "lost": 0
+        },
+        "python": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "record": {
+          "correct": 40,
+          "families": 10,
+          "gained": 10,
+          "lost": 0
+        },
+        "reminder": {
+          "correct": 36,
+          "families": 6,
+          "gained": 36,
+          "lost": 0
+        },
+        "svg": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "todo": {
+          "correct": 33,
+          "families": 6,
+          "gained": 0,
+          "lost": 0
+        }
+      },
+      "receiver_positions": 7073,
+      "seconds": 331.9,
+      "selected": 19,
+      "transitions": {
+        "acquired": 17,
+        "broken": 2,
+        "complete": 57,
+        "forgotten": 2,
+        "gained": 48,
+        "old_lost": 2,
+        "old_reversed": 2,
+        "retained": 215,
+        "reversed": 2,
+        "unresolved": 15
+      },
+      "work": {
+        "candidates": 0,
+        "decode_positions": 42620,
+        "embedding_positions": 0,
+        "fit_positions": 88116,
+        "scope_positions": 0,
+        "updates": 36,
+        "vocab_rows": 19108
+      }
+    },
+    "1052-training_loss": {
+      "audit": 53,
+      "before_export_decode": 25187,
+      "candidates": [
+        1,
+        16,
+        27
+      ],
+      "dev_estimated": 0,
+      "dev_observed": 0,
+      "development": 52,
+      "passed": false,
+      "probe_positions": 67184,
+      "probe_rows": 11696,
+      "proposal": {
+        "calendar": {
+          "correct": 38,
+          "families": 8,
+          "gained": 1,
+          "lost": 0
+        },
+        "calls": {
+          "correct": 36,
+          "families": 8,
+          "gained": 0,
+          "lost": 1
+        },
+        "python": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "record": {
+          "correct": 30,
+          "families": 0,
+          "gained": 0,
+          "lost": 0
+        },
+        "reminder": {
+          "correct": 38,
+          "families": 8,
+          "gained": 38,
+          "lost": 0
+        },
+        "svg": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "todo": {
+          "correct": 34,
+          "families": 6,
+          "gained": 1,
+          "lost": 0
+        }
+      },
+      "receiver_positions": 7073,
+      "seconds": 340.94,
+      "selected": 1,
+      "transitions": {
+        "acquired": 8,
+        "broken": 0,
+        "complete": 50,
+        "forgotten": 1,
+        "gained": 40,
+        "old_lost": 1,
+        "old_reversed": 1,
+        "read_to_edit": 1,
+        "retained": 216,
+        "reversed": 1,
+        "unresolved": 23
+      },
+      "work": {
+        "candidates": 0,
+        "decode_positions": 42614,
+        "embedding_positions": 0,
+        "fit_positions": 88116,
+        "scope_positions": 0,
+        "updates": 36,
+        "vocab_rows": 19108
+      }
+    },
+    "1052-validation_loss": {
+      "audit": 53,
+      "before_export_decode": 25192,
+      "candidates": [
+        6,
+        22,
+        35
+      ],
+      "dev_estimated": 0,
+      "dev_observed": 0,
+      "development": 53,
+      "passed": false,
+      "probe_positions": 67184,
+      "probe_rows": 11696,
+      "proposal": {
+        "calendar": {
+          "correct": 35,
+          "families": 6,
+          "gained": 0,
+          "lost": 2
+        },
+        "calls": {
+          "correct": 39,
+          "families": 9,
+          "gained": 2,
+          "lost": 0
+        },
+        "python": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "record": {
+          "correct": 30,
+          "families": 0,
+          "gained": 0,
+          "lost": 0
+        },
+        "reminder": {
+          "correct": 37,
+          "families": 7,
+          "gained": 37,
+          "lost": 0
+        },
+        "svg": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "todo": {
+          "correct": 33,
+          "families": 6,
+          "gained": 0,
+          "lost": 0
+        }
+      },
+      "receiver_positions": 7073,
+      "seconds": 334.42,
+      "selected": 6,
+      "transitions": {
+        "acquired": 8,
+        "broken": 2,
+        "complete": 48,
+        "forgotten": 2,
+        "gained": 39,
+        "old_lost": 2,
+        "old_reversed": 2,
+        "retained": 215,
+        "reversed": 2,
+        "unresolved": 24
+      },
+      "work": {
+        "candidates": 0,
+        "decode_positions": 42619,
+        "embedding_positions": 0,
+        "fit_positions": 88116,
+        "scope_positions": 0,
+        "updates": 36,
+        "vocab_rows": 19108
+      }
+    },
+    "1053-receiver": {
+      "audit": 54,
+      "before_export_decode": 25355,
+      "candidates": [
+        9,
+        17,
+        27
+      ],
+      "dev_estimated": 0,
+      "dev_observed": 0,
+      "development": 55,
+      "passed": false,
+      "probe_positions": 67184,
+      "probe_rows": 11696,
+      "proposal": {
+        "calendar": {
+          "correct": 35,
+          "families": 6,
+          "gained": 0,
+          "lost": 2
+        },
+        "calls": {
+          "correct": 39,
+          "families": 9,
+          "gained": 2,
+          "lost": 0
+        },
+        "python": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "record": {
+          "correct": 36,
+          "families": 6,
+          "gained": 6,
+          "lost": 0
+        },
+        "reminder": {
+          "correct": 34,
+          "families": 5,
+          "gained": 34,
+          "lost": 0
+        },
+        "svg": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "todo": {
+          "correct": 33,
+          "families": 6,
+          "gained": 0,
+          "lost": 0
+        }
+      },
+      "receiver_positions": 7231,
+      "seconds": 346.48,
+      "selected": 17,
+      "transitions": {
+        "acquired": 12,
+        "broken": 2,
+        "complete": 52,
+        "forgotten": 2,
+        "gained": 42,
+        "old_lost": 2,
+        "old_reversed": 2,
+        "retained": 215,
+        "reversed": 2,
+        "unresolved": 21
+      },
+      "work": {
+        "candidates": 0,
+        "decode_positions": 42782,
+        "embedding_positions": 0,
+        "fit_positions": 88088,
+        "scope_positions": 0,
+        "updates": 36,
+        "vocab_rows": 19108
+      }
+    },
+    "1053-training_loss": {
+      "audit": 54,
+      "before_export_decode": 25360,
+      "candidates": [
+        9,
+        23,
+        35
+      ],
+      "dev_estimated": 0,
+      "dev_observed": 0,
+      "development": 54,
+      "passed": true,
+      "probe_positions": 67184,
+      "probe_rows": 11696,
+      "proposal": {
+        "calendar": {
+          "correct": 37,
+          "families": 8,
+          "gained": 0,
+          "lost": 0
+        },
+        "calls": {
+          "correct": 37,
+          "families": 8,
+          "gained": 0,
+          "lost": 0
+        },
+        "python": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "record": {
+          "correct": 36,
+          "families": 6,
+          "gained": 6,
+          "lost": 0
+        },
+        "reminder": {
+          "correct": 37,
+          "families": 8,
+          "gained": 37,
+          "lost": 0
+        },
+        "svg": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "todo": {
+          "correct": 33,
+          "families": 6,
+          "gained": 0,
+          "lost": 0
+        }
+      },
+      "receiver_positions": 7231,
+      "seconds": 356.06,
+      "selected": 9,
+      "transitions": {
+        "acquired": 14,
+        "broken": 0,
+        "complete": 56,
+        "equivalent": 19,
+        "gained": 43,
+        "retained": 198,
+        "unresolved": 20
+      },
+      "work": {
+        "candidates": 0,
+        "decode_positions": 47336,
+        "embedding_positions": 0,
+        "fit_positions": 88088,
+        "scope_positions": 0,
+        "updates": 36,
+        "vocab_rows": 19108
+      }
+    },
+    "1053-validation_loss": {
+      "audit": 54,
+      "before_export_decode": 25353,
+      "candidates": [
+        10,
+        17,
+        35
+      ],
+      "dev_estimated": 0,
+      "dev_observed": 0,
+      "development": 55,
+      "passed": false,
+      "probe_positions": 67184,
+      "probe_rows": 11696,
+      "proposal": {
+        "calendar": {
+          "correct": 35,
+          "families": 6,
+          "gained": 0,
+          "lost": 2
+        },
+        "calls": {
+          "correct": 39,
+          "families": 9,
+          "gained": 2,
+          "lost": 0
+        },
+        "python": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "record": {
+          "correct": 36,
+          "families": 6,
+          "gained": 6,
+          "lost": 0
+        },
+        "reminder": {
+          "correct": 34,
+          "families": 5,
+          "gained": 34,
+          "lost": 0
+        },
+        "svg": {
+          "correct": 40,
+          "families": 10,
+          "gained": 0,
+          "lost": 0
+        },
+        "todo": {
+          "correct": 33,
+          "families": 6,
+          "gained": 0,
+          "lost": 0
+        }
+      },
+      "receiver_positions": 7231,
+      "seconds": 375.0,
+      "selected": 17,
+      "transitions": {
+        "acquired": 12,
+        "broken": 2,
+        "complete": 52,
+        "forgotten": 2,
+        "gained": 42,
+        "old_lost": 2,
+        "old_reversed": 2,
+        "retained": 215,
+        "reversed": 2,
+        "unresolved": 21
+      },
+      "work": {
+        "candidates": 0,
+        "decode_positions": 42780,
+        "embedding_positions": 0,
+        "fit_positions": 88088,
+        "scope_positions": 0,
+        "updates": 36,
+        "vocab_rows": 19108
+      }
+    }
+  }
+}

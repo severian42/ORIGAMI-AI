@@ -10,6 +10,8 @@ from time import perf_counter
 import math
 
 from .windows import Capture, ConsolidationWindows
+from .equivalence import ReceiverVerification, anchors, confirm
+from .tracking import CapabilityTracking, Tracker, measure, rank_nominee, validate
 from .balance import POLICIES, update
 from .qualification import schedule, transfer_outcomes
 from ..evolve.artifacts import write_once
@@ -281,6 +283,58 @@ class SharedResult:
             and self._seal == _key([self.report, self._manifest])
         )
 
+    def capability_calibration(
+        self,
+        *,
+        teach,
+        development,
+        audit,
+        protected,
+        transfer,
+        checkers=None,
+        version=None,
+    ):
+        """Recheck the decision and count prediction errors on actual nominees."""
+        from .qualification import verify_decisions
+        from .tracking import calibration
+
+        verify_decisions(
+            self.report,
+            teach,
+            development,
+            audit=audit,
+            protected=protected,
+            transfer=transfer,
+            checkers=checkers,
+            version=version,
+            sha256=self.sha256,
+        )
+        return calibration(self.report, development, checkers or {})
+
+    def equivalence_history(self):
+        """Inspect receiver-checked changes, cleared alerts and charged work by step."""
+        from .equivalence import history
+
+        if _key(self.report) != self.sha256:
+            raise ValueError("Consolidation report changed")
+        return history(self.report)
+
+    def capability_work(self):
+        """Return the probe share already charged to the fit counters."""
+        from .tracking import probe_work
+
+        if _key(self.report) != self.sha256:
+            raise ValueError("Consolidation report changed")
+        return probe_work(self.report)
+
+    def capability_history(self):
+        """Inspect the paired development trajectory without exposing prompts."""
+        from .tracking import trajectory
+
+        if _key(self.report) != self.sha256:
+            raise ValueError("Consolidation report changed")
+        return trajectory(self.report)
+
     def window_history(self):
         """Return redacted checkpoint choices and development totals."""
         from .windows import history
@@ -378,6 +432,7 @@ def _train(
     cycle=None,
     windows=None,
     old=None,
+    witnesses=None,
 ):
     """No audit rows, reference routes, future queries or protected outcomes enter training."""
     sizes = {k: len(v) // 2 for k, v in bank.items()}
@@ -385,10 +440,37 @@ def _train(
     original = net.fold.snapshot()
     winner = None
     best = None
+    tracking = isinstance(windows, CapabilityTracking)
+    if tracking:
+        validate(dev, checkers, windows, max(sizes.values()), epochs)
+        if isinstance(windows, ReceiverVerification):
+            windows.validate_budget(dev, max(sizes.values()), epochs)
+
+            def verify_sample(sample):
+                confirm(
+                    net, sample, reference, old, windows, check, dev, checkers, start
+                )
+
+        else:
+            verify_sample = None
+        reference = measure(net, witnesses, check)
+        if verify_sample:
+            reference["accepted"] = anchors(dev, checkers, start)
     opt = net._optimizer()
     for epoch, batches in enumerate(schedule(sizes, epochs, seed)):
         steps = []
-        capture = Capture(windows, old, epoch * len(batches)) if windows else None
+        if tracking:
+            capture = Tracker(
+                windows,
+                old,
+                epoch * len(batches),
+                witnesses,
+                reference,
+                check,
+                verify_sample,
+            )
+        else:
+            capture = Capture(windows, old, epoch * len(batches)) if windows else None
         for index, ids in enumerate(batches, 1):
             check()
             rows = []
@@ -434,6 +516,8 @@ def _train(
         )
         if capture:
             rounds[-1]["window"] = window
+            if tracking:
+                key = rank_nominee(key, rounds[-1], old, windows.selector)
         if winner is None or key > winner[0]:
             winner = key, epoch + 1
             best = net.fold.snapshot()
@@ -576,7 +660,7 @@ def consolidate(
                 "Homeostasis requires a verified shared parent and inherited relational training"
             )
     if windows is not None and (
-        not isinstance(windows, ConsolidationWindows)
+        not isinstance(windows, (ConsolidationWindows, CapabilityTracking))
         or parent is None
         or initialization != "inherit"
         or policy != "relational"
@@ -776,6 +860,7 @@ def consolidate(
                 cycle=cycle,
                 windows=windows,
                 old=old,
+                witnesses=witnesses,
                 min_pairs=min_pairs,
                 strategy=strategy,
                 fresh=fresh,

@@ -53,6 +53,7 @@ def parser():
   origami model info ./model     Inspect a frozen local checkpoint
 
 Command groups
+  origami investigate  Find an observation that distinguishes competing rules
   origami evolve      Prepare data, train, audit and reuse a local adapter
   origami model       Load, probe and generate with a frozen LLM
   origami ui          Explore recorded or live experiments

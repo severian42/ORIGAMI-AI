@@ -1,8 +1,9 @@
 """Supported workflow entry points. All heavy model backends remain optional."""
 
+from .nexus import Nexus
 from .integrated import Model, Memory
-from .evolve import Evolve
+from .evolve import Evolve, Investigator, CodingEngineer, Draft
 from .unified import Verify, Workbench
 from .unified.geometry import Geometry
 
-__all__ = ["Model", "Evolve", "Geometry", "Verify", "Memory", "Workbench"]
+__all__ = ["Nexus", "Model", "Evolve", "Investigator", "CodingEngineer", "Draft", "Geometry", "Verify", "Memory", "Workbench"]

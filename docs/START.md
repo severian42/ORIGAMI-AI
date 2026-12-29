@@ -1,6 +1,6 @@
 # Get started with ORIGAMI
 
-**Start with 10.3** · Install `origami-local==10.3.0` and run `origami evolve demo` offline. To add a skill to a trained local model, follow [the developer guide](DEVELOPER_GUIDE.md#keep-the-right-checkpoint).
+**Start with 11.3** · Install `origami-local==11.3.0` and run `origami evolve demo` offline. To add a skill to a trained local model, follow [the developer guide](DEVELOPER_GUIDE.md#keep-the-right-checkpoint).
 
 **ORIGAMI 10** · [One local workflow](UNIFIED.md) · [Qwen3-4B results](PROGRESSIVE.md) · [Reproduce the course](../examples/progressive/README.md)
 
@@ -15,7 +15,9 @@
 | Use frozen representations | [Live model](#use-a-pretrained-model) · [Local weights](#already-have-weights) · [Python integration](INTEGRATION.md) |
 | Check a skill with Evolve 9.1 | [Twelve-request families](MASTERY91.md) · [Results](MASTERY91_RESULTS.md) |
 
-[PyPI 10](https://pypi.org/project/origami-local/10.3.0/) · [Developer guide](DEVELOPER_GUIDE.md) · [Python signatures](SYMBOLS.md) · [Examples](#scripts-and-notebooks) · [Troubleshooting](#troubleshooting)
+Try `origami investigate demo` to see how [Investigator](INVESTIGATOR.md) chooses a useful test offline. [Coding Engineer](CODING_ENGINEER.md) records verified work across sessions. [NEXUS](NEXUS11.md) learns and audits binary decisions.
+
+[PyPI 11.3](https://pypi.org/project/origami-local/11.3.0/) · [Developer guide](DEVELOPER_GUIDE.md) · [Python signatures](SYMBOLS.md) · [Examples](#scripts-and-notebooks) · [Troubleshooting](#troubleshooting)
 
 For an existing [EvolveJob](UNIFIED50.md) or [continual course](EVOLVE60.md), use the original job interface. For new projects start with [Model.load](UNIFIED.md).
 

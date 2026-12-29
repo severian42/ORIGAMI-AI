@@ -67,3 +67,9 @@ include examples/progressive/README.md examples/progressive/PLAN.md
 recursive-include examples/consolidate *.md
 recursive-include examples/homeostasis102 *.md
 recursive-include examples/windows103 *.md
+recursive-include examples/tracking104 *.md
+recursive-include examples/equivalence105 *.md
+recursive-include examples/nexus11 *.md
+recursive-include examples/isolation111 *.md
+recursive-include examples/active112 *.md
+recursive-include examples/invariant113 *.md

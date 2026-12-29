@@ -216,6 +216,13 @@ def release_reasons(scores, cfg):
 class Evolve(Scope, ResponseOps):
     """Own one local decoder. Only adapter tensors are optimized. Use one job per instance."""
 
+    @staticmethod
+    def engineer(path, *, scope):
+        """Create a local coding session. The host owns inference and verification."""
+        from .coding_engineer import CodingEngineer
+
+        return CodingEngineer(path, scope=scope)
+
     def __new__(
         cls,
         model=None,

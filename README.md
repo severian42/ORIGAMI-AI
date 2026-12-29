@@ -3,7 +3,7 @@
   <img src="docs/art/origami.svg" width="100%" alt="ORIGAMI · Bounded RSI for local LLMs · PyTorch and MLX">
 </picture>
 
-# ORIGAMI 10.3 · Bounded RSI for local models
+# ORIGAMI · Bounded RSI for local models
 
 **Teach your local model a new trick. Find out which old tricks it forgot. Keep the version that passed.**
 
@@ -11,12 +11,68 @@ ORIGAMI is a Python library for local PyTorch and Apple MLX models. Its learning
 
 Imagine adding “move my reminder to Friday” to an assistant that already handles calendars. You want the new command to work. You also want “what’s on Friday?” to stay a read-only request. Evolve tracks both answers, even when the average score goes up.
 
-[**Try the demo**](#try-it-without-a-model) · [**Train locally**](#train-your-first-adapter) · [**New in 10.3**](#when-should-i-save-the-model) · [**Developer guide**](docs/DEVELOPER_GUIDE.md) · [**For coding agents**](llms.txt)
+[**Try the demo**](#try-it-without-a-model) · [**Train locally**](#train-your-first-adapter) · [**New in 11.3**](#find-the-missing-test) · [**Developer guide**](docs/DEVELOPER_GUIDE.md) · [**For coding agents**](llms.txt)
 
 ```bash
-python -m pip install origami-local==10.3.0
+python -m pip install origami-local==11.3.0
 origami evolve demo
 ```
+
+### Find the missing test
+
+A billing job totals entries in groups of three. Every example has three entries. Two programs pass. **What happens when the last group has only one entry?**
+
+1. [Investigator](docs/INVESTIGATOR.md) finds a small input where the proposed rules disagree. Try `origami investigate demo` offline.
+2. Your application asks the old system for that result. If the evidence is ambiguous, the investigation can stop without choosing a rule.
+3. [Coding Engineer](docs/CODING_ENGINEER.md) can keep the verified program and the useful test separately. For a new customer, reuse the test and check the answer again.
+
+```python
+from origami import Evolve
+
+engineer = Evolve.engineer("experience.sqlite", scope="billing/v1")
+print(engineer.progress())
+```
+
+Run `python examples/coding_engineer.py` from the [matching source archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.3.0.zip) to see the [complete example](examples/coding_engineer.py). It uses a closed set of reviewed functions. In your own app, supply a model, an isolated execution environment and independent checks. The library stores source as data.
+
+### Evolve 11.3 and NEXUS
+
+**Did the model learn the rule, or just one way of asking?** A ticket expires at the end of Friday. Friday admission should work however the customer asks. Saturday admission should fail. Offer NEXUS several ways of expressing the same event. It picks which events to check, adjusts the existing decision and tests it on other tickets in new wording. One forgotten answer can block deployment.
+
+[Try grouped review](docs/INVARIANT113.md) · [See what transferred](docs/INVARIANT113_RESULTS.md) · [Reproduce the study](examples/invariant113/README.md)
+
+Run `python examples/invariant113/demo.py` from the matching source archive. The simulated example passes. On the real study, Inkling gained one complete pair and Qwen3-4B broke even. Both kept earlier calibration successes, but neither met the full export criteria.
+
+#### Select individual questions with Evolve 11.2
+
+**If you could check only eight answers, which would you pick?** Evolve can search a batch for cases where a new skill changes the model’s decision. It estimates which checks would affect other requests, asks your application for a verdict and protects previously verified decisions while updating the shared correction.
+
+[Try the eight-check workflow](docs/ACTIVE112.md) · [Read the two-model results](docs/ACTIVE112_RESULTS.md) · [Reproduce](examples/active112/README.md)
+
+Run `python examples/active112/demo.py` from the matching source archive. The controlled example succeeds. Both real-model candidates failed independent qualification, so discovery remains opt-in.
+
+#### Calibrate the strength of an update
+
+**When does a useful correction go too far?** A shared update fixed 11 Inkling answers and broke seven. Evolve found a range of strengths that kept all 11 fixes and removed all seven regressions on those reviewed cases. A fresh test still found errors. Evolve blocked the export.
+
+[Inspect one decision](docs/ISOLATION111.md) · [See what transferred to Qwen3-4B](docs/ISOLATION111_RESULTS.md) · [Recheck the counts](examples/isolation111/README.md)
+
+Run `python examples/isolation111/demo.py` from the matching source archive to see a successful repair, a saved receiver and rollback. The demo uses a transparent simulated sensor.
+
+#### Learn a decision with NEXUS
+
+**Can yesterday’s lesson help with tomorrow’s question?** NEXUS tests that on a local language model. Give it a pair of real decisions and a way to check them. It reads the model’s hidden state, learns a small correction shared across tasks and checks which old answers changed. A second test with fresh requests controls export.
+
+Both candidate receivers stayed off the deployment path. Neither model demonstrated compounding improvement across the full experiment.
+
+~~~bash
+# From the unpacked source archive after installing origami-local
+python examples/nexus11/demo.py
+~~~
+
+[Use a local model and SQLite](docs/NEXUS11.md) · [Inspect the results and limits](docs/NEXUS11_RESULTS.md) · [Reproduce the study](examples/nexus11/README.md)
+
+NEXUS handles verified yes/no decisions. For generative adapters use the Evolve training workflow below.
 
 **Why use Evolve alongside LoRA?** LoRA gives you a small, trainable change to a model. Evolve helps decide which mistakes deserve practice, which version to keep, and whether the change broke something worth protecting.
 
@@ -56,6 +112,33 @@ print(run.report()["readiness"])
 ```
 
 [Install and teach your own task](docs/UNIFIED.md) · [Qwen3-4B study](docs/PROGRESSIVE.md) · [Run all seven lessons](examples/progressive/README.md)
+
+## Track a skill while the model learns
+
+**Checkpoint review · Receiver-Verified Relational Equivalence**
+
+Your assistant now adds a space before `/>` in a valid SVG rectangle. Did it forget how to draw? Now it calls `calendar.update()` when someone asks to see Friday’s meetings. Same question, very different stakes.
+
+Evolve checks the answers your application can actually use. It follows the same requests through training, spends a small generation budget on likely mistakes and keeps the previous adapter if an independent check fails.
+
+For training, install `origami-local[apple]==11.3.0` or `origami-local[hf]==11.3.0`. Try `python examples/equivalence105/demo.py` without model weights. With a verified parent and [aligned panels](docs/EQUIVALENCE105.md), use the selector during training.
+
+~~~python
+from origami.unified import ReceiverVerification
+
+result = run.consolidate(**panels, parent=parent, windows=ReceiverVerification())
+print(result.selected_step, result.passed)
+for row in result.equivalence_history():
+    if row["selected"]:
+        print(row["checked"], row["equivalent"], row["old_lost"])
+result.write_report("capability-review.html")
+~~~
+
+**What the checks caught.** Two adjacent Qwen3-4B checkpoints answered 112 development and audit requests identically. On a separate shopping request, one showed the list when it needed to add an item. The transfer check caught the mistake and blocked the update. Across 24 distinct nominees, receiver checks cleared 48 false alarms and caught all 11 observed losses on two repeated requests.
+
+**Which version actually learned?** The strongest qualified update used Evolve’s training-loss nominations. It went from 217 to 260 correct answers out of 280, including 37 new reminders, and kept all 217 earlier successes. The receiver selector qualified zero of three updates. Use it to investigate changes and keep independent checks in place.
+
+[How it works](docs/EQUIVALENCE105.md) · [Qwen3-4B results and costs](docs/EQUIVALENCE105_RESULTS.md) · [Reproduce the comparison](examples/equivalence105/README.md) · [Original 10.4 tracker](docs/TRACKING104.md)
 
 ## When should I save the model?
 
@@ -239,7 +322,7 @@ To train a new model, use the [alert recipe](COOKBOOK.md#train-your-first-adapte
 | Build a small independent decision tool | [Compiler and custom workflows](docs/DEVELOPER_GUIDE.md) |
 | Connect an agent or integrate ORIGAMI into an app | [Agent instructions](llms.txt) · [API](docs/API.md) · [Python signatures](docs/SYMBOLS.md) |
 
-**Version 10.3.0** · The [package](https://pypi.org/project/origami-local/) includes the CLI, Workbench and unified learning runtime. [Environment setup and troubleshooting](docs/START.md).
+**Version 11.3.0** · The [package](https://pypi.org/project/origami-local/) includes the CLI, Workbench and unified learning runtime. [Environment setup and troubleshooting](docs/START.md).
 
 **Also available** · [Relational Mastery Verification](docs/MASTERY91.md) checks whether a decision survives rewording, reverses when it should and follows the right instruction when records conflict. Run `origami runtime init mastery.json --mastery` to create an editable example in a new directory. The checks are opt-in. Existing courses keep their original settings.
 
@@ -251,11 +334,11 @@ To train a new model, use the [alert recipe](COOKBOOK.md#train-your-first-adapte
 
 Let's give a local coding assistant a small, checkable job. **Forge** translates “show the patch for this file” into a proposed `.gitattributes` line. It can check Git's interpretation without editing your project.
 
-Download the [matching example source](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v10.3.0.zip), unpack it and open the top-level directory. You'll need Git and a supported local checkpoint such as Qwen2.5-0.5B or SmolLM2-360M. Choose one backend in your virtual environment.
+Download the [matching example source](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.3.0.zip), unpack it and open the top-level directory. You'll need Git and a supported local checkpoint such as Qwen2.5-0.5B or SmolLM2-360M. Choose one backend in your virtual environment.
 
 ```bash
-python -m pip install 'origami-local[apple]==10.3.0'   # Apple Silicon / MLX
-# python -m pip install 'origami-local[hf]==10.3.0'    # PyTorch / Transformers
+python -m pip install 'origami-local[apple]==11.3.0'   # Apple Silicon / MLX
+# python -m pip install 'origami-local[hf]==11.3.0'    # PyTorch / Transformers
 ```
 
 Set `MODEL` to your checkpoint directory. The example creates private run records outside the checkout.

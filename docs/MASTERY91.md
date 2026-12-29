@@ -15,7 +15,7 @@ The earlier `origami.evolve.MasteryGate` for the reciprocal curriculum retains i
 Install the matching package in a fresh environment. Set `MODEL` to a supported local checkpoint and keep all run records private. The CLI example works directly from PyPI.
 
 ```bash
-python -m pip install 'origami-local[apple]==10.3.0'  # or 'origami-local[hf]==10.3.0' for PyTorch
+python -m pip install 'origami-local[apple]==11.3.0'  # or 'origami-local[hf]==11.3.0' for PyTorch
 LAB=$(mktemp -d)
 origami runtime init "$LAB/course.json" --mastery
 origami runtime inspect "$LAB/course.json" --model "$MODEL" --history mastery --mastery
