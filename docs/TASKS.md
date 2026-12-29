@@ -2,10 +2,10 @@
 
 A useful lesson can be a question. Suppose two suppliers both send the date `07/05/2026`. Does it mean July 5 or May 7? Look up how each supplier printed a **known February date**. A previous import can teach Evolve which question works. Each supplier still gets a fresh lookup and a separate check against a ledger.
 
-**New in 11.4.0.** Install the package in a clean Python 3.12 environment. For the example scripts, unpack the [matching example archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.4.0.zip) and run the commands from its top directory. Applications using the Python API can skip the archive.
+**New in 11.4.** Install the package in a clean Python 3.12 environment. For the example scripts, unpack the [matching example archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.4.1.zip) and run the commands from its top directory. Applications using the Python API can skip the archive.
 
 ~~~sh
-python -m pip install --upgrade origami-local==11.4.0
+python -m pip install --upgrade origami-local==11.4.1
 python examples/verified_tasks.py
 ~~~
 
@@ -25,7 +25,7 @@ A run can check and remember an output. A later run in the same family can reuse
 
 ## Check an existing model
 
-Install `python -m pip install 'origami-local[apple]==11.4.0'` on Apple Silicon or `python -m pip install 'origami-local[hf]==11.4.0'` for PyTorch. The [local model example](../examples/model_tasks.py) reads two orders, including one with a corrected quantity. Provide your own trusted local model directory and a fresh journal path. Pick one command.
+Install `python -m pip install 'origami-local[apple]==11.4.1'` on Apple Silicon or `python -m pip install 'origami-local[hf]==11.4.1'` for PyTorch. The [local model example](../examples/model_tasks.py) reads two orders, including one with a corrected quantity. Provide your own trusted local model directory and a fresh journal path. Pick one command.
 
 ~~~sh
 python examples/model_tasks.py /path/to/mlx-model orders-mlx.sqlite --backend mlx
@@ -115,6 +115,16 @@ with TemporaryDirectory() as tmp:
 ~~~
 
 Require the exact string `"pass"`. Return a short failure code otherwise. For execution-based tasks the caller owns isolation. Evolve treats text as data. Use checks that directly measure the capability you need. The inventory check above says nothing about whether the output is sorted.
+
+### Input isolation
+
+**Since 11.4.1**, `task.run` snapshots each record as the iterator yields it. Every call to `choices`, `known`, `generate`, `predict` and `observe` gets a fresh copy of the selected input. A generator may sort a list or reverse a grid in place. Other candidates and `verify(row, answer)` still see the original data. The same rules apply during an audit.
+
+Use plain records such as nested dictionaries and lists. Python's `copy.deepcopy` must produce independent copies of mutable fields. If a snapshot raises an exception, the slice stops before generation and reports the row number. With `verify`, the whole row must be copyable. With `target`, only the selected inputs need copying and the target is compared by fingerprint. For large tensors or live resources, pass stable IDs and keep a separate authoritative reference. Reduce `limit` to bound memory use.
+
+Callbacks are trusted local Python. Keep shared globals, closures, custom copy behavior and external state under your control. A custom decoder should return fresh values. The lower-level `task.solve` interface accepts your own callbacks directly and has no dataset row to isolate.
+
+**Upgrading from 11.4.0?** If your callbacks edited inputs or your iterator reused mutable buffers, rerun affected audits with the original data. Check active answers with `task.replay(check, required=expected_ids)` using an independent reference. Replay is read-only. Withdraw bad records using `task.retire(key, reason="failed_recheck")` before exporting lessons. Upgrading leaves old journals and weights unchanged.
 
 ## Ask for missing evidence
 

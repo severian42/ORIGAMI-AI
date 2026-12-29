@@ -1,6 +1,6 @@
 # Release status by engine
 
-[Verified tasks](TASKS.md) · Available in 11.4.0. Evolve shares one decision journal across Coding Engineer, local MLX and Transformers decoders, deterministic checks and cached drafts. The [offline walkthrough](../examples/verified_tasks.py) exercises opposite date conventions, replay and audit isolation. Model compatibility depends on the local decoder and chat template. Cross-domain accuracy and automatic weight improvement remain separate tests.
+[Verified tasks](TASKS.md) · Available in 11.4. The [11.4.1 checks](../tests/test_task_session.py) exercise nested in-place edits, competing interpretations, reused iterator buffers and rejected lesson export. Evolve shares one decision journal across Coding Engineer, local MLX and Transformers decoders, deterministic checks and cached drafts. The [offline walkthrough](../examples/verified_tasks.py) exercises opposite date conventions, replay and audit isolation. Model compatibility depends on the local decoder and chat template. Cross-domain accuracy and automatic weight improvement remain separate tests.
 
 [Coding Engineer](CODING_ENGINEER.md) · Use `Evolve.engineer` to reuse verified programs and distinguishing tests, check new combinations, replay earlier skills and evaluate whether consolidation pays.
 

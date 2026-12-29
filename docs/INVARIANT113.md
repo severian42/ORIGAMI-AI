@@ -9,7 +9,7 @@ NEXUS lets your application offer several expressions of one fact, choose which 
 ## Try it in this checkout
 
 ~~~bash
-python -m pip install origami-local==11.4.0
+python -m pip install origami-local==11.4.1
 python examples/invariant113/demo.py
 python examples/invariant113/recount.py
 ~~~

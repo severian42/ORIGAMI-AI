@@ -11,7 +11,7 @@ from ._exports import EXPORTS as _EXPORTS
 from .geometry import geometry
 from .xray import xray
 
-__version__ = "11.4.0"
+__version__ = "11.4.1"
 __all__ = list(_EXPORTS)
 
 

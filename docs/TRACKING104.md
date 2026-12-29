@@ -8,7 +8,7 @@ An assistant can get the same number of calendar requests right after training w
 
 ## Use a completed course
 
-Install `python -m pip install 'origami-local[apple]==11.4.0'` or `python -m pip install 'origami-local[hf]==11.4.0'`. Start with a [completed course](UNIFIED.md) and a [verified shared adapter](ADAPTIVE_CONSOLIDATION.md). The parent is a directory and its separately stored manifest digest. A private course stays on its original backend.
+Install `python -m pip install 'origami-local[apple]==11.4.1'` or `python -m pip install 'origami-local[hf]==11.4.1'`. Start with a [completed course](UNIFIED.md) and a [verified shared adapter](ADAPTIVE_CONSOLIDATION.md). The parent is a directory and its separately stored manifest digest. A private course stays on its original backend.
 
 ~~~python
 from origami.unified import CapabilityTracking

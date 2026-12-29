@@ -1,10 +1,10 @@
 # Teach your coding assistant which test to ask for
 
-**New in 11.4.0** · Coding Engineer and [task sessions](TASKS.md) share a journal format. You can now request follow-up observations, account for cached drafts and check the exact set of expected keys on replay.
+**New in 11.4** · Coding Engineer and [task sessions](TASKS.md) share a journal format. You can now request follow-up observations, account for cached drafts and check the exact set of expected keys on replay.
 
 A billing job totals groups of three. The examples you have all contain exactly three entries. Does the old system drop a short final group? A later job for returns might use the opposite convention. Reuse the question. Read the answer again.
 
-Install `python -m pip install origami-local==11.4.0`. Get the example scripts from the [11.4.0 source archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.4.0.zip). Run `python examples/coding_engineer.py` for a complete offline example. It uses two reviewed snippets, an independent legacy reply and separate acceptance cases. It does not run model-authored code. [Read the example](../examples/coding_engineer.py).
+Install `python -m pip install origami-local==11.4.1`. Get the example scripts from the [11.4.1 source archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.4.1.zip). Run `python examples/coding_engineer.py` for a complete offline example. It uses two reviewed snippets, an independent legacy reply and separate acceptance cases. It does not run model-authored code. [Read the example](../examples/coding_engineer.py).
 
 ## A private session
 

@@ -6,6 +6,7 @@ import csv
 import json
 import re
 from collections.abc import Mapping
+from copy import deepcopy
 from itertools import islice
 from os import PathLike
 from pathlib import Path
@@ -123,7 +124,18 @@ def _batch(rows, limit, key, evidence, request, target, group):
             raise ValueError(f"Repeated revision or evidence identity at row {i}")
         ids.add(rid)
         reviews.add(review)
-        result.append((rid, review, x, label, dict(row), cohort))
+        # Snapshot before advancing a potentially buffer-reusing iterator.
+        # Only custom verification needs the full row. The request may alias
+        # this private snapshot, so every callback gets its own working copy.
+        try:
+            request_data, reference = deepcopy(
+                (x, dict(row) if target is None else None)
+            )
+        except Exception as exc:
+            raise ValueError(
+                f"Cannot copy task data at row {i}. Use plain data or immutable IDs."
+            ) from exc
+        result.append((rid, review, request_data, label, reference, cohort))
     if not result:
         raise ValueError("No records to process")
     return result
@@ -177,7 +189,9 @@ class RecordOps:
         """Process a bounded slice of CSV, JSONL or iterable records in order.
 
         generate(input, choice, remaining) returns Draft. Only the selected input
-        fields go to generation, prediction or observation. Use either a trusted
+        fields go to generation, prediction or observation. Each invocation gets
+        a fresh deep copy. A custom verifier gets the row as it was read, even
+        if a candidate edits its inputs in place. Use either a trusted
         target column or verify(row, decoded_output) returning the literal 'pass'.
         Each attempted row commits separately. No prompts are silently retained.
         """
@@ -219,8 +233,8 @@ class RecordOps:
         for k, _, _, _, _, cohort in batch:
             check_split(history, k, cohort, audit)
         for k, rev, x, label, row, cohort in batch:
-            options = choices(x) if callable(choices) else choices
-            hint = None if known is None else known(x)
+            options = choices(deepcopy(x)) if callable(choices) else choices
+            hint = None if known is None else known(deepcopy(x))
             if (
                 type(options) not in (list, tuple)
                 or not 1 <= len(options) <= 8
@@ -263,7 +277,7 @@ class RecordOps:
             result = self.solve(
                 k,
                 options,
-                draft=lambda choice, left: generate(x, choice, left),
+                draft=lambda choice, left: generate(deepcopy(x), choice, left),
                 verify=check,
                 evidence=rev,
                 audit=audit,
@@ -273,8 +287,8 @@ class RecordOps:
                 policy=policy,
                 family=family,
                 probes=probes,
-                predict=lambda s, qs: predict(x, parse(s), qs),
-                observe=lambda q: observe(x, q),
+                predict=lambda s, qs: predict(deepcopy(x), parse(s), qs),
+                observe=lambda q: observe(deepcopy(x), q),
                 token_limit=token_limit if tokens is None else min(tokens, token_limit),
                 budget=budget if units is None else min(units, budget),
                 max_reads=max_reads,

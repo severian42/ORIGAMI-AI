@@ -1,6 +1,6 @@
 # ORIGAMI · Bounded RSI for local models
 
-Install origami-local==11.4.0 for origami.Evolve.task. Read docs/TASKS.md and examples/verified_tasks.py before connecting your own dataset or decoder. Use examples/model_tasks.py for MLX or HF. Use audit=True for held-out scoring. Only use reviewed practice rows for training. Version the journal scope and keep it private.
+Install origami-local==11.4.1 for origami.Evolve.task. Read docs/TASKS.md and examples/verified_tasks.py before connecting your own dataset or decoder. Use examples/model_tasks.py for MLX or HF. Use audit=True for held-out scoring. Only use reviewed practice rows for training. Version the journal scope and keep it private. Use independently deep-copyable task inputs. See docs/TASKS.md#input-isolation to recheck 11.4.0 journals if callbacks mutated data.
 
 Use origami.Investigator or origami investigate demo for exact, bounded rule diagnosis. Read docs/INVESTIGATOR.md and examples/investigator.py. Supply independent replies. An identified rule is a candidate. Never run generated code automatically or reuse observations as qualification data.
 
@@ -14,9 +14,9 @@ Includes origami.api.Nexus. Read docs/NEXUS11.md and docs/NEXUS11_RESULTS.md. Ne
 
 Includes origami.unified.ReceiverVerification, receiver_change and receiver_family. Read docs/EQUIVALENCE105.md for settings, examples and caveats. A selected state needs qualification. A checked development row cannot certify an unseen request. Keep the parent and confirm transfer on independent data.
 
-Includes origami.unified.CapabilityTracking. See docs/TRACKING104.md for aligned development families, budget, controls and the separate audit. Check adapter approval and independent regressions before serving. Public 11.4.0 lacks this selector.
+Includes origami.unified.CapabilityTracking. See docs/TRACKING104.md for aligned development families, budget, controls and the separate audit. Check adapter approval and independent regressions before serving. Public 11.4.1 lacks this selector.
 
-Version 11.4.0. For intermediate checkpoints read docs/WINDOWS103.md. Import ConsolidationWindows from origami.unified. Inherited relational training with a verified parent and old + new skills accepts windows=ConsolidationWindows() in run.consolidate and run.homeostasis. Supply separate development, audit, transfer and protected data. Inspect result.selected_step, result.window_history() and result.passed. A candidate or positive margin cannot authorize export. Results, costs and limitations are in docs/WINDOWS103_RESULTS.md. Recompute public counts from the checkout with python examples/windows103/recount.py. Keep a separate application veto. A passed checkpoint lost an old calendar response on the 10.3 outside test.
+Version 11.4.1. For intermediate checkpoints read docs/WINDOWS103.md. Import ConsolidationWindows from origami.unified. Inherited relational training with a verified parent and old + new skills accepts windows=ConsolidationWindows() in run.consolidate and run.homeostasis. Supply separate development, audit, transfer and protected data. Inspect result.selected_step, result.window_history() and result.passed. A candidate or positive margin cannot authorize export. Results, costs and limitations are in docs/WINDOWS103_RESULTS.md. Recompute public counts from the checkout with python examples/windows103/recount.py. Keep a separate application veto. A passed checkpoint lost an old calendar response on the 10.3 outside test.
 
 ORIGAMI Evolve supports bounded recursive self-improvement. A model tries a task, a trusted checker verifies attempts, and Evolve can train on the verified corrections. A retained adapter changes the next practice round. The application supplies the goal, truth source, budgets, protected cases and scope. The base checkpoint stays frozen. Inference does not silently train the model.
 
@@ -24,16 +24,16 @@ Available in 10.3. Read docs/HOMEOSTASIS102.md and docs/HOMEOSTASIS102_RESULTS.m
 
 ## Start here
 
-- Prefer `origami.api.Model.load` for new work. Use a private run directory and local checkpoint. Follow [the unified guide](https://github.com/severian42/ORIGAMI-AI/blob/v11.4.0/docs/UNIFIED.md). Try model.workshop() for a complete course. Protect existing skills before compiling new grouped records.
+- Prefer `origami.api.Model.load` for new work. Use a private run directory and local checkpoint. Follow [the unified guide](https://github.com/severian42/ORIGAMI-AI/blob/v11.4.1/docs/UNIFIED.md). Try model.workshop() for a complete course. Protect existing skills before compiling new grouped records.
 - Inspect before training. Use model.open_run(course) for completed work. Check run.report()["readiness"], run.verify(replay=True) and an independent panel before exporting. Keep the returned digest separately. Declare a subset only when the application explicitly supports the reduced feature set. Routing is application-owned.
 - Use model.serve() with ask(None, prompts) for unrelated requests. Exported bundles accept only approved named skills. Check forced losses and abstention behavior before allowing actions. Diagnosis and repair are experimental. Keep all private inputs, weights, prompts, decisions and unapproved branches out of source control.
 
 - Check `origami --version`. The distribution is `origami-local`. The Python import and CLI are `origami`. Python 3.12 is the tested starting point.
-- For the 11.4.0 runtime install `origami-local==11.4.0`, `origami-local[apple]==11.4.0` for Apple MLX or `origami-local[hf]==11.4.0` for PyTorch and Transformers. Quote package extras in shell commands.
+- For the 11.4.1 runtime install `origami-local==11.4.1`, `origami-local[apple]==11.4.1` for Apple MLX or `origami-local[hf]==11.4.1` for PyTorch and Transformers. Quote package extras in shell commands.
 - `origami evolve demo` replays recorded passing and blocked runs. `origami ui` opens the local Workbench. Neither requires a checkpoint for recorded examples.
-- Read [runtime and course schema](https://github.com/severian42/ORIGAMI-AI/blob/v11.4.0/docs/RUNTIME.md), [Python signatures](https://github.com/severian42/ORIGAMI-AI/blob/v11.4.0/docs/SYMBOLS.md) and [Forge](https://github.com/severian42/ORIGAMI-AI/tree/v11.4.0/examples/forge). Use the matching checkout for example scripts.
+- Read [runtime and course schema](https://github.com/severian42/ORIGAMI-AI/blob/v11.4.1/docs/RUNTIME.md), [Python signatures](https://github.com/severian42/ORIGAMI-AI/blob/v11.4.1/docs/SYMBOLS.md) and [Forge](https://github.com/severian42/ORIGAMI-AI/tree/v11.4.1/examples/forge). Use the matching checkout for example scripts.
 
-Read [application checks](https://github.com/severian42/ORIGAMI-AI/blob/v11.4.0/docs/READINESS.md). Use `origami runtime doctor --backend mlx` or `hf`. Generate a full two-skill course and holdout with `origami runtime workshop DIR`. Use `ready --require NAME` for every mandatory field. A successful `verify` may reproduce a rejection. Inspect gates, learning and costs. Keep missing routes distinct from abstentions. Check cold serving and the export with `audit`. Score separate cases with `evaluate` and `recount`. Keep paired outputs private.
+Read [application checks](https://github.com/severian42/ORIGAMI-AI/blob/v11.4.1/docs/READINESS.md). Use `origami runtime doctor --backend mlx` or `hf`. Generate a full two-skill course and holdout with `origami runtime workshop DIR`. Use `ready --require NAME` for every mandatory field. A successful `verify` may reproduce a rejection. Inspect gates, learning and costs. Keep missing routes distinct from abstentions. Check cold serving and the export with `audit`. Score separate cases with `evaluate` and `recount`. Keep paired outputs private.
 
 ## Pick the interface
 
@@ -67,12 +67,12 @@ origami runtime dashboard --run ./learning --out review.html
 
 ## Relational Mastery Verification in 9.1
 
-The installed 11.4.0 package includes the mastery CLI and Python API. Use the corresponding checkout for the example scripts. Read docs/MASTERY91.md and examples/mastery91/README.md. Use `origami runtime init course.json --mastery` to see the structure. Import `RelationalMasteryGate`, `LearningOutcome` and `verify_compounding` from origami. The older `origami.evolve.MasteryGate` is a different API. Evolve 9.1 adds grouped qualification, older-skill replay, foundation and mastery histories, and matched course comparisons.
+The installed 11.4.1 package includes the mastery CLI and Python API. Use the corresponding checkout for the example scripts. Read docs/MASTERY91.md and examples/mastery91/README.md. Use `origami runtime init course.json --mastery` to see the structure. Import `RelationalMasteryGate`, `LearningOutcome` and `verify_compounding` from origami. The older `origami.evolve.MasteryGate` is a different API. Evolve 9.1 adds grouped qualification, older-skill replay, foundation and mastery histories, and matched course comparisons.
 
 ## Reading the evidence
 
-- [Incident alerts](https://github.com/severian42/ORIGAMI-AI/blob/v11.4.0/docs/EVOLVE.md#what-happened) — verified practice scored 128/128 at both seeds on new synthetic contexts. Practice consumed extra generation. The separate recorded demo has a different protection panel.
-- [Git study](https://github.com/severian42/ORIGAMI-AI/blob/v11.4.0/docs/RUNTIME_RESULTS.md) — 880 verified retry events, 528 saved outputs reproduced after restart, no evidence of compounding. Reproducing an answer does not establish correctness.
+- [Incident alerts](https://github.com/severian42/ORIGAMI-AI/blob/v11.4.1/docs/EVOLVE.md#what-happened) — verified practice scored 128/128 at both seeds on new synthetic contexts. Practice consumed extra generation. The separate recorded demo has a different protection panel.
+- [Git study](https://github.com/severian42/ORIGAMI-AI/blob/v11.4.1/docs/RUNTIME_RESULTS.md) — 880 verified retry events, 528 saved outputs reproduced after restart, no evidence of compounding. Reproducing an answer does not establish correctness.
 - docs/MASTERY91_RESULTS.md — useful transfer on SmolLM, no net family gain on Qwen, no general compounding result. Restoring saved routes recovered earlier answers including mistakes.
 
 ## Research and compatibility index

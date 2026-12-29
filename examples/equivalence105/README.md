@@ -2,7 +2,7 @@
 
 [Developer guide](../../docs/EQUIVALENCE105.md) · [Study plan](PLAN.md) · [Measured results](../../docs/EQUIVALENCE105_RESULTS.md)
 
-Run `python examples/equivalence105/demo.py` with origami-local 11.4.0 installed for a model-free receiver example.
+Run `python examples/equivalence105/demo.py` with origami-local 11.4.1 installed for a model-free receiver example.
 
 From a checkout run `python examples/equivalence105/recount.py` to check the paired arithmetic without a model. It uses [per-skill counts](../../benchmarks/equivalence105.json). Reproducing the model itself requires the original inputs below.
 

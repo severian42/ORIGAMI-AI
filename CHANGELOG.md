@@ -1,3 +1,9 @@
+# 11.4.1 · Isolate task verification from in-place edits
+
+- Fix a case where a callback could change the data used to grade its own answer. This could admit a wrong result to memory or reject a correct result in practice and misgrade a held-out audit.
+- Snapshot each record before an iterator can reuse its buffers. Give each planning, generation, prediction and observation call a separate copy of the selected input. A custom checker sees the original row. When using a target column, unrelated fields need no copy.
+- Existing journals stay intact. If you used mutable inputs with 11.4.0, [recheck affected answers](docs/TASKS.md#input-isolation) against independent originals before reuse.
+
 # 11.4.0 · Verified task sessions
 
 - Connect a local model or Python function to [Evolve.task](docs/TASKS.md). Process bounded slices of CSV, JSONL, dataset splits or iterators with independent labels or a custom verifier.

@@ -1,6 +1,6 @@
 # ORIGAMI Python API
 
-[TaskSession](TASKS.md) · New in 11.4.0. `Evolve.task(path, scope=...)` opens a private journal. `task.generator` adapts a loaded HF or MLX model. `task.run` scores bounded slices using `target` or `verify`. `task.solve` investigates one decision or composes active records. Recheck the exact expected set with `task.replay(check, required=...)`. Only active practice answers can become `task.training_rows`. [Executable examples](../examples/verified_tasks.py).
+[TaskSession](TASKS.md) · New in 11.4. `Evolve.task(path, scope=...)` opens a private journal. `task.generator` adapts a loaded HF or MLX model. `task.run` scores bounded slices using `target` or `verify`. `task.solve` investigates one decision or composes active records. Recheck the exact expected set with `task.replay(check, required=...)`. Each input callback receives its own deep copy in 11.4.1. See [input isolation](TASKS.md#input-isolation) for data requirements. Only active practice answers can become `task.training_rows`. [Executable examples](../examples/verified_tasks.py).
 
 [Coding Engineer](CODING_ENGINEER.md) · Use `Evolve.engineer` to reuse verified programs and distinguishing tests, check new combinations, replay earlier skills and evaluate whether consolidation pays.
 

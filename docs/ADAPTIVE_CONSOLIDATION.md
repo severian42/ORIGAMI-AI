@@ -8,7 +8,7 @@ The original [course](UNIFIED.md) stores approved skills separately. This option
 
 ## Try it on a completed course
 
-Use a private copy of a verified course from this checkout. Install with `python -m pip install 'origami-local[apple]==11.4.0'` or `python -m pip install 'origami-local[hf]==11.4.0'`. You need an active native adapter. A history made entirely of lightweight readers has no starting adapter for consolidation.
+Use a private copy of a verified course from this checkout. Install with `python -m pip install 'origami-local[apple]==11.4.1'` or `python -m pip install 'origami-local[hf]==11.4.1'`. You need an active native adapter. A history made entirely of lightweight readers has no starting adapter for consolidation.
 
 Each split maps skill names to adjacent pairs. Here is a single training pair. A real audit needs independent scenarios that correspond to your application.
 

@@ -11,7 +11,7 @@ Already have two or more expressions of the same transaction? See [grouped revie
 Use the matching source archive in a new environment and run the example. Python 3.12 was used for the study.
 
 ~~~bash
-python -m pip install origami-local==11.4.0
+python -m pip install origami-local==11.4.1
 python examples/active112/demo.py
 python examples/active112/recount.py
 ~~~

@@ -451,3 +451,146 @@ def test_training_rows_cannot_relabel_audit_group(tmp_path):
         s.training_rows(prompts, skill="orders", pairs={"a": "exam", "b": "exam"})
     with pytest.raises(ValueError, match="audit"):
         s.training_rows(prompts, pairs={"a": "exam", "b": "exam"})
+
+
+@pytest.mark.parametrize("audit", [False, True])
+def test_in_place_loss_cannot_rewrite_verifier_or_admit_bad_lesson(tmp_path, audit):
+    task = session(tmp_path)
+    rows = [{"id": "box", "items": ["red", "blue", "red"]}]
+
+    def drop_duplicate(items, choice, left):
+        items[:] = sorted(set(items))
+        return Draft(json.dumps(items), 3)
+
+    def check(original, answer):
+        return "pass" if sorted(original["items"]) == answer else "missing_item"
+
+    result = task.run(
+        rows,
+        request="items",
+        generate=drop_duplicate,
+        decode="json",
+        verify=check,
+        audit=audit,
+    )
+    assert result["diagnoses"] == {"verification/missing_item": 1}
+    assert result["passed"] == result["verified"] == 0
+    assert rows[0]["items"] == ["red", "blue", "red"]
+    reopened = session(tmp_path)
+    assert reopened.recall("box") is None
+    with pytest.raises(KeyError):
+        reopened.training_rows({"box": "Pack the order"})
+
+
+def test_in_place_flip_is_checked_against_original_grid(tmp_path):
+    task = session(tmp_path)
+    grid = [[1, 2], [3, 4]]
+
+    def flip(data, choice, left):
+        for line in data["grid"]:
+            line.reverse()
+        return Draft(json.dumps(data["grid"]), 4)
+
+    def check(row, answer):
+        expected = [line[::-1] for line in row["grid"]]
+        row["private"]["notes"].append("checked")
+        return "pass" if expected == answer else "wrong_flip"
+
+    record = {"id": "flip", "grid": grid, "private": {"notes": []}}
+    report = task.run(
+        [record],
+        request=["grid"],
+        generate=flip,
+        verify=check,
+        decode="json",
+    )
+    assert report["verified"] == 1
+    assert session(tmp_path).recall("flip") == "[[2,1],[4,3]]"
+    assert grid == [[1, 2], [3, 4]] and record["private"]["notes"] == []
+
+
+def test_each_interpretation_and_probe_gets_clean_input(tmp_path):
+    task = session(tmp_path)
+    seen = []
+    table = {"a": (0, 0), "b": (1, 0), "c": (1, 1)}
+
+    def touch(data, stage):
+        seen.append((stage, list(data["nested"])))
+        data["nested"].append(stage)
+
+    def choices(x):
+        touch(x, "choices")
+        return list(table)
+
+    def generate(x, choice, left):
+        touch(x, "generate")
+        return Draft(choice, 1)
+
+    def predict(x, choice, keys):
+        touch(x, "predict")
+        return [table[choice][int(q)] for q in keys]
+
+    def observe(x, q):
+        touch(x, "observe")
+        return table["b"][int(q)]
+
+    value = {"nested": []}
+    report = task.run(
+        [row(1, value, "b")],
+        target="target",
+        choices=choices,
+        known=lambda x: touch(x, "known"),
+        generate=generate,
+        predict=predict,
+        observe=observe,
+        probes={"0": 1, "1": 1},
+        max_reads=2,
+    )
+    assert report["ok"] and report["totals"]["reads"] == 2
+    assert [stage for stage, _ in seen] == (
+        ["choices", "known"] + ["generate"] * 3 + ["predict"] * 3 + ["observe"] * 2
+    )
+    assert all(not previous for _, previous in seen)
+    assert value == {"nested": []}
+
+
+@pytest.mark.parametrize("by_label", [False, True])
+def test_iterators_reusing_nested_storage_are_snapshotted_at_yield(tmp_path, by_label):
+    task = session(tmp_path)
+    shared = {"input": [[]], "expected": []}
+
+    def records():
+        for n in (1, 2):
+            shared["id"] = n
+            shared["input"][0][:] = [n]
+            shared["expected"][:] = [n]
+            yield shared
+
+    def verify(original, answer):
+        return "pass" if original["expected"].pop() == answer[0] else "wrong"
+
+    mode = {"target": "expected"} if by_label else {"verify": verify}
+    report = task.run(
+        records(),
+        generate=lambda x, c, n: Draft(json.dumps(x[0]), 1),
+        decode="json",
+        **mode,
+    )
+    assert report["verified"] == 2
+    assert [task.recall(k) for k in ("1", "2")] == ["[1]", "[2]"]
+    assert shared["expected"] == [2]
+
+
+def test_uncopyable_verifier_data_fails_before_any_attempt(tmp_path):
+    task = session(tmp_path)
+
+    class LiveResource:
+        def __deepcopy__(self, memo):
+            raise TypeError("resource cannot be copied")
+
+    records = [row(1, "one", "one"), dict(row(2, "two", "two"), unused=LiveResource())]
+    with pytest.raises(ValueError, match="row 2"):
+        task.run(records, generate=echo, verify=lambda r, y: "pass")
+    assert task.progress()["attempts"] == 0
+    # A target check only needs the selected inputs and the target fingerprint.
+    assert task.run(records, generate=echo, target="target")["verified"] == 2
