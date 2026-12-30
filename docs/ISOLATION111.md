@@ -11,7 +11,7 @@
 From the matching source archive in a virtual environment, run
 
 ~~~bash
-python -m pip install origami-local==11.4.1
+python -m pip install origami-local==11.5.0
 python examples/isolation111/demo.py
 ~~~
 

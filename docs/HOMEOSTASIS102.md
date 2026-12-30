@@ -4,7 +4,7 @@ To test an intermediate state before it disappears, pass [`windows=Consolidation
 
 **Can my assistant learn to change a reminder without breaking the commands it already knows?** Take a verified shared adapter. Give it examples of looking up and updating reminders. Evolve can try a fast memory, train a new version of the shared adapter in isolation and check each result separately. Turn off the memory to find out what the weights actually learned.
 
-Included in 10.3. Install with `python -m pip install 'origami-local[apple]==11.4.1'` for MLX or `python -m pip install 'origami-local[hf]==11.4.1'` for Hugging Face with PyTorch. Start with a [completed course](UNIFIED.md) and [verified shared adapter](ADAPTIVE_CONSOLIDATION.md). The course needs at least one approved native skill. The feature is opt-in.
+Included in 10.3. Install with `python -m pip install 'origami-local[apple]==11.5.0'` for MLX or `python -m pip install 'origami-local[hf]==11.5.0'` for Hugging Face with PyTorch. Start with a [completed course](UNIFIED.md) and [verified shared adapter](ADAPTIVE_CONSOLIDATION.md). The course needs at least one approved native skill. The feature is opt-in.
 
 [Qwen3-4B results](HOMEOSTASIS102_RESULTS.md) · [Reproduce the comparison](../examples/homeostasis102/README.md) · [Controller source](../src/origami/unified/homeostasis.py)
 

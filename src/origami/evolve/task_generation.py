@@ -3,6 +3,21 @@
 from __future__ import annotations
 
 from time import perf_counter
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class _Ranked:
+    rank: object
+    split: object
+
+    def __post_init__(self):
+        if not callable(self.rank) or not callable(self.split):
+            raise TypeError("Supply rank(input, remaining) and split(text) callbacks")
+
+    def __call__(self, request, choice, remaining):
+        # The session accounts for the original receipt before parsing it.
+        return self.rank(request, remaining)
 
 
 def local_generator(
@@ -114,6 +129,7 @@ def local_generator(
             int(count),
             perf_counter() - started,
             prompt_tokens=len(ids),
+            model_calls=1,
             truncated=not complete,
         )
 

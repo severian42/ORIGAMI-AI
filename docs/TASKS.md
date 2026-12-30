@@ -1,15 +1,83 @@
 # Bring your own task to Evolve
 
+[New in 11.5 · Blind predictions, coverage and candidate expansion](#blind-predictions-and-candidate-coverage)
+
 A useful lesson can be a question. Suppose two suppliers both send the date `07/05/2026`. Does it mean July 5 or May 7? Look up how each supplier printed a **known February date**. A previous import can teach Evolve which question works. Each supplier still gets a fresh lookup and a separate check against a ledger.
 
-**New in 11.4.** Install the package in a clean Python 3.12 environment. For the example scripts, unpack the [matching example archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.4.1.zip) and run the commands from its top directory. Applications using the Python API can skip the archive.
+Install the package in a clean Python 3.12 environment. For the example scripts, unpack the [matching example archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.5.0.zip) and run the commands from its top directory. Applications using the Python API can skip the archive.
 
 ~~~sh
-python -m pip install --upgrade origami-local==11.4.1
+python -m pip install --upgrade origami-local==11.5.0
 python examples/verified_tasks.py
 ~~~
 
 The [offline example](../examples/verified_tasks.py) checks opposite conventions. The first decision evaluates four predictions. The next one evaluates two, still reads the new supplier's statement and reaches the opposite conclusion. The example reopens the journal and tests a third date. The candidates and reference facts are supplied by the example. No LLM or weight update is involved.
+
+## Blind predictions and candidate coverage
+
+Run `python examples/blind_tasks.py` from the 11.5.0 archive. The base package is enough for this example.
+
+If a model proposes two warehouses, the label color may distinguish them even though a third warehouse uses the same color. Start from the [offline parcel example](../examples/blind_tasks.py). Evolve checks the omitted depot **before** buying a reading. It changes the question from the cheap color check to the more precise stamp. Keep the original shipping manifest separate until the predictions are frozen.
+
+### Freeze first, score later
+
+~~~python
+from origami import Draft, Evolve
+
+task = Evolve.task("private/parcels.sqlite", scope="parcel/model-1/check-1")
+batch = task.propose(
+    [{"id": "p7", "input": "blue"}],
+    generate=lambda label, choice, remaining: Draft("east", 0),
+)
+# The reference can arrive after the journal is closed and reopened.
+scores = task.grade(batch, {"p7": "south"}, subgroups={"p7": "south"})
+print(scores["wrong"], scores["blind_spots"])  # 1 ['south']
+~~~
+
+- Pass the same generation, decoding, split, and budget options as `task.run`. Omit `target`, `verify` and `audit`. Proposals are always audit-only. Only the selected input fields reach proposal callbacks. Keep labels out of those fields, external lookups and callback closures.
+- The returned **private** batch is JSON-compatible. Save it with `json.dumps` in protected storage if needed. Each item includes normalized candidate text, a selected answer or `None`, receipt ID, diagnostic, observations, expansion trace and costs. A JSON null answer is the text `"null"`. The journal stores a digest of the batch, decision metadata, permitted observations, and choice names. Use opaque names for sensitive choices. There is no raw-answer recovery if the export is lost. A digest detects changes against a trusted journal. It does not authenticate an untrusted journal.
+- Call `task.grade(batch, targets)` on the same journal and scope. Supply a dictionary keyed by **string IDs** for the full requested slice, including any unattempted IDs. Altered, reordered, or incomplete exports and missing or extra IDs fail. Grading is read-only, repeatable and never calls generation, prediction or observation. It cannot turn a held-out case into a lesson. Use a new independent test panel after adjusting your method.
+- Default matching is exact and type-sensitive. With `decode="json"` or `"json_fenced"`, supply decoded target values. Use a pure deterministic custom decoder. It can run during validation, prediction and scoring. Raise `ValueError` for malformed text. In blind mode this defers the attempt with `invalid_output` and lists `invalid_choices`. Other valid entries of a complete ranking remain available for coverage. Pass the same decoder to `grade(decode=...)`. A changed decoder or a failing verifier can raise during grading. Fix the callback and regrade the same export. For equivalent answers, pass a pure, bounded `verify(reference, decoded_candidate)` returning `"pass"` or a failure code. It runs once for each usable candidate, including alternatives. The checker and reference quality are your responsibility.
+- `subgroups={id: group_name}` is optional and can use the true class after freezing. Inspect `by_group`, `initial_blind_spots`, `blind_spots` and `zero_correct`. A blind spot has attempted cases but zero correct candidates. A selection miss had an acceptable candidate but failed to choose it. `candidate_coverage` divides hits by attempted cases. `accuracy` and `answer_rate` use the entire selected slice. `accuracy_when_answered` excludes deferrals and unattempted cases. An undefined rate is `None`. `limit_reached` signals a full slice, so additional source rows may remain.
+- Attempts commit individually. A stopped batch lists unattempted IDs and reserves them and their groups for audit. Interrupted calls might leave committed attempts without a complete export. Keep end-to-end split manifests even across separate journals.
+
+### Expand the shortlist before committing
+
+Pass `expand=["east", "west", "south"]` or `expand(input, shortlist)` to `run` or `propose`. Return a list or tuple of extra names or the whole inventory. The shortlist is an immutable tuple. The shortlist and expansion must each contain unique names. Overlap between the two is allowed and counted only once. At most eight distinct choices are allowed in total. An empty shortlist requires a nonempty fallback. Use the default learned policy, adaptive search, or a fixed question. Expansion cannot override a trusted `known` answer or `policy="first"`.
+
+1. Supply the candidate universe or a function that can propose plausible rivals. Keep planning callbacks cheap and deterministic. They may run for the whole slice before spending starts. Put paid generation in `generate`. Each added draft consumes the shared token and call accounting. The resolver cannot recover a possibility outside the supplied universe.
+2. For a separating shortlist question Evolve checks how each rival would respond. Distinct forecasts leave the question intact. A collision, a missing shortlist or an insufficient split triggers a search across the wider set, reusing predictions already paid for. A fixed policy still only tries its first allowed question. The actual observation can identify a rival. No extra read is granted.
+3. Check `item["expansion"]` for the initial names, rival names, provisional question, collisions and trigger, and `item["observations"]` for what was actually read. An unresolved tie, contradiction or incomplete challenge defers. The host owns the catalog, permitted questions, prices and independent truth. Approximate forecasts can be wrong even when a single candidate survives.
+
+### Count one model response with several choices
+
+Use `task.ranked` when one completion contains multiple candidates. For example, a reader returns a ranked pair of depot names. The recorded response below is a replay. For a live call, replace `read_rank` with a function returning the actual `Draft` from your generator.
+
+~~~python
+def read_rank(ticket, remaining):
+    return Draft("east,west", 3, cached=True)
+
+def unpack(text):
+    first, second = text.split(",")
+    return {"top": first, "next": second}
+
+bundle = task.propose(
+    [{"id": "p8", "input": "shipment-8"}],
+    choices=["top", "next"],
+    generate=task.ranked(read_rank, split=unpack),
+    probes={"stamp": 1},
+    predict=lambda ticket, depot, keys: [{"east": 11, "west": 12}[depot] for key in keys],
+    observe=lambda ticket, key: 12,
+)
+cost = bundle["totals"]
+print(cost["calls"], cost["candidates"], cost["model_calls"])  # 1 2 0
+~~~
+
+- `rank(input, remaining)` runs once per attempted row needing generation. `split(text)` must return a dictionary of up to eight names and candidate strings. Include every requested name, including rivals. Malformed or partial rankings defer and retain the original charge. With built-in JSON decoding, one invalid entry defers the decision. Valid siblings in the complete ranking still count toward coverage, whichever order they appear in. A malformed mapping fails as a whole. The host owns the parser and must validate domain rules such as unique airport codes.
+- `calls` counts requests to the generator. `candidates` counts usable candidate texts including alternatives and compositions. `model_calls` counts physical model calls reported during generation. Built-in generators declare one per completed call. For custom generators use `Draft(text, tokens, model_calls=1)`, or zero for deterministic functions. Cached responses contribute zero new model calls. When usage is unknown, `model_calls` is `None`. See `reported_model_calls`, `unmetered_calls` and `unmetered_attempts` for partial or older receipts.
+- For an extra host lookup, report `Draft(text, tokens, model_calls=1, host_reads=1, host_units=2)` once on the receipt that used it. These reads and their positive integer costs count toward `max_reads`, `budget` and `total_units`. The totals `reads` and `units` already include them. Do not report measurements handled by `observe` again. An overrun records the actual charge, defers the row and stops the slice. The host must enforce limits before invoking external work. Evolve cannot observe unreported operations, setup, or work done outside the generator.
+
+Inputs are isolated as described below. The engine also snapshots supported list-valued predictions and observations immediately upon return. A callback can reuse a working buffer on the next call. Values within one return must still describe each intended reading. An earlier run with reused output buffers may have inaccurate receipts. Check them against original observations in a new session.
 
 ## Pick the smallest useful step
 
@@ -25,7 +93,7 @@ A run can check and remember an output. A later run in the same family can reuse
 
 ## Check an existing model
 
-Install `python -m pip install 'origami-local[apple]==11.4.1'` on Apple Silicon or `python -m pip install 'origami-local[hf]==11.4.1'` for PyTorch. The [local model example](../examples/model_tasks.py) reads two orders, including one with a corrected quantity. Provide your own trusted local model directory and a fresh journal path. Pick one command.
+Install `python -m pip install 'origami-local[apple]==11.5.0'` on Apple Silicon or `python -m pip install 'origami-local[hf]==11.5.0'` for PyTorch. The [local model example](../examples/model_tasks.py) reads two orders, including one with a corrected quantity. Provide your own trusted local model directory and a fresh journal path. Pick one command.
 
 ~~~sh
 python examples/model_tasks.py /path/to/mlx-model orders-mlx.sqlite --backend mlx
@@ -123,6 +191,8 @@ Require the exact string `"pass"`. Return a short failure code otherwise. For ex
 Use plain records such as nested dictionaries and lists. Python's `copy.deepcopy` must produce independent copies of mutable fields. If a snapshot raises an exception, the slice stops before generation and reports the row number. With `verify`, the whole row must be copyable. With `target`, only the selected inputs need copying and the target is compared by fingerprint. For large tensors or live resources, pass stable IDs and keep a separate authoritative reference. Reduce `limit` to bound memory use.
 
 Callbacks are trusted local Python. Keep shared globals, closures, custom copy behavior and external state under your control. A custom decoder should return fresh values. The lower-level `task.solve` interface accepts your own callbacks directly and has no dataset row to isolate.
+
+**Upgrading from 11.4.0 or 11.4.1?** If a prediction or observation callback reused a list, earlier readings could have changed after the decision. Version 11.5.0 copies supported values immediately. Rebuild affected traces in a fresh journal using the original measurements. Upgrading does not repair existing traces.
 
 **Upgrading from 11.4.0?** If your callbacks edited inputs or your iterator reused mutable buffers, rerun affected audits with the original data. Check active answers with `task.replay(check, required=expected_ids)` using an independent reference. Replay is read-only. Withdraw bad records using `task.retire(key, reason="failed_recheck")` before exporting lessons. Upgrading leaves old journals and weights unchanged.
 

@@ -136,6 +136,10 @@ def summary(history):
     # Older journals have logical charges only. Never infer cache use for them.
     totals["legacy_attempts"] = sum("cache_hits" not in e["cost"] for e in trials)
     for field in (
+        "candidates",
+        "host_reads",
+        "host_units",
+        "reported_model_calls",
         "prediction_batches",
         "cache_hits",
         "cached_tokens",
@@ -145,6 +149,13 @@ def summary(history):
         "unreported_calls",
     ):
         totals[field] = sum(e["cost"].get(field, 0) for e in trials)
+    totals["unmetered_calls"] = sum(
+        e["cost"].get("unmetered_calls", e["cost"]["calls"]) for e in trials
+    )
+    totals["model_calls"] = (
+        None if totals["unmetered_calls"] else totals["reported_model_calls"]
+    )
+    totals["unmetered_attempts"] = sum("candidates" not in e["cost"] for e in trials)
     totals["fresh_calls"] = sum(
         e["cost"]["calls"] - e["cost"]["cache_hits"] - e["cost"]["unreported_calls"]
         for e in trials
@@ -155,6 +166,8 @@ def summary(history):
         passed=len(passed) + audit_passed,
         audits=len(audited),
         audit_passed=audit_passed,
+        blind_attempts=sum(bool(e.get("blind")) for e in audited),
+        proposed=sum(e["status"] == "proposed" for e in audited),
         diagnoses=dict(Counter(e["diagnosis"] for e in trials)),
         verified=len(passed),
         active=len(live(history)),

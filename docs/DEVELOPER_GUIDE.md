@@ -1,8 +1,8 @@
 # The ORIGAMI developer guide
 
-[Bring your own task](TASKS.md) · Use `Evolve.task` with CSV, JSONL, dataset splits and custom model callbacks. Start with `audit=True` to score cases without admitting examples to practice.
+[Bring your own task](TASKS.md) · Use `Evolve.task` with CSV, JSONL, dataset splits and custom model callbacks. Use `audit=True` when you have labels. If they arrive later, [freeze predictions and grade them separately](TASKS.md#blind-predictions-and-candidate-coverage). Both workflows keep evaluation answers out of practice.
 
-Install `python -m pip install origami-local==11.4.1`. The CLI and Python API come with the package. To run the scripts below, open the [matching source archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.4.1.zip) and run them from its top-level directory.
+Install `python -m pip install origami-local==11.5.0`. The CLI and Python API come with the package. To run the scripts below, open the [matching source archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.5.0.zip) and run them from its top-level directory.
 
 [Coding Engineer](CODING_ENGINEER.md) · Use `Evolve.engineer` to reuse verified programs and distinguishing tests, check new combinations, replay earlier skills and evaluate whether consolidation pays.
 

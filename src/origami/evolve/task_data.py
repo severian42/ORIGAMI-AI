@@ -12,7 +12,8 @@ from os import PathLike
 from pathlib import Path
 
 from .experience_book import fingerprint, name, summary
-from .task_generation import local_generator
+from .task_generation import local_generator, _Ranked
+from .task_proposals import ProposalOps, _Blind
 
 
 def _records(source):
@@ -83,7 +84,7 @@ def _positive(value):
     return value
 
 
-def _batch(rows, limit, key, evidence, request, target, group):
+def _batch(rows, limit, key, evidence, request, target, group, *, blind=False):
     fields = (request,) if isinstance(request, str) else request
     if (
         type(fields) not in (list, tuple)
@@ -129,7 +130,7 @@ def _batch(rows, limit, key, evidence, request, target, group):
         # this private snapshot, so every callback gets its own working copy.
         try:
             request_data, reference = deepcopy(
-                (x, dict(row) if target is None else None)
+                (x, dict(row) if target is None and not blind else None)
             )
         except Exception as exc:
             raise ValueError(
@@ -144,6 +145,10 @@ def _batch(rows, limit, key, evidence, request, target, group):
 def check_split(history, key, group, audit):
     """Burn exposed IDs, including failed attempts and withdrawn parents."""
     for old in history:
+        if old["kind"] == "proposals" and not audit:
+            # The caller may already have obtained labels for a stopped batch.
+            if key in old["reserved"] or group in old["reserved"].values():
+                raise ValueError("Cannot practice on a reserved audit ID or group")
         if old["kind"] != "attempt":
             continue
         if key == old["key"] and (
@@ -154,10 +159,33 @@ def check_split(history, key, group, audit):
             raise ValueError("A group cannot cross practice and audit")
 
 
-class RecordOps:
+def _options(values, *, allow_empty=False):
+    if (
+        type(values) not in (tuple, list)
+        or len(values) > 8
+        or (not allow_empty and not values)
+        or any(len(name(v)) > 128 for v in values)
+        or len(set(values)) != len(values)
+    ):
+        raise ValueError(
+            "Supply distinct interpretation names of up to 128 characters, at most eight total"
+        )
+    return tuple(values)
+
+
+class RecordOps(ProposalOps):
     """Dataset operations shared by generic and coding sessions."""
 
     generator = staticmethod(local_generator)
+
+    @staticmethod
+    def ranked(rank, *, split):
+        """Adapt one rank(input, remaining) -> Draft per row to multiple candidates.
+
+        split(text) returns a dictionary from choice names to candidate strings.
+        No sharing across rows. The original generation receipt is charged once.
+        """
+        return _Ranked(rank, split)
 
     def run(
         self,
@@ -173,6 +201,7 @@ class RecordOps:
         audit=False,
         decode=None,
         choices=("answer",),
+        expand=None,
         known=None,
         family=None,
         probes=None,
@@ -193,6 +222,7 @@ class RecordOps:
         a fresh deep copy. A custom verifier gets the row as it was read, even
         if a candidate edits its inputs in place. Use either a trusted
         target column or verify(row, decoded_output) returning the literal 'pass'.
+        expand supplies a finite set of rivals or expand(input, shortlist).
         Each attempted row commits separately. No prompts are silently retained.
         """
         if type(limit) is not int or not 1 <= limit <= 4096:
@@ -203,6 +233,9 @@ class RecordOps:
             and type(target) is not str
         ):
             raise ValueError("Use exactly one of target column or verify callback")
+        blind = isinstance(verify, _Blind)
+        if blind and not audit:
+            raise ValueError("Blind predictions require audit isolation")
         json_mode = decode if type(decode) is str else None
         if json_mode is not None:
             if json_mode not in ("json", "json_fenced"):
@@ -212,7 +245,7 @@ class RecordOps:
 
         if not callable(generate) or any(
             x is not None and not callable(x)
-            for x in (verify, decode, predict, observe, known)
+            for x in (None if blind else verify, decode, predict, observe, known)
         ):
             raise ValueError("Invalid task callback")
         if key is not None and type(key) is not str:
@@ -223,7 +256,7 @@ class RecordOps:
             raise ValueError("Per-decision limits are required")
         if type(audit) is not bool:
             raise ValueError("Use a boolean audit flag")
-        batch = _batch(rows, limit, key, evidence, request, target, group)
+        batch = _batch(rows, limit, key, evidence, request, target, group, blind=blind)
         history = self.history()
         used = {row["evidence"] for row in history if "evidence" in row}
         admitted = {row["key"] for row in history if row.get("status") == "verified"}
@@ -234,21 +267,21 @@ class RecordOps:
             check_split(history, k, cohort, audit)
         for k, rev, x, label, row, cohort in batch:
             options = choices(deepcopy(x)) if callable(choices) else choices
+            shortlist = _options(options, allow_empty=expand is not None)
             hint = None if known is None else known(deepcopy(x))
-            if (
-                type(options) not in (list, tuple)
-                or not 1 <= len(options) <= 8
-                or not all(isinstance(x, str) for x in options)
-                or len(set(options)) != len(options)
-            ):
-                raise ValueError("Provide one to eight distinct interpretations")
-            for opt in options:
-                if len(name(opt)) > 128:
-                    raise ValueError("Use choices up to 128 characters")
-            if hint is not None and hint not in options:
+            if hint is not None and hint not in shortlist:
                 raise ValueError("Metadata selected an unknown interpretation")
+            extra = ()
+            if expand is not None:
+                if hint is not None or policy == "first":
+                    raise ValueError("Expansion needs evidence-based selection")
+                rivals = expand(deepcopy(x), shortlist) if callable(expand) else expand
+                extra = tuple(
+                    v for v in _options(rivals, allow_empty=True) if v not in shortlist
+                )
+            combined = _options(shortlist + extra)
             if (
-                len(options) > 1
+                len(combined) > 1
                 and hint is None
                 and policy != "first"
                 and (predict is None or observe is None or not probes)
@@ -256,12 +289,12 @@ class RecordOps:
                 raise ValueError(
                     "Competing interpretations need probes, predict and observe"
                 )
-            plan.append((k, rev, x, label, row, tuple(options), hint, cohort))
+            plan.append((k, rev, x, label, row, combined, hint, cohort, extra))
         tokens, units = total_tokens, total_units
         records = []
         stop = None
         parse = decode if decode is not None else str
-        for k, rev, x, label, row, options, hint, cohort in plan:
+        for k, rev, x, label, row, options, hint, cohort, extra in plan:
             if tokens == 0:
                 stop = "total_tokens"
                 break
@@ -278,7 +311,9 @@ class RecordOps:
                 k,
                 options,
                 draft=lambda choice, left: generate(deepcopy(x), choice, left),
-                verify=check,
+                verify=verify if blind else check,
+                rivals=extra,
+                split=generate.split if isinstance(generate, _Ranked) else None,
                 evidence=rev,
                 audit=audit,
                 json_mode=json_mode,
@@ -295,6 +330,11 @@ class RecordOps:
             )
             records.append(result)
             cost = result["cost"]
+            if result["diagnosis"] == "host_overrun" or (
+                units is not None and cost["unreported_calls"]
+            ):
+                stop = "unreliable_usage"
+                break
             if units is not None:
                 units -= cost["units"]
             if tokens is not None:
@@ -303,7 +343,7 @@ class RecordOps:
                     stop = "unreliable_usage"
                     break
         stats = summary(records)
-        return dict(
+        result = dict(
             results=records,
             attempts=len(records),
             verified=stats["verified"],
@@ -316,6 +356,10 @@ class RecordOps:
             stop=stop,
             ok=bool(records) and stop is None and stats["passed"] == len(plan),
         )
+
+        if blind:
+            result["reserved"] = {r[0]: r[7] for r in plan[len(records) :]}
+        return result
 
     def training_rows(self, prompts, *, pairs=None, skill=None):
         """Explicit opt-in teaching rows. Never assign qualification or protected cases."""
@@ -338,7 +382,11 @@ class RecordOps:
                 groups.setdefault(v, []).append(k)
             if any(len(keys) != 2 for keys in groups.values()):
                 raise ValueError("Every teaching pair must have two rows")
-            taken = {e.get("group", e["key"]) for e in self.history() if e.get("audit")}
+            history = self.history()
+            taken = {e.get("group", e["key"]) for e in history if e.get("audit")}
+            for entry in history:
+                if entry["kind"] == "proposals":
+                    taken.update(entry["reserved"].values())
             if taken.intersection(groups):
                 raise ValueError("Teaching group already used for audit")
         if any(len(r["response"]) > 32768 for r in lessons):

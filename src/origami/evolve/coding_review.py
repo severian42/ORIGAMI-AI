@@ -57,11 +57,16 @@ summary{cursor:pointer}strong{color:#006048}span{float:right;color:#7d341e}
     cost = totals["totals"]
     text = [
         head,
-        f'{totals["active"]} active · {totals["verified"]} admitted / {totals["attempts"]-totals["audits"]} practice attempts · {totals["audit_passed"]} passed / {totals["audits"]} audit cases · {cost["tokens"]} charged tokens · {cost["reads"]} reference reads</header>',
+        f'{totals["active"]} active · {totals["verified"]} admitted / {totals["attempts"]-totals["audits"]} practice attempts · {totals["audit_passed"]} passed / {totals["audits"]-totals["blind_attempts"]} audit cases · {totals["proposed"]} proposed / {totals["blind_attempts"]} blind attempts · {cost["tokens"]} charged tokens · {cost["reads"]} reference reads</header>',
         "<p>Admission reflects the supplied verifier. Recheck on separate cases before deployment. Costs include failed attempts with reported usage.</p>",
     ]
     text.append(
         f'<p>{cost["fresh_calls"]} fresh drafts · {cost["generated_tokens"]} generated tokens · {cost["cache_hits"]} cached drafts · {cost["cached_tokens"]} replayed tokens · {cost["unreported_calls"]} unreported calls · {cost["prediction_batches"]} prediction batches · {cost["units"]} observation units · {cost["legacy_attempts"]} older attempts without a breakdown</p>'
+    )
+    physical = cost["model_calls"]
+    count = str(physical) if physical is not None else "unknown"
+    text.append(
+        f'<p>{cost["calls"]} draft requests · {cost["candidates"]} usable candidates · physical model calls {count} · {cost["reported_model_calls"]} reported · {cost["host_reads"]} declared host reads ({cost["host_units"]} units, included above) · {cost["unmetered_attempts"]} older attempts without candidate counts</p>'
     )
     if totals["diagnoses"]:
         text.append(
@@ -86,11 +91,19 @@ summary{cursor:pointer}strong{color:#006048}span{float:right;color:#7d341e}
                 [event["observation"]] if event["observation"] else []
             ):
                 detail += f' · {q["key"]} · {q.get("cost",c["units"])} units · history {q["from_history"]}'
+            if event.get("expansion"):
+                detail += " · candidate review " + escape(event["expansion"]["trigger"])
             if event.get("next_question"):
                 nxt = event["next_question"]
                 detail += f' · next {nxt["key"]} ({nxt["cost"]} units)'
             if event.get("survivors") and len(event["survivors"]) > 1:
                 detail += " · unresolved " + ", ".join(event["survivors"])
+        elif label == "proposals":
+            title = "Sealed predictions"
+            stats = f'{event["size"]} audit attempts'
+            detail = (
+                "Use the private export and independent references to grade this batch."
+            )
         elif label == "retire":
             title = "Withdrawn"
             stats = event["reason"]

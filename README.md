@@ -11,10 +11,10 @@ ORIGAMI is a Python library for local PyTorch and Apple MLX models. Its learning
 
 Imagine adding “move my reminder to Friday” to an assistant that already handles calendars. You want the new command to work. You also want “what’s on Friday?” to stay a read-only request. Evolve tracks both answers, even when the average score goes up.
 
-[**Try the demo**](#try-it-without-a-model) · [**Train locally**](#train-your-first-adapter) · [**New in 11.4**](#bring-your-own-task) · [**Developer guide**](docs/DEVELOPER_GUIDE.md) · [**For coding agents**](llms.txt)
+[**Try the demo**](#try-it-without-a-model) · [**Train locally**](#train-your-first-adapter) · [**New in 11.5**](#bring-your-own-task) · [**Developer guide**](docs/DEVELOPER_GUIDE.md) · [**For coding agents**](llms.txt)
 
 ```bash
-python -m pip install --upgrade origami-local==11.4.1
+python -m pip install --upgrade origami-local==11.5.0
 origami evolve demo
 ```
 
@@ -24,13 +24,21 @@ origami evolve demo
 
 The [task guide](docs/TASKS.md) shows how to apply the same Evolve workflow to support tickets, structured extraction, inventory checks and code. Connect a local model or a Python function, choose what it can see and provide a checker. Score a held-out split, remember verified practice answers or prepare examples for a separate training run.
 
-**11.4.1 fixes verification for mutable inputs.** If an earlier run edited lists or grids in place, [recheck saved answers](docs/TASKS.md#input-isolation) before teaching from them.
+**Upgrading from 11.4?** If your prediction or observation callbacks reused lists, earlier readings could change silently. Version 11.5.0 snapshots them on return. [Recheck affected runs](docs/TASKS.md#input-isolation) before using them for training.
 
-[Run the offline walkthrough](examples/verified_tasks.py) from the [11.4.1 example archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.4.1.zip), or [use your own MLX or PyTorch model](examples/model_tasks.py). The walkthrough verifies opposite date conventions and prepares a returns training job without starting training.
+[Run the offline walkthrough](examples/verified_tasks.py) from the [11.5.0 example archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.5.0.zip), or [use your own MLX or PyTorch model](examples/model_tasks.py). The walkthrough verifies opposite date conventions and prepares a returns training job without starting training.
 
 ~~~sh
 python examples/verified_tasks.py
 ~~~
+
+**New in 11.5 · [Blind predictions and coverage](docs/TASKS.md#blind-predictions-and-candidate-coverage)**
+
+What if the right warehouse never made the model's shortlist? Two depots share a label color. The [parcel demo](examples/blind_tasks.py) checks the dispatch stamp to tell them apart. Run `python examples/blind_tasks.py` from the same archive.
+
+- Freeze predictions with `task.propose()`. Grade them later against a separate manifest with `task.grade()`.
+- See which depots the model missed entirely. Use `expand` to check alternatives from a catalog you supply.
+- Use [`task.ranked()`](docs/TASKS.md#count-one-model-response-with-several-choices) to count one model response that contains several candidates. Track model calls and extra lookups separately.
 
 ### Find the missing test
 
@@ -47,7 +55,7 @@ engineer = Evolve.engineer("experience.sqlite", scope="billing/v1")
 print(engineer.progress())
 ```
 
-Run `python examples/coding_engineer.py` from the [matching source archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.4.1.zip) to see the [complete example](examples/coding_engineer.py). It uses a closed set of reviewed functions. In your own app, supply a model, an isolated execution environment and independent checks. The library stores source as data.
+Run `python examples/coding_engineer.py` from the [matching source archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.5.0.zip) to see the [complete example](examples/coding_engineer.py). It uses a closed set of reviewed functions. In your own app, supply a model, an isolated execution environment and independent checks. The library stores source as data.
 
 ### Evolve 11.3 and NEXUS
 
@@ -135,7 +143,7 @@ Your assistant now adds a space before `/>` in a valid SVG rectangle. Did it for
 
 Evolve checks the answers your application can actually use. It follows the same requests through training, spends a small generation budget on likely mistakes and keeps the previous adapter if an independent check fails.
 
-For training, install `origami-local[apple]==11.4.1` or `origami-local[hf]==11.4.1`. Try `python examples/equivalence105/demo.py` without model weights. With a verified parent and [aligned panels](docs/EQUIVALENCE105.md), use the selector during training.
+For training, install `origami-local[apple]==11.5.0` or `origami-local[hf]==11.5.0`. Try `python examples/equivalence105/demo.py` without model weights. With a verified parent and [aligned panels](docs/EQUIVALENCE105.md), use the selector during training.
 
 ~~~python
 from origami.unified import ReceiverVerification
@@ -336,7 +344,7 @@ To train a new model, use the [alert recipe](COOKBOOK.md#train-your-first-adapte
 | Build a small independent decision tool | [Compiler and custom workflows](docs/DEVELOPER_GUIDE.md) |
 | Connect an agent or integrate ORIGAMI into an app | [Agent instructions](llms.txt) · [API](docs/API.md) · [Python signatures](docs/SYMBOLS.md) |
 
-**Version 11.4.1** · The [package](https://pypi.org/project/origami-local/) includes the CLI, Workbench and unified learning runtime. [Environment setup and troubleshooting](docs/START.md).
+**Version 11.5.0** · The [package](https://pypi.org/project/origami-local/) includes the CLI, Workbench and unified learning runtime. [Environment setup and troubleshooting](docs/START.md).
 
 **Also available** · [Relational Mastery Verification](docs/MASTERY91.md) checks whether a decision survives rewording, reverses when it should and follows the right instruction when records conflict. Run `origami runtime init mastery.json --mastery` to create an editable example in a new directory. The checks are opt-in. Existing courses keep their original settings.
 
@@ -348,11 +356,11 @@ To train a new model, use the [alert recipe](COOKBOOK.md#train-your-first-adapte
 
 Let's give a local coding assistant a small, checkable job. **Forge** translates “show the patch for this file” into a proposed `.gitattributes` line. It can check Git's interpretation without editing your project.
 
-Download the [matching example source](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.4.1.zip), unpack it and open the top-level directory. You'll need Git and a supported local checkpoint such as Qwen2.5-0.5B or SmolLM2-360M. Choose one backend in your virtual environment.
+Download the [matching example source](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.5.0.zip), unpack it and open the top-level directory. You'll need Git and a supported local checkpoint such as Qwen2.5-0.5B or SmolLM2-360M. Choose one backend in your virtual environment.
 
 ```bash
-python -m pip install 'origami-local[apple]==11.4.1'   # Apple Silicon / MLX
-# python -m pip install 'origami-local[hf]==11.4.1'    # PyTorch / Transformers
+python -m pip install 'origami-local[apple]==11.5.0'   # Apple Silicon / MLX
+# python -m pip install 'origami-local[hf]==11.5.0'    # PyTorch / Transformers
 ```
 
 Set `MODEL` to your checkpoint directory. The example creates private run records outside the checkout.

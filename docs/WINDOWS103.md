@@ -20,8 +20,8 @@ Each point measures a different batch. The vertical axis is the lowest probabili
 Install one backend in a fresh environment.
 
 ~~~bash
-python -m pip install 'origami-local[apple]==11.4.1'  # Apple Silicon
-# python -m pip install 'origami-local[hf]==11.4.1'   # PyTorch
+python -m pip install 'origami-local[apple]==11.5.0'  # Apple Silicon
+# python -m pip install 'origami-local[hf]==11.5.0'   # PyTorch
 ~~~
 
 For a new project, first [train a course](UNIFIED.md) and [export a verified shared adapter](ADAPTIVE_CONSOLIDATION.md). A shared adapter is one LoRA checkpoint serving every skill. Keep its manifest digest separately. Reopen the same completed course, provide every earlier skill and at least one new skill, and keep the checker version unchanged. The base weights stay frozen.

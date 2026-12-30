@@ -1,3 +1,11 @@
+# 11.5.0 · Blind grading and candidate coverage
+
+- Freeze held-out predictions with `task.propose()` and [grade them later](docs/TASKS.md#blind-predictions-and-candidate-coverage) against independent references. Keep the private export and its original journal. Audit answers stay out of training.
+- Measure which subgroups never received a correct candidate. Use `expand` to check rivals from a supplied catalog before buying an observation. Try the [parcel example](examples/blind_tasks.py).
+- Use `task.ranked()` for a single response containing several candidates. Separate draft requests, candidate counts, physical model calls and declared host lookups. The Workbench reports unknown model usage explicitly.
+- Fix silent changes to observations and false ties when callbacks reuse list buffers. Rerun affected checks with the original evidence. Existing journals are unchanged.
+- Defer on malformed ranked JSON or custom decoder rejection while preserving valid alternatives for coverage. Errors from the independent checker remain visible.
+
 # 11.4.1 · Isolate task verification from in-place edits
 
 - Fix a case where a callback could change the data used to grade its own answer. This could admit a wrong result to memory or reject a correct result in practice and misgrade a held-out audit.

@@ -1,5 +1,7 @@
 # Release status by engine
 
+**[TaskSession in 11.5](TASKS.md#blind-predictions-and-candidate-coverage)** · The [regression tests](../tests/test_task_proposals.py) check reusable output buffers, sealed predictions, delayed grading, audit isolation, ranked generation, declared host costs and coverage before and after expanding a shortlist. The [parcel example](../examples/blind_tasks.py) uses a supplied catalog and deterministic measurements. A larger catalog can increase work and change previously correct answers. Inspect coverage and selection errors separately.
+
 [Verified tasks](TASKS.md) · Available in 11.4. The [11.4.1 checks](../tests/test_task_session.py) exercise nested in-place edits, competing interpretations, reused iterator buffers and rejected lesson export. Evolve shares one decision journal across Coding Engineer, local MLX and Transformers decoders, deterministic checks and cached drafts. The [offline walkthrough](../examples/verified_tasks.py) exercises opposite date conventions, replay and audit isolation. Model compatibility depends on the local decoder and chat template. Cross-domain accuracy and automatic weight improvement remain separate tests.
 
 [Coding Engineer](CODING_ENGINEER.md) · Use `Evolve.engineer` to reuse verified programs and distinguishing tests, check new combinations, replay earlier skills and evaluate whether consolidation pays.

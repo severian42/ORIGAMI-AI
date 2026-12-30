@@ -7,11 +7,16 @@ from time import perf_counter
 from .experience_book import Book, assess, fingerprint, live, name, number, summary
 from .investigator import Investigator, _pack
 from .task_data import RecordOps, check_split, _parse_json
+from .task_proposals import _Blind
 
 
 @dataclass(frozen=True)
 class Draft:
-    """One candidate, including incurred generation costs even when text is empty."""
+    """One answer or ranking. Include costs even when text is empty.
+
+    Declare model_calls for custom generators, zero for deterministic logic.
+    host_reads and host_units are additional observations paid for by the host.
+    """
 
     source: str
     tokens: int
@@ -19,6 +24,9 @@ class Draft:
     prompt_tokens: int = 0
     cached: bool = False
     truncated: bool = False
+    model_calls: int | None = None
+    host_reads: int = 0
+    host_units: int = 0
 
 
 def _source(text):
@@ -209,6 +217,8 @@ class TaskSession(RecordOps):
         audit=False,
         group=None,
         json_mode=None,
+        rivals=(),
+        split=None,
     ):
         """One decision with bounded live observations and one independent review.
 
@@ -239,6 +249,24 @@ class TaskSession(RecordOps):
             "first",
         ):
             raise ValueError("Invalid policy or equivalence certificate")
+        blind = isinstance(verify, _Blind)
+        if blind and not audit:
+            raise ValueError("Blind predictions require audit isolation")
+        if split is not None and (not callable(split) or parts or compose is not None):
+            raise ValueError("Use a callable ranked splitter without composition")
+        if type(rivals) not in (list, tuple):
+            raise ValueError("Supply rival labels as a sequence")
+        rivals = tuple(name(v) for v in rivals)
+        if rivals and (
+            len(set(rivals)) != len(rivals)
+            or not set(rivals) <= set(labels)
+            or known is not None
+            or policy == "first"
+            or equivalent
+        ):
+            raise ValueError(
+                "Rivals must be distinct choices for evidence-based selection"
+            )
         family = name(family) if family is not None else key
         if (
             type(max_reads) is not int
@@ -292,6 +320,10 @@ class TaskSession(RecordOps):
                     prompt_tokens=0,
                     generated_seconds=0.0,
                     unreported_calls=0,
+                    reported_model_calls=0,
+                    unmetered_calls=0,
+                    host_reads=0,
+                    host_units=0,
                 )
                 record = dict(
                     kind="attempt",
@@ -315,11 +347,34 @@ class TaskSession(RecordOps):
                     max_reads=max_reads,
                 )
 
+                candidates = {}
+                if rivals:
+                    record["expansion"] = {
+                        "initial": [k for k in labels if k not in rivals],
+                        "rivals": list(rivals),
+                        "trigger": "pending",
+                    }
+
                 def finish(status, reason):
                     cost["elapsed"] = perf_counter() - start
-                    return self._book.append(
+                    cost["candidates"] = len(candidates)
+                    cost["unmetered_calls"] += cost["unreported_calls"]
+                    cost["model_calls"] = (
+                        None
+                        if cost["unmetered_calls"]
+                        else cost["reported_model_calls"]
+                    )
+                    if blind:
+                        record["blind"] = True
+                    entry = self._book.append(
                         db, history, dict(record, status=status, diagnosis=reason)
                     )
+                    if blind:
+                        # Only the caller's explicit export contains answer text.
+                        entry["_answers"] = {
+                            k: src for k, (src, _) in candidates.items()
+                        }
+                    return entry
 
                 selected = (
                     [known]
@@ -334,19 +389,23 @@ class TaskSession(RecordOps):
                     if not any(price <= budget for price in pool.values()):
                         record["investigation"] = "no_affordable_evidence"
                         return finish("deferred", "no_affordable_evidence")
-                candidates = {}
                 phase = "generation"
                 try:
+                    ranked = None
                     for label in selected:
                         required = plans.get(label, ())
                         reused = bool(required and all(k in active for k in required))
                         if reused:
+                            route = "composition"
                             phase = "composition"
                             src = _source(
                                 compose(
                                     label, tuple(active[k]["source"] for k in required)
                                 )
                             )
+                        elif ranked is not None:
+                            route = "ranked"
+                            src = ranked[label]
                         else:
                             phase = "generation"
                             remaining = token_limit - cost["tokens"]
@@ -368,6 +427,7 @@ class TaskSession(RecordOps):
                             tokens = number(answer.tokens)
                             seconds = number(answer.seconds)
                             inputs = number(answer.prompt_tokens)
+                            _charge_external(answer, cost)
                             cost["unreported_calls"] -= 1
                             cost["tokens"] += tokens
                             cost["model_seconds"] += seconds
@@ -378,24 +438,42 @@ class TaskSession(RecordOps):
                                 cost["generated_tokens"] += tokens
                                 cost["generated_seconds"] += seconds
                                 cost["prompt_tokens"] += inputs
+                            if cost["reads"] > max_reads or cost["units"] > budget:
+                                return finish("deferred", "host_overrun")
                             if answer.tokens > remaining:
                                 return finish("deferred", "token_overrun")
                             if answer.truncated:
                                 record["incomplete_choice"] = label
                                 return finish("deferred", "truncated")
                             src = _source(answer.source)
+                            route = "cache" if answer.cached else "generation"
+                            if split is not None:
+                                route = "ranked"
+                                phase = "ranking"
+                                record["ranking"] = dict(
+                                    source_hash=fingerprint(src), cached=answer.cached
+                                )
+                                ranked = _split_rank(src, split, selected)
+                                src = ranked[label]
                         record["proposals"].append(
                             dict(
                                 choice=label,
                                 source_hash=fingerprint(src),
-                                route=(
-                                    "composition"
-                                    if reused
-                                    else ("cache" if answer.cached else "generation")
-                                ),
+                                route=route,
                                 parts=list(required) if reused else [],
                             )
                         )
+                        if src and blind and verify.decode is not None:
+                            # Validate without retaining a mutable user object. A
+                            # malformed draft must not poison later batch grading.
+                            phase = "decoding"
+                            try:
+                                verify.decode(src)
+                            except ValueError:
+                                record.setdefault("invalid_choices", []).append(label)
+                                if ranked is None:
+                                    return finish("deferred", "invalid_output")
+                                continue
                         if src and json_mode:
                             phase = "decoding"
                             try:
@@ -412,15 +490,30 @@ class TaskSession(RecordOps):
                                     )
                                 )
                             except (ValueError, RecursionError):
-                                return finish("deferred", "invalid_json")
+                                if ranked is None:
+                                    return finish("deferred", "invalid_json")
+                                # All ranked texts are already paid for. Measure
+                                # coverage without selecting a partial ranking.
+                                record.setdefault("invalid_choices", []).append(label)
+                                continue
                             record["proposals"][-1]["normalized"] = src != canonical
                             src = canonical
                         if src:
                             candidates[label] = (src, required if reused else ())
+                    if record.get("invalid_choices"):
+                        reason = "invalid_json" if json_mode else "invalid_output"
+                        return finish("deferred", reason)
                     if not candidates:
                         return finish("deferred", "no_program")
+                    if rivals and len(candidates) != len(selected):
+                        return finish("deferred", "incomplete_candidates")
+                    if rivals and len(candidates) == 1:
+                        record["expansion"]["trigger"] = "empty_shortlist"
                     winner = next(iter(candidates))
                     if len(candidates) > 1:
+                        if cost["reads"] >= max_reads:
+                            record["investigation"] = "read_limit"
+                            return finish("deferred", "read_limit")
                         phase = "investigation"
                         answer = _resolve(
                             candidates,
@@ -440,6 +533,8 @@ class TaskSession(RecordOps):
                     record.update(
                         selected=winner, parents=list(parents), survivors=[winner]
                     )
+                    if blind:
+                        return finish("proposed", "awaiting_reference")
                     phase = "verification"
                     cost["checks"] += 1
                     status = name(verify(src))
@@ -456,11 +551,50 @@ class TaskSession(RecordOps):
             self._busy = False
 
 
+def _charge_external(answer, cost):
+    """Include declared out-of-band observations in the same spending limits."""
+    calls = answer.model_calls
+    reads, units = answer.host_reads, answer.host_units
+    if (
+        any(type(x) is not int or not 0 <= x <= 10**9 for x in (reads, units))
+        or bool(reads) != bool(units)
+        or units < reads
+        or (calls is not None and (type(calls) is not int or not 0 <= calls <= 10**9))
+        or (answer.cached and calls)
+    ):
+        raise ValueError("Invalid physical usage")
+    cost["reported_model_calls"] += calls or 0
+    cost["unmetered_calls"] += int(calls is None and not answer.cached)
+    cost["host_reads"] += reads
+    cost["host_units"] += units
+    cost["reads"] += reads
+    cost["units"] += units
+
+
+def _split_rank(text, split, selected):
+    if not text:
+        raise ValueError("Empty ranking")
+    result = split(text)
+    if type(result) is not dict or not 1 <= len(result) <= 8:
+        raise ValueError("Expected a small dictionary of ranked drafts")
+    rows = {name(label): _source(value) for label, value in result.items()}
+    if any(not rows.get(label) for label in selected):
+        raise ValueError("Incomplete ranking")
+    return rows
+
+
+def _snapshot(value):
+    """Freeze only supported evidence. Never ask a callback object to copy itself."""
+    encoded = _pack(value)
+    return json.loads(encoded) if type(value) is list else value
+
+
 def _resolve(
     candidates, active, pool, family, policy, budget, predict, observe, record
 ):
     cost = record["cost"]
-    allowed = [k for k, v in pool.items() if v <= budget]
+    available = budget - cost["units"]
+    allowed = [k for k, v in pool.items() if v <= available]
     if not allowed:
         record["investigation"] = "no_affordable_evidence"
         return None
@@ -485,20 +619,75 @@ def _resolve(
         first = [k for k in tried if pool[k] == min(pool[q] for q in allowed)]
         batches = [first, [k for k in allowed if k not in first]]
     table = {k: {} for k in candidates}
+    expansion = record.get("expansion")
+    initial = expansion["initial"] if expansion else list(candidates)
+
+    def forecast(labels, keys):
+        for label in labels:
+            missing = tuple(k for k in keys if k not in table[label])
+            if not missing:
+                continue
+            cost["predictions"] += len(missing)
+            cost["prediction_batches"] += 1
+            values = predict(candidates[label][0], missing)
+            if type(values) is not list or len(values) != len(missing):
+                raise ValueError("Prediction length mismatch")
+            # Validate and detach every cell before calling the next predictor.
+            table[label].update((k, _snapshot(v)) for k, v in zip(missing, values))
+
+    # A cheap question that separates the shortlist can still give a false
+    # unique match. Test withheld rivals before spending an observation.
+    if expansion:
+
+        def replan():
+            if len(initial) < 2:
+                expansion["trigger"] = (
+                    "empty_shortlist" if not initial else "single_candidate"
+                )
+                return True
+            for keys in batches:
+                forecast(initial, keys)
+                prices = {k: pool[k] for k in table[initial[0]]}
+                if not prices:
+                    continue
+                test = Investigator(
+                    {k: table[k] for k in initial},
+                    costs=prices,
+                    budget=available,
+                    max_queries=1,
+                )
+                proposed = test.ask()
+                if proposed and proposed.worst_remaining == 1:
+                    key = proposed.key
+                    expansion["provisional_question"] = key
+                    forecast(expansion["rivals"], [key])
+                    groups = {}
+                    for label in candidates:
+                        groups.setdefault(_pack(table[label][key]), []).append(label)
+                    collisions = [g for g in groups.values() if len(g) > 1]
+                    expansion["collisions"] = collisions
+                    expansion["trigger"] = "collision" if collisions else "covered"
+                    return bool(collisions)
+            expansion["trigger"] = "insufficient_split"
+            return True
+
+        if replan():
+            # Reconsider every allowed measurement, including finer ones.
+            batches = [allowed[:1] if policy == "fixed" else allowed]
+        else:
+            batches = [[expansion["provisional_question"]]]
+
+    visible = []
     for keys in batches:
         if not keys:
             continue
-        for label, (src, _) in candidates.items():
-            cost["predictions"] += len(keys)
-            cost["prediction_batches"] += 1
-            values = predict(src, tuple(keys))
-            if type(values) is not list or len(values) != len(keys):
-                raise ValueError("Prediction length mismatch")
-            table[label].update(zip(keys, values))
-        prices = {k: pool[k] for k in next(iter(table.values()))}
-        # We enforce the live limits ourselves. A shadow question at the cap
-        # can explain what evidence is missing without reading any of it.
-        test = Investigator(table, costs=prices, budget=10**12, max_queries=128)
+        forecast(candidates, keys)
+        visible.extend(keys)
+        prices = {k: pool[k] for k in visible}
+        profiles = {
+            label: {k: values[k] for k in visible} for label, values in table.items()
+        }
+        test = Investigator(profiles, costs=prices, budget=10**12, max_queries=128)
         q = test.ask()
         if (
             not q
@@ -541,8 +730,7 @@ def _resolve(
             )
             record["observation"] = item
             record["observations"].append(item)
-            value = observe(q.key)
-            _pack(value)
+            value = _snapshot(observe(q.key))
             item["value"] = value
             test = test.observe(q.key, value)
         record["investigation"] = "identified"
