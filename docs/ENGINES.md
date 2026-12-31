@@ -1,5 +1,17 @@
 # Release status by engine
 
+[Conditional transformation policy](RELATIONAL_POLICY.md) · Experimental in 11.6. The held-out inversion after remapping worked on 27 of 32 pages for each tested model. Both models lost earlier correct answers on active tasks. [Tests](../tests/test_relational_policy.py) include counterexamples to factorization, ambiguous evidence and native MLX agreement.
+
+[Relational transformation](RELATIONAL_TRANSFORM.md) · Opt-in NumPy fit and MLX forward for two outcomes with ordered fields. [Tests](../tests/test_relational_transform.py) check activation bounds, counterfactual changes and rollback. Model-specific calibration and independent preservation tests remain necessary.
+
+[Autonomous lesson discovery](LESSON_DISCOVERY.md) · Experimental in 11.6. Bounded queries, independent confirmation and receiver-specific selection. [Checks](../tests/test_lesson_discovery.py) include conflicting evidence, failed reads and exhausted budgets.
+
+[Verified consequences](VERIFIED_OUTCOMES.md) · Experimental. [Tests](../tests/test_verified_outcomes.py) cover collisions, abstention, disagreement, transfers, regressions and both differentiation backends. Neither tested model passed the [acquisition and retention check](VERIFIED_OUTCOMES.md#evidence-from-two-local-models). Existing Evolve training defaults stay unchanged.
+
+[Distinguishing a strategy from a shared answer bias](CONTRAST.md) · Experimental. [Numerical checks](../tests/test_contrast.py) cover offsets, reversals, ties and gradients. The auxiliary objective is opt-in. Keep the original receiver available.
+
+[Evolve strategy discovery](HARNESS.md) · Experimental. [Tests](../tests/test_harness.py) cover fresh confirmation, capped edits, protected losses and held-out audits. The host owns model isolation. Transfer remains task-dependent.
+
 **[TaskSession in 11.5](TASKS.md#blind-predictions-and-candidate-coverage)** · The [regression tests](../tests/test_task_proposals.py) check reusable output buffers, sealed predictions, delayed grading, audit isolation, ranked generation, declared host costs and coverage before and after expanding a shortlist. The [parcel example](../examples/blind_tasks.py) uses a supplied catalog and deterministic measurements. A larger catalog can increase work and change previously correct answers. Inspect coverage and selection errors separately.
 
 [Verified tasks](TASKS.md) · Available in 11.4. The [11.4.1 checks](../tests/test_task_session.py) exercise nested in-place edits, competing interpretations, reused iterator buffers and rejected lesson export. Evolve shares one decision journal across Coding Engineer, local MLX and Transformers decoders, deterministic checks and cached drafts. The [offline walkthrough](../examples/verified_tasks.py) exercises opposite date conventions, replay and audit isolation. Model compatibility depends on the local decoder and chat template. Cross-domain accuracy and automatic weight improvement remain separate tests.

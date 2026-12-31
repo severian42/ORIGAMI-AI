@@ -33,6 +33,15 @@ jobs:
       - run: python -m twine check --strict dist/*
       - run: python -m pip install dist/*.whl
       - run: origami evolve demo
+      - name: Check Evolve lessons and relational policies with the base wheel
+        run: |
+          python examples/harness.py
+          python examples/contrast.py
+          python examples/consequences.py
+          python examples/discover_lessons.py
+          python examples/relational_transform.py
+          python examples/relational_policy.py
+          python -m pytest -q tests/test_harness.py tests/test_contrast.py tests/test_verified_outcomes.py tests/test_lesson_discovery.py tests/test_relational_transform.py tests/test_relational_policy.py
       - name: Check installed coding and decision tools
         run: |
           origami investigate demo

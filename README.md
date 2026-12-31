@@ -11,12 +11,33 @@ ORIGAMI is a Python library for local PyTorch and Apple MLX models. Its learning
 
 Imagine adding “move my reminder to Friday” to an assistant that already handles calendars. You want the new command to work. You also want “what’s on Friday?” to stay a read-only request. Evolve tracks both answers, even when the average score goes up.
 
-[**Try the demo**](#try-it-without-a-model) · [**Train locally**](#train-your-first-adapter) · [**New in 11.5**](#bring-your-own-task) · [**Developer guide**](docs/DEVELOPER_GUIDE.md) · [**For coding agents**](llms.txt)
+[**Try the demo**](#try-it-without-a-model) · [**Train locally**](#train-your-first-adapter) · [**New in 11.6**](#when-should-a-rule-apply) · [**Developer guide**](docs/DEVELOPER_GUIDE.md) · [**For coding agents**](llms.txt)
 
 ```bash
-python -m pip install --upgrade origami-local==11.5.0
+python -m pip install --upgrade origami-local==11.6.0
 origami evolve demo
 ```
+
+### When should a rule apply?
+
+Two customer reports used to match on the first column. Someone swapped the columns in the new export. Does “use the same field” mean the first position or the information that moved? A single correct match can hide a wrong assumption.
+
+With **11.6**, you can change the layout, reverse the request and swap the answer order independently. Check every answer against a trusted source. Then teach a small [relational policy](docs/RELATIONAL_POLICY.md) when to apply, invert, combine or skip a change inside a frozen model.
+
+~~~sh
+# From the unpacked example archive, with the base package installed
+python examples/relational_policy.py
+~~~
+
+The [offline example](https://github.com/severian42/ORIGAMI-AI/blob/v11.6.0/examples/relational_policy.py) uses artificial vectors. Get the scripts in the [11.6.0 example archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.6.0.zip). Look for `Channel -2`, the combination that never appeared in practice, and `suppress`, where the state stays untouched.
+
+| What you want to check | Start here |
+|---|---|
+| Can a model still solve the task after you remove a helpful hint? | [Compare strategies](docs/HARNESS.md) and [measure what changed](docs/CONTRAST.md) |
+| Which example would distinguish two plausible rules? | [Discover a lesson](docs/LESSON_DISCOVERY.md) and [verify its consequences](docs/VERIFIED_OUTCOMES.md) |
+| Can a frozen model use the rule on a new input? | [Fit a transformation](docs/RELATIONAL_TRANSFORM.md) and [test when to use it](docs/RELATIONAL_POLICY.md) |
+
+**What happened on local models?** LFM3 and SmolLM3 each got all eight variants right on 27 of 32 pages for a combination held out of teaching. Both left all 256 unrelated comparisons untouched. They also broke 13 and 62 previously correct answers on active requests. These are [custom one-token tests on real table rows](docs/RELATIONAL_POLICY.md). The controls are opt-in.
 
 ### Bring your own task
 
@@ -26,13 +47,13 @@ The [task guide](docs/TASKS.md) shows how to apply the same Evolve workflow to s
 
 **Upgrading from 11.4?** If your prediction or observation callbacks reused lists, earlier readings could change silently. Version 11.5.0 snapshots them on return. [Recheck affected runs](docs/TASKS.md#input-isolation) before using them for training.
 
-[Run the offline walkthrough](examples/verified_tasks.py) from the [11.5.0 example archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.5.0.zip), or [use your own MLX or PyTorch model](examples/model_tasks.py). The walkthrough verifies opposite date conventions and prepares a returns training job without starting training.
+[Run the offline walkthrough](examples/verified_tasks.py) from the [11.6.0 example archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.6.0.zip), or [use your own MLX or PyTorch model](examples/model_tasks.py). The walkthrough verifies opposite date conventions and prepares a returns training job without starting training.
 
 ~~~sh
 python examples/verified_tasks.py
 ~~~
 
-**New in 11.5 · [Blind predictions and coverage](docs/TASKS.md#blind-predictions-and-candidate-coverage)**
+**[Blind predictions and coverage](docs/TASKS.md#blind-predictions-and-candidate-coverage)**
 
 What if the right warehouse never made the model's shortlist? Two depots share a label color. The [parcel demo](examples/blind_tasks.py) checks the dispatch stamp to tell them apart. Run `python examples/blind_tasks.py` from the same archive.
 
@@ -55,7 +76,7 @@ engineer = Evolve.engineer("experience.sqlite", scope="billing/v1")
 print(engineer.progress())
 ```
 
-Run `python examples/coding_engineer.py` from the [matching source archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.5.0.zip) to see the [complete example](examples/coding_engineer.py). It uses a closed set of reviewed functions. In your own app, supply a model, an isolated execution environment and independent checks. The library stores source as data.
+Run `python examples/coding_engineer.py` from the [matching source archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.6.0.zip) to see the [complete example](examples/coding_engineer.py). It uses a closed set of reviewed functions. In your own app, supply a model, an isolated execution environment and independent checks. The library stores source as data.
 
 ### Evolve 11.3 and NEXUS
 
@@ -143,7 +164,7 @@ Your assistant now adds a space before `/>` in a valid SVG rectangle. Did it for
 
 Evolve checks the answers your application can actually use. It follows the same requests through training, spends a small generation budget on likely mistakes and keeps the previous adapter if an independent check fails.
 
-For training, install `origami-local[apple]==11.5.0` or `origami-local[hf]==11.5.0`. Try `python examples/equivalence105/demo.py` without model weights. With a verified parent and [aligned panels](docs/EQUIVALENCE105.md), use the selector during training.
+For training, install `origami-local[apple]==11.6.0` or `origami-local[hf]==11.6.0`. Try `python examples/equivalence105/demo.py` without model weights. With a verified parent and [aligned panels](docs/EQUIVALENCE105.md), use the selector during training.
 
 ~~~python
 from origami.unified import ReceiverVerification
@@ -344,7 +365,7 @@ To train a new model, use the [alert recipe](COOKBOOK.md#train-your-first-adapte
 | Build a small independent decision tool | [Compiler and custom workflows](docs/DEVELOPER_GUIDE.md) |
 | Connect an agent or integrate ORIGAMI into an app | [Agent instructions](llms.txt) · [API](docs/API.md) · [Python signatures](docs/SYMBOLS.md) |
 
-**Version 11.5.0** · The [package](https://pypi.org/project/origami-local/) includes the CLI, Workbench and unified learning runtime. [Environment setup and troubleshooting](docs/START.md).
+**Version 11.6.0** · The [package](https://pypi.org/project/origami-local/) includes the CLI, Workbench and unified learning runtime. [Environment setup and troubleshooting](docs/START.md).
 
 **Also available** · [Relational Mastery Verification](docs/MASTERY91.md) checks whether a decision survives rewording, reverses when it should and follows the right instruction when records conflict. Run `origami runtime init mastery.json --mastery` to create an editable example in a new directory. The checks are opt-in. Existing courses keep their original settings.
 
@@ -356,11 +377,11 @@ To train a new model, use the [alert recipe](COOKBOOK.md#train-your-first-adapte
 
 Let's give a local coding assistant a small, checkable job. **Forge** translates “show the patch for this file” into a proposed `.gitattributes` line. It can check Git's interpretation without editing your project.
 
-Download the [matching example source](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.5.0.zip), unpack it and open the top-level directory. You'll need Git and a supported local checkpoint such as Qwen2.5-0.5B or SmolLM2-360M. Choose one backend in your virtual environment.
+Download the [matching example source](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.6.0.zip), unpack it and open the top-level directory. You'll need Git and a supported local checkpoint such as Qwen2.5-0.5B or SmolLM2-360M. Choose one backend in your virtual environment.
 
 ```bash
-python -m pip install 'origami-local[apple]==11.5.0'   # Apple Silicon / MLX
-# python -m pip install 'origami-local[hf]==11.5.0'    # PyTorch / Transformers
+python -m pip install 'origami-local[apple]==11.6.0'   # Apple Silicon / MLX
+# python -m pip install 'origami-local[hf]==11.6.0'    # PyTorch / Transformers
 ```
 
 Set `MODEL` to your checkpoint directory. The example creates private run records outside the checkout.

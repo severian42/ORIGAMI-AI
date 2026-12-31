@@ -6,7 +6,7 @@ An SVG consumer can accept two ways of writing the same rectangle. A calendar cl
 
 ## Start with a real decision
 
-Install the package with `python -m pip install origami-local==11.5.0`. You can audit saved outputs offline without model weights. Keep your grader narrow, deterministic and independent of the model. Never execute generated code to compare strings.
+Install the package with `python -m pip install origami-local==11.6.0`. You can audit saved outputs offline without model weights. Keep your grader narrow, deterministic and independent of the model. Never execute generated code to compare strings.
 
 ~~~python
 from origami.unified import receiver_change, receiver_family
@@ -35,7 +35,7 @@ Both versions get three right. The updated assistant recovered an edit and broke
 
 ## Turn it on during consolidation
 
-Use `python -m pip install 'origami-local[apple]==11.5.0'` or `python -m pip install 'origami-local[hf]==11.5.0'` from this checkout. Start with a [completed run](UNIFIED.md), its [verified six-skill or custom parent](ADAPTIVE_CONSOLIDATION.md) and the [panel format](HOMEOSTASIS102.md#what-goes-in-panels). The parent argument is a pair of the adapter directory and its separately stored manifest digest. Provide `teach`, `development`, `audit`, `transfer`, and `protected` through panels. Include trusted checkers and their version if the parent uses them.
+Use `python -m pip install 'origami-local[apple]==11.6.0'` or `python -m pip install 'origami-local[hf]==11.6.0'` from this checkout. Start with a [completed run](UNIFIED.md), its [verified six-skill or custom parent](ADAPTIVE_CONSOLIDATION.md) and the [panel format](HOMEOSTASIS102.md#what-goes-in-panels). The parent argument is a pair of the adapter directory and its separately stored manifest digest. Provide `teach`, `development`, `audit`, `transfer`, and `protected` through panels. Include trusted checkers and their version if the parent uses them.
 
 ~~~python
 from origami.unified import ReceiverVerification

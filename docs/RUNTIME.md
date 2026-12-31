@@ -16,7 +16,7 @@
 
 ## Run a complete course
 
-Install `origami-local[hf]==11.5.0` or `origami-local[apple]==11.5.0`. Set `MODEL` to a local checkpoint directory. Use a private working directory outside the repository. This command group uses built-in verifiers. The original `origami learn FILE --out DIR` compiler remains available.
+Install `origami-local[hf]==11.6.0` or `origami-local[apple]==11.6.0`. Set `MODEL` to a local checkpoint directory. Use a private working directory outside the repository. This command group uses built-in verifiers. The original `origami learn FILE --out DIR` compiler remains available.
 
 ```bash
 origami runtime init course.json

@@ -217,6 +217,13 @@ class Evolve(Scope, ResponseOps):
     """Own one local decoder. Only adapter tensors are optimized. Use one job per instance."""
 
     @staticmethod
+    def harness(*, scope, budget=2048, rounds=3):
+        """Discover reusable strategies and extract checked, unhinted lessons."""
+        from .harness import Harness
+
+        return Harness(scope=scope, budget=budget, rounds=rounds)
+
+    @staticmethod
     def task(path, *, scope):
         """Open a bounded, model-independent session for verified task outcomes."""
         from .task_session import TaskSession

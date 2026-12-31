@@ -1,8 +1,18 @@
 # The ORIGAMI developer guide
 
+[Teach when to switch rules](RELATIONAL_POLICY.md) · Learn from a recurring match, its opposite and a column migration. Leave unrelated decisions to the original model.
+
+[Carry a demonstrated rule to a second decision](RELATIONAL_TRANSFORM.md) · Teach a small transformation of model activations. Test both answer orders, change the rule and check when to preserve the original response.
+
+[Discover an informative lesson](LESSON_DISCOVERY.md) · Choose an observation, confirm the rule on a different input, then prioritize distinctions your receiver misses. Experimental in 11.6.
+
+[Teach through consequences](VERIFIED_OUTCOMES.md) · Separate plausible rules with a worked example, link action and result predictions, then check both without the example.
+
+[Teach a model to work without hints](HARNESS.md) · Try the experimental API with local MLX or Hugging Face callbacks. Require fresh confirmation and check protected cases after reload.
+
 [Bring your own task](TASKS.md) · Use `Evolve.task` with CSV, JSONL, dataset splits and custom model callbacks. Use `audit=True` when you have labels. If they arrive later, [freeze predictions and grade them separately](TASKS.md#blind-predictions-and-candidate-coverage). Both workflows keep evaluation answers out of practice.
 
-Install `python -m pip install origami-local==11.5.0`. The CLI and Python API come with the package. To run the scripts below, open the [matching source archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.5.0.zip) and run them from its top-level directory.
+Install `python -m pip install origami-local==11.6.0`. The CLI and Python API come with the package. To run the scripts below, open the [matching source archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.6.0.zip) and run them from its top-level directory.
 
 [Coding Engineer](CODING_ENGINEER.md) · Use `Evolve.engineer` to reuse verified programs and distinguishing tests, check new combinations, replay earlier skills and evaluate whether consolidation pays.
 

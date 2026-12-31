@@ -4,10 +4,10 @@
 
 A useful lesson can be a question. Suppose two suppliers both send the date `07/05/2026`. Does it mean July 5 or May 7? Look up how each supplier printed a **known February date**. A previous import can teach Evolve which question works. Each supplier still gets a fresh lookup and a separate check against a ledger.
 
-Install the package in a clean Python 3.12 environment. For the example scripts, unpack the [matching example archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.5.0.zip) and run the commands from its top directory. Applications using the Python API can skip the archive.
+Install the package in a clean Python 3.12 environment. For the example scripts, unpack the [matching example archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.6.0.zip) and run the commands from its top directory. Applications using the Python API can skip the archive.
 
 ~~~sh
-python -m pip install --upgrade origami-local==11.5.0
+python -m pip install --upgrade origami-local==11.6.0
 python examples/verified_tasks.py
 ~~~
 
@@ -15,7 +15,7 @@ The [offline example](../examples/verified_tasks.py) checks opposite conventions
 
 ## Blind predictions and candidate coverage
 
-Run `python examples/blind_tasks.py` from the 11.5.0 archive. The base package is enough for this example.
+Run `python examples/blind_tasks.py` from the 11.6.0 archive. The base package is enough for this example.
 
 If a model proposes two warehouses, the label color may distinguish them even though a third warehouse uses the same color. Start from the [offline parcel example](../examples/blind_tasks.py). Evolve checks the omitted depot **before** buying a reading. It changes the question from the cheap color check to the more precise stamp. Keep the original shipping manifest separate until the predictions are frozen.
 
@@ -93,7 +93,7 @@ A run can check and remember an output. A later run in the same family can reuse
 
 ## Check an existing model
 
-Install `python -m pip install 'origami-local[apple]==11.5.0'` on Apple Silicon or `python -m pip install 'origami-local[hf]==11.5.0'` for PyTorch. The [local model example](../examples/model_tasks.py) reads two orders, including one with a corrected quantity. Provide your own trusted local model directory and a fresh journal path. Pick one command.
+Install `python -m pip install 'origami-local[apple]==11.6.0'` on Apple Silicon or `python -m pip install 'origami-local[hf]==11.6.0'` for PyTorch. The [local model example](../examples/model_tasks.py) reads two orders, including one with a corrected quantity. Provide your own trusted local model directory and a fresh journal path. Pick one command.
 
 ~~~sh
 python examples/model_tasks.py /path/to/mlx-model orders-mlx.sqlite --backend mlx

@@ -1,3 +1,11 @@
+# 11.6.0 · Teaching when a rule applies
+
+- Compare strategies on the same requests with [Evolve.harness](docs/HARNESS.md). Check fresh examples, collect independently verified lessons and audit a reloaded model with the hints removed.
+- Use [paired contrasts](docs/CONTRAST.md) and [verified outcomes](docs/VERIFIED_OUTCOMES.md) to check whether a change follows the rule across different wordings. Optional training losses support PyTorch and MLX.
+- [Discover a useful lesson](docs/LESSON_DISCOVERY.md) with bounded observations, independent confirmation and a review budget.
+- Fit a [RelationalTransform](docs/RELATIONAL_TRANSFORM.md) on frozen states. Teach [RelationalPolicy](docs/RELATIONAL_POLICY.md) when to apply, reverse, combine or skip the edit. Try the [offline example](examples/relational_policy.py).
+- These APIs are experimental and opt-in. Callers supply the candidate relations, representations and verifier. Both tested models passed the withheld combination on 27 of 32 pages, and both lost previously correct answers on other active requests. Existing training and serving defaults are unchanged.
+
 # 11.5.0 · Blind grading and candidate coverage
 
 - Freeze held-out predictions with `task.propose()` and [grade them later](docs/TASKS.md#blind-predictions-and-candidate-coverage) against independent references. Keep the private export and its original journal. Audit answers stay out of training.

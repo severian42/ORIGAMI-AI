@@ -19,6 +19,7 @@ from origami.unified import (
 from origami.unified.diagnosis import DiagnosisReport, Repair
 from origami.unified.shared import SharedResult
 import origami.evolve as evolve
+from origami.evolve.harness import Harness
 from origami.portable.session import Session
 
 
@@ -103,6 +104,9 @@ def render():
         origami.Draft,
         origami.ProbeSpace,
         evolve.GitVerifier,
+        Harness,
+        evolve.RelationalTransform,
+        evolve.RelationalPolicy,
         origami.ConsensusGate,
         origami.EvidenceIntegrator,
         origami.EvidenceSession,

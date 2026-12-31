@@ -252,3 +252,31 @@ __all__ += ["LearningRuntime", "compile_course"]
 from .runtime import RelationalMasteryGate, LearningOutcome, verify_compounding
 
 __all__ += ["RelationalMasteryGate", "LearningOutcome", "verify_compounding"]
+
+from .contrast import Contrast, contrast_anchor, contrast_loss, contrast_profile
+
+__all__ += ["Contrast", "contrast_anchor", "contrast_loss", "contrast_profile"]
+
+from .verified_outcomes import Witness, consequence_loss, find_witness
+
+__all__ += ["Witness", "consequence_loss", "find_witness"]
+
+from .consequence_audit import Acquisition, consequence_profile
+
+__all__ += ["Acquisition", "consequence_profile"]
+
+from .lesson_discovery import LessonDecision, discover_lesson
+
+__all__ += ["LessonDecision", "discover_lesson"]
+
+from .lesson_selection import select_lessons
+
+__all__ += ["select_lessons"]
+
+from .relational_transform import RelationalTransform
+
+__all__ += ["RelationalTransform"]
+
+from .relational_policy import PolicyDecision, RelationalPolicy, mapped_signals, response_codes
+
+__all__ += ["PolicyDecision", "RelationalPolicy", "mapped_signals", "response_codes"]

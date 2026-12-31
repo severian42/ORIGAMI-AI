@@ -2,7 +2,7 @@
 
 A new reporting job has to match a legacy one. All your examples have exactly one payment per invoice. An inner join, a left join and a filter can produce identical reports. Ask what happens when one invoice has two payments. Then ask about an unpaid invoice. Those two observations can decide the rule.
 
-Install `python -m pip install origami-local==11.5.0`. Get the example scripts from the [11.5.0 source archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.5.0.zip). Try `origami investigate demo` without loading weights. [Run the SQLite example](../examples/investigator.py) to see the caller supply independent replies for Evolve.
+Install `python -m pip install origami-local==11.6.0`. Get the example scripts from the [11.6.0 source archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.6.0.zip). Try `origami investigate demo` without loading weights. [Run the SQLite example](../examples/investigator.py) to see the caller supply independent replies for Evolve.
 
 ## Let a trusted checker answer
 

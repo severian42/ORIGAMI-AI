@@ -4,7 +4,7 @@
 
 A billing job totals groups of three. The examples you have all contain exactly three entries. Does the old system drop a short final group? A later job for returns might use the opposite convention. Reuse the question. Read the answer again.
 
-Install `python -m pip install origami-local==11.5.0`. Get the example scripts from the [11.5.0 source archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.5.0.zip). Run `python examples/coding_engineer.py` for a complete offline example. It uses two reviewed snippets, an independent legacy reply and separate acceptance cases. It does not run model-authored code. [Read the example](../examples/coding_engineer.py).
+Install `python -m pip install origami-local==11.6.0`. Get the example scripts from the [11.6.0 source archive](https://github.com/severian42/ORIGAMI-AI/archive/refs/tags/v11.6.0.zip). Run `python examples/coding_engineer.py` for a complete offline example. It uses two reviewed snippets, an independent legacy reply and separate acceptance cases. It does not run model-authored code. [Read the example](../examples/coding_engineer.py).
 
 ## A private session
 

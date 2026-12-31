@@ -1,5 +1,17 @@
 # ORIGAMI Python API
 
+[Conditional transformation policy](RELATIONAL_POLICY.md) · `origami.evolve` exposes `response_codes`, `mapped_signals`, `PolicyDecision` and `RelationalPolicy`. Fit the two instruction axes from verified consequences and run a bounded NumPy or MLX write.
+
+[RelationalTransform](RELATIONAL_TRANSFORM.md) · Experimental activation adapter. Use `origami.evolve.RelationalTransform.fit` with verified binary outcomes and protected states. Inspect `scores`, then use `apply` or `apply_mlx` at a calibrated dose.
+
+[Lesson discovery](LESSON_DISCOVERY.md) · Import `LessonDecision`, `discover_lesson` and `select_lessons` from `origami.evolve` to obtain independently confirmed practice labels and rank paired lessons.
+
+[Verified outcomes](VERIFIED_OUTCOMES.md) · `origami.evolve` exposes `find_witness`, `consequence_loss` and `consequence_profile` for bounded experiments, training and held-out verification.
+
+[Contrast diagnostics](CONTRAST.md) · Use `origami.evolve.harness_scores.strategy_shift` for aligned bare and guided logits. Use `origami.evolve.contrast_profile` for paired decisions and the optional `contrast_loss` and `contrast_anchor` in an MLX or PyTorch training loop.
+
+[Strategy discovery](HARNESS.md) · Experimental in 11.6. `Evolve.harness(scope=..., budget=..., rounds=...)` creates a bounded strategy session. Use `discover`, `lessons`, `save` and `audit`. Reopen with `origami.evolve.harness.Harness.load`.
+
 [TaskSession](TASKS.md) · New in 11.4. `Evolve.task(path, scope=...)` opens a private journal. `task.generator` adapts a loaded HF or MLX model. `task.run` scores bounded slices using `target` or `verify`. `task.solve` investigates one decision or composes active records. Recheck the exact expected set with `task.replay(check, required=...)`. Each input callback receives its own deep copy since 11.4.1. Version 11.5.0 also snapshots returned predictions and observations. See [input isolation](TASKS.md#input-isolation) for data requirements. Only active practice answers can become `task.training_rows`. [Executable examples](../examples/verified_tasks.py).
 
 **[TaskSession in 11.5](TASKS.md#blind-predictions-and-candidate-coverage)** · `task.propose(rows, generate=..., **options)` freezes an audit batch without references. `task.grade(batch, targets, subgroups=None, verify=None, decode=None)` checks a complete private export against its journal and returns per-case and group metrics, without recording lessons. Both `propose` and `run` accept `expand` as a list, tuple or callback to check additional candidates before reading evidence. Use [task.ranked](TASKS.md#count-one-model-response-with-several-choices) for a single generation with several choices. Declare physical model calls and extra host lookups on each `Draft`. The [parcel walkthrough](../examples/blind_tasks.py) runs offline.
